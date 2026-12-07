@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Интерактивный прототип — модуль «Бронирование промо-карт» v2.13</title>
+<title>Интерактивный прототип — модуль «Бронирование промо-карт» v2.13.1</title>
 <style>
 :root{
   --line:#c9d0d8; --line2:#e4e8ec; --ink:#1f2733; --mut:#6b7684;
@@ -133,7 +133,7 @@ table.t th{background:#f7f9fb;font-weight:600;color:var(--mut)}
 <body>
 <div class="topbar">
   <b>Прототип · Бронирование промо-карт</b>
-  <span class="badge">v2.13 · каркас, не финальный CSS</span>
+  <span class="badge">v2.13.1 · каркас, не финальный CSS</span>
   <span class="sp"></span>
   <div class="seg" id="roleSeg">
     <button data-role="R1" class="on">R1 Сотрудник</button>
@@ -167,9 +167,9 @@ table.t th{background:#f7f9fb;font-weight:600;color:var(--mut)}
 /* ============ МОДЕЛЬ ДАННЫХ (НСИ + брони) ============ */
 const NSI = {
   museum: "Третьяковская галерея",
-  L01: 3,      // макс. карт одновременно (V-05)
-  L02: 7,      // макс. срок бронирования, кал. дней (V-06)
-  L03: 3,      // дней в архиве (BP-18)
+  L01: 6,      // макс. карт одновременно (V-05, зам. № 6)
+  L02: 7,      // макс. срок бронирования, кал. дней (V-06, зам. № 6)
+  L03: 7,      // дней в архиве (BP-18, зам. № 4)
   // остатки по датам "всего"; закрытые даты
   stock: {},
   closed: {},  // дата -> true
@@ -230,8 +230,13 @@ function nextWorkingDay(date){
   do{d=addDays(d,1);}while(!museumOpen(iso(d)));
   return iso(d);
 }
+function prevWorkingDay(date){
+  let d=new Date(date+"T00:00:00");
+  do{d=addDays(d,-1);}while(!museumOpen(iso(d)));
+  return iso(d);
+}
 function calcTerms(start,end){
-  const res={reserveUntil:end+" 23:59 МСК"};
+  const res={reserveUntil:prevWorkingDay(start)+" 23:59 МСК"};
   const ret=nextWorkingDay(end);
   res.returnBy=ret+" 12:00 МСК";
   res.days=daysBetween(start,end)+1;
@@ -249,11 +254,12 @@ function validate(){
   // V-02 границы периода — рабочий день
   if(!museumOpen(start)) errs.push("Первым днём бронирования выбран нерабочий день музея.");
   if(!museumOpen(end)) errs.push("Последним днём бронирования выбран нерабочий день музея.");
-  // V-03 достаточно карт на каждый день
+  // V-03 достаточно карт на каждый РАБОЧИЙ день; закрытые даты внутри периода не резервируются (W-01)
   const span=[]; for(let d=start;d<=end;d=iso(addDays(new Date(d+"T00:00:00"),1))) span.push(d);
-  const short=span.filter(d=>availableOn(d)<qty);
-  if(short.length) errs.push("В один из забронированных дней недостаточно карт в наличии. Минимум доступн"+
-     (Math.min(...span.map(d=>availableOn(d)))===0?"о 0 карт":"о "+Math.min(...span.map(d=>availableOn(d)))+" карт."));
+  const work=span.filter(d=>museumOpen(d));
+  const short=work.filter(d=>availableOn(d)<qty);
+  if(short.length){const m=Math.min(...work.map(d=>availableOn(d)));
+    errs.push("В один из забронированных дней недостаточно карт в наличии. Минимум доступно "+m+" карт.");}
   // V-04 дата не в прошлом
   if(start<today()) errs.push("Нельзя бронировать на прошедшую дату.");
   // V-05 лимит одновременных карт
@@ -261,9 +267,9 @@ function validate(){
   // V-06 лимит срока
   const days=daysBetween(start,end)+1;
   if(days>NSI.L02) errs.push("Срок бронирования не может превышать "+NSI.L02+" календарных дней.");
-  // W-01 закрытый день внутри периода — предупреждение, не блокировка
-  const inner=span.filter(d=>d!==start&&d!==end&&isClosed(d));
-  if(inner.length) warns.push("В выбранный период "+NSI.museum+" не работает: "+inner.join(", ")+". Карты на эти даты не выдаются.");
+  // W-01 нерабочий день внутри периода — предупреждение, не блокировка; карты на эти даты не резервируются
+  const inner=span.filter(d=>d!==start&&d!==end&&!museumOpen(d));
+  if(inner.length) warns.push("В выбранный период "+NSI.museum+" не работает: "+inner.join(", ")+". Карты на эти даты не выдаются и не резервируются.");
   return {errs,warns};
 }
 
@@ -283,7 +289,7 @@ function monthGrid(anchor){
     else if(av<state.sel.qty) cls+=" dim";
     else cls+=" ok";
     if(state.sel.start===s||state.sel.end===s) cls+=" sel";
-    const nn = cl? "закрыта" : (we?"вых.":(av+" карт"));
+    const nn = cl? "закрыта" : (we?"вых.":("Осталось "+av));
     html+=`<div class="${cls}" data-date="${s}" ${cl||we?'':`onclick="pickDate('${s}')"`}><span class="d">${dd}</span><span class="n">${nn}</span></div>`;
   }
   return html;
@@ -299,7 +305,7 @@ function openModal(html){document.getElementById("modal").innerHTML=html;documen
 function closeModal(){document.getElementById("ov").classList.remove("on");}
 document.getElementById("ov").addEventListener("click",e=>{if(e.target.id==="ov")closeModal();});
 function pill(st){const m={New:"Новая",Issued:"Выдана",Done:"Закрыта",Cancel:"Отменена",Over:"Просрочена",Arch:"Архив"};return `<span class="pill ${st}">${m[st]}</span>`;}
-function myBookings(owner){return state.bookings.filter(b=>b.owner===owner&&["New","Issued","Over"].includes(b.status));}
+function myBookings(owner){return state.bookings.filter(b=>b.owner===owner&&["New","Issued"].includes(b.status));}
 
 /* M1 подтверждение */
 function m1(){
@@ -361,8 +367,8 @@ function viewE1(){
   const anchor=state.sel.start?new Date(state.sel.start+"T00:00:00"):new Date(state.sim);
   return `
   <div class="card"><h3>Мои брони <span class="code">E1 · блок сверху</span></h3><div class="bd">
-    ${mine.length?`<table class="t"><tr><th>№</th><th>Период</th><th>Карт</th><th>Вернуть до</th><th>Статус</th><th></th></tr>
-      ${mine.map(b=>`<tr><td>${b.id}</td><td>${b.start} – ${b.end}</td><td>${b.qty}</td><td>${calcTerms(b.start,b.end).returnBy}</td><td>${pill(b.status)}</td>
+    ${mine.length?`<table class="t"><tr><th>№</th><th>Период</th><th>Карт</th><th>Забронировать до</th><th>Вернуть до</th><th>Статус</th><th></th></tr>
+      ${mine.map(b=>`<tr><td>${b.id}</td><td>${b.start} – ${b.end}</td><td>${b.qty}</td><td>${calcTerms(b.start,b.end).reserveUntil}</td><td>${calcTerms(b.start,b.end).returnBy}</td><td>${pill(b.status)}</td>
       <td class="right">${b.status==="New"?`<span class="btn sm" onclick="m2('${b.id}')">Изменить</span> <span class="btn sm d" onclick="m3('${b.id}')">Отменить</span>`:`<span class="muted">—</span>`}</td></tr>`).join("")}</table>`
       :`<p class="muted">Активных броней нет.</p>`}
   </div></div>
@@ -371,7 +377,7 @@ function viewE1(){
       <div><label class="lbl">Дата начала</label><input class="field" type="date" value="${state.sel.start||""}" onchange="setSel('start',this.value)"></div>
       <div><label class="lbl">Дата окончания</label><input class="field" type="date" value="${state.sel.end||""}" onchange="setSel('end',this.value)"></div>
     </div>
-    <label class="lbl">Количество карт</label><input class="field" type="number" min="1" max="9" value="${state.sel.qty}" onchange="setSel('qty',+this.value)">
+    <label class="lbl">Количество карт</label><input class="field" type="number" min="1" max="${NSI.L01}" value="${state.sel.qty}" onchange="setSel('qty',+this.value)">
     <div class="legend">
       <span><i style="background:var(--ok);border-color:var(--okb)"></i>доступно</span>
       <span><i style="background:var(--dim)"></i>мало карт</span>
@@ -383,7 +389,7 @@ function viewE1(){
     ${errs.map(e=>`<div class="msg">${e}</div>`).join("")}
     ${warns.map(w=>`<div class="warn">${w}</div>`).join("")}
     <div style="margin-top:12px"><span class="btn p big ${errs.length?'dis':''}" onclick="m1()">Забронировать</span></div>
-    <p class="hint">Комментарий о причине недоступности — под кнопкой (по референсу).</p>
+    <p class="hint">Комментарий о причине недоступности — под кнопкой (по референсу). Все расчёты — по серверному времени МСК (модель «Сегодня/Время» в шапке), а не по времени браузера (G8, US-19).</p>
   </div></div>`;
 }
 let monthShift=0;
@@ -398,7 +404,11 @@ function viewR1(){
 
 /* ============ R2: A1 ПАНЕЛЬ ============ */
 const COLS=[["New","Новые"],["Issued","Выдано"],["Done","Готово или отмена"],["Arch","Архив"]];
-function colItems(st){return state.bookings.filter(b=>b.status===st);}
+function colItems(st){const arr=state.bookings.filter(b=>b.status===st);
+  if(st==="New") arr.sort((a,b)=>a.start.localeCompare(b.start));
+  else if(st==="Issued") arr.sort((a,b)=>calcTerms(a.start,a.end).returnBy.localeCompare(calcTerms(b.start,b.end).returnBy));
+  else arr.sort((a,b)=>a.start.localeCompare(b.start));
+  return arr;}
 function viewA1(){
   return `<div class="card"><h3>Панель администратора <span class="code">A1 · 4 колонки ✱</span></h3><div class="bd">
    <div class="kb">
@@ -426,14 +436,13 @@ function a1Actions(b){
      <span class="btn sm p" onclick="m7close('${b.id}')">Закрытие брони</span>`;
   if(b.status==="Over") return `<span class="btn sm p" onclick="m7close('${b.id}')">Закрытие брони</span>`;
   if(b.status==="Done") return `<span class="btn sm" onclick="m4('${b.id}','unclose')">Отмена закрытия</span>
-     <span class="btn sm" onclick="restore('${b.id}')">Восстановить</span>`;
+     <span class="btn sm" onclick="m4('${b.id}','restoreDone')">Восстановить</span>`;
   if(b.status==="Cancel") return `<span class="btn sm" onclick="m4('${b.id}','restore')">Восстановить</span>`;
   if(b.status==="Arch") return `<span class="btn sm" onclick="m4('${b.id}','restore')">Восстановить</span>`;
   return "";
 }
-function issue(id){const b=bk(id);b.status="Issued";b.log.push({ts:today(),who:"Администратор",op:"Выдача",from:"Новая",to:"Выдана"});render();flash("Карты выданы. T-05 отменён.");}
+function issue(id){const b=bk(id);b.status="Issued";b.log.push({ts:today(),who:"Администратор",op:"Выдача",from:"Новая",to:"Выдана"});render();flash("Карты выданы по заявке "+id+"; задача автоархивирования снята.");}
 function unissue(id){const b=bk(id);b.status="New";b.log.push({ts:today(),who:"Администратор",op:"Отмена выдачи",from:"Выдана",to:"Новая"});render();}
-function restore(id){const b=bk(id);b.status="New";b.log.push({ts:today(),who:"Администратор",op:"Восстановление",from:b.status,to:"Новая"});render();}
 function viewOver(){
   const over=state.bookings.filter(b=>b.status==="Over");
   return `<div class="card"><h3>Просроченные возвраты <span class="code">A1-1 · BP-12</span></h3><div class="bd">
@@ -462,6 +471,7 @@ function m4go(id,kind){const c=document.getElementById("m4c").value;
   if(!c.trim()){document.getElementById("m4c").focus();return;}
   const b=bk(id);
   if(kind==="unclose"){b.status="Issued";b.log.push({ts:today(),who:"Администратор",op:"Отмена закрытия",from:"Закрыта",to:"Выдана",base:c});}
+  else if(kind==="restoreDone"){b.status="New";b.log.push({ts:today(),who:"Администратор",op:"Восстановление",from:"Закрыта",to:"Новая",base:c});}
   else {b.status="New";b.log.push({ts:today(),who:"Администратор",op:"Восстановление",from:"Отменена/Архив",to:"Новая",base:c});}
   closeModal();render();flash("Операция выполнена, основание записано в журнал.");
 }
@@ -470,11 +480,22 @@ function m4go(id,kind){const c=document.getElementById("m4c").value;
 function viewA2(){
   const a=state.sel.start?new Date(state.sel.start+"T00:00:00"):new Date(state.sim);
   const {errs,warns}=validate();
+  const depts=[...new Set(USERS.map(u=>u.dept))];
+  const dept=state.sel.dept||"";
+  const emps=dept?USERS.filter(u=>u.dept===dept):USERS;
   return `<div class="card"><h3>Бронь за сотрудника <span class="code">A2 · BP-04</span></h3><div class="bd">
-   <label class="lbl">Сотрудник (поиск по ФИО)</label>
-   <select class="field" onchange="setSel('emp',this.value)">
-     ${USERS.map(u=>`<option value="${u.id}" ${state.sel.emp===u.id?"selected":""}>${u.name} — ${u.dept}</option>`).join("")}
-   </select>
+   <label class="lbl">Сотрудник (владелец карт) — два способа выбора (G6, US-09 AC-1)</label>
+   <div class="g2">
+     <div><label class="lbl">Подразделение</label>
+       <select class="field" onchange="setSel('dept',this.value)">
+         <option value="" ${dept===""?"selected":""}>Все подразделения</option>
+         ${depts.map(d=>`<option value="${d}" ${dept===d?"selected":""}>${d}</option>`).join("")}
+       </select></div>
+     <div><label class="lbl">Поиск по ФИО</label>
+       <select class="field" onchange="setSel('emp',this.value)">
+         ${emps.map(u=>`<option value="${u.id}" ${state.sel.emp===u.id?"selected":""}>${u.name}</option>`).join("")}
+       </select></div>
+   </div>
    <div class="g2" style="margin-top:8px">
      <div><label class="lbl">Дата начала</label><input class="field" type="date" value="${state.sel.start||""}" onchange="setSel('start',this.value)"></div>
      <div><label class="lbl">Дата окончания</label><input class="field" type="date" value="${state.sel.end||""}" onchange="setSel('end',this.value)"></div>
@@ -495,9 +516,10 @@ function viewA3(){
     <td>${reservedOn(s)}</td><td><b>${availableOn(s)}</b></td>
     <td class="right">${NSI.closed[s]?`<span class="btn sm" onclick="toggleClosed('${s}')">Открыть</span>`:`<span class="btn sm" onclick="toggleClosed('${s}')">Закрыть</span>`}</td></tr>`;}
   return `<div class="card"><h3>Ведение НСИ <span class="code">A3 · BP-01</span></h3><div class="bd">
-   <div class="g2">
-     <div><span class="badge">L-01 макс. карт</span> <input class="field" style="width:90px;display:inline-block" type="number" value="${NSI.L01}" onchange="NSI.L01=+this.value"></div>
-     <div><span class="badge">L-02 макс. срок, дн.</span> <input class="field" style="width:90px;display:inline-block" type="number" value="${NSI.L02}" onchange="NSI.L02=+this.value"></div>
+   <div class="g2" style="grid-template-columns:repeat(3,1fr)">
+     <div><span class="badge">L-01 макс. карт = 6</span> <input class="field" style="width:90px;display:inline-block" type="number" value="${NSI.L01}" onchange="NSI.L01=+this.value"></div>
+     <div><span class="badge">L-02 макс. срок, дн. = 7</span> <input class="field" style="width:90px;display:inline-block" type="number" value="${NSI.L02}" onchange="NSI.L02=+this.value"></div>
+     <div><span class="badge">L-03 архив, дн. = 7</span> <input class="field" style="width:90px;display:inline-block" type="number" value="${NSI.L03}" onchange="NSI.L03=+this.value"></div>
    </div>
    <table class="t" style="margin-top:10px"><tr><th>Дата</th><th>Всего</th><th>Резерв</th><th>Доступно</th><th></th></tr>${rows}</table>
    <p class="hint">Ручная корректировка «всего» ниже резерва → предупреждение и перечень затронутых броней (M5→M6).</p>
@@ -583,7 +605,7 @@ const US=[
  {c:"US-01",role:"R1",p:"Must",bp:"BP-03",t:"Бронирование карт на выбранный период",go:"R1",
   how:"Выберите даты и количество → кнопка «Забронировать» активна. Подтвердите → заявка со статусом «Новая» появилась в «Мои брони»."},
  {c:"US-02",role:"R1",p:"Must",bp:"BP-02, BP-01",t:"Остаток карт на каждую дату",go:"R1",
-  how:"В каждой ячейке календаря — число доступных карт. Закрытая/выходная дата остатка не имеет и не выбирается."},
+  how:"В каждой ячейке календаря — подпись «Осталось N» с числом доступных карт (G4). Закрытая/выходная дата остатка не имеет и не выбирается."},
  {c:"US-03",role:"R1",p:"Must",bp:"BP-02",t:"Подсветка доступных дат под количество",go:"R1",
   how:"Меняйте «Количество карт» — матрица пересчитывается сразу, даты с нехваткой затемняются по всему диапазону."},
  {c:"US-04",role:"R1",p:"Must",bp:"BP-05",t:"Причина недоступности и предупреждение о закрытых днях",go:"R1",pre:"todayLate",
@@ -597,7 +619,7 @@ const US=[
  {c:"US-08",role:"R1",p:"Must",bp:"BP-06",t:"Гарантия сохранения карт за заявкой",go:"R1",
   how:"Создайте бронь — доступность на её даты сразу уменьшилась (резерв учтён)."},
  {c:"US-09",role:"R2",p:"Should",bp:"BP-04",t:"Оформление брони за другого сотрудника",go:"R2a2",
-  how:"Вкладка «Календарь за сотрудника»: поиск по ФИО, инициатор — администратор, владелец — сотрудник."},
+  how:"Вкладка «Календарь за сотрудника»: два способа выбора — поиск по ФИО и фильтр по подразделению (G6); инициатор — администратор, владелец — сотрудник."},
  {c:"US-10",role:"R2",p:"Must",bp:"BP-15, BP-08",t:"Обработка новых заявок",go:"R2a1",
   how:"Колонка «Новые» панели, действие «Выдать» → статус «Выдана»."},
  {c:"US-11",role:"R2",p:"Should",bp:"BP-09",t:"Отмена ошибочной выдачи",go:"R2a1",
