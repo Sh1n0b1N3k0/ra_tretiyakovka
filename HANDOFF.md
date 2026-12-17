@@ -37,7 +37,7 @@
 
 ## Открыто
 
-- PR #7, обновление `AGENTS.md`: namespace `Beta\Enplus\Booking`, стек, инварианты I-09..I-12, многоагентный workflow, игнор `http://localhost` в link-check. https://github.com/Sh1n0b1N3k0/ra_tretiyakovka/pull/7 — ждёт ревью и мержа.
+Открытых PR по документации нет. PR #7 (обновление `AGENTS.md`: namespace `Beta\Enplus\Booking`, стек, инварианты I-09..I-12, многоагентный workflow, игнор `http://localhost` в link-check) смержен в `main`: https://github.com/Sh1n0b1N3k0/ra_tretiyakovka/pull/7.
 
 ## Не опубликовано (следующий PR, когда заработают воркеры)
 
