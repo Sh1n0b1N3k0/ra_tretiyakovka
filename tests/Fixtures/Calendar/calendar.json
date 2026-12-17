@@ -1,0 +1,9 @@
+{
+  "days": [
+    "2027-04-30",
+    {"date": "2027-05-01", "is_non_working": true},
+    {"date": "2027-05-09", "DayType": 1},
+    {"date": "2027-05-10", "DayType": "working"},
+    {"date": "2027-05-01", "is_non_working": true}
+  ]
+}

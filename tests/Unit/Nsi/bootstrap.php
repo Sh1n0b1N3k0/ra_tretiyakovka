@@ -548,6 +548,13 @@ namespace {
     require $root . '/local/modules/enplus.booking/lib/model/closeddate.php';
     require $root . '/local/modules/enplus.booking/lib/model/accesslog.php';
     require $root . '/local/modules/enplus.booking/lib/service/nsiservice.php';
+    require $root . '/local/modules/enplus.booking/lib/import/calendarparserinterface.php';
+    require $root . '/local/modules/enplus.booking/lib/import/unsupportedcalendarformatexception.php';
+    require $root . '/local/modules/enplus.booking/lib/import/abstractcalendarparser.php';
+    require $root . '/local/modules/enplus.booking/lib/import/xmlcalendarparser.php';
+    require $root . '/local/modules/enplus.booking/lib/import/jsoncalendarparser.php';
+    require $root . '/local/modules/enplus.booking/lib/import/icalparser.php';
+    require $root . '/local/modules/enplus.booking/lib/service/calendarimportservice.php';
     require $root . '/local/modules/enplus.booking/lib/service/availabilityservice.php';
     require $root . '/local/modules/enplus.booking/lib/access/actiondictionary.php';
     require $root . '/local/modules/enplus.booking/lib/access/accesspolicyinterface.php';
