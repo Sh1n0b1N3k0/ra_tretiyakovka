@@ -22,7 +22,21 @@
                 success: '',
                 serverOffset: 0,
                 slaNow: Date.now(),
-                returnToday: ''
+                returnToday: '',
+                employeeFormOpen: false,
+                employeeQuery: '',
+                employeeResults: [],
+                employeeSelected: null,
+                employeeSearchState: 'idle',
+                employeeSearchError: '',
+                employeeFallback: false,
+                manualEmployeeName: '',
+                manualEmployeeEmail: '',
+                employeeDateFrom: '',
+                employeeDateTo: '',
+                employeeCardQty: 1,
+                employeeCreateState: 'idle',
+                employeeCreateMessage: ''
             };
         },
         mounted: function () {
@@ -34,8 +48,100 @@
         beforeDestroy: function () {
             this.stopSlaTimer();
             this.stopReturnTodayTimer();
+            if (this._employeeSearchTimer) {
+                global.clearTimeout(this._employeeSearchTimer);
+                this._employeeSearchTimer = null;
+            }
         },
         methods: {
+            onEmployeeQueryInput: function () {
+                this.employeeSelected = null;
+                this.employeeFallback = false;
+                this.employeeSearchError = '';
+                if (this._employeeSearchTimer) {
+                    global.clearTimeout(this._employeeSearchTimer);
+                    this._employeeSearchTimer = null;
+                }
+
+                const query = String(this.employeeQuery || '').trim();
+                if (query.length < 2) {
+                    this.employeeResults = [];
+                    this.employeeSearchState = 'idle';
+                    return;
+                }
+
+                this.employeeSearchState = 'debounce';
+                this._employeeSearchTimer = global.setTimeout(function () {
+                    this._employeeSearchTimer = null;
+                    this.searchEmployees(query);
+                }.bind(this), 400);
+            },
+            searchEmployees: function (query) {
+                const serial = (this._employeeSearchSerial || 0) + 1;
+                this._employeeSearchSerial = serial;
+                this.employeeSearchState = 'loading';
+                this.employeeSearchError = '';
+
+                return global.BX.ajax.runAction('enplus:user.search', {data: {q: query}})
+                    .then(function (response) {
+                        if (serial !== this._employeeSearchSerial) {
+                            return;
+                        }
+                        this.employeeResults = response.data.items || [];
+                        this.employeeSearchState = this.employeeResults.length ? 'success' : 'empty';
+                    }.bind(this))
+                    .catch(function (error) {
+                        if (serial !== this._employeeSearchSerial) {
+                            return;
+                        }
+                        this.employeeResults = [];
+                        this.employeeSearchState = 'error';
+                        this.employeeSearchError = this.errorMessage(error);
+                        this.employeeFallback = this.isEmployeeSearchUnavailable(error);
+                    }.bind(this));
+            },
+            isEmployeeSearchUnavailable: function (error) {
+                const status = Number((error && (error.status || error.httpStatus))
+                    || (error && error.xhr && error.xhr.status)
+                    || (error && error.response && error.response.status)
+                    || 0);
+                const code = error && error.errors && error.errors[0] && error.errors[0].code;
+                const message = String(error && error.message || '').toLowerCase();
+
+                return code === 'ORGSTRUCT_UNAVAILABLE' || status === 408 || status >= 500
+                    || Boolean(error && error.timeout) || message.indexOf('timeout') !== -1;
+            },
+            selectEmployee: function (employee) {
+                this.employeeSelected = employee;
+                this.employeeQuery = employee.label;
+                this.employeeResults = [];
+                this.employeeSearchState = 'selected';
+                this.employeeFallback = false;
+            },
+            createForEmployee: function () {
+                if (!this.employeeSelected || this.employeeCreateState === 'saving') {
+                    return;
+                }
+
+                this.employeeCreateState = 'saving';
+                this.employeeCreateMessage = '';
+                return global.BX.ajax.runAction('enplus:booking.create', {
+                    data: {
+                        date_from: this.employeeDateFrom,
+                        date_to: this.employeeDateTo,
+                        card_qty: Number(this.employeeCardQty),
+                        owner_id: this.employeeSelected.id
+                    }
+                }).then(function (response) {
+                    this.employeeCreateState = 'success';
+                    this.employeeCreateMessage = 'Создана бронь #' + response.data.bookingId
+                        + ' для ' + this.employeeSelected.name;
+                    return this.loadBoard();
+                }.bind(this)).catch(function (error) {
+                    this.employeeCreateState = 'error';
+                    this.employeeCreateMessage = this.errorMessage(error);
+                }.bind(this));
+            },
             loadBoard: function () {
                 const serial = (this._requestSerial || 0) + 1;
                 this._requestSerial = serial;
@@ -305,6 +411,77 @@
         template: `
             <div>
                 <h2>Рабочее место администратора</h2>
+                <button
+                    type="button"
+                    class="admin-board__button admin-board__employee-tab"
+                    @click="employeeFormOpen = !employeeFormOpen"
+                >Забронировать за сотрудника</button>
+                <section class="admin-board__employee-form" v-if="employeeFormOpen">
+                    <h3>Забронировать за сотрудника</h3>
+                    <label for="employee-search-input">Сотрудник</label>
+                    <input
+                        id="employee-search-input"
+                        class="admin-board__employee-search"
+                        type="search"
+                        autocomplete="off"
+                        placeholder="ФИО, email или подразделение"
+                        v-model="employeeQuery"
+                        @input="onEmployeeQueryInput"
+                    >
+                    <p v-if="employeeSearchState === 'debounce' || employeeSearchState === 'loading'">
+                        Поиск сотрудников…
+                    </p>
+                    <p v-if="employeeSearchState === 'empty'">Не найдено</p>
+                    <p class="admin-board__error" role="alert" v-if="employeeSearchError">
+                        {{ employeeSearchError }}
+                    </p>
+                    <ul class="admin-board__employee-results" v-if="employeeResults.length">
+                        <li v-for="employee in employeeResults" :key="employee.id">
+                            <button type="button" @click="selectEmployee(employee)">
+                                {{ employee.label }}<span v-if="employee.department"> · {{ employee.department }}</span>
+                            </button>
+                        </li>
+                    </ul>
+                    <div class="admin-board__employee-fallback" v-if="employeeFallback">
+                        <p>Поиск сотрудников недоступен. Введите данные вручную.</p>
+                        <label>
+                            ФИО
+                            <input
+                                class="admin-board__manual-name"
+                                type="text"
+                                required
+                                v-model="manualEmployeeName"
+                            >
+                        </label>
+                        <label>
+                            Email
+                            <input
+                                class="admin-board__manual-email"
+                                type="email"
+                                required
+                                v-model="manualEmployeeEmail"
+                            >
+                        </label>
+                    </div>
+                    <div class="admin-board__employee-booking" v-if="employeeSelected">
+                        <p>Владелец: {{ employeeSelected.label }}</p>
+                        <input type="date" aria-label="Дата начала" v-model="employeeDateFrom">
+                        <input type="date" aria-label="Дата окончания" v-model="employeeDateTo">
+                        <input
+                            type="number"
+                            min="1"
+                            aria-label="Количество карт"
+                            v-model.number="employeeCardQty"
+                        >
+                        <button
+                            type="button"
+                            class="admin-board__button admin-board__button--primary admin-board__employee-create"
+                            :disabled="employeeCreateState === 'saving'"
+                            @click="createForEmployee"
+                        >Создать бронь</button>
+                    </div>
+                    <p role="status" :data-state="employeeCreateState">{{ employeeCreateMessage }}</p>
+                </section>
                 <p v-if="loading && !loaded">Загрузка заявок…</p>
                 <p class="admin-board__error" role="alert" v-if="error">{{ error }}</p>
                 <p class="admin-board__success" role="status" v-if="success">{{ success }}</p>
@@ -326,7 +503,7 @@
                             :class="{processing: operationId === item.id, 'sla-overdue': column.status === 'new' && isSlaOverdue(item), 'return-today': column.status === 'issued' && isReturnToday(item)}"
                             :data-booking-id="item.id"
                         >
-                            <h4>{{ item.owner_name || 'Владелец #' + item.owner_id }}</h4>
+                            <h4>Владелец: {{ item.owner_name || '#' + item.owner_id }}</h4>
                             <p
                                 v-if="column.status === 'new' && isSlaOverdue(item)"
                                 class="admin-board__sla"

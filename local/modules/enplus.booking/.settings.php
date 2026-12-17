@@ -6,6 +6,7 @@ use Beta\Enplus\Booking\Import\IcalParser;
 use Beta\Enplus\Booking\Import\JsonCalendarParser;
 use Beta\Enplus\Booking\Import\XmlCalendarParser;
 use Beta\Enplus\Booking\Service\CalendarImportService;
+use Beta\Enplus\Booking\Service\EmployeeSearchService;
 use Beta\Enplus\Booking\Service\BookingService;
 use Beta\Enplus\Booking\Service\AdminBoardService;
 use Beta\Enplus\Booking\Service\AvailabilityService;
@@ -27,6 +28,9 @@ return [
             ],
             CalendarImportService::class => [
                 'className' => CalendarImportService::class,
+            ],
+            EmployeeSearchService::class => [
+                'className' => EmployeeSearchService::class,
             ],
             AvailabilityService::class => [
                 'className' => AvailabilityService::class,

@@ -51,7 +51,7 @@ class BookingService
             $validation
         ): array {
             $activeCount = BookingTable::getCount([
-                '=USER_ID' => $userId,
+                '=OWNER_ID' => $ownerId,
                 '=STATUS' => [BookingStatus::New->value, BookingStatus::Issued->value],
             ]);
             if ($activeCount > 0) {
@@ -81,6 +81,8 @@ class BookingService
                 'status' => BookingStatus::New->value,
                 'returnDate' => $returnDate,
                 'reservedDates' => $dates,
+                'ownerId' => $ownerId,
+                'initiatorId' => $userId,
                 'warnings' => $validation->warnings,
             ];
         });

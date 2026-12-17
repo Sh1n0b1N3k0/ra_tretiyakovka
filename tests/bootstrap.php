@@ -799,8 +799,12 @@ namespace Enplus\Tests {
             ID INTEGER PRIMARY KEY AUTOINCREMENT,
             EMAIL TEXT NULL,
             NAME TEXT NULL,
+            SECOND_NAME TEXT NULL,
             LAST_NAME TEXT NULL,
-            LOGIN TEXT NULL
+            LOGIN TEXT NULL,
+            ACTIVE TEXT NOT NULL DEFAULT \'Y\',
+            WORK_COMPANY TEXT NULL,
+            WORK_POSITION TEXT NULL
         )');
 
         return $pdo;

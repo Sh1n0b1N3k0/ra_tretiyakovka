@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use Beta\Enplus\Booking\Controller\AdminController;
 use Beta\Enplus\Booking\Controller\BookingController;
+use Beta\Enplus\Booking\Controller\UserController;
 use Beta\Enplus\Booking\Exception\BookingValidationException;
 use Beta\Enplus\Booking\Exception\InsufficientCardsException;
 use Bitrix\Main\Access\Model\UserModel;
@@ -25,6 +26,7 @@ if ($path === '/health') {
     return;
 }
 $isCreate = $path === '/booking/api/v1/booking';
+$isUserSearch = $path === '/booking/api/v1/users/search';
 $cancelId = null;
 $issueId = null;
 $closeId = null;
@@ -41,12 +43,15 @@ if (preg_match('#^/booking/api/v1/booking/(\d+)/cancel$#', $path, $matches) === 
 } elseif (preg_match('#^/booking/api/v1/booking/(\d+)/unissue$#', $path, $matches) === 1) {
     $unissueId = (int)$matches[1];
 }
-if (!$isCreate && $cancelId === null && $issueId === null && $closeId === null && $uncloseId === null && $unissueId === null) {
+if (!$isCreate && !$isUserSearch && $cancelId === null && $issueId === null && $closeId === null
+    && $uncloseId === null && $unissueId === null
+) {
     httpResponse(404, ['status' => 'error', 'error' => 'NOT_FOUND']);
 
     return;
 }
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if (($isUserSearch && $method !== 'GET') || (!$isUserSearch && $method !== 'POST')) {
     httpResponse(405, ['status' => 'error', 'error' => 'METHOD_NOT_ALLOWED']);
 
     return;
@@ -65,7 +70,11 @@ try {
         : json_decode($payloadText, true, 512, JSON_THROW_ON_ERROR);
     $userId = (int)($_SERVER['HTTP_X_TEST_USER_ID'] ?? 0);
     UserModel::$administrators = [$userId => ($_SERVER['HTTP_X_TEST_ADMIN'] ?? '') === '1'];
-    if ($issueId !== null || $closeId !== null || $uncloseId !== null || $unissueId !== null) {
+    if ($isUserSearch) {
+        $controller = new UserController();
+        $controller->setCurrentUser(new CurrentUser($userId));
+        $result = $controller->searchAction((string)($_GET['q'] ?? ''));
+    } elseif ($issueId !== null || $closeId !== null || $uncloseId !== null || $unissueId !== null) {
         $controller = new AdminController();
         $controller->setCurrentUser(new CurrentUser($userId));
         $result = match (true) {

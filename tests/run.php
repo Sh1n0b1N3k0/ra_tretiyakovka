@@ -16,6 +16,7 @@ require_once __DIR__ . '/Unit/BookingUncloseTest.php';
 require_once __DIR__ . '/Unit/NotificationAgentTest.php';
 require_once __DIR__ . '/Unit/AdminBoardTest.php';
 require_once __DIR__ . '/Unit/OverdueAgentTest.php';
+require_once __DIR__ . '/Unit/EmployeeSearchTest.php';
 
 $count = Enplus\Tests\Unit\runUnitTests();
 $count += Enplus\Tests\Unit\runAvailabilityUnitTests();
@@ -31,6 +32,7 @@ $count += Enplus\Tests\Unit\runBookingUncloseUnitTests();
 $count += Enplus\Tests\Unit\runNotificationAgentUnitTests();
 $count += Enplus\Tests\Unit\runAdminBoardUnitTests();
 $count += Enplus\Tests\Unit\runOverdueAgentUnitTests();
+$count += Enplus\Tests\Unit\runEmployeeSearchUnitTests();
 
 if (getenv('TEST_MYSQL_DSN')) {
     require_once __DIR__ . '/Integration/BookingServiceMySqlTest.php';
@@ -55,6 +57,8 @@ if (getenv('TEST_MYSQL_DSN')) {
     $count += Enplus\Tests\Integration\runNotificationAgentIntegrationTests();
     require_once __DIR__ . '/Integration/AdminBoardMySqlTest.php';
     $count += Enplus\Tests\Integration\runAdminBoardIntegrationTests();
+    require_once __DIR__ . '/Integration/EmployeeSearchMySqlTest.php';
+    $count += Enplus\Tests\Integration\runEmployeeSearchIntegrationTests();
     require_once __DIR__ . '/Integration/OverdueAgentMySqlTest.php';
     $count += Enplus\Tests\Integration\runOverdueAgentIntegrationTests();
 } else {

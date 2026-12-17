@@ -3,11 +3,14 @@ declare(strict_types=1);
 
 namespace Enplus\Tests\Integration;
 
+use Beta\Enplus\Booking\Service\AdminBoardService;
+
 use function Enplus\Tests\assertSame;
 use function Enplus\Tests\assertTrue;
 use function Enplus\Tests\insertStock;
 use function Enplus\Tests\Unit\nextBookingDate;
 use function Enplus\Tests\Unit\seedIssuedCloseFixture;
+use function Enplus\Tests\Unit\addEmployee;
 
 function startBookingHttpServer(): array
 {
@@ -60,14 +63,18 @@ function stopBookingHttpServer(mixed $process, array $pipes): string
     return $output;
 }
 
-function postBooking(string $base, int $userId, array $payload): array
+function postBooking(string $base, int $userId, array $payload, bool $admin = false): array
 {
     $handle = curl_init($base . '/booking/api/v1/booking');
+    $headers = ['Content-Type: application/json', 'X-Test-User-Id: ' . $userId];
+    if ($admin) {
+        $headers[] = 'X-Test-Admin: 1';
+    }
     curl_setopt_array($handle, [
         CURLOPT_POST => true,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => 30,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'X-Test-User-Id: ' . $userId],
+        CURLOPT_HTTPHEADER => $headers,
         CURLOPT_POSTFIELDS => json_encode($payload, JSON_THROW_ON_ERROR),
     ]);
     $body = curl_exec($handle);
@@ -75,6 +82,27 @@ function postBooking(string $base, int $userId, array $payload): array
     $error = curl_error($handle);
     curl_close($handle);
     assertTrue(is_string($body), "HTTP request failed: {$error}");
+
+    return [$status, json_decode($body, true, 512, JSON_THROW_ON_ERROR)];
+}
+
+function getUserSearch(string $base, int $userId, string $query, bool $admin = false): array
+{
+    $handle = curl_init($base . '/booking/api/v1/users/search?q=' . rawurlencode($query));
+    $headers = ['X-Test-User-Id: ' . $userId];
+    if ($admin) {
+        $headers[] = 'X-Test-Admin: 1';
+    }
+    curl_setopt_array($handle, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 30,
+        CURLOPT_HTTPHEADER => $headers,
+    ]);
+    $body = curl_exec($handle);
+    $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+    $error = curl_error($handle);
+    curl_close($handle);
+    assertTrue(is_string($body), "User search request failed: {$error}");
 
     return [$status, json_decode($body, true, 512, JSON_THROW_ON_ERROR)];
 }
@@ -527,6 +555,58 @@ function runBookingHttpIntegrationTests(): int
                 assertSame('INSUFFICIENT_CARDS', $response['error']);
                 assertSame($beforeBooking, $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch());
                 assertSame($beforeStock, $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll());
+            },
+            'real HTTP user.search is fast and owner differs from initiator end to end' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                $pdo->exec('DROP TABLE IF EXISTS b_enplus_test_user');
+                $pdo->exec("CREATE TABLE b_enplus_test_user (
+                    ID INT UNSIGNED NOT NULL PRIMARY KEY,
+                    EMAIL VARCHAR(255), NAME VARCHAR(100), SECOND_NAME VARCHAR(100),
+                    LAST_NAME VARCHAR(100), LOGIN VARCHAR(255), ACTIVE CHAR(1) DEFAULT 'Y',
+                    WORK_COMPANY VARCHAR(255), WORK_POSITION VARCHAR(255)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+                addEmployee(100, 'Admin', 'User', 'admin@example.com');
+                addEmployee(200, 'Тест', 'Иванов', 'owner@example.com', 'Третьяковская галерея');
+
+                [$deniedStatus] = getUserSearch($base, 200, 'Тест');
+                assertSame(403, $deniedStatus);
+                $durations = [];
+                for ($iteration = 0; $iteration < 20; $iteration++) {
+                    $started = hrtime(true);
+                    [$status, $response] = getUserSearch($base, 100, 'Тест Иванов', true);
+                    $durations[] = (hrtime(true) - $started) / 1_000_000;
+                    assertSame(200, $status);
+                    assertSame(200, $response['data']['items'][0]['id']);
+                }
+                $maximum = max($durations);
+                assertTrue($maximum < 500.0, sprintf('HTTP user.search took %.3f ms', $maximum));
+                echo sprintf("PERF user.search HTTP: iterations=20 avg_ms=%.3f max_ms=%.3f limit_ms=500\n",
+                    array_sum($durations) / count($durations), $maximum);
+
+                $date = nextBookingDate();
+                insertStock($pdo, $date, 10, 0, 10);
+                [$createdStatus, $created] = postBooking($base, 100, [
+                    'date_from' => $date,
+                    'date_to' => $date,
+                    'card_qty' => 2,
+                    'owner_id' => 200,
+                ], true);
+                assertSame(200, $createdStatus);
+                assertSame(200, $created['data']['ownerId']);
+                assertSame(100, $created['data']['initiatorId']);
+                $booking = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' .
+                    $created['data']['bookingId'])->fetch();
+                assertSame(100, (int)$booking['USER_ID']);
+                assertSame(200, (int)$booking['OWNER_ID']);
+                $board = (new AdminBoardService())->getBoard();
+                $card = $board['new'][0];
+                assertSame('Тест Иванов', $card['owner_name']);
+                assertSame('Admin User', $card['initiator_name']);
+                assertSame('owner@example.com', $card['owner_email']);
+                assertSame('admin@example.com', $card['initiator_email']);
             },
             '100 simultaneous real HTTP POSTs yield floor(25/1) successes and no oversell' => static function () use (
                 $pdo,

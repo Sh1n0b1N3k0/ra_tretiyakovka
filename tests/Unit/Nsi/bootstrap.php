@@ -602,4 +602,5 @@ namespace {
     require $root . '/local/modules/enplus.booking/lib/controller/availability.php';
     require $root . '/local/modules/enplus.booking/lib/controller/booking.php';
     require $root . '/local/modules/enplus.booking/lib/controller/admin.php';
+    require $root . '/local/modules/enplus.booking/lib/controller/user.php';
 }
