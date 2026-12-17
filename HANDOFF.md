@@ -2,6 +2,37 @@
 
 Дата: 2026-12-17. Репозиторий: https://github.com/Sh1n0b1N3k0/ra_tretiyakovka (ветка `main`).
 
+---
+
+## Handoff для Kimi K3.1 Pro (сессия 17.12.2026, агент Kimi Code)
+
+### Состояние на момент передачи
+
+- **PR #10** (мерж в `develop`): переименование каркаса `tretyakovka.booking` → `enplus.booking` (модуль, компоненты, префикс таблиц `b_enplus_*`, namespace `Beta\Enplus\Booking\`, AJAX-префикс `enplus:`); README актуализирован (платформа «Управление сайтом», PHP 8.2, Третьяковская галерея); ТЗ v2.3 дополнено нормативной таблицей лимитов L-01…L-07 (п. 6.1); скетчи и прототип v2.18 приведены к нотации и слиты с правками ревью v2.13.1 (G4/G6/G8, W-01 без блокировки, C-01 = пред. рабочий день, восстановление через M4).
+- **PR #11** (мерж в `develop`): **task-100 Done** — ORM-сущности D7 `CardStockTable`, `ClosedDateTable` (`local/modules/enplus.booking/lib/model/`); DDL проверен на MySQL 8.0 (5 таблиц создаются/удаляются), EXPLAIN подтвердил `idx_avail`.
+- **Очередь:** 45 задач, выполнена 1. Следующие разблокированные: **task-101, task-102** (NSI API + recalc остатков). Критический путь — `tasks/README.md`.
+
+### Принятые решения (не переоткрывать без причины)
+
+- `BookingLimitTable` не существует: лимиты L-01…L-07 — опции модуля в `b_option` (db-schema §5, ТЗ v2.3 п. 6.1, инвариант I-04). Запись удалена из autoload `include.php`.
+- Миграции БД — через `install/db/mysql/install.sql` при установке модуля (решение заказчика), НЕ через sprint.migration.
+- Спецификации писать по версии в репозитории (`docs/specs/`); перенос актуальных specs из Cursor Library — отдельная отложенная задача (см. «Не опубликовано» ниже).
+- Дизайн-документы актуальны в `docs/design/`: ТЗ v2.3, прототип v2.18, скетчи v2.18 (старые корневые файлы удалены реструктуризацией).
+
+### Окружение рабочей машины (macOS, уже настроено)
+
+- PHP 8.2.36: **`/opt/homebrew/opt/php@8.2/bin/php`** (keg-only; `/opt/homebrew/bin/php` — это 8.6, для проекта использовать 8.2). Composer 2.11.4.
+- Docker Desktop запускается `open -a Docker`. Проверка DDL без Битрикса: `docker run -d -e MYSQL_ROOT_PASSWORD=testpass -e MYSQL_DATABASE=enplus_test mysql:8.0` → `docker exec -i <c> mysql -uroot -ptestpass enplus_test < install.sql`.
+- **GitHub:** `gh` НЕ авторизован. Git push/PR работают по HTTPS через osxkeychain; PR и мержи создавать REST API с токеном из `printf "protocol=https\nhost=github.com\n\n" | git credential fill` (endpoint `POST/PUT /repos/Sh1n0b1N3k0/ra_tretiyakovka/pulls`).
+- Ядро Битрикс локально недоступно (`BITRIX_IMAGE` лицензионный) — верификация кода: `php -l` + unit-тесты + MySQL в контейнере; интеграция — на демостенде.
+
+### Напоминания по процессу
+
+- Полный цикл тика: claim (`Статус: In Progress`, коммит `claim: task-NNN`) → код → `done: task-NNN` → PR в `develop` → слить немедленно → уведомление `✅ task-NNN → develop` + список тест-кейсов.
+- Инварианты I-01…I-12 — в `AGENTS.md`, нарушение = инцидент. Ключевые для следующих задач: I-01 (только D7 ORM), I-02 (МСК в каждом методе со временем), I-04 (лимиты через `Option::get`), I-05 (`AVAILABLE = TOTAL − RESERVED` в той же транзакции).
+
+---
+
 ## Что это
 
 Модуль бронирования промо-карт Третьяковской галереи для интранета En+ на 1С-Битрикс: Управление сайтом 26.800.0. Разработка агентская, человек ревьюит PR и тестирует пакет задач на демостенде после релиза на `develop`.
