@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Calendar import browser test</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../local/components/enplus/nsi.panel/templates/default/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div id="calendar-import-browser" data-nsi-panel>
+    <script type="application/json" data-nsi-panel-items>[]</script>
+    <script type="application/json" data-nsi-panel-closed-dates>[{"id":1,"date":"2027-01-02","display_date":"02.01.2027","source":"manual"},{"id":2,"date":"2027-01-03","display_date":"03.01.2027","source":"manual"}]</script>
+</div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    'use strict';
+
+    const requests = [];
+    let ready;
+
+    class MockXHR {
+        constructor() {
+            this.upload = {};
+            this.headers = {};
+            requests.push(this);
+        }
+
+        open(method, url) {
+            this.method = method;
+            this.url = url;
+        }
+
+        setRequestHeader(name, value) {
+            this.headers[name] = value;
+        }
+
+        send(formData) {
+            this.formData = formData;
+        }
+
+        abort() {
+            if (this.onabort) {
+                this.onabort();
+            }
+        }
+
+        respond(status, payload) {
+            this.status = status;
+            this.response = payload;
+            this.responseText = JSON.stringify(payload);
+            this.onload();
+        }
+    }
+
+    window.XMLHttpRequest = MockXHR;
+    window.BX = {
+        ready: function (callback) {
+            ready = callback;
+        },
+        bitrix_sessid: function () {
+            return 'browser-sessid';
+        }
+    };
+
+    function previewData() {
+        return {
+            dates: ['2027-01-08', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-07'],
+            new_dates: ['2027-01-01', '2027-01-07', '2027-01-08'],
+            existing_dates: ['2027-01-02', '2027-01-03'],
+            found: 5,
+            total: 5,
+            new: 3,
+            existing: 2,
+            added: 0,
+            applied: false
+        };
+    }
+
+    window.addEventListener('load', function () {
+        const result = document.getElementById('result');
+
+        function assert(condition, message) {
+            if (!condition) {
+                throw new Error(message);
+            }
+        }
+
+        function flush() {
+            return new Promise(function (resolve) {
+                setTimeout(resolve, 0);
+            });
+        }
+
+        function closedDates() {
+            return Array.from(document.querySelectorAll('.nsi-panel__closed-date-item')).map(function (row) {
+                return row.dataset.date;
+            });
+        }
+
+        function successData(added) {
+            return Object.assign(previewData(), {added: added, applied: added > 0});
+        }
+
+        async function drop(name) {
+            const dropzone = document.querySelector('.nsi-panel__calendar-dropzone');
+            const dragover = new Event('dragover', {bubbles: true, cancelable: true});
+            dropzone.dispatchEvent(dragover);
+            assert(dragover.defaultPrevented, 'dragover was not prevented');
+
+            const drop = new Event('drop', {bubbles: true, cancelable: true});
+            drop.dataTransfer = {files: [new File(['server parses content'], name)]};
+            dropzone.dispatchEvent(drop);
+            await flush();
+        }
+
+        async function run() {
+            localStorage.setItem('enplus.booking.availability.matrix', 'cached');
+            ready();
+            await flush();
+            assert(closedDates().length === 2, 'Initial closed dates are missing');
+
+            await drop('calendar.xml');
+            assert(requests.length === 1, 'Preview request is missing');
+            assert(requests[0].formData.get('apply') === '0', 'Preview must use apply=0');
+            assert(requests[0].formData.get('sessid') === 'browser-sessid', 'sessid is missing');
+            const applyButton = document.querySelector('.nsi-panel__calendar-apply');
+            assert(applyButton.disabled, 'Apply is enabled before parsing finished');
+            assert(closedDates().length === 2, 'Preview uploaded records before Apply');
+
+            requests[0].upload.onprogress({lengthComputable: true, loaded: 40, total: 100});
+            await flush();
+            assert(document.querySelector('.nsi-panel__calendar-progress').textContent.includes('40%'), 'Progress 40% is missing');
+
+            requests[0].respond(200, {status: 'success', data: previewData()});
+            await flush();
+            const previewText = document.querySelector('.nsi-panel__calendar-preview').textContent;
+            assert(previewText.includes('Найдено нерабочих дней: 5'), 'Found count is wrong');
+            assert(previewText.includes('Новых: 3'), 'New count is wrong');
+            assert(previewText.includes('Уже в системе: 2'), 'Existing count is wrong');
+            assert(document.querySelectorAll('.calendar-date-new').length === 3, 'New rows are not green');
+            assert(document.querySelectorAll('.calendar-date-existing').length === 2, 'Existing rows are not grey');
+            assert(!applyButton.disabled, 'Apply is disabled after parsing');
+            assert(closedDates().length === 2, 'Preview changed closed dates');
+
+            document.querySelector('.nsi-panel__calendar-cancel').click();
+            await flush();
+            assert(!document.querySelector('.nsi-panel__calendar-preview'), 'Cancel did not clear preview');
+            assert(closedDates().length === 2, 'Cancel changed closed dates');
+            assert(requests.length === 1, 'Cancel sent an apply request');
+
+            await drop('calendar.xml');
+            requests[1].respond(200, {status: 'success', data: previewData()});
+            await flush();
+            document.querySelector('.nsi-panel__calendar-apply').click();
+            await flush();
+            assert(requests.length === 3, 'Apply request is missing');
+            assert(requests[2].formData.get('apply') === '1', 'Apply must use apply=1');
+            assert(closedDates().length === 2, 'Dates appeared before apply response');
+
+            requests[2].respond(200, {status: 'success', data: successData(3)});
+            await flush();
+            assert(closedDates().length === 5, 'Apply did not update closed dates without reload');
+            assert(closedDates()[0] === '2027-01-01' && closedDates()[4] === '2027-01-08', 'Closed dates are not sorted');
+            assert(document.querySelector('.nsi-panel__calendar-success').textContent.includes('3'), 'Apply success is missing');
+            assert(localStorage.getItem('enplus.booking.availability.matrix') === null, 'Availability cache was not cleared');
+
+            document.querySelector('.nsi-panel__calendar-apply').click();
+            await flush();
+            assert(requests.length === 4, 'Repeated Apply request is missing');
+            requests[3].respond(200, {status: 'success', data: Object.assign(successData(0), {
+                new_dates: [], existing_dates: previewData().dates, new: 0, existing: 5
+            })});
+            await flush();
+            assert(closedDates().length === 5, 'Repeated Apply created duplicates');
+            assert(document.querySelector('.nsi-panel__calendar-success').textContent.includes('Новых дат нет'), 'Repeated Apply status is wrong');
+
+            const beforeInvalid = requests.length;
+            await drop('calendar.txt');
+            assert(requests.length === beforeInvalid, 'TXT was uploaded instead of rejected');
+            assert(document.querySelector('.nsi-panel__calendar-error').textContent.includes('Неподдерживаемый формат'), 'TXT error is missing');
+            assert(closedDates().length === 5, 'TXT changed closed dates');
+
+            await drop('broken.xml');
+            requests[requests.length - 1].respond(200, {status: 'error', errors: [{message: 'Неподдерживаемый формат файла. Допустимы: XML, JSON, iCal'}]});
+            await flush();
+            assert(document.querySelector('.nsi-panel__calendar-error').textContent.includes('Неподдерживаемый формат'), 'Server parser error is missing');
+            assert(document.querySelector('.nsi-panel__calendar-apply').disabled, 'Apply is enabled after parser error');
+            assert(closedDates().length === 5, 'Parser error changed closed dates');
+
+            result.textContent = 'CALENDAR IMPORT UI TESTS PASSED: drop, progress, preview, cancel, apply, repeat and errors';
+            result.dataset.status = 'passed';
+        }
+
+        run().catch(function (error) {
+            result.textContent = 'CALENDAR IMPORT UI TESTS FAILED: ' + error.message;
+            result.dataset.status = 'failed';
+        });
+    });
+})();
+</script>
+<script src="../../../local/components/enplus/nsi.panel/templates/default/script.js"></script>
+</body>
+</html>
