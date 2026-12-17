@@ -23,6 +23,7 @@ Loader::registerAutoLoadClasses(
 
         // Services
         'Beta\Enplus\Booking\Service\BookingService'       => 'lib/service/bookingservice.php',
+        'Beta\Enplus\Booking\Service\AdminBoardService'    => 'lib/service/adminboardservice.php',
         'Beta\Enplus\Booking\Service\AvailabilityService'  => 'lib/service/availabilityservice.php',
         'Beta\Enplus\Booking\Service\ReservationService'   => 'lib/service/reservationservice.php',
         'Beta\Enplus\Booking\Service\ValidationService'    => 'lib/service/validationservice.php',
@@ -44,6 +45,7 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Access\AccessPolicyInterface' => 'lib/access/accesspolicyinterface.php',
         'Beta\Enplus\Booking\Access\ActionDictionary'      => 'lib/access/actiondictionary.php',
         'Beta\Enplus\Booking\Access\AdminAccessController' => 'lib/access/adminaccesscontroller.php',
+        'Beta\Enplus\Booking\Access\Rule\AdminWorkspaceRule' => 'lib/access/rule/adminworkspacerule.php',
         'Beta\Enplus\Booking\Access\Rule\BookingIssueRule' => 'lib/access/rule/bookingissuerule.php',
         'Beta\Enplus\Booking\Access\Rule\BookingCloseRule' => 'lib/access/rule/bookingcloserule.php',
         'Beta\Enplus\Booking\Access\Rule\BookingUnissueRule' => 'lib/access/rule/bookingunissuerule.php',
