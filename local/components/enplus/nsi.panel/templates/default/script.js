@@ -23,7 +23,14 @@
                 newClosedDate: '',
                 closedDateBusy: false,
                 closedDateStatus: '',
-                closedDateMessage: ''
+                closedDateMessage: '',
+                calendarFile: null,
+                calendarPreview: null,
+                calendarUploadState: 'idle',
+                calendarUploadProgress: 0,
+                calendarError: '',
+                calendarSuccess: '',
+                calendarDragActive: false
             };
         },
         computed: {
@@ -31,6 +38,26 @@
                 return this.closedDates.slice().sort(function (left, right) {
                     return left.date.localeCompare(right.date);
                 });
+            },
+            calendarPreviewRows: function () {
+                if (!this.calendarPreview) {
+                    return [];
+                }
+
+                const newDates = this.calendarPreview.new_dates || [];
+
+                return (this.calendarPreview.dates || []).slice().sort().map(function (date) {
+                    return {
+                        date: date,
+                        displayDate: date.slice(8, 10) + '.' + date.slice(5, 7) + '.' + date.slice(0, 4),
+                        isNew: newDates.indexOf(date) !== -1
+                    };
+                });
+            },
+            canApplyCalendar: function () {
+                return this.calendarUploadState === 'preview'
+                    && this.calendarPreview !== null
+                    && this.calendarFile !== null;
             }
         },
         methods: {
@@ -246,6 +273,214 @@
 
                 return this.closedDateMessage;
             },
+            openCalendarFilePicker: function () {
+                if (this.calendarUploadState === 'uploading' || this.calendarUploadState === 'applying') {
+                    return;
+                }
+
+                this.$refs.calendarFileInput.click();
+            },
+            onCalendarFileChange: function (event) {
+                const file = event.target.files && event.target.files[0];
+
+                if (file) {
+                    this.selectCalendarFile(file);
+                }
+            },
+            onCalendarDragOver: function (event) {
+                event.preventDefault();
+
+                if (this.calendarUploadState !== 'uploading' && this.calendarUploadState !== 'applying') {
+                    this.calendarDragActive = true;
+                }
+            },
+            onCalendarDragLeave: function () {
+                this.calendarDragActive = false;
+            },
+            onCalendarDrop: function (event) {
+                event.preventDefault();
+                this.calendarDragActive = false;
+
+                if (this.calendarUploadState === 'uploading' || this.calendarUploadState === 'applying') {
+                    return;
+                }
+
+                const file = event.dataTransfer.files && event.dataTransfer.files[0];
+
+                if (file) {
+                    this.selectCalendarFile(file);
+                }
+            },
+            selectCalendarFile: function (file) {
+                this.calendarPreview = null;
+                this.calendarError = '';
+                this.calendarSuccess = '';
+                this.calendarUploadProgress = 0;
+
+                if (!/\.(?:xml|json|ics)$/i.test(file.name || '')) {
+                    this.calendarFile = file;
+                    this.calendarUploadState = 'error';
+                    this.calendarError = 'Неподдерживаемый формат файла. Допустимы: XML, JSON, iCal';
+                    return;
+                }
+
+                this.calendarFile = file;
+                this.calendarUploadState = 'uploading';
+
+                return this.uploadCalendarFile(file, false).then(function (preview) {
+                    if (this.calendarUploadState !== 'uploading') {
+                        return;
+                    }
+
+                    this.calendarPreview = preview;
+                    this.calendarUploadProgress = 100;
+                    this.calendarUploadState = 'preview';
+                }.bind(this)).catch(function (error) {
+                    if (this.calendarUploadState === 'idle') {
+                        return;
+                    }
+
+                    this.calendarPreview = null;
+                    this.calendarUploadState = 'error';
+                    this.calendarError = this.errorMessage(error);
+                }.bind(this));
+            },
+            uploadCalendarFile: function (file, apply) {
+                const formData = new global.FormData();
+                formData.append('file', file);
+                formData.append('apply', apply ? '1' : '0');
+
+                if (typeof global.BX.bitrix_sessid === 'function') {
+                    formData.append('sessid', global.BX.bitrix_sessid());
+                }
+
+                return new Promise(function (resolve, reject) {
+                    const request = new global.XMLHttpRequest();
+                    this._calendarRequest = request;
+                    request.open(
+                        'POST',
+                        '/bitrix/services/main/ajax.php?action=enplus:nsi.calendar.upload',
+                        true
+                    );
+                    request.setRequestHeader('Accept', 'application/json');
+
+                    if (request.upload) {
+                        request.upload.onprogress = function (event) {
+                            if (event.lengthComputable && event.total > 0) {
+                                this.calendarUploadProgress = Math.min(
+                                    100,
+                                    Math.round(event.loaded / event.total * 100)
+                                );
+                            }
+                        }.bind(this);
+                    }
+
+                    request.onload = function () {
+                        if (this._calendarRequest === request) {
+                            this._calendarRequest = null;
+                        }
+
+                        let payload;
+
+                        try {
+                            payload = request.response && typeof request.response === 'object'
+                                ? request.response
+                                : JSON.parse(request.responseText);
+                        } catch (error) {
+                            reject(new Error('Некорректный ответ сервера'));
+                            return;
+                        }
+
+                        if (request.status >= 200 && request.status < 300 && payload.status === 'success') {
+                            resolve(payload.data);
+                            return;
+                        }
+
+                        reject({
+                            errors: payload.errors || [{message: payload.message || 'Ошибка загрузки файла'}]
+                        });
+                    }.bind(this);
+                    request.onerror = function () {
+                        reject(new Error('Ошибка загрузки файла'));
+                    };
+                    request.onabort = function () {
+                        reject(new Error('Загрузка отменена'));
+                    };
+                    request.send(formData);
+                }.bind(this));
+            },
+            applyCalendarImport: function () {
+                if (!this.canApplyCalendar) {
+                    return;
+                }
+
+                this.calendarUploadState = 'applying';
+                this.calendarUploadProgress = 0;
+                this.calendarError = '';
+                this.calendarSuccess = '';
+
+                return this.uploadCalendarFile(this.calendarFile, true).then(function (result) {
+                    const addedDates = result.new_dates || [];
+                    this.mergeImportedClosedDates(addedDates);
+
+                    if (addedDates.length > 0) {
+                        this.clearAvailabilityCache();
+                    }
+
+                    this.calendarPreview = Object.assign({}, result, {
+                        new_dates: [],
+                        existing_dates: (result.dates || []).slice(),
+                        new: 0,
+                        existing: (result.dates || []).length
+                    });
+                    this.calendarUploadProgress = 100;
+                    this.calendarUploadState = 'preview';
+                    this.calendarSuccess = result.added > 0
+                        ? 'Добавлено нерабочих дней: ' + result.added
+                        : 'Новых дат нет; закрытые даты не изменены';
+                }.bind(this)).catch(function (error) {
+                    if (this.calendarUploadState === 'idle') {
+                        return;
+                    }
+
+                    this.calendarUploadState = this.calendarPreview ? 'preview' : 'error';
+                    this.calendarError = this.errorMessage(error);
+                }.bind(this));
+            },
+            mergeImportedClosedDates: function (dates) {
+                dates.forEach(function (date) {
+                    const exists = this.closedDates.some(function (item) {
+                        return item.date === date;
+                    });
+
+                    if (!exists) {
+                        this.closedDates.push(this.createClosedDate({
+                            date: date,
+                            source: 'import',
+                            note: 'Импорт производственного календаря'
+                        }));
+                    }
+                }, this);
+            },
+            cancelCalendarImport: function () {
+                this.calendarUploadState = 'idle';
+                this.calendarDragActive = false;
+
+                if (this._calendarRequest) {
+                    this._calendarRequest.abort();
+                    this._calendarRequest = null;
+                }
+
+                this.calendarFile = null;
+                this.calendarPreview = null;
+                this.calendarUploadProgress = 0;
+                this.calendarError = '';
+                this.calendarSuccess = '';
+
+                if (this.$refs.calendarFileInput) {
+                    this.$refs.calendarFileInput.value = '';
+                }
+            },
             onTotalInput: function (item, event) {
                 const value = event.target.textContent.trim();
                 item.draftTotal = value;
@@ -451,6 +686,88 @@
                         </li>
                     </ul>
                     <p class="nsi-panel__empty" v-else>Нет закрытых дат.</p>
+                </section>
+
+                <section class="nsi-panel__calendar-import" aria-labelledby="nsi-calendar-import-title">
+                    <h3 id="nsi-calendar-import-title">Импорт производственного календаря</h3>
+                    <div
+                        ref="calendarDropzone"
+                        class="nsi-panel__calendar-dropzone"
+                        :class="{active: calendarDragActive}"
+                        role="button"
+                        tabindex="0"
+                        aria-label="Загрузить XML, JSON или iCal календарь"
+                        @click="openCalendarFilePicker"
+                        @keydown.enter.prevent="openCalendarFilePicker"
+                        @keydown.space.prevent="openCalendarFilePicker"
+                        @dragover="onCalendarDragOver"
+                        @dragleave="onCalendarDragLeave"
+                        @drop="onCalendarDrop"
+                    >
+                        <input
+                            ref="calendarFileInput"
+                            class="nsi-panel__calendar-file-input"
+                            type="file"
+                            accept=".xml,.json,.ics,application/xml,text/xml,application/json,text/calendar"
+                            aria-label="Файл производственного календаря"
+                            @change="onCalendarFileChange"
+                        >
+                        <span>Перетащите файл сюда или нажмите для выбора</span>
+                        <small>XML · JSON · iCal</small>
+                    </div>
+                    <div
+                        class="nsi-panel__calendar-progress"
+                        role="progressbar"
+                        aria-label="Прогресс загрузки календаря"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        :aria-valuenow="calendarUploadProgress"
+                        v-if="calendarUploadState === 'uploading' || calendarUploadState === 'applying'"
+                    >
+                        <div
+                            class="nsi-panel__calendar-progress-value"
+                            :style="{width: calendarUploadProgress + '%'}"
+                        ></div>
+                        <span>{{ calendarUploadProgress }}%</span>
+                    </div>
+                    <p class="nsi-panel__calendar-error" role="alert" v-if="calendarError">{{ calendarError }}</p>
+                    <p class="nsi-panel__calendar-success" role="status" v-if="calendarSuccess">{{ calendarSuccess }}</p>
+                    <div class="nsi-panel__calendar-preview" v-if="calendarPreview">
+                        <p>
+                            Найдено нерабочих дней: {{ calendarPreview.found }};
+                            Новых: {{ calendarPreview.new }};
+                            Уже в системе: {{ calendarPreview.existing }}
+                        </p>
+                        <table class="nsi-panel__table">
+                            <thead>
+                            <tr><th scope="col">Дата</th><th scope="col">Состояние</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr
+                                v-for="row in calendarPreviewRows"
+                                :key="row.date"
+                                :class="row.isNew ? 'calendar-date-new' : 'calendar-date-existing'"
+                                :data-date="row.date"
+                            >
+                                <td><time :datetime="row.date">{{ row.displayDate }}</time></td>
+                                <td>{{ row.isNew ? 'Новая' : 'Уже в системе' }}</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="nsi-panel__calendar-actions" v-if="calendarFile">
+                        <button
+                            type="button"
+                            class="nsi-panel__button nsi-panel__button--primary nsi-panel__calendar-apply"
+                            :disabled="!canApplyCalendar"
+                            @click="applyCalendarImport"
+                        >{{ calendarUploadState === 'applying' ? 'Применение…' : 'Применить' }}</button>
+                        <button
+                            type="button"
+                            class="nsi-panel__button nsi-panel__calendar-cancel"
+                            @click="cancelCalendarImport"
+                        >Отменить</button>
+                    </div>
                 </section>
             </div>
         `
