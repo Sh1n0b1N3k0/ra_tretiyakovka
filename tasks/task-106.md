@@ -27,7 +27,8 @@
 - `tests/Unit/NsiPanel/calendar-import-ui.html`: реальный браузерный Vue DOM-сценарий пройден: progress 40%, preview 5/3/2 без записей, Cancel, Apply, обновление списка до 5 дат, повторный Apply без дублей и ошибки; консоль чистая.
 - Регрессии: AccessPolicy — 8, NsiPanel PHP — 3, BookingForm PHP — 4, объединённый JS — 37, `tests/run.php` — 36 групп booking/availability/validation/reservation/calendar.
 - MySQL integration tests пропущены без `TEST_MYSQL_DSN`.
-- Связанные тест-кейсы: TC-2001, TC-2002.
+- Связанные тест-кейсы: TC-2001, TC-2002, TC-2003, TC-2004. Backend XML/JSON/iCal и идемпотентность проверены; UI-часть дополнительно покрыта DOM/JS-сценариями.
+- Для TC-2002 transport assertion с точным HTTP-статусом и машинным `errors[].code` остаётся `Blocked` согласно тест-кейсу; UI/DB-часть ошибки проверена без назначения несуществующего кода.
 - Ограничение: браузерный сценарий использует настоящий Vue 2.6 DOM, File и FormData, но mock XMLHttpRequest. PHP-тесты используют test doubles ядра. Реальные multipart middleware, CSRF, D7 ORM и HTTP-страница Битрикс 26.800.0 не запускались; интеграционный QA не выполнялся.
 
 ## Зависимости
