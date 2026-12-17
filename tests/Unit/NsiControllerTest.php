@@ -23,6 +23,7 @@ use Bitrix\Main\Config\Option;
 use Bitrix\Main\Context;
 use Bitrix\Main\DI\ServiceLocator;
 use Bitrix\Main\Engine\CurrentUser;
+use Bitrix\Main\Mail\Event;
 use Bitrix\Main\Routing\RoutingConfigurator;
 use Bitrix\Main\Type\DateTime;
 
@@ -71,6 +72,7 @@ function defaultLimits(): array
         'issue_window_start' => '14:00',
         'issue_window_end' => '18:00',
         'return_deadline_hour' => 12,
+        'backup_email' => '',
     ];
 }
 
@@ -84,6 +86,7 @@ function resetEnvironment(): void
     EventLogTable::reset();
     UserModel::$administrators = [100 => true, 200 => false];
     NotificationService::$calls = [];
+    Event::reset();
     Application::getConnection()->reset();
     Context::getCurrent()->resetResponse();
     ServiceLocator::getInstance()->reset();
@@ -417,6 +420,65 @@ $tests['TC-2002 unsupported and empty uploads leave closed dates unchanged'] = s
     assertSameValue(1, count(ClosedDateTable::all()));
 };
 
+$tests['Backup email is returned, trimmed and saved with atomic validation'] = static function (): void {
+    resetEnvironment();
+    $controller = controllerFor(100);
+
+    assertSameValue('', $controller->settingsGetAction()['backup_email']);
+    $updated = $controller->settingsUpdateAction(['backup_email' => ' Admin@Example.com ']);
+    assertSameValue('Admin@Example.com', $updated['backup_email']);
+    assertSameValue('Admin@Example.com', Option::get(MODULE_ID, 'backup_email'));
+
+    $exception = expectException(
+        InvalidArgumentException::class,
+        static fn(): array => $controller->settingsUpdateAction(['backup_email' => 'not-an-email'])
+    );
+    assertSameValue('INVALID_BACKUP_EMAIL', $exception->getMessage());
+    assertSameValue('Admin@Example.com', Option::get(MODULE_ID, 'backup_email'));
+};
+
+$tests['R2 test email uses Bitrix Event transport and returns queued state'] = static function (): void {
+    resetEnvironment();
+    Option::set(MODULE_ID, 'backup_email', 'backup@example.com');
+
+    $response = controllerFor(100)->testEmailAction();
+
+    assertSameValue('queued', $response['status']);
+    assertSameValue('backup@example.com', $response['email']);
+    assertSameValue(1, count(Event::$events));
+    assertSameValue('ENPLUS_TEST', Event::$events[0]['EVENT_NAME']);
+    assertSameValue('backup@example.com', Event::$events[0]['C_FIELDS']['EMAIL']);
+    assertSameValue('backup@example.com', Event::$events[0]['C_FIELDS']['EMAIL_TO']);
+};
+
+$tests['Transport errors propagate and R1 test email is denied with AccessLog'] = static function (): void {
+    resetEnvironment();
+    Option::set(MODULE_ID, 'backup_email', 'backup@example.com');
+    Event::$result = false;
+    $exception = expectException(
+        RuntimeException::class,
+        static fn(): array => controllerFor(100)->testEmailAction()
+    );
+    assertSameValue('TEST_EMAIL_TRANSPORT_FAILED', $exception->getMessage());
+
+    Event::reset();
+    Event::$exception = new RuntimeException('SMTP unavailable');
+    $transport = expectException(
+        RuntimeException::class,
+        static fn(): array => controllerFor(100)->testEmailAction()
+    );
+    assertSameValue('SMTP unavailable', $transport->getMessage());
+
+    Event::reset();
+    $denied = expectException(
+        AccessDeniedException::class,
+        static fn(): array => controllerFor(200)->testEmailAction()
+    );
+    assertSameValue(403, $denied->getCode());
+    assertSameValue([], Event::$events);
+    assertSameValue('nsi.testEmail', AccessLogTable::all()[0]['ENDPOINT']);
+};
+
 $tests['REST and AJAX actions are registered with the required routes and filters'] = static function (): void {
     $root = dirname(__DIR__, 2);
     $routes = new RoutingConfigurator();
@@ -453,10 +515,13 @@ $tests['REST and AJAX actions are registered with the required routes and filter
             'closeddateDelete',
             'settingsGet',
             'settingsUpdate',
+            'testEmail',
             'calendarUpload',
         ],
         array_keys($actions)
     );
+    assertSameValue(['POST'], $actions['testEmail']['prefilters'][1]->methods);
+    assertSameValue('Bitrix\Main\Engine\ActionFilter\Csrf', $actions['testEmail']['prefilters'][2]::class);
 };
 
 $tests['Bitrix default options expose the L-01..L-07 values'] = static function (): void {

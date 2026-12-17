@@ -14,6 +14,13 @@
                 default: function () {
                     return [];
                 }
+            },
+            initialSettings: {
+                type: Object,
+                required: false,
+                default: function () {
+                    return {};
+                }
             }
         },
         data: function () {
@@ -30,7 +37,12 @@
                 calendarUploadProgress: 0,
                 calendarError: '',
                 calendarSuccess: '',
-                calendarDragActive: false
+                calendarDragActive: false,
+                backupEmail: String((this.initialSettings || {}).backup_email || ''),
+                savedBackupEmail: String((this.initialSettings || {}).backup_email || ''),
+                emailState: 'idle',
+                emailMessage: '',
+                emailBusy: false
             };
         },
         computed: {
@@ -481,6 +493,72 @@
                     this.$refs.calendarFileInput.value = '';
                 }
             },
+            onBackupEmailInput: function () {
+                this.emailState = 'idle';
+                this.emailMessage = '';
+            },
+            saveBackupEmail: function () {
+                const email = String(this.backupEmail || '').trim();
+
+                if (email !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    this.emailState = 'error';
+                    this.emailMessage = 'Введите корректный резервный email';
+                    return;
+                }
+                if (this.emailBusy) {
+                    return;
+                }
+
+                this.emailBusy = true;
+                this.emailState = 'saving';
+                this.emailMessage = '';
+
+                return global.BX.ajax.runAction('enplus:nsi.settings.update', {
+                    data: {settings: {backup_email: email}}
+                }).then(function (response) {
+                    this.backupEmail = response.data.backup_email;
+                    this.savedBackupEmail = response.data.backup_email;
+                    this.emailBusy = false;
+                    this.emailState = 'saved';
+                    this.emailMessage = 'Резервный email сохранён';
+                }.bind(this)).catch(function (error) {
+                    this.emailBusy = false;
+                    this.emailState = 'error';
+                    this.emailMessage = this.errorMessage(error);
+                }.bind(this));
+            },
+            sendTestEmail: function () {
+                if (this.emailBusy) {
+                    return;
+                }
+                if (this.savedBackupEmail === '') {
+                    this.emailState = 'error';
+                    this.emailMessage = 'Сначала сохраните резервный email';
+                    return;
+                }
+                if (String(this.backupEmail || '').trim() !== this.savedBackupEmail) {
+                    this.emailState = 'error';
+                    this.emailMessage = 'Сохраните изменённый email перед тестовой рассылкой';
+                    return;
+                }
+
+                this.emailBusy = true;
+                this.emailState = 'sending';
+                this.emailMessage = '';
+
+                return global.BX.ajax.runAction('enplus:nsi.testEmail', {data: {}})
+                    .then(function (response) {
+                        this.emailBusy = false;
+                        this.emailState = 'success';
+                        this.emailMessage = response.data.message
+                            || 'Тестовое письмо поставлено в очередь';
+                    }.bind(this))
+                    .catch(function (error) {
+                        this.emailBusy = false;
+                        this.emailState = 'error';
+                        this.emailMessage = this.errorMessage(error);
+                    }.bind(this));
+            },
             onTotalInput: function (item, event) {
                 const value = event.target.textContent.trim();
                 item.draftTotal = value;
@@ -769,6 +847,41 @@
                         >Отменить</button>
                     </div>
                 </section>
+
+                <section class="nsi-panel__backup-email" aria-labelledby="nsi-backup-email-title">
+                    <h3 id="nsi-backup-email-title">Уведомления</h3>
+                    <label for="nsi-backup-email-input">Резервный email администратора</label>
+                    <div class="nsi-panel__backup-email-form">
+                        <input
+                            id="nsi-backup-email-input"
+                            class="nsi-panel__backup-email-input"
+                            type="email"
+                            autocomplete="email"
+                            placeholder="admin@example.com"
+                            v-model="backupEmail"
+                            :disabled="emailBusy"
+                            @input="onBackupEmailInput"
+                        >
+                        <button
+                            type="button"
+                            class="nsi-panel__button nsi-panel__backup-email-save"
+                            :disabled="emailBusy"
+                            @click="saveBackupEmail"
+                        >{{ emailState === 'saving' ? 'Сохранение…' : 'Сохранить' }}</button>
+                        <button
+                            type="button"
+                            class="nsi-panel__button nsi-panel__button--primary nsi-panel__test-email"
+                            :disabled="emailBusy || !savedBackupEmail"
+                            @click="sendTestEmail"
+                        >{{ emailState === 'sending' ? 'Отправка…' : 'Тестовая рассылка' }}</button>
+                    </div>
+                    <p
+                        class="nsi-panel__backup-email-status"
+                        role="status"
+                        aria-live="polite"
+                        :data-state="emailState"
+                    >{{ emailMessage }}</p>
+                </section>
             </div>
         `
     };
@@ -776,15 +889,18 @@
     function mount(root) {
         const source = root.querySelector('[data-nsi-panel-items]');
         const closedDatesSource = root.querySelector('[data-nsi-panel-closed-dates]');
+        const settingsSource = root.querySelector('[data-nsi-panel-settings]');
         const initialItems = JSON.parse(source.textContent);
         const initialClosedDates = closedDatesSource ? JSON.parse(closedDatesSource.textContent) : [];
+        const initialSettings = settingsSource ? JSON.parse(settingsSource.textContent) : {};
 
         return new global.Vue({
             render: function (createElement) {
                 return createElement(component, {
                     props: {
                         initialItems: initialItems,
-                        initialClosedDates: initialClosedDates
+                        initialClosedDates: initialClosedDates,
+                        initialSettings: initialSettings
                     }
                 });
             }

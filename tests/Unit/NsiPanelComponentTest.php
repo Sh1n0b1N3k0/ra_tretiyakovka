@@ -9,6 +9,7 @@ use Beta\Enplus\Booking\Model\ClosedDateTable;
 use Beta\Enplus\Booking\Service\NsiService;
 use Bitrix\Main\Access\Model\UserModel;
 use Bitrix\Main\AccessDeniedException;
+use Bitrix\Main\Config\Option;
 use Bitrix\Main\Context;
 use Bitrix\Main\DI\ServiceLocator;
 use Bitrix\Main\Type\DateTime;
@@ -38,6 +39,17 @@ function resetPanelEnvironment(int $userId): void
     ClosedDateTable::reset();
     AccessLogTable::reset();
     UserModel::$administrators = [100 => true, 200 => false];
+    Option::reset('enplus.booking', [
+        'limit_max_cards' => 6,
+        'limit_horizon_days' => 7,
+        'limit_active_bookings' => 1,
+        'limit_form_timeout' => 1800,
+        'limit_deadline_hour' => 16,
+        'issue_window_start' => '14:00',
+        'issue_window_end' => '18:00',
+        'return_deadline_hour' => 12,
+        'backup_email' => 'backup@example.com',
+    ]);
     Context::getCurrent()->resetResponse();
     ServiceLocator::getInstance()->reset();
     ServiceLocator::getInstance()->add(NsiService::class, new NsiService());
@@ -105,6 +117,7 @@ $tests['R2 receives CardStock values and the template is included'] = static fun
     );
     assertPanelSame('22.12.2026', $component->arResult['CLOSED_DATES'][0]['display_date']);
     assertPanelSame('import', $component->arResult['CLOSED_DATES'][0]['source']);
+    assertPanelSame('backup@example.com', $component->arResult['SETTINGS']['backup_email']);
     assertPanelSame([], AccessLogTable::all());
     assertPanelSame('Europe/Moscow', date_default_timezone_get());
 };
@@ -154,6 +167,7 @@ $tests['Template renders server values, safe JSON and loads Vue 2 integration'] 
                 'note' => null,
             ],
         ],
+        'SETTINGS' => ['backup_email' => 'backup@example.com'],
     ];
 
     ob_start();
@@ -170,6 +184,8 @@ $tests['Template renders server values, safe JSON and loads Vue 2 integration'] 
     assertPanelContains('data-nsi-panel-closed-dates', $output);
     assertPanelContains('23.12.2026', $output);
     assertPanelContains('"date":"2026-12-23"', $output);
+    assertPanelContains('data-nsi-panel-settings', $output);
+    assertPanelContains('"backup_email":"backup@example.com"', $output);
     assertPanelSame(['ui.vue', 'ui.dialogs.messagebox'], Extension::$loaded);
 };
 

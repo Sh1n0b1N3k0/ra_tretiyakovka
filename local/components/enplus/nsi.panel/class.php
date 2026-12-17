@@ -36,6 +36,7 @@ final class EnplusNsiPanelComponent extends CBitrixComponent
             'CONTAINER_ID' => 'enplus-nsi-panel-' . spl_object_id($this),
             'STOCKS' => array_map([$this, 'prepareStock'], $service->getStock()),
             'CLOSED_DATES' => array_map([$this, 'prepareClosedDate'], $service->getClosedDates()),
+            'SETTINGS' => $service->getLimits(),
         ];
 
         $this->includeComponentTemplate();
