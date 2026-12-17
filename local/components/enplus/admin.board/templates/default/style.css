@@ -111,3 +111,13 @@
 .sla-icon {
     flex: 0 0 16px;
 }
+
+.board-card.return-today {
+    background: rgba(220, 53, 69, 0.06);
+    border-left: 4px solid #dc3545;
+}
+
+.admin-board__return-today {
+    color: #b42318;
+    font-weight: 600;
+}
