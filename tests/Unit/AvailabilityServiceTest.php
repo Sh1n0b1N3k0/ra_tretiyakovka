@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Enplus\Tests\Unit;
 
 use Beta\Enplus\Booking\Controller\AvailabilityController;
+use Beta\Enplus\Booking\Controller\BookingController;
 use Beta\Enplus\Booking\Service\AvailabilityService;
 use Beta\Enplus\Booking\Service\BookingService;
 use Bitrix\Main\AccessDeniedException;
@@ -191,6 +192,13 @@ function runAvailabilityUnitTests(): int
             assertSame('/booking/api/v1/availability', $route->uri);
             assertSame(AvailabilityController::class, $route->controller[0]);
             assertSame('get', $route->controller[1]);
+
+            $bookingRoute = $routes->namedRoutes['enplus.booking.booking.create'] ?? null;
+            assertTrue($bookingRoute !== null, 'Booking create route is missing');
+            assertSame('POST', $bookingRoute->method);
+            assertSame('/booking/api/v1/booking', $bookingRoute->uri);
+            assertSame(BookingController::class, $bookingRoute->controller[0]);
+            assertSame('create', $bookingRoute->controller[1]);
         },
     ];
 

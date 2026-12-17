@@ -3,7 +3,10 @@ declare(strict_types=1);
 
 namespace Beta\Enplus\Booking\Service;
 
+use Beta\Enplus\Booking\Agent\BookingAgent;
+use Beta\Enplus\Booking\Dto\BookingDto;
 use Beta\Enplus\Booking\Enum\BookingStatus;
+use Beta\Enplus\Booking\Exception\BookingValidationException;
 use Beta\Enplus\Booking\Model\BookingTable;
 use Beta\Enplus\Booking\Model\CardStockTable;
 use Bitrix\Main\Application;
@@ -15,6 +18,77 @@ use RuntimeException;
 class BookingService
 {
     private bool $transactionActive = false;
+
+    public function createBooking(BookingDto $dto): array
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $userId = (int)($dto->userId ?? 0);
+        $ownerId = (int)($dto->ownerId ?? $userId);
+        if ($userId < 1 || $ownerId < 1) {
+            throw new \InvalidArgumentException('VALID_USER_AND_OWNER_REQUIRED');
+        }
+
+        $validation = $this->validationService()->validate($dto);
+        if (!$validation->isValid()) {
+            throw new BookingValidationException($validation);
+        }
+
+        $dateFrom = $dto->dateFrom->format('Y-m-d');
+        $dateTo = $dto->dateTo->format('Y-m-d');
+        $returnDate = $validation->returnDate->format('Y-m-d');
+        $dates = $this->createDateRange($dateFrom, $dateTo);
+        $quantity = $dto->cardQty;
+
+        $result = $this->runInTransaction(function () use (
+            $userId,
+            $ownerId,
+            $dateFrom,
+            $dateTo,
+            $returnDate,
+            $dates,
+            $quantity,
+            $validation
+        ): array {
+            $activeCount = BookingTable::getCount([
+                '=USER_ID' => $userId,
+                '=STATUS' => [BookingStatus::New->value, BookingStatus::Issued->value],
+            ]);
+            if ($activeCount > 0) {
+                throw new \DomainException('BOOKING_LIMIT_EXCEEDED');
+            }
+
+            $addResult = BookingTable::add([
+                'USER_ID' => $userId,
+                'OWNER_ID' => $ownerId,
+                'DATE_FROM' => $dateFrom,
+                'DATE_TO' => $dateTo,
+                'RETURN_DATE' => $returnDate,
+                'CARD_QTY' => $quantity,
+                'STATUS' => BookingStatus::New->value,
+                'RESERVED_DATES' => json_encode($dates, JSON_THROW_ON_ERROR),
+            ]);
+            if (!$addResult->isSuccess()) {
+                throw new RuntimeException(implode('; ', $addResult->getErrorMessages()));
+            }
+
+            $bookingId = (int)$addResult->getId();
+            $this->reservationService()->reserveInActiveTransaction($bookingId, $dates, $quantity);
+            $this->recalcStock($dateFrom, $dateTo);
+
+            return [
+                'bookingId' => $bookingId,
+                'status' => BookingStatus::New->value,
+                'returnDate' => $returnDate,
+                'reservedDates' => $dates,
+                'warnings' => $validation->warnings,
+            ];
+        });
+
+        BookingAgent::schedule($result['bookingId']);
+
+        return $result;
+    }
 
     public function create(array $data): int
     {
@@ -80,6 +154,7 @@ class BookingService
             $this->updateBooking($bookingId, ['STATUS' => BookingStatus::Cancelled->value]);
             $this->recalcStock($dates[0], $dates[count($dates) - 1]);
         });
+        BookingAgent::remove($bookingId);
     }
 
     public function issue(int $bookingId): void
@@ -96,6 +171,7 @@ class BookingService
             ]);
             $this->recalcStock($booking['DATE_FROM'], $booking['DATE_TO']);
         });
+        BookingAgent::remove($bookingId);
     }
 
     public function close(int $bookingId): void
@@ -201,6 +277,11 @@ class BookingService
     private function reservationService(): ReservationService
     {
         return ServiceLocator::getInstance()->get(ReservationService::class);
+    }
+
+    private function validationService(): ValidationService
+    {
+        return ServiceLocator::getInstance()->get(ValidationService::class);
     }
 
     private function updateBooking(int $bookingId, array $fields): void

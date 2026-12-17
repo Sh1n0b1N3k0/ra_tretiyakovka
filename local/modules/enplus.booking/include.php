@@ -19,6 +19,7 @@ Loader::registerAutoLoadClasses(
 
         // Exceptions
         'Beta\Enplus\Booking\Exception\InsufficientCardsException' => 'lib/exception/insufficientcardsexception.php',
+        'Beta\Enplus\Booking\Exception\BookingValidationException' => 'lib/exception/bookingvalidationexception.php',
 
         // Services
         'Beta\Enplus\Booking\Service\BookingService'       => 'lib/service/bookingservice.php',
@@ -43,6 +44,9 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Access\AccessPolicyInterface' => 'lib/access/accesspolicyinterface.php',
         'Beta\Enplus\Booking\Access\ActionDictionary'      => 'lib/access/actiondictionary.php',
         'Beta\Enplus\Booking\Access\AvailabilityAccessController' => 'lib/access/availabilityaccesscontroller.php',
+        'Beta\Enplus\Booking\Access\BookingAccessController' => 'lib/access/bookingaccesscontroller.php',
+        'Beta\Enplus\Booking\Access\Rule\BookingCreateRule' => 'lib/access/rule/bookingcreaterule.php',
+        'Beta\Enplus\Booking\Access\Rule\BookingCreateForOtherRule' => 'lib/access/rule/bookingcreateforotherrule.php',
         'Beta\Enplus\Booking\Access\Rule\AvailabilityViewRule' => 'lib/access/rule/availabilityviewrule.php',
         'Beta\Enplus\Booking\Access\NsiAccessController'   => 'lib/access/nsiaccesscontroller.php',
         'Beta\Enplus\Booking\Access\Rule\NsiEditRule'      => 'lib/access/rule/nsieditrule.php',

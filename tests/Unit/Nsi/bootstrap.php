@@ -484,6 +484,11 @@ namespace Bitrix\Main\Routing {
             return $this->addRoute('PUT', $uri, $controller);
         }
 
+        public function post(string $uri, array $controller): Route
+        {
+            return $this->addRoute('POST', $uri, $controller);
+        }
+
         private function addRoute(string $method, string $uri, array $controller): Route
         {
             $route = new Route($this, $method, '/' . $this->prefix . $uri, $controller);
@@ -564,4 +569,5 @@ namespace {
     require $root . '/local/modules/enplus.booking/lib/access/rule/nsieditrule.php';
     require $root . '/local/modules/enplus.booking/lib/controller/nsi.php';
     require $root . '/local/modules/enplus.booking/lib/controller/availability.php';
+    require $root . '/local/modules/enplus.booking/lib/controller/booking.php';
 }
