@@ -1,4 +1,4 @@
-# AGENTS.md — Инварианты проекта `tretyakovka.booking`
+# AGENTS.md — Инварианты проекта `enplus.booking`
 
 > Этот файл читается каждым агентом перед началом работы. Нарушение любого инварианта — инцидент.
 
@@ -8,11 +8,12 @@
 
 **Модуль:** Бронирование промо-карт Третьяковской галереи  
 **Платформа:** 1С-Битрикс: Управление сайтом 26.800.0  
-**Namespace PHP:** `\Tretyakovka\Booking`  
-**Путь модуля:** `/local/modules/tretyakovka.booking/`  
-**Компоненты:** `/local/components/tretyakovka/`  
+**Namespace PHP:** `Beta\Enplus\Booking\`  
+**Путь модуля:** `local/modules/enplus.booking/`  
+**Компоненты:** `local/components/enplus/`  
 **Документация:** `docs/` (specs, requirements)  
-**Очередь задач:** `tasks/task-NNN.md`
+**Очередь задач:** `tasks/task-NNN.md`  
+**Стек:** PHP 8.2, MySQL 8.0, Vue 2.6, PSR-12/PSR-1
 
 ---
 
@@ -57,6 +58,26 @@
 - `set -euo pipefail` эквивалент: все методы кидают исключения при ошибке, не возвращают `false`.
 - Классы — `PascalCase`, методы — `camelCase`, константы — `UPPER_SNAKE`.
 
+### I-09. DI через ServiceLocator
+- Сервисы регистрируются в `local/modules/enplus.booking/.settings.php` через `'services' => ['value' => [...]]`.
+- Получение через `ServiceLocator::getInstance()->get(ServiceName::class)`.
+- Прямое создание экземпляров (`new ServiceName()`) внутри бизнес-логики **запрещено**.
+
+### I-10. Авторизация API
+- Заголовок авторизации: `X-API-Key: Bearer <token>`.
+- Middleware: `BX\Router\Middlewares\AuthJWT`.
+- Текущий пользователь: `$request->getAttribute('user')` (тип `UserContextInterface`).
+- Проверка прав: `AccessStrategyInterface::checkAccess($user, $operationId)`.
+
+### I-11. PHP 8.2 enum для статусов
+- Статусы бронирования описываются как `enum BookingStatus: string`, не как строковые константы.
+- Аналогично для всех доменных статусов (статус карты, статус уведомления и др.).
+
+### I-12. Роутинг
+- Создать `local/modules/enplus.booking/routes.php` с `$routes->prefix('booking/api/v1')->group(...)`.
+- Включить через `include_once` в `local/routes/routes.php`.
+- Имена маршрутов — `enplus.booking.<resource>.<action>`.
+
 ---
 
 ## Структура очереди задач
@@ -85,16 +106,27 @@ tasks/task-NNN.md  — спека + DoD + зависимости
 
 ```
 ra_tretiyakovka/
-├── AGENTS.md                   ← этот файл
-├── tasks/                      ← очередь задач (Phase 1–3)
+├── AGENTS.md                       ← этот файл
+├── tasks/                          ← очередь задач (Phase 1–3)
 ├── docs/
-│   ├── specs/                  ← arch.md, db-schema.md, api.md, business-logic.md, notifications.md
-│   └── requirements/           ← bp-NN.md (BP-101..BP-119), us-NN.md (US-0101..US-0122)
+│   ├── specs/                      ← arch.md, db-schema.md, api.md, business-logic.md, notifications.md
+│   ├── requirements/               ← bp-NN.md (BP-101..BP-119), us-NN.md (US-0101..US-0122)
+│   ├── test-cases/                 ← tc-XXYY.md
+│   ├── user-guides/                ← guide-employee.md, guide-admin.md
+│   └── design/
+│       ├── tz/                     ← техническое задание
+│       ├── prototype/              ← прототипы
+│       └── sketches/               ← эскизы
+├── docker/                         ← Docker-окружение
+├── migrations/                     ← миграции БД
+├── tests/
+│   ├── Unit/                       ← юнит-тесты
+│   └── Integration/                ← интеграционные тесты
 └── local/
     ├── modules/
-    │   └── tretyakovka.booking/   ← код модуля
+    │   └── enplus.booking/         ← код модуля
     └── components/
-        └── tretyakovka/           ← Bitrix-компоненты
+        └── enplus/                 ← Bitrix-компоненты
 ```
 
 ---
@@ -245,3 +277,54 @@ QA-раунд завершён ✓. Обновить руководства по
 Задачи: task-NNN, task-NNN, task-NNN
 [guide-employee.md] [guide-admin.md] [нет, пропустить]
 ```
+
+---
+
+## Многоагентный workflow
+
+Проект поддерживает два режима работы: одноагентный (один агент выполняет всё)
+и многоагентный (специализированные роли).
+
+### Роли агентов
+
+| Роль | Задача | Инструкции |
+|------|--------|-----------|
+| **Dev** | Реализует task-NNN.md, пишет Unit-тесты | Этот файл |
+| **Review** | Проверяет PR по протоколу | `docs/agents/review-protocol.md` |
+| **Fix** | Исправляет ошибки после QA или Review | Этот файл, раздел QA-раунд |
+
+### Передача результатов Dev → Review (при многоагентном режиме)
+
+После открытия PR агент-Dev пишет в чат:
+```
+PR ready: cursor/task-NNN-* → develop
+task: tasks/task-NNN.md
+test-cases: docs/test-cases/<файлы>
+@review-agent
+```
+
+Агент-Review читает `docs/agents/review-protocol.md`, проверяет diff PR,
+пишет вердикт (`approve` / `request_changes`) в комментарий PR и в чат:
+```
+review: task-NNN — approve ✅
+```
+или
+```
+review: task-NNN — request_changes
+issues: <список>
+@dev-agent fix required
+```
+
+### Передача результатов Review → Fix
+
+При `request_changes` агент-Fix:
+1. Читает комментарий Review в PR
+2. Создаёт ветку `cursor/task-NNN-fix-*` от `develop`
+3. Исправляет, пишет `fix: task-NNN — <причина>`, открывает новый PR
+4. Уведомляет: `fixed: task-NNN → develop @review-agent`
+
+### Оркестратор
+
+Оркестратор (или человек) координирует очередь: назначает задачи Dev-агентам,
+читает уведомления, принимает решения о QA-раундах.
+Файл состояния очереди: `tasks/` (статусы `To Do` / `In Progress` / `Done`).
