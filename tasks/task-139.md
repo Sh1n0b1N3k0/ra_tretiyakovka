@@ -23,7 +23,8 @@
 
 ## Проверка
 - `tests/Unit/AccessPolicyTest.php`: 8 тестов anonymous/R1/R2, запретов, R2/R3 group codes, `CanIssueRule`, действующих controllers, регистрации и меню пройдены.
-- Регрессии: NsiController — 13 тестов, NsiPanel — 3, BookingForm — 4; `tests/run.php` — 25 групп booking/availability/validation.
+- Регрессии: NsiController — 13 тестов, NsiPanel — 3, BookingForm — 4; объединённый JS-прогон — 27.
+- После интеграции task-112: `tests/run.php` — 30 групп booking/availability/validation/reservation; MySQL integration test пропущен без `TEST_MYSQL_DSN`.
 - Связанные тест-кейсы: TC-1801, TC-1802, TC-1803. Их реальное HTTP/access_log выполнение на сервере не проводилось.
 
 ## Блокер серверной конфигурации
