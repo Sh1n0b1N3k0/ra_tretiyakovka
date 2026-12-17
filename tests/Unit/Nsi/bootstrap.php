@@ -1,0 +1,520 @@
+<?php
+declare(strict_types=1);
+
+namespace Bitrix\Main\ORM\Fields {
+    class IntegerField
+    {
+        public function __construct(string $name, array $parameters = [])
+        {
+        }
+    }
+
+    class StringField extends IntegerField
+    {
+    }
+
+    class DateField extends IntegerField
+    {
+    }
+
+    class DatetimeField extends IntegerField
+    {
+    }
+
+    class EnumerationField extends IntegerField
+    {
+    }
+}
+
+namespace Bitrix\Main\ORM\Data {
+    class Result
+    {
+        public function __construct(private bool $success = true, private array $errors = [])
+        {
+        }
+
+        public function isSuccess(): bool
+        {
+            return $this->success;
+        }
+
+        public function getErrorMessages(): array
+        {
+            return $this->errors;
+        }
+    }
+
+    class AddResult extends Result
+    {
+    }
+
+    class UpdateResult extends Result
+    {
+    }
+
+    class QueryResult
+    {
+        public function __construct(private array $rows)
+        {
+        }
+
+        public function fetchAll(): array
+        {
+            return $this->rows;
+        }
+    }
+
+    class DataManager
+    {
+        private static array $tables = [];
+        private static array $sequences = [];
+
+        public static function reset(): void
+        {
+            self::$tables[static::class] = [];
+            self::$sequences[static::class] = 0;
+        }
+
+        public static function seed(array $rows): void
+        {
+            self::$tables[static::class] = [];
+
+            foreach ($rows as $row) {
+                self::$tables[static::class][(int)$row['ID']] = $row;
+            }
+
+            self::$sequences[static::class] = max(array_column($rows, 'ID') ?: [0]);
+        }
+
+        public static function all(): array
+        {
+            return array_values(self::$tables[static::class] ?? []);
+        }
+
+        public static function getRow(array $parameters): ?array
+        {
+            return self::getList($parameters)->fetchAll()[0] ?? null;
+        }
+
+        public static function getList(array $parameters): QueryResult
+        {
+            $rows = self::all();
+            $filter = $parameters['filter'] ?? [];
+
+            $rows = array_values(array_filter($rows, static function (array $row) use ($filter): bool {
+                foreach ($filter as $operator => $expected) {
+                    $field = preg_replace('/^[^A-Z]+/', '', $operator);
+                    $actual = self::normalizeComparable($row[$field]);
+                    $expected = self::normalizeComparable($expected);
+
+                    $matches = match (substr($operator, 0, 2)) {
+                        '>=' => $actual >= $expected,
+                        '<=' => $actual <= $expected,
+                        default => $actual === $expected,
+                    };
+
+                    if (!$matches) {
+                        return false;
+                    }
+                }
+
+                return true;
+            }));
+
+            if (($parameters['order']['STOCK_DATE'] ?? null) === 'ASC') {
+                usort($rows, static fn(array $left, array $right): int =>
+                    self::normalizeComparable($left['STOCK_DATE'])
+                    <=> self::normalizeComparable($right['STOCK_DATE'])
+                );
+            }
+
+            return new QueryResult($rows);
+        }
+
+        public static function add(array $fields): AddResult
+        {
+            $id = ++self::$sequences[static::class];
+            $fields['ID'] ??= $id;
+            self::$tables[static::class][$id] = $fields;
+
+            return new AddResult();
+        }
+
+        public static function update(int $id, array $fields): UpdateResult
+        {
+            self::$tables[static::class][$id] = array_merge(
+                self::$tables[static::class][$id],
+                $fields
+            );
+
+            return new UpdateResult();
+        }
+
+        private static function normalizeComparable(mixed $value): string
+        {
+            return is_object($value) ? $value->format('Y-m-d') : (string)$value;
+        }
+    }
+}
+
+namespace Bitrix\Main\Type {
+    class DateTime extends \DateTime
+    {
+    }
+
+    class Date extends \DateTime
+    {
+    }
+}
+
+namespace Bitrix\Main\Config {
+    class Option
+    {
+        public static array $values = [];
+
+        public static function get(string $moduleId, string $name, mixed $default = '', mixed $siteId = false): mixed
+        {
+            return self::$values[$moduleId][$name] ?? $default;
+        }
+
+        public static function set(string $moduleId, string $name, mixed $value): void
+        {
+            self::$values[$moduleId][$name] = $value;
+        }
+
+        public static function reset(string $moduleId, array $values): void
+        {
+            self::$values = [$moduleId => $values];
+        }
+    }
+}
+
+namespace Bitrix\Main\DB {
+    class Connection
+    {
+        public int $started = 0;
+        public int $committed = 0;
+        public int $rolledBack = 0;
+
+        public function startTransaction(): void
+        {
+            $this->started++;
+        }
+
+        public function commitTransaction(): void
+        {
+            $this->committed++;
+        }
+
+        public function rollbackTransaction(): void
+        {
+            $this->rolledBack++;
+        }
+
+        public function reset(): void
+        {
+            $this->started = 0;
+            $this->committed = 0;
+            $this->rolledBack = 0;
+        }
+    }
+}
+
+namespace Bitrix\Main {
+    use Bitrix\Main\DB\Connection;
+
+    class Application
+    {
+        private static ?Connection $connection = null;
+
+        public static function getConnection(): Connection
+        {
+            return self::$connection ??= new Connection();
+        }
+    }
+
+    class AccessDeniedException extends \RuntimeException
+    {
+    }
+
+    class HttpResponse
+    {
+        public ?int $status = null;
+
+        public function setStatus(int $status): void
+        {
+            $this->status = $status;
+        }
+    }
+
+    class Context
+    {
+        private static ?Context $current = null;
+        private HttpResponse $response;
+
+        public function __construct()
+        {
+            $this->response = new HttpResponse();
+        }
+
+        public static function getCurrent(): Context
+        {
+            return self::$current ??= new Context();
+        }
+
+        public function getResponse(): HttpResponse
+        {
+            return $this->response;
+        }
+
+        public function resetResponse(): void
+        {
+            $this->response = new HttpResponse();
+        }
+    }
+}
+
+namespace Bitrix\Main\DI {
+    class ServiceLocator
+    {
+        private static ?ServiceLocator $instance = null;
+        private array $services = [];
+
+        public static function getInstance(): ServiceLocator
+        {
+            return self::$instance ??= new ServiceLocator();
+        }
+
+        public function add(string $id, object $service): void
+        {
+            $this->services[$id] = $service;
+        }
+
+        public function get(string $id): object
+        {
+            if (!isset($this->services[$id])) {
+                throw new \RuntimeException('Service not registered: ' . $id);
+            }
+
+            return $this->services[$id];
+        }
+
+        public function reset(): void
+        {
+            $this->services = [];
+        }
+    }
+}
+
+namespace Bitrix\Main\Engine {
+    class CurrentUser
+    {
+        public function __construct(private int $id)
+        {
+        }
+
+        public function getId(): int
+        {
+            return $this->id;
+        }
+    }
+
+    class Controller
+    {
+        private CurrentUser $currentUser;
+
+        public function setCurrentUser(CurrentUser $currentUser): void
+        {
+            $this->currentUser = $currentUser;
+        }
+
+        public function getCurrentUser(): CurrentUser
+        {
+            return $this->currentUser;
+        }
+    }
+}
+
+namespace Bitrix\Main\Engine\ActionFilter {
+    class Authentication
+    {
+    }
+
+    class Csrf
+    {
+    }
+
+    class HttpMethod
+    {
+        public function __construct(public array $methods)
+        {
+        }
+    }
+}
+
+namespace Bitrix\Main\Access {
+    interface AccessibleItem
+    {
+    }
+
+    abstract class BaseAccessController
+    {
+        public static function can(int $userId, string $action, ?int $itemId = null, mixed $params = null): bool
+        {
+            $controller = new static();
+            $user = $controller->loadUser($userId);
+            $controller->loadItem($itemId);
+            $ruleName = str_replace(' ', '', ucwords(str_replace('_', ' ', $action))) . 'Rule';
+            $namespace = (new \ReflectionClass($controller))->getNamespaceName();
+            $ruleClass = $namespace . '\\Rule\\' . $ruleName;
+            $rule = new $ruleClass();
+            $rule->user = $user;
+
+            return $rule->execute(null, $params);
+        }
+
+        abstract protected function loadItem(?int $itemId = null): ?AccessibleItem;
+
+        abstract protected function loadUser(int $userId): User\AccessibleUser;
+    }
+}
+
+namespace Bitrix\Main\Access\User {
+    interface AccessibleUser
+    {
+        public function isAdmin(): bool;
+    }
+}
+
+namespace Bitrix\Main\Access\Model {
+    use Bitrix\Main\Access\User\AccessibleUser;
+
+    class UserModel implements AccessibleUser
+    {
+        public static array $administrators = [];
+
+        public function __construct(private int $userId)
+        {
+        }
+
+        public static function createFromId(int $userId): UserModel
+        {
+            return new self($userId);
+        }
+
+        public function isAdmin(): bool
+        {
+            return self::$administrators[$this->userId] ?? false;
+        }
+    }
+}
+
+namespace Bitrix\Main\Access\Rule {
+    abstract class AbstractRule
+    {
+        public mixed $user;
+
+        abstract public function execute(
+            ?\Bitrix\Main\Access\AccessibleItem $item = null,
+            mixed $params = null
+        ): bool;
+    }
+}
+
+namespace Bitrix\Main\Routing {
+    class RoutingConfigurator
+    {
+        public array $routes = [];
+        public array $namedRoutes = [];
+        private string $prefix = '';
+
+        public function prefix(string $prefix): RoutingConfigurator
+        {
+            $this->prefix = trim($prefix, '/');
+
+            return $this;
+        }
+
+        public function group(callable $group): void
+        {
+            $group($this);
+        }
+
+        public function get(string $uri, array $controller): Route
+        {
+            return $this->addRoute('GET', $uri, $controller);
+        }
+
+        public function put(string $uri, array $controller): Route
+        {
+            return $this->addRoute('PUT', $uri, $controller);
+        }
+
+        private function addRoute(string $method, string $uri, array $controller): Route
+        {
+            $route = new Route($this, $method, '/' . $this->prefix . $uri, $controller);
+            $this->routes[] = $route;
+
+            return $route;
+        }
+    }
+
+    class Route
+    {
+        public array $conditions = [];
+        public ?string $name = null;
+
+        public function __construct(
+            private RoutingConfigurator $configurator,
+            public string $method,
+            public string $uri,
+            public array $controller
+        ) {
+        }
+
+        public function where(string $parameter, string $pattern): Route
+        {
+            $this->conditions[$parameter] = $pattern;
+
+            return $this;
+        }
+
+        public function name(string $name): Route
+        {
+            $this->name = $name;
+            $this->configurator->namedRoutes[$name] = $this;
+
+            return $this;
+        }
+    }
+}
+
+namespace Beta\Enplus\Booking\Service {
+    class NotificationService
+    {
+        public static array $calls = [];
+
+        public function __construct()
+        {
+            self::$calls[] = 'construct';
+        }
+    }
+}
+
+namespace Beta\Enplus\Booking\Model {
+    class EventLogTable extends \Bitrix\Main\ORM\Data\DataManager
+    {
+    }
+}
+
+namespace {
+    $root = dirname(__DIR__, 3);
+
+    require $root . '/local/modules/enplus.booking/lib/model/cardstock.php';
+    require $root . '/local/modules/enplus.booking/lib/model/accesslog.php';
+    require $root . '/local/modules/enplus.booking/lib/service/nsiservice.php';
+    require $root . '/local/modules/enplus.booking/lib/access/actiondictionary.php';
+    require $root . '/local/modules/enplus.booking/lib/access/nsiaccesscontroller.php';
+    require $root . '/local/modules/enplus.booking/lib/access/rule/nsieditrule.php';
+    require $root . '/local/modules/enplus.booking/lib/controller/nsi.php';
+}

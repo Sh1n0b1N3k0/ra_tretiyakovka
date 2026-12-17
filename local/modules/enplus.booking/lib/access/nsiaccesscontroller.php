@@ -1,0 +1,22 @@
+<?php
+declare(strict_types=1);
+
+namespace Beta\Enplus\Booking\Access;
+
+use Bitrix\Main\Access\AccessibleItem;
+use Bitrix\Main\Access\BaseAccessController;
+use Bitrix\Main\Access\Model\UserModel;
+use Bitrix\Main\Access\User\AccessibleUser;
+
+final class NsiAccessController extends BaseAccessController
+{
+    protected function loadItem(?int $itemId = null): ?AccessibleItem
+    {
+        return null;
+    }
+
+    protected function loadUser(int $userId): AccessibleUser
+    {
+        return UserModel::createFromId($userId);
+    }
+}

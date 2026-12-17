@@ -1,0 +1,20 @@
+<?php
+declare(strict_types=1);
+
+use Beta\Enplus\Booking\Controller\NsiController;
+use Bitrix\Main\Routing\RoutingConfigurator;
+
+$routes->prefix('booking/api/v1')->group(static function (RoutingConfigurator $routes): void {
+    $routes->get('/nsi/stock', [NsiController::class, 'stockList'])
+        ->name('enplus.booking.nsi.stock.list');
+    $routes->get('/nsi/stock/{date}', [NsiController::class, 'stockGet'])
+        ->where('date', '\d{4}-\d{2}-\d{2}')
+        ->name('enplus.booking.nsi.stock.get');
+    $routes->put('/nsi/stock/{date}', [NsiController::class, 'stockUpdate'])
+        ->where('date', '\d{4}-\d{2}-\d{2}')
+        ->name('enplus.booking.nsi.stock.update');
+    $routes->get('/nsi/settings', [NsiController::class, 'settingsGet'])
+        ->name('enplus.booking.nsi.settings.get');
+    $routes->put('/nsi/settings', [NsiController::class, 'settingsUpdate'])
+        ->name('enplus.booking.nsi.settings.update');
+});
