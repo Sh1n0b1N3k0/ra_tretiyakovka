@@ -6,6 +6,7 @@ namespace Beta\Enplus\Booking\Service;
 use Beta\Enplus\Booking\Model\CardStockTable;
 use Beta\Enplus\Booking\Model\ClosedDateTable;
 use Bitrix\Main\Config\Option;
+use Bitrix\Main\DI\ServiceLocator;
 use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
@@ -92,15 +93,14 @@ class AvailabilityService
     {
         date_default_timezone_set('Europe/Moscow');
 
-        $start = $this->normalizeStartDate($dateFrom, $this->now()->setTime(0, 0));
-        $candidate = $start->modify('+1 day');
-        $closedDates = $this->loadClosedDates($candidate);
-
-        while ((int)$candidate->format('N') >= 6 || isset($closedDates[$candidate->format('Y-m-d')])) {
-            $candidate = $candidate->modify('+1 day');
+        $validationService = ServiceLocator::getInstance()->get(ValidationService::class);
+        if (!$validationService instanceof ValidationService) {
+            throw new RuntimeException('ValidationService is not registered');
         }
 
-        return $candidate->format('Y-m-d');
+        $lastDate = $dateFrom ?? $this->now();
+
+        return $validationService->calcReturnDate($lastDate)->format('Y-m-d');
     }
 
     protected function now(): DateTimeImmutable
