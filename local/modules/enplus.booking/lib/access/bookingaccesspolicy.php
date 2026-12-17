@@ -30,6 +30,7 @@ final class BookingAccessPolicy implements AccessPolicyInterface
         ActionDictionary::ACTION_BOOKING_ISSUE,
         ActionDictionary::ACTION_BOOKING_UNISSUE,
         ActionDictionary::ACTION_BOOKING_CLOSE,
+        ActionDictionary::ACTION_BOOKING_UNCLOSE,
         ActionDictionary::ACTION_BOOKING_CANCEL,
         ActionDictionary::ACTION_BOOKING_CREATE_FOR_OTHER,
         ActionDictionary::ACTION_NSI_VIEW,

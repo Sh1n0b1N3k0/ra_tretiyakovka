@@ -37,6 +37,13 @@ final class AdminController extends Controller
                     new Csrf(),
                 ],
             ],
+            'unclose' => [
+                'prefilters' => [
+                    new Authentication(),
+                    new HttpMethod(['POST']),
+                    new Csrf(),
+                ],
+            ],
             'unissue' => [
                 'prefilters' => [
                     new Authentication(),
@@ -66,6 +73,17 @@ final class AdminController extends Controller
         return [
             'bookingId' => $id,
             'status' => BookingStatus::Closed->value,
+        ];
+    }
+
+    public function uncloseAction(int $id): array
+    {
+        $this->requireR2(ActionDictionary::ACTION_BOOKING_UNCLOSE, 'admin.unclose');
+        $this->getBookingService()->unclose($id);
+
+        return [
+            'bookingId' => $id,
+            'status' => BookingStatus::Issued->value,
         ];
     }
 

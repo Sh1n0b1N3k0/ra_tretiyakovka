@@ -28,6 +28,7 @@ $isCreate = $path === '/booking/api/v1/booking';
 $cancelId = null;
 $issueId = null;
 $closeId = null;
+$uncloseId = null;
 $unissueId = null;
 if (preg_match('#^/booking/api/v1/booking/(\d+)/cancel$#', $path, $matches) === 1) {
     $cancelId = (int)$matches[1];
@@ -35,10 +36,12 @@ if (preg_match('#^/booking/api/v1/booking/(\d+)/cancel$#', $path, $matches) === 
     $issueId = (int)$matches[1];
 } elseif (preg_match('#^/booking/api/v1/booking/(\d+)/close$#', $path, $matches) === 1) {
     $closeId = (int)$matches[1];
+} elseif (preg_match('#^/booking/api/v1/booking/(\d+)/unclose$#', $path, $matches) === 1) {
+    $uncloseId = (int)$matches[1];
 } elseif (preg_match('#^/booking/api/v1/booking/(\d+)/unissue$#', $path, $matches) === 1) {
     $unissueId = (int)$matches[1];
 }
-if (!$isCreate && $cancelId === null && $issueId === null && $closeId === null && $unissueId === null) {
+if (!$isCreate && $cancelId === null && $issueId === null && $closeId === null && $uncloseId === null && $unissueId === null) {
     httpResponse(404, ['status' => 'error', 'error' => 'NOT_FOUND']);
 
     return;
@@ -62,12 +65,13 @@ try {
         : json_decode($payloadText, true, 512, JSON_THROW_ON_ERROR);
     $userId = (int)($_SERVER['HTTP_X_TEST_USER_ID'] ?? 0);
     UserModel::$administrators = [$userId => ($_SERVER['HTTP_X_TEST_ADMIN'] ?? '') === '1'];
-    if ($issueId !== null || $closeId !== null || $unissueId !== null) {
+    if ($issueId !== null || $closeId !== null || $uncloseId !== null || $unissueId !== null) {
         $controller = new AdminController();
         $controller->setCurrentUser(new CurrentUser($userId));
         $result = match (true) {
             $issueId !== null => $controller->issueAction($issueId),
             $closeId !== null => $controller->closeAction($closeId),
+            $uncloseId !== null => $controller->uncloseAction($uncloseId),
             default => $controller->unissueAction($unissueId),
         };
     } else {

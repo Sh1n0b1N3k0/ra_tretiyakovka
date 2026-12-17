@@ -122,6 +122,11 @@ function postClose(string $base, int $userId, int $bookingId, bool $admin = fals
     return postBookingAction($base, $userId, $bookingId, 'close', $admin);
 }
 
+function postUnclose(string $base, int $userId, int $bookingId, bool $admin = false): array
+{
+    return postBookingAction($base, $userId, $bookingId, 'unclose', $admin);
+}
+
 function postConcurrentBookings(string $base, string $date): array
 {
     $multi = curl_multi_init();
@@ -438,6 +443,90 @@ function runBookingHttpIntegrationTests(): int
                 assertSame('issued', $booking['STATUS']);
                 assertTrue(empty($booking['RETURNED_AT']));
                 assertSame($before, $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll());
+            },
+            'real HTTP unclose enforces R2, restores reserve once and rejects repeat' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                $bookingId = seedIssuedCloseFixture($pdo);
+                [$closedStatus] = postClose($base, 100, $bookingId, true);
+                assertSame(200, $closedStatus);
+                $beforeBooking = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
+                $beforeStock = $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll();
+
+                [$deniedStatus, $denied] = postUnclose($base, 200, $bookingId);
+                assertSame(403, $deniedStatus);
+                assertSame('ACCESS_DENIED', $denied['error']);
+                assertSame(1, (int)$pdo->query(
+                    "SELECT COUNT(*) FROM b_enplus_access_log WHERE ENDPOINT = 'admin.unclose'"
+                )->fetchColumn());
+                assertSame($beforeStock, $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll());
+
+                [$status, $response] = postUnclose($base, 100, $bookingId, true);
+                assertSame(200, $status);
+                assertSame('issued', $response['data']['status']);
+                $afterBooking = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
+                assertSame('issued', $afterBooking['STATUS']);
+                assertTrue($afterBooking['RETURNED_AT'] === null);
+                foreach (['USER_ID', 'OWNER_ID', 'DATE_FROM', 'DATE_TO', 'RETURN_DATE', 'CARD_QTY', 'ISSUED_AT'] as $field) {
+                    assertSame($beforeBooking[$field], $afterBooking[$field], $field);
+                }
+                $afterStock = $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll();
+                foreach ($afterStock as $stock) {
+                    assertSame(4, (int)$stock['RESERVED']);
+                    assertSame(6, (int)$stock['AVAILABLE']);
+                }
+
+                [$repeatStatus, $repeat] = postUnclose($base, 100, $bookingId, true);
+                assertSame(422, $repeatStatus);
+                assertSame('WRONG_STATUS', $repeat['error']);
+                assertSame($afterBooking, $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch());
+                assertSame($afterStock, $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll());
+            },
+            'cancelled HTTP unclose returns OPERATION_NOT_ALLOWED without restoring reserve' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                $date = nextBookingDate();
+                insertStock($pdo, $date, 10, 0, 10);
+                [, $created] = postBooking($base, 10, [
+                    'date_from' => $date,
+                    'date_to' => $date,
+                    'card_qty' => 2,
+                ]);
+                $bookingId = (int)$created['data']['bookingId'];
+                [$cancelStatus] = postBookingCancel($base, 10, $bookingId);
+                assertSame(200, $cancelStatus);
+                $beforeBooking = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
+                $beforeStock = $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch();
+
+                [$status, $response] = postUnclose($base, 100, $bookingId, true);
+
+                assertSame(422, $status);
+                assertSame('OPERATION_NOT_ALLOWED', $response['error']);
+                assertSame($beforeBooking, $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch());
+                assertSame($beforeStock, $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch());
+            },
+            'HTTP unclose shortage rolls back every date and keeps closed status' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                $bookingId = seedIssuedCloseFixture($pdo);
+                [$closedStatus] = postClose($base, 100, $bookingId, true);
+                assertSame(200, $closedStatus);
+                $pdo->exec("UPDATE b_enplus_card_stock SET RESERVED = 7, AVAILABLE = 3 WHERE STOCK_DATE = '2026-12-18'");
+                $beforeBooking = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
+                $beforeStock = $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll();
+
+                [$status, $response] = postUnclose($base, 100, $bookingId, true);
+
+                assertSame(409, $status);
+                assertSame('INSUFFICIENT_CARDS', $response['error']);
+                assertSame($beforeBooking, $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch());
+                assertSame($beforeStock, $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll());
             },
             '100 simultaneous real HTTP POSTs yield floor(25/1) successes and no oversell' => static function () use (
                 $pdo,
