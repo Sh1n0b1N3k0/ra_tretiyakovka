@@ -1,0 +1,399 @@
+(function (global) {
+    'use strict';
+
+    const DEFAULT_DEBOUNCE_DELAY = 300;
+
+    const component = {
+        name: 'EnplusBookingMatrix',
+        props: {
+            initialConfig: {
+                type: Object,
+                required: true
+            }
+        },
+        data: function () {
+            return {
+                dates: this.initialConfig.dates.map(this.createDate),
+                qty: Number(this.initialConfig.qty),
+                draftQty: String(this.initialConfig.qty),
+                maxQuantity: Number(this.initialConfig.maxQuantity),
+                returnDatePreview: this.initialConfig.returnDatePreview || '',
+                debounceDelay: Number(this.initialConfig.debounceDelay || DEFAULT_DEBOUNCE_DELAY),
+                dateFrom: '',
+                dateTo: '',
+                previewRange: null,
+                drag: null,
+                suppressClick: false,
+                debounceTimer: null,
+                requestId: 0,
+                loading: false,
+                validationError: '',
+                requestError: '',
+                selectionError: ''
+            };
+        },
+        methods: {
+            createDate: function (entry) {
+                const parts = String(entry.date).split('-');
+                const status = entry.status || 'insufficient';
+
+                return {
+                    date: entry.date,
+                    available: Number(entry.available),
+                    weekday: entry.weekday || '',
+                    displayDate: entry.display_date || parts[2] + '.' + parts[1] + '.' + parts[0],
+                    status: status,
+                    baseStatus: status === 'closed' || status === 'blocked_v01' ? status : null,
+                    reason: entry.reason || ''
+                };
+            },
+            readQuantity: function (value) {
+                const normalized = String(value).trim();
+                if (!/^\d+$/.test(normalized)) {
+                    return null;
+                }
+
+                const quantity = Number(normalized);
+                if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > this.maxQuantity) {
+                    return null;
+                }
+
+                return quantity;
+            },
+            onQtyInput: function (event) {
+                this.draftQty = event.target.value;
+                this.requestId++;
+                clearTimeout(this.debounceTimer);
+                this.requestError = '';
+
+                const quantity = this.readQuantity(this.draftQty);
+                if (quantity === null) {
+                    this.loading = false;
+                    this.validationError = 'Введите целое число от 1 до ' + this.maxQuantity;
+                    return;
+                }
+
+                this.validationError = '';
+                this.qty = quantity;
+                this.recalculateLocal();
+                this.ensureSelectionAvailable();
+
+                const requestId = this.requestId;
+                this.debounceTimer = setTimeout(() => {
+                    this.loadAvailability(quantity, requestId);
+                }, this.debounceDelay);
+            },
+            recalculateLocal: function () {
+                this.dates.forEach((date) => {
+                    if (date.baseStatus !== null) {
+                        date.status = date.baseStatus;
+                        return;
+                    }
+
+                    date.status = date.available >= this.qty ? 'available' : 'insufficient';
+                    date.reason = date.status === 'insufficient' ? 'V03' : '';
+                });
+            },
+            loadAvailability: function (quantity, requestId) {
+                this.loading = true;
+
+                return global.BX.ajax.runAction('enplus:availability.get', {
+                    data: {
+                        qty: quantity
+                    }
+                }).then((response) => {
+                    if (requestId !== this.requestId) {
+                        return;
+                    }
+
+                    this.dates = response.data.dates.map(this.createDate);
+                    this.returnDatePreview = response.data.return_date_preview || '';
+                    this.loading = false;
+                    this.requestError = '';
+                    this.ensureSelectionAvailable();
+                }).catch((error) => {
+                    if (requestId !== this.requestId) {
+                        return;
+                    }
+
+                    this.loading = false;
+                    this.requestError = this.errorMessage(error);
+                });
+            },
+            errorMessage: function (error) {
+                if (error && error.errors && error.errors[0] && error.errors[0].message) {
+                    return error.errors[0].message;
+                }
+
+                return error && error.message ? error.message : 'Не удалось обновить доступность';
+            },
+            isSelectable: function (date) {
+                return date.status === 'available';
+            },
+            rangeBetween: function (start, end) {
+                const from = start < end ? start : end;
+                const to = start < end ? end : start;
+
+                return this.dates.filter(function (date) {
+                    return date.date >= from && date.date <= to;
+                });
+            },
+            isRangeAvailable: function (start, end) {
+                const range = this.rangeBetween(start, end);
+
+                return range.length > 0 && range.every(this.isSelectable);
+            },
+            commitRange: function (start, end) {
+                if (!this.isRangeAvailable(start, end)) {
+                    this.selectionError = 'В диапазоне есть недоступные даты';
+                    return false;
+                }
+
+                this.dateFrom = start < end ? start : end;
+                this.dateTo = start < end ? end : start;
+                this.selectionError = '';
+
+                return true;
+            },
+            onCellClick: function (date) {
+                if (this.suppressClick) {
+                    this.suppressClick = false;
+                    return;
+                }
+                if (!this.isSelectable(date)) {
+                    this.selectionError = 'Эта дата недоступна для выбора';
+                    return;
+                }
+
+                if (!this.dateFrom || this.dateTo) {
+                    this.dateFrom = date.date;
+                    this.dateTo = '';
+                    this.selectionError = '';
+                    return;
+                }
+
+                this.commitRange(this.dateFrom, date.date);
+            },
+            startDrag: function (date, event) {
+                if (!this.isSelectable(date)) {
+                    return;
+                }
+                if (event) {
+                    event.preventDefault();
+                }
+
+                this.drag = {
+                    anchor: date.date,
+                    current: date.date,
+                    moved: false
+                };
+                this.previewRange = [date.date, date.date];
+                this.selectionError = '';
+            },
+            enterDrag: function (date) {
+                if (!this.drag || date.date === this.drag.current) {
+                    return;
+                }
+
+                this.drag.current = date.date;
+                this.drag.moved = true;
+                this.previewRange = this.isRangeAvailable(this.drag.anchor, date.date)
+                    ? [this.drag.anchor, date.date]
+                    : null;
+            },
+            finishDrag: function (date) {
+                if (!this.drag) {
+                    return;
+                }
+                if (date && date.date !== this.drag.current) {
+                    this.enterDrag(date);
+                }
+
+                const drag = this.drag;
+                this.drag = null;
+                this.previewRange = null;
+
+                if (drag.moved) {
+                    this.commitRange(drag.anchor, drag.current);
+                    this.suppressClick = true;
+                    setTimeout(() => {
+                        this.suppressClick = false;
+                    }, 0);
+                }
+            },
+            ensureSelectionAvailable: function () {
+                if (!this.dateFrom) {
+                    return;
+                }
+
+                const end = this.dateTo || this.dateFrom;
+                if (!this.isRangeAvailable(this.dateFrom, end)) {
+                    this.dateFrom = '';
+                    this.dateTo = '';
+                    this.selectionError = 'Выбор сброшен: доступность изменилась';
+                }
+            },
+            isSelected: function (date) {
+                if (!this.dateFrom) {
+                    return false;
+                }
+                if (!this.dateTo) {
+                    return date.date === this.dateFrom;
+                }
+
+                const range = this.rangeBetween(this.dateFrom, this.dateTo);
+
+                return range.some(function (item) {
+                    return item.date === date.date;
+                });
+            },
+            isPreviewed: function (date) {
+                if (!this.previewRange) {
+                    return false;
+                }
+
+                return this.rangeBetween(this.previewRange[0], this.previewRange[1]).some(function (item) {
+                    return item.date === date.date;
+                });
+            },
+            cellClass: function (date) {
+                const classes = {
+                    'booking-form__cell': true,
+                    selected: this.isSelected(date),
+                    selecting: this.isPreviewed(date)
+                };
+                classes[date.status] = true;
+
+                return classes;
+            },
+            availabilityText: function (date) {
+                if (date.status === 'closed') {
+                    return 'Закрыто · 0';
+                }
+                if (date.status === 'blocked_v01') {
+                    return 'Недоступно · ' + date.available;
+                }
+
+                return 'Доступно: ' + date.available;
+            },
+            statusText: function () {
+                if (this.validationError) {
+                    return this.validationError;
+                }
+                if (this.requestError) {
+                    return this.requestError;
+                }
+                if (this.selectionError) {
+                    return this.selectionError;
+                }
+
+                return this.loading ? 'Обновление доступности…' : '';
+            }
+        },
+        mounted: function () {
+            this.boundMouseup = () => this.finishDrag();
+            global.document.addEventListener('mouseup', this.boundMouseup);
+        },
+        beforeDestroy: function () {
+            clearTimeout(this.debounceTimer);
+            global.document.removeEventListener('mouseup', this.boundMouseup);
+        },
+        template: `
+            <form class="booking-form" @submit.prevent>
+                <div class="booking-form__fields">
+                    <label class="booking-form__label">
+                        Количество карт
+                        <input
+                            class="booking-form__quantity"
+                            type="number"
+                            name="card_qty"
+                            min="1"
+                            :max="maxQuantity"
+                            :value="draftQty"
+                            :aria-invalid="validationError ? 'true' : 'false'"
+                            data-booking-qty
+                            @input="onQtyInput"
+                        >
+                    </label>
+                    <label class="booking-form__label">
+                        Дата начала
+                        <input class="booking-form__date-field" type="text" name="date_from" :value="dateFrom" readonly>
+                    </label>
+                    <label class="booking-form__label">
+                        Дата окончания
+                        <input class="booking-form__date-field" type="text" name="date_to" :value="dateTo" readonly>
+                    </label>
+                </div>
+                <p class="booking-form__hint">Выберите начало и конец двумя кликами или протяните указатель по датам.</p>
+                <div class="booking-form__legend" aria-label="Легенда">
+                    <span><i class="available"></i>Доступно</span>
+                    <span><i class="insufficient"></i>Недостаточно карт</span>
+                    <span><i class="closed"></i>Закрыто</span>
+                    <span><i class="selected"></i>Выбрано</span>
+                </div>
+                <div class="booking-form__matrix" role="group" aria-label="Доступность карт по датам">
+                    <button
+                        v-for="date in dates"
+                        :key="date.date"
+                        type="button"
+                        :class="cellClass(date)"
+                        :data-date="date.date"
+                        :disabled="!isSelectable(date)"
+                        :aria-pressed="isSelected(date) ? 'true' : 'false'"
+                        :aria-label="date.displayDate + ', ' + availabilityText(date)"
+                        @click="onCellClick(date)"
+                        @mousedown="startDrag(date, $event)"
+                        @mouseover="enterDrag(date)"
+                        @mouseup="finishDrag(date)"
+                    >
+                        <span class="booking-form__date">{{ date.displayDate }}</span>
+                        <span class="booking-form__weekday">{{ date.weekday }}</span>
+                        <span class="booking-form__available">{{ availabilityText(date) }}</span>
+                    </button>
+                </div>
+                <p class="booking-form__status" role="status" aria-live="polite" data-booking-status>{{ statusText() }}</p>
+                <p class="booking-form__return" v-if="returnDatePreview">Предварительная дата возврата: {{ returnDatePreview }}</p>
+            </form>
+        `
+    };
+
+    function mount(root) {
+        const source = root.querySelector('[data-booking-form-config]');
+        const initialConfig = JSON.parse(source.textContent);
+        const vm = new global.Vue({
+            render: function (createElement) {
+                return createElement(component, {
+                    props: {
+                        initialConfig: initialConfig
+                    }
+                });
+            }
+        }).$mount(root);
+
+        root.__enplusBookingForm = vm;
+
+        return vm;
+    }
+
+    const api = {
+        component: component,
+        mount: mount,
+        DEFAULT_DEBOUNCE_DELAY: DEFAULT_DEBOUNCE_DELAY
+    };
+
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = api;
+    }
+
+    global.EnplusBookingForm = api;
+
+    if (global.Vue) {
+        global.Vue.component('enplus-booking-matrix', component);
+    }
+
+    if (global.BX && global.document && global.Vue) {
+        global.BX.ready(function () {
+            Array.prototype.forEach.call(global.document.querySelectorAll('[data-booking-form]'), mount);
+        });
+    }
+})(typeof window !== 'undefined' ? window : globalThis);

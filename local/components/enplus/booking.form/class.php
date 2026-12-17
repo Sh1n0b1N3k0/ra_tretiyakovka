@@ -1,0 +1,91 @@
+<?php
+declare(strict_types=1);
+
+use Beta\Enplus\Booking\Access\ActionDictionary;
+use Beta\Enplus\Booking\Access\AvailabilityAccessController;
+use Beta\Enplus\Booking\Model\AccessLogTable;
+use Beta\Enplus\Booking\Service\AvailabilityService;
+use Bitrix\Main\AccessDeniedException;
+use Bitrix\Main\Config\Option;
+use Bitrix\Main\Context;
+use Bitrix\Main\DI\ServiceLocator;
+use Bitrix\Main\Loader;
+use Bitrix\Main\Type\DateTime;
+
+final class EnplusBookingFormComponent extends CBitrixComponent
+{
+    private const MODULE_ID = 'enplus.booking';
+
+    public function executeComponent(): void
+    {
+        if (!Loader::includeModule(self::MODULE_ID)) {
+            throw new RuntimeException('Module enplus.booking is not installed');
+        }
+
+        global $USER;
+        $userId = (int)$USER->GetID();
+
+        if (!AvailabilityAccessController::can($userId, ActionDictionary::ACTION_AVAILABILITY_VIEW)) {
+            $this->denyAccess($userId);
+        }
+
+        $service = ServiceLocator::getInstance()->get(AvailabilityService::class);
+        if (!$service instanceof AvailabilityService) {
+            throw new RuntimeException('AvailabilityService is not registered');
+        }
+
+        $maxQuantity = (int)Option::get(self::MODULE_ID, 'limit_max_cards', 6);
+        $quantity = (int)($this->arParams['QTY'] ?? 1);
+        if ($quantity < 1 || $quantity > $maxQuantity) {
+            $quantity = 1;
+        }
+
+        $dateFrom = isset($this->arParams['DATE_FROM']) && $this->arParams['DATE_FROM'] !== ''
+            ? (string)$this->arParams['DATE_FROM']
+            : null;
+
+        $this->arResult = [
+            'CONTAINER_ID' => 'enplus-booking-form-' . spl_object_id($this),
+            'QTY' => $quantity,
+            'MAX_QTY' => $maxQuantity,
+            'DATES' => array_map([$this, 'prepareDate'], $service->getMatrix($quantity, $dateFrom)),
+            'RETURN_DATE_PREVIEW' => $service->getReturnDatePreview($dateFrom),
+        ];
+
+        $this->includeComponentTemplate();
+    }
+
+    private function prepareDate(array $entry): array
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $entry['date']);
+        if ($date === false) {
+            throw new RuntimeException('Invalid availability date');
+        }
+
+        $entry['display_date'] = $date->format('d.m.Y');
+
+        return $entry;
+    }
+
+    private function denyAccess(int $userId): void
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $result = AccessLogTable::add([
+            'USER_ID' => $userId,
+            'ENDPOINT' => 'booking.form',
+            'LOG_TIME' => new DateTime(),
+            'IP' => substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45),
+            'USER_AGENT' => substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 512),
+        ]);
+        if (!$result->isSuccess()) {
+            throw new RuntimeException(implode('; ', $result->getErrorMessages()));
+        }
+
+        Context::getCurrent()->getResponse()->setStatus(403);
+
+        throw new AccessDeniedException('Access denied', 403);
+    }
+}
