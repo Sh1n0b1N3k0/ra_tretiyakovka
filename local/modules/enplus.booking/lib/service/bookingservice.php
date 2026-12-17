@@ -207,6 +207,28 @@ class BookingService
         });
     }
 
+    public function unclose(int $bookingId): void
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $this->runInTransaction(function () use ($bookingId): void {
+            $booking = $this->reservationService()->lockBooking($bookingId);
+            if (BookingStatus::from((string)$booking['STATUS']) === BookingStatus::Cancelled) {
+                throw new \DomainException('OPERATION_NOT_ALLOWED');
+            }
+            $this->assertStatus($booking, BookingStatus::Closed);
+            $dates = $this->decodeReservedDates($booking['RESERVED_DATES']);
+            $quantity = (int)$booking['CARD_QTY'];
+
+            $this->reservationService()->reserveInActiveTransaction($bookingId, $dates, $quantity);
+            $this->updateBooking($bookingId, [
+                'STATUS' => BookingStatus::Issued->value,
+                'RETURNED_AT' => null,
+            ]);
+            $this->recalcStock($dates[0], $dates[count($dates) - 1]);
+        });
+    }
+
     public function recalcStock(mixed $dateFrom, mixed $dateTo): void
     {
         date_default_timezone_set('Europe/Moscow');
