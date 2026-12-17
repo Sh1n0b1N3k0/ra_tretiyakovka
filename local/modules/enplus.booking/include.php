@@ -41,6 +41,7 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Access\Rule\AvailabilityViewRule' => 'lib/access/rule/availabilityviewrule.php',
         'Beta\Enplus\Booking\Access\NsiAccessController'   => 'lib/access/nsiaccesscontroller.php',
         'Beta\Enplus\Booking\Access\Rule\NsiEditRule'      => 'lib/access/rule/nsieditrule.php',
+        'Beta\Enplus\Booking\Access\Rule\NsiViewRule'      => 'lib/access/rule/nsiviewrule.php',
         'Beta\Enplus\Booking\Access\BookingAccessPolicy'   => 'lib/access/bookingaccesspolicy.php',
         'Beta\Enplus\Booking\Access\Rule\CanBookRule'      => 'lib/access/rule/canbookrule.php',
         'Beta\Enplus\Booking\Access\Rule\CanIssueRule'     => 'lib/access/rule/canissuerule.php',
