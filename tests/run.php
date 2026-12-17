@@ -10,6 +10,7 @@ require_once __DIR__ . '/Unit/CalendarImportTest.php';
 require_once __DIR__ . '/Unit/BookingCreateTest.php';
 require_once __DIR__ . '/Unit/BookingCancelTest.php';
 require_once __DIR__ . '/Unit/BookingIssueTest.php';
+require_once __DIR__ . '/Unit/BookingCloseTest.php';
 require_once __DIR__ . '/Unit/BookingUnissueTest.php';
 require_once __DIR__ . '/Unit/NotificationAgentTest.php';
 
@@ -21,6 +22,7 @@ $count += Enplus\Tests\Unit\runCalendarImportUnitTests();
 $count += Enplus\Tests\Unit\runBookingCreateUnitTests();
 $count += Enplus\Tests\Unit\runBookingCancelUnitTests();
 $count += Enplus\Tests\Unit\runBookingIssueUnitTests();
+$count += Enplus\Tests\Unit\runBookingCloseUnitTests();
 $count += Enplus\Tests\Unit\runBookingUnissueUnitTests();
 $count += Enplus\Tests\Unit\runNotificationAgentUnitTests();
 

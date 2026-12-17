@@ -16,6 +16,9 @@ $routes->prefix('booking/api/v1')->group(static function (RoutingConfigurator $r
     $routes->post('/booking/{id}/issue', [AdminController::class, 'issue'])
         ->where('id', '\d+')
         ->name('enplus.booking.booking.issue');
+    $routes->post('/booking/{id}/close', [AdminController::class, 'close'])
+        ->where('id', '\d+')
+        ->name('enplus.booking.booking.close');
     $routes->post('/booking/{id}/unissue', [AdminController::class, 'unissue'])
         ->where('id', '\d+')
         ->name('enplus.booking.booking.unissue');

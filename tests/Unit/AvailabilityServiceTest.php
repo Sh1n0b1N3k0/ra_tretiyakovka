@@ -208,6 +208,14 @@ function runAvailabilityUnitTests(): int
             assertSame(AdminController::class, $issueRoute->controller[0]);
             assertSame('issue', $issueRoute->controller[1]);
             assertSame('\d+', $issueRoute->conditions['id']);
+
+            $closeRoute = $routes->namedRoutes['enplus.booking.booking.close'] ?? null;
+            assertTrue($closeRoute !== null, 'Booking close route is missing');
+            assertSame('POST', $closeRoute->method);
+            assertSame('/booking/api/v1/booking/{id}/close', $closeRoute->uri);
+            assertSame(AdminController::class, $closeRoute->controller[0]);
+            assertSame('close', $closeRoute->controller[1]);
+            assertSame('\d+', $closeRoute->conditions['id']);
         },
     ];
 

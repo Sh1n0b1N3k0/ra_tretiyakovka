@@ -30,6 +30,13 @@ final class AdminController extends Controller
                     new Csrf(),
                 ],
             ],
+            'close' => [
+                'prefilters' => [
+                    new Authentication(),
+                    new HttpMethod(['POST']),
+                    new Csrf(),
+                ],
+            ],
             'unissue' => [
                 'prefilters' => [
                     new Authentication(),
@@ -48,6 +55,17 @@ final class AdminController extends Controller
         return [
             'bookingId' => $id,
             'status' => BookingStatus::Issued->value,
+        ];
+    }
+
+    public function closeAction(int $id): array
+    {
+        $this->requireR2(ActionDictionary::ACTION_BOOKING_CLOSE, 'admin.close');
+        $this->getBookingService()->close($id);
+
+        return [
+            'bookingId' => $id,
+            'status' => BookingStatus::Closed->value,
         ];
     }
 
