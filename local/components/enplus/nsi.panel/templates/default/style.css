@@ -178,3 +178,95 @@
     justify-content: space-between;
     padding: 8px 0;
 }
+
+.nsi-panel__calendar-import {
+    border-top: 1px solid var(--nsi-border);
+    margin-top: 24px;
+    padding-top: 20px;
+}
+
+.nsi-panel__calendar-dropzone {
+    align-items: center;
+    background: #f8fafc;
+    border: 2px dashed var(--nsi-border);
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    justify-content: center;
+    min-height: 120px;
+    padding: 20px;
+    text-align: center;
+}
+
+.nsi-panel__calendar-dropzone:hover,
+.nsi-panel__calendar-dropzone.active {
+    background: #eef6ff;
+    border-color: var(--nsi-primary);
+}
+
+.nsi-panel__calendar-dropzone:focus {
+    outline: 2px solid rgba(23, 105, 170, 0.25);
+    outline-offset: 2px;
+}
+
+.nsi-panel__calendar-dropzone small {
+    color: var(--nsi-muted);
+}
+
+.nsi-panel__calendar-file-input {
+    display: none;
+}
+
+.nsi-panel__calendar-progress {
+    background: #e2e8f0;
+    border-radius: 4px;
+    height: 22px;
+    margin-top: 12px;
+    overflow: hidden;
+    position: relative;
+}
+
+.nsi-panel__calendar-progress-value {
+    background: var(--nsi-primary);
+    height: 100%;
+    transition: width 160ms ease-out;
+}
+
+.nsi-panel__calendar-progress span {
+    color: #0f172a;
+    font-size: 12px;
+    left: 50%;
+    position: absolute;
+    top: 3px;
+    transform: translateX(-50%);
+}
+
+.nsi-panel__calendar-error {
+    color: #b42318;
+}
+
+.nsi-panel__calendar-success {
+    color: #18794e;
+}
+
+.nsi-panel__calendar-preview {
+    margin-top: 12px;
+}
+
+.nsi-panel__calendar-preview .calendar-date-new {
+    background: #ecfdf3;
+    color: #18794e;
+}
+
+.nsi-panel__calendar-preview .calendar-date-existing {
+    background: #f1f5f9;
+    color: var(--nsi-muted);
+}
+
+.nsi-panel__calendar-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
