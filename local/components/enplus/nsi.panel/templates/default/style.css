@@ -91,3 +91,90 @@
         min-width: 640px;
     }
 }
+
+.nsi-panel__closed-dates {
+    border-top: 1px solid var(--nsi-border);
+    margin-top: 24px;
+    padding-top: 20px;
+}
+
+.nsi-panel__closed-date-form {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.nsi-panel__date-input {
+    border: 1px solid var(--nsi-border);
+    border-radius: 4px;
+    min-height: 36px;
+    padding: 6px 10px;
+    width: 140px;
+}
+
+.nsi-panel__date-input:focus {
+    border-color: var(--nsi-primary);
+    outline: 2px solid rgba(23, 105, 170, 0.15);
+}
+
+.nsi-panel__button {
+    background: #fff;
+    border: 1px solid var(--nsi-border);
+    border-radius: 4px;
+    color: inherit;
+    cursor: pointer;
+    min-height: 36px;
+    padding: 6px 12px;
+}
+
+.nsi-panel__button:hover {
+    border-color: var(--nsi-primary);
+}
+
+.nsi-panel__button:focus {
+    outline: 2px solid rgba(23, 105, 170, 0.25);
+    outline-offset: 2px;
+}
+
+.nsi-panel__button:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+.nsi-panel__button--primary {
+    background: var(--nsi-primary);
+    border-color: var(--nsi-primary);
+    color: #fff;
+}
+
+.nsi-panel__button--danger {
+    color: #b42318;
+}
+
+.nsi-panel__closed-date-status {
+    min-height: 20px;
+}
+
+.nsi-panel__closed-date-status[data-state="error"] {
+    color: #b42318;
+}
+
+.nsi-panel__closed-date-status[data-state="saved"] {
+    color: #18794e;
+}
+
+.nsi-panel__closed-date-list {
+    list-style: none;
+    margin: 0;
+    max-width: 520px;
+    padding: 0;
+}
+
+.nsi-panel__closed-date-item {
+    align-items: center;
+    border-bottom: 1px solid var(--nsi-border);
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+}

@@ -35,6 +35,7 @@ final class EnplusNsiPanelComponent extends CBitrixComponent
         $this->arResult = [
             'CONTAINER_ID' => 'enplus-nsi-panel-' . spl_object_id($this),
             'STOCKS' => array_map([$this, 'prepareStock'], $service->getStock()),
+            'CLOSED_DATES' => array_map([$this, 'prepareClosedDate'], $service->getClosedDates()),
         ];
 
         $this->includeComponentTemplate();
@@ -42,17 +43,29 @@ final class EnplusNsiPanelComponent extends CBitrixComponent
 
     private function prepareStock(array $stock): array
     {
-        date_default_timezone_set('Europe/Moscow');
-
-        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $stock['date']);
-
-        if ($date === false) {
-            throw new RuntimeException('Invalid stock date');
-        }
-
-        $stock['display_date'] = $date->format('d.m.Y');
+        $stock['display_date'] = $this->formatDisplayDate($stock['date']);
 
         return $stock;
+    }
+
+    private function prepareClosedDate(array $closedDate): array
+    {
+        $closedDate['display_date'] = $this->formatDisplayDate($closedDate['date']);
+
+        return $closedDate;
+    }
+
+    private function formatDisplayDate(string $value): string
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+
+        if ($date === false) {
+            throw new RuntimeException('Invalid NSI date');
+        }
+
+        return $date->format('d.m.Y');
     }
 
     private function denyAccess(int $userId): void

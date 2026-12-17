@@ -5,6 +5,7 @@ require_once __DIR__ . '/NsiPanel/bootstrap.php';
 
 use Beta\Enplus\Booking\Model\AccessLogTable;
 use Beta\Enplus\Booking\Model\CardStockTable;
+use Beta\Enplus\Booking\Model\ClosedDateTable;
 use Beta\Enplus\Booking\Service\NsiService;
 use Bitrix\Main\Access\Model\UserModel;
 use Bitrix\Main\AccessDeniedException;
@@ -34,6 +35,7 @@ function resetPanelEnvironment(int $userId): void
 {
     date_default_timezone_set('UTC');
     CardStockTable::reset();
+    ClosedDateTable::reset();
     AccessLogTable::reset();
     UserModel::$administrators = [100 => true, 200 => false];
     Context::getCurrent()->resetResponse();
@@ -61,11 +63,32 @@ function seedPanelStock(): void
     ]);
 }
 
+function seedPanelClosedDates(): void
+{
+    ClosedDateTable::seed([
+        [
+            'ID' => 1,
+            'CLOSED_DATE' => '2026-12-23',
+            'SOURCE' => 'manual',
+            'NOTE' => null,
+            'CREATED_AT' => new DateTime('2026-12-16 12:00:00'),
+        ],
+        [
+            'ID' => 2,
+            'CLOSED_DATE' => '2026-12-22',
+            'SOURCE' => 'import',
+            'NOTE' => null,
+            'CREATED_AT' => new DateTime('2026-12-16 12:00:00'),
+        ],
+    ]);
+}
+
 $tests = [];
 
 $tests['R2 receives CardStock values and the template is included'] = static function (): void {
     resetPanelEnvironment(100);
     seedPanelStock();
+    seedPanelClosedDates();
     $component = new EnplusNsiPanelComponent();
 
     $component->executeComponent();
@@ -76,6 +99,12 @@ $tests['R2 receives CardStock values and the template is included'] = static fun
     assertPanelSame(10, $component->arResult['STOCKS'][0]['total']);
     assertPanelSame(6, $component->arResult['STOCKS'][0]['available']);
     assertPanelSame(4, $component->arResult['STOCKS'][0]['reserved']);
+    assertPanelSame(
+        ['2026-12-22', '2026-12-23'],
+        array_column($component->arResult['CLOSED_DATES'], 'date')
+    );
+    assertPanelSame('22.12.2026', $component->arResult['CLOSED_DATES'][0]['display_date']);
+    assertPanelSame('import', $component->arResult['CLOSED_DATES'][0]['source']);
     assertPanelSame([], AccessLogTable::all());
     assertPanelSame('Europe/Moscow', date_default_timezone_get());
 };
@@ -116,6 +145,15 @@ $tests['Template renders server values, safe JSON and loads Vue 2 integration'] 
                 'reserved' => 4,
             ],
         ],
+        'CLOSED_DATES' => [
+            [
+                'id' => 1,
+                'date' => '2026-12-23',
+                'display_date' => '23.12.2026',
+                'source' => 'manual',
+                'note' => null,
+            ],
+        ],
     ];
 
     ob_start();
@@ -129,7 +167,10 @@ $tests['Template renders server values, safe JSON and loads Vue 2 integration'] 
     assertPanelContains('"total":10', $output);
     assertPanelContains('"available":6', $output);
     assertPanelContains('"reserved":4', $output);
-    assertPanelSame(['ui.vue'], Extension::$loaded);
+    assertPanelContains('data-nsi-panel-closed-dates', $output);
+    assertPanelContains('23.12.2026', $output);
+    assertPanelContains('"date":"2026-12-23"', $output);
+    assertPanelSame(['ui.vue', 'ui.dialogs.messagebox'], Extension::$loaded);
 };
 
 $failures = 0;
