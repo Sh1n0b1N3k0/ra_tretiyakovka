@@ -17,6 +17,9 @@ Loader::registerAutoLoadClasses(
         // Enums
         'Beta\Enplus\Booking\Enum\BookingStatus'           => 'lib/enum/bookingstatus.php',
 
+        // Exceptions
+        'Beta\Enplus\Booking\Exception\InsufficientCardsException' => 'lib/exception/insufficientcardsexception.php',
+
         // Services
         'Beta\Enplus\Booking\Service\BookingService'       => 'lib/service/bookingservice.php',
         'Beta\Enplus\Booking\Service\AvailabilityService'  => 'lib/service/availabilityservice.php',

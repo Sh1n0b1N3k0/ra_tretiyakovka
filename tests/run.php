@@ -5,10 +5,12 @@ require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/Unit/BookingServiceTest.php';
 require_once __DIR__ . '/Unit/AvailabilityServiceTest.php';
 require_once __DIR__ . '/Unit/ValidationServiceTest.php';
+require_once __DIR__ . '/Unit/ReservationServiceTest.php';
 
 $count = Enplus\Tests\Unit\runUnitTests();
 $count += Enplus\Tests\Unit\runAvailabilityUnitTests();
 $count += Enplus\Tests\Unit\runValidationUnitTests();
+$count += Enplus\Tests\Unit\runReservationUnitTests();
 
 if (getenv('TEST_MYSQL_DSN')) {
     require_once __DIR__ . '/Integration/BookingServiceMySqlTest.php';
@@ -17,6 +19,8 @@ if (getenv('TEST_MYSQL_DSN')) {
     $count += Enplus\Tests\Integration\runAvailabilityIntegrationTests();
     require_once __DIR__ . '/Integration/ValidationServiceMySqlTest.php';
     $count += Enplus\Tests\Integration\runValidationIntegrationTests();
+    require_once __DIR__ . '/Integration/ReservationServiceMySqlTest.php';
+    $count += Enplus\Tests\Integration\runReservationIntegrationTests();
 } else {
     echo "SKIP MySQL: set TEST_MYSQL_DSN, TEST_MYSQL_USER and TEST_MYSQL_PASSWORD to run integration tests\n";
 }
