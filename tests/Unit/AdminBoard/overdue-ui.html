@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Overdue badge browser test</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div id="overdue-badge-browser" data-admin-board></div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    'use strict';
+
+    const requests = [];
+    const confirmations = [];
+    let ready;
+
+    window.BX = {
+        ready: function (callback) {
+            ready = callback;
+        },
+        confirm: function (message, callback) {
+            confirmations.push({message: message, callback: callback});
+        },
+        ajax: {
+            runAction: function (action, options) {
+                return new Promise(function (resolve, reject) {
+                    requests.push({action: action, options: options, resolve: resolve, reject: reject});
+                });
+            }
+        }
+    };
+
+    function booking(id, status, returnDate, overdue) {
+        return {
+            id: id,
+            status: status,
+            owner_id: 10,
+            owner_name: 'Overdue Owner',
+            owner_email: 'overdue' + id + '@example.test',
+            initiator_id: 10,
+            initiator_name: 'Overdue Owner',
+            date_from: '2026-12-14',
+            date_to: '2026-12-14',
+            return_date: returnDate,
+            card_qty: 4,
+            created_at: '2026-12-15T10:00:00+03:00',
+            updated_at: '2026-12-16T12:00:00+03:00',
+            issued_at: '2026-12-14T14:00:00+03:00',
+            returned_at: status === 'closed' ? '2026-12-16T12:00:00+03:00' : null,
+            is_overdue: overdue,
+            isOverdue: overdue
+        };
+    }
+
+    const newCard = booking(150190, 'new', '2026-12-16', true);
+    const overdue = booking(150101, 'issued', '2026-12-15', true);
+    const overdueToday = booking(150102, 'issued', '2026-12-16', true);
+    const normalToday = booking(150103, 'issued', '2026-12-16', false);
+    const done = booking(150104, 'closed', '2026-12-15', true);
+
+    window.addEventListener('load', function () {
+        const result = document.getElementById('result');
+
+        function assert(condition, message) {
+            if (!condition) {
+                throw new Error(message);
+            }
+        }
+
+        function flush() {
+            return new Promise(function (resolve) {
+                setTimeout(resolve, 0);
+            });
+        }
+
+        function card(id) {
+            return document.querySelector('.board-card[data-booking-id="' + id + '"]');
+        }
+
+        async function run() {
+            ready();
+            await flush();
+            requests[0].resolve({data: {
+                new: [newCard],
+                issued: [overdueToday, normalToday, overdue],
+                done: [done],
+                server_time: '2026-12-16T12:00:00+03:00'
+            }});
+            await flush();
+
+            assert(document.querySelectorAll('.overdue-badge').length === 2, 'Only issued overdue cards need badges');
+            assert(card(150101).querySelector('.overdue-badge').textContent.includes('15.12.2026'), 'Overdue return date is missing');
+            assert(card(150101).querySelector('.overdue-badge').getAttribute('aria-label').includes('15.12.2026'), 'Accessible overdue date is missing');
+            assert(getComputedStyle(card(150101).querySelector('.overdue-badge')).backgroundColor === 'rgb(254, 226, 226)', 'Badge background is wrong');
+            assert(getComputedStyle(card(150101).querySelector('.overdue-badge')).color === 'rgb(153, 27, 27)', 'Badge text color is wrong');
+            assert(card(150102).classList.contains('return-today'), 'Overdue card lost return-today');
+            assert(card(150102).querySelector('.overdue-badge'), 'Return-today card lost overdue badge');
+            assert(!card(150103).querySelector('.overdue-badge'), 'Non-overdue card received badge');
+            assert(card(150103).classList.contains('return-today'), 'Normal today card lost return-today');
+            assert(!card(150190).querySelector('.overdue-badge'), 'New card received overdue badge');
+            assert(card(150190).classList.contains('sla-overdue'), 'New card lost SLA');
+            assert(!card(150104).querySelector('.overdue-badge'), 'Closed card received overdue badge');
+
+            card(150102).querySelector('.admin-board__close').click();
+            confirmations[0].callback();
+            await flush();
+            assert(requests[1].action === 'enplus:admin.close', 'Close action is missing');
+            requests[1].resolve({data: {bookingId: 150102, status: 'closed'}});
+            await flush();
+            assert(requests[2].action === 'enplus:booking.adminList', 'Close did not refresh adminList');
+            requests[2].resolve({data: {
+                new: [newCard],
+                issued: [normalToday, overdue],
+                done: [done, Object.assign({}, overdueToday, {status: 'closed', returned_at: '2026-12-16T12:00:00+03:00'})],
+                server_time: '2026-12-16T12:00:00+03:00'
+            }});
+            await flush();
+
+            assert(card(150102).closest('.board-col').dataset.status === 'done', 'Closed card did not move');
+            assert(!card(150102).querySelector('.overdue-badge'), 'Closed card kept overdue badge');
+            assert(!card(150102).classList.contains('return-today'), 'Closed card kept return-today');
+            assert(card(150101).querySelector('.overdue-badge'), 'Remaining issued overdue badge disappeared');
+            assert(document.querySelectorAll('.overdue-badge').length === 1, 'Unexpected badge count after close');
+
+            result.textContent = 'OVERDUE BADGE UI TESTS PASSED: badge/date, SLA/return-today compatibility and close cleanup';
+            result.dataset.status = 'passed';
+        }
+
+        run().catch(function (error) {
+            result.textContent = 'OVERDUE BADGE UI TESTS FAILED: ' + error.message;
+            result.dataset.status = 'failed';
+        });
+    });
+})();
+</script>
+<script src="../../../local/components/enplus/admin.board/templates/default/script.js"></script>
+</body>
+</html>

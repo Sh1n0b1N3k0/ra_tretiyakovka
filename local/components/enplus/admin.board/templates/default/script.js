@@ -244,6 +244,11 @@
 
                 return items;
             },
+            isOverdue: function (item) {
+                const overdue = item.is_overdue ?? item.isOverdue ?? 'N';
+
+                return item.status === 'issued' && (overdue === true || overdue === 'Y');
+            },
             formatDate: function (value) {
                 if (!value) {
                     return '—';
@@ -333,6 +338,12 @@
                                 class="admin-board__return-today"
                                 role="note"
                             >Возврат сегодня</p>
+                            <p
+                                v-if="column.status === 'issued' && isOverdue(item)"
+                                class="overdue-badge"
+                                role="note"
+                                :aria-label="'Просрочена, дата возврата ' + formatDate(item.return_date)"
+                            >Просрочена · {{ formatDate(item.return_date) }}</p>
                             <p v-if="item.owner_email" class="admin-board__muted">{{ item.owner_email }}</p>
                             <p>
                                 {{ formatDate(item.date_from) }} — {{ formatDate(item.date_to) }}

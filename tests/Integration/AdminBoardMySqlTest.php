@@ -27,7 +27,7 @@ function runAdminBoardIntegrationTests(): int
             addAdminBoardUser(11, 'Admin', 'mysql-admin@example.test');
             addAdminBoardBooking(502, 'new', '2026-12-20', '2026-12-23', '2026-12-16 10:00:00');
             addAdminBoardBooking(501, 'new', '2026-12-19', '2026-12-22', '2026-12-16 10:01:00');
-            addAdminBoardBooking(503, 'issued', '2026-12-17', '2026-12-22', '2026-12-16 10:02:00');
+            addAdminBoardBooking(503, 'issued', '2026-12-17', '2026-12-22', '2026-12-16 10:02:00', isOverdue: 'Y');
             addAdminBoardBooking(504, 'cancelled', '2026-12-17', '2026-12-21', '2026-12-16 10:03:00');
 
             $board = (new AdminBoardService())->getBoard();
@@ -40,6 +40,8 @@ function runAdminBoardIntegrationTests(): int
             assertSame('2026-12-16T09:00:00+03:00', $board['new'][0]['created_at']);
             assertSame(true, $board['new'][0]['is_sla_overdue']);
             assertSame(false, $board['issued'][0]['is_sla_overdue']);
+            assertSame(true, $board['issued'][0]['is_overdue']);
+            assertSame(false, $board['new'][0]['is_overdue']);
             assertTrue(str_ends_with($board['server_time'], '+03:00'));
         },
     ];
