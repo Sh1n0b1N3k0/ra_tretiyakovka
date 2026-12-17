@@ -55,6 +55,7 @@ Loader::registerAutoLoadClasses(
 
         // DTO
         'Beta\Enplus\Booking\Dto\BookingDto'               => 'lib/dto/bookingdto.php',
+        'Beta\Enplus\Booking\Dto\ValidationResult'         => 'lib/dto/validationresult.php',
 
         // Import (Phase 2)
         'Beta\Enplus\Booking\Import\XmlCalendarParser'     => 'lib/import/xmlcalendarparser.php',

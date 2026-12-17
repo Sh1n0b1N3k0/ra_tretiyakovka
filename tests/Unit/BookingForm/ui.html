@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>BookingForm browser test</title>
+    <link rel="stylesheet" href="../../../local/components/enplus/booking.form/templates/default/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div id="enplus-booking-form-browser" data-booking-form>
+    <script type="application/json" data-booking-form-config>
+        {"qty":3,"maxQuantity":6,"returnDatePreview":"2026-12-22","debounceDelay":300,"dates":[
+            {"date":"2026-12-21","weekday":"Пн","available":6,"status":"available"},
+            {"date":"2026-12-22","weekday":"Вт","available":5,"status":"available"},
+            {"date":"2026-12-23","weekday":"Ср","available":0,"status":"closed","reason":"V04"},
+            {"date":"2026-12-24","weekday":"Чт","available":2,"status":"insufficient","reason":"V03"},
+            {"date":"2026-12-25","weekday":"Пт","available":4,"status":"available"},
+            {"date":"2026-12-26","weekday":"Сб","available":0,"status":"closed","reason":"V02"},
+            {"date":"2026-12-27","weekday":"Вс","available":0,"status":"closed","reason":"V02"},
+            {"date":"2026-12-28","weekday":"Пн","available":8,"status":"available"}
+        ]}
+    </script>
+</div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    'use strict';
+
+    const requests = [];
+    let ready;
+
+    window.BX = {
+        ready: function (callback) {
+            ready = callback;
+        },
+        ajax: {
+            runAction: function (action, options) {
+                return new Promise(function (resolve, reject) {
+                    requests.push({action: action, options: options, resolve: resolve, reject: reject});
+                });
+            }
+        }
+    };
+
+    window.addEventListener('load', function () {
+        const result = document.getElementById('result');
+
+        function assert(condition, message) {
+            if (!condition) {
+                throw new Error(message);
+            }
+        }
+
+        function flush() {
+            return new Promise(function (resolve) {
+                setTimeout(resolve, 0);
+            });
+        }
+
+        function cell(date) {
+            return document.querySelector('.booking-form__cell[data-date="' + date + '"]');
+        }
+
+        function input(value) {
+            const field = document.querySelector('[data-booking-qty]');
+            const started = performance.now();
+            field.value = String(value);
+            field.dispatchEvent(new Event('input', {bubbles: true}));
+
+            return Vue.nextTick().then(function () {
+                return performance.now() - started;
+            });
+        }
+
+        function responseDates() {
+            return [
+                {date: '2026-12-21', weekday: 'Пн', available: 6, status: 'available'},
+                {date: '2026-12-22', weekday: 'Вт', available: 5, status: 'available'},
+                {date: '2026-12-23', weekday: 'Ср', available: 0, status: 'closed', reason: 'V04'},
+                {date: '2026-12-24', weekday: 'Чт', available: 2, status: 'available'},
+                {date: '2026-12-25', weekday: 'Пт', available: 4, status: 'available'},
+                {date: '2026-12-26', weekday: 'Сб', available: 0, status: 'closed', reason: 'V02'},
+                {date: '2026-12-27', weekday: 'Вс', available: 0, status: 'closed', reason: 'V02'},
+                {date: '2026-12-28', weekday: 'Пн', available: 8, status: 'available'}
+            ];
+        }
+
+        function mouse(element, type) {
+            element.dispatchEvent(new MouseEvent(type, {bubbles: true, cancelable: true, button: 0}));
+        }
+
+        async function run() {
+            assert(typeof ready === 'function', 'BX.ready callback was not registered');
+            ready();
+            await Vue.nextTick();
+
+            const cells = document.querySelectorAll('.booking-form__cell');
+            assert(cells.length === 8, 'Initial T+7 matrix did not render on page load');
+            assert(cell('2026-12-21').classList.contains('available'), 'Available cell is not green');
+            assert(cell('2026-12-21').textContent.includes('Доступно: 6'), 'Initial stock is not rendered');
+            assert(cell('2026-12-24').classList.contains('insufficient'), 'Insufficient cell is not red');
+            assert(cell('2026-12-24').disabled, 'Insufficient cell is not disabled');
+            assert(cell('2026-12-23').classList.contains('closed'), 'Closed cell is not gray');
+            assert(cell('2026-12-23').textContent.includes('0'), 'Closed cell does not show zero');
+            assert(cell('2026-12-23').disabled, 'Closed cell is not disabled');
+            assert(getComputedStyle(cell('2026-12-23')).cursor === 'not-allowed', 'Closed cursor is not not-allowed');
+
+            const visualRecalcMs = await input(6);
+            assert(visualRecalcMs < 300, 'Visual recalculation exceeded 300 ms: ' + visualRecalcMs);
+            assert(cell('2026-12-21').classList.contains('available'), '6/6 should remain available');
+            assert(cell('2026-12-22').classList.contains('insufficient'), '5/6 should become insufficient');
+            assert(cell('2026-12-25').classList.contains('insufficient'), '4/6 should become insufficient');
+            assert(requests.length === 0, 'AJAX fired before the debounce delay');
+
+            await input(3);
+            await input(2);
+            assert(cell('2026-12-22').classList.contains('available'), '5/2 did not become available');
+            assert(cell('2026-12-24').classList.contains('available'), '2/2 did not become available');
+            assert(requests.length === 0, 'Intermediate debounced values fired AJAX');
+
+            await new Promise(function (resolve) { setTimeout(resolve, 330); });
+            assert(requests.length === 1, 'Debounce did not collapse changes into one request');
+            assert(requests[0].action === 'enplus:availability.get', 'Wrong availability action');
+            assert(requests[0].options.data.qty === 2, 'Wrong trailing quantity');
+            requests[0].resolve({data: {dates: responseDates(), return_date_preview: '2026-12-23'}});
+            await flush();
+            await Vue.nextTick();
+            assert(document.querySelector('[data-booking-status]').textContent.trim() === '', 'Success left an error/loading status');
+
+            cell('2026-12-21').click();
+            await Vue.nextTick();
+            assert(cell('2026-12-21').classList.contains('selected'), 'First click did not select range start');
+            cell('2026-12-22').click();
+            await Vue.nextTick();
+            assert(cell('2026-12-21').classList.contains('selected'), 'Range start lost selected class');
+            assert(cell('2026-12-22').classList.contains('selected'), 'Range end is not selected');
+            assert(document.querySelector('[name="date_from"]').value === '2026-12-21', 'Wrong selected start field');
+            assert(document.querySelector('[name="date_to"]').value === '2026-12-22', 'Wrong selected end field');
+
+            cell('2026-12-23').click();
+            await Vue.nextTick();
+            assert(document.querySelector('[name="date_from"]').value === '2026-12-21', 'Disabled closed cell changed selection');
+
+            mouse(cell('2026-12-24'), 'mousedown');
+            mouse(cell('2026-12-25'), 'mouseover');
+            await Vue.nextTick();
+            assert(cell('2026-12-24').classList.contains('selecting'), 'Drag preview start is missing');
+            assert(cell('2026-12-25').classList.contains('selecting'), 'Drag preview end is missing');
+            mouse(cell('2026-12-25'), 'mouseup');
+            await Vue.nextTick();
+            assert(document.querySelector('[name="date_from"]').value === '2026-12-24', 'Drag did not select start');
+            assert(document.querySelector('[name="date_to"]').value === '2026-12-25', 'Drag did not select end');
+
+            mouse(cell('2026-12-21'), 'mousedown');
+            mouse(cell('2026-12-25'), 'mouseover');
+            mouse(cell('2026-12-25'), 'mouseup');
+            await Vue.nextTick();
+            assert(document.querySelector('[name="date_from"]').value === '2026-12-24', 'Drag across closed day changed selection');
+            assert(document.querySelector('[data-booking-status]').textContent.includes('недоступные даты'), 'Invalid drag error is missing');
+
+            await input(6);
+            assert(document.querySelector('[name="date_from"]').value === '', 'Unavailable selection was not cleared');
+            assert(cell('2026-12-24').disabled, 'Newly insufficient cell remains selectable');
+
+            result.dataset.visualRecalcMs = visualRecalcMs.toFixed(3);
+            result.textContent = 'UI TESTS PASSED: initial T+7, colors, stock, disabled cells, two clicks, drag, debounce, AJAX, qty invalidation; visual recalc '
+                + visualRecalcMs.toFixed(3) + ' ms; server request debounce 300 ms';
+            result.dataset.status = 'passed';
+        }
+
+        run().catch(function (error) {
+            result.textContent = 'UI TESTS FAILED: ' + error.message;
+            result.dataset.status = 'failed';
+        });
+    });
+})();
+</script>
+<script src="../../../local/components/enplus/booking.form/templates/default/script.js"></script>
+</body>
+</html>

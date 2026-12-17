@@ -1,0 +1,165 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/BookingForm/bootstrap.php';
+
+use Beta\Enplus\Booking\Model\AccessLogTable;
+use Bitrix\Main\AccessDeniedException;
+use Bitrix\Main\Context;
+use Bitrix\Main\UI\Extension;
+use function Enplus\Tests\assertSame;
+use function Enplus\Tests\assertTrue;
+use function Enplus\Tests\createSqliteConnection;
+use function Enplus\Tests\insertClosedDate;
+use function Enplus\Tests\insertStock;
+
+function assertBookingFormContains(string $needle, string $haystack): void
+{
+    if (!str_contains($haystack, $needle)) {
+        throw new RuntimeException('Expected output to contain: ' . $needle);
+    }
+}
+
+function resetBookingFormEnvironment(int $userId): PDO
+{
+    $pdo = createSqliteConnection();
+    Extension::$loaded = [];
+    $_SERVER['REMOTE_ADDR'] = '192.0.2.30';
+    $_SERVER['HTTP_USER_AGENT'] = 'BookingFormComponentTest/1.0';
+
+    global $USER;
+    $USER = new CUser($userId);
+
+    return $pdo;
+}
+
+function seedBookingFormStock(PDO $pdo): void
+{
+    $amounts = [7, 2, 9, 6, 5, 4, 3, 8];
+    for ($day = 0; $day < 8; $day++) {
+        $date = (new DateTimeImmutable('2026-12-21'))->modify("+{$day} days")->format('Y-m-d');
+        insertStock($pdo, $date, 10, 10 - $amounts[$day], $amounts[$day]);
+    }
+    insertClosedDate($pdo, '2026-12-23');
+}
+
+$tests = [];
+
+$tests['R1 receives the initial inclusive T+7 matrix and template without another request'] = static function (): void {
+    $pdo = resetBookingFormEnvironment(200);
+    seedBookingFormStock($pdo);
+    $component = new EnplusBookingFormComponent();
+    $component->arParams = ['QTY' => 3, 'DATE_FROM' => '2026-12-21'];
+
+    $component->executeComponent();
+
+    assertSame(true, $component->templateIncluded);
+    assertSame(3, $component->arResult['QTY']);
+    assertSame(6, $component->arResult['MAX_QTY']);
+    assertSame(8, count($component->arResult['DATES']));
+    assertSame('2026-12-21', $component->arResult['DATES'][0]['date']);
+    assertSame('2026-12-28', $component->arResult['DATES'][7]['date']);
+    assertSame('21.12.2026', $component->arResult['DATES'][0]['display_date']);
+    assertSame(7, $component->arResult['DATES'][0]['available']);
+    assertSame('available', $component->arResult['DATES'][0]['status']);
+    assertSame('insufficient', $component->arResult['DATES'][1]['status']);
+    assertSame('closed', $component->arResult['DATES'][2]['status']);
+    assertSame(0, $component->arResult['DATES'][2]['available']);
+    assertSame('2026-12-22', $component->arResult['RETURN_DATE_PREVIEW']);
+    assertSame('Europe/Moscow', date_default_timezone_get());
+};
+
+$tests['Anonymous page access returns HTTP 403 and writes an MSK access log'] = static function (): void {
+    $pdo = resetBookingFormEnvironment(0);
+    seedBookingFormStock($pdo);
+    $component = new EnplusBookingFormComponent();
+
+    try {
+        $component->executeComponent();
+        throw new RuntimeException('AccessDeniedException was not thrown');
+    } catch (AccessDeniedException $exception) {
+        assertSame(403, $exception->getCode());
+    }
+
+    assertSame(false, $component->templateIncluded);
+    assertSame(403, Context::getCurrent()->getResponse()->status);
+    $log = $pdo->query('SELECT * FROM b_enplus_access_log')->fetch(PDO::FETCH_ASSOC);
+    assertSame('booking.form', $log['ENDPOINT']);
+    assertSame('192.0.2.30', $log['IP']);
+    assertSame('BookingFormComponentTest/1.0', $log['USER_AGENT']);
+};
+
+$tests['Invalid configured quantity falls back to one instead of bypassing L-01'] = static function (): void {
+    $pdo = resetBookingFormEnvironment(200);
+    seedBookingFormStock($pdo);
+    $component = new EnplusBookingFormComponent();
+    $component->arParams = ['QTY' => 7, 'DATE_FROM' => '2026-12-21'];
+
+    $component->executeComponent();
+
+    assertSame(1, $component->arResult['QTY']);
+    assertSame('available', $component->arResult['DATES'][1]['status']);
+};
+
+$tests['Template renders initial cells, zero closed stock, safe JSON and Vue integration'] = static function (): void {
+    define('B_PROLOG_INCLUDED', true);
+    $arResult = [
+        'CONTAINER_ID' => 'enplus-booking-form-test',
+        'QTY' => 3,
+        'MAX_QTY' => 6,
+        'RETURN_DATE_PREVIEW' => '2026-12-22',
+        'DATES' => [
+            [
+                'date' => '2026-12-21',
+                'display_date' => '21.12.2026',
+                'weekday' => 'Пн',
+                'available' => 7,
+                'status' => 'available',
+            ],
+            [
+                'date' => '2026-12-23',
+                'display_date' => '23.12.2026',
+                'weekday' => '<script>',
+                'available' => 0,
+                'status' => 'closed',
+            ],
+        ],
+    ];
+
+    ob_start();
+    require dirname(__DIR__, 2)
+        . '/local/components/enplus/booking.form/templates/default/template.php';
+    $output = ob_get_clean();
+
+    assertBookingFormContains('data-booking-form', $output);
+    assertBookingFormContains('data-booking-form-config', $output);
+    assertBookingFormContains('data-booking-qty', $output);
+    assertBookingFormContains('booking-form__cell available', $output);
+    assertBookingFormContains('booking-form__cell closed', $output);
+    assertBookingFormContains('Доступно: 7', $output);
+    assertBookingFormContains('Доступно: 0', $output);
+    assertBookingFormContains('disabled', $output);
+    assertBookingFormContains('\u003Cscript\u003E', $output);
+    assertBookingFormContains('&lt;script&gt;', $output);
+    assertSame(['ui.vue'], Extension::$loaded);
+};
+
+$failures = 0;
+
+foreach ($tests as $name => $test) {
+    try {
+        $test();
+        fwrite(STDOUT, "PASS: {$name}\n");
+    } catch (Throwable $exception) {
+        $failures++;
+        fwrite(STDERR, "FAIL: {$name}\n{$exception->getMessage()}\n{$exception->getTraceAsString()}\n");
+    }
+}
+
+fwrite(STDOUT, sprintf(
+    "BookingForm PHP tests with Bitrix test doubles: %d passed, %d failed.\n",
+    count($tests) - $failures,
+    $failures
+));
+
+exit($failures === 0 ? 0 : 1);

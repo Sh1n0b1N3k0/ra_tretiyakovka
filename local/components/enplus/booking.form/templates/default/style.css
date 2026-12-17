@@ -1,0 +1,186 @@
+.booking-form {
+    --booking-border: #d9e0e8;
+    --booking-muted: #64748b;
+    --booking-selected: #1769aa;
+    color: #1e293b;
+    font-family: inherit;
+}
+
+.booking-form__fields {
+    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.booking-form__label {
+    color: var(--booking-muted);
+    display: grid;
+    font-size: 13px;
+    gap: 6px;
+}
+
+.booking-form__quantity,
+.booking-form__date-field {
+    background: #fff;
+    border: 1px solid var(--booking-border);
+    border-radius: 4px;
+    box-sizing: border-box;
+    color: #1e293b;
+    font: inherit;
+    min-height: 38px;
+    padding: 7px 9px;
+}
+
+.booking-form__quantity {
+    width: 110px;
+}
+
+.booking-form__quantity[aria-invalid="true"] {
+    border-color: #b42318;
+}
+
+.booking-form__hint,
+.booking-form__return {
+    color: var(--booking-muted);
+    font-size: 13px;
+}
+
+.booking-form__legend {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 12px;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.booking-form__legend span {
+    align-items: center;
+    display: inline-flex;
+    gap: 5px;
+}
+
+.booking-form__legend i {
+    border: 1px solid var(--booking-border);
+    border-radius: 3px;
+    display: inline-block;
+    height: 15px;
+    width: 22px;
+}
+
+.booking-form__matrix {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(8, minmax(88px, 1fr));
+}
+
+.booking-form__cell {
+    background: #fff;
+    border: 1px solid var(--booking-border);
+    border-radius: 6px;
+    color: #1e293b;
+    cursor: pointer;
+    display: grid;
+    font: inherit;
+    gap: 4px;
+    min-height: 88px;
+    padding: 10px 8px;
+    text-align: left;
+    touch-action: manipulation;
+}
+
+.booking-form__date {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.booking-form__weekday {
+    color: var(--booking-muted);
+    font-size: 12px;
+}
+
+.booking-form__available {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.booking-form__cell.available,
+.booking-form__legend i.available {
+    background: #eaf8f0;
+    border-color: #42946c;
+}
+
+.booking-form__cell.available .booking-form__available {
+    color: #18794e;
+}
+
+.booking-form__cell.insufficient,
+.booking-form__legend i.insufficient {
+    background: #fff0ee;
+    border-color: #d92d20;
+}
+
+.booking-form__cell.insufficient .booking-form__available {
+    color: #b42318;
+}
+
+.booking-form__cell.closed,
+.booking-form__cell.blocked_v01,
+.booking-form__legend i.closed {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #64748b;
+}
+
+.booking-form__cell.insufficient,
+.booking-form__cell.closed,
+.booking-form__cell.blocked_v01,
+.booking-form__cell:disabled {
+    cursor: not-allowed;
+}
+
+.booking-form__cell:disabled {
+    opacity: 0.78;
+}
+
+.booking-form__cell.selected,
+.booking-form__cell.selecting,
+.booking-form__legend i.selected {
+    background: var(--booking-selected);
+    border-color: var(--booking-selected);
+    color: #fff;
+}
+
+.booking-form__cell.selecting {
+    opacity: 0.72;
+}
+
+.booking-form__cell.selected .booking-form__weekday,
+.booking-form__cell.selected .booking-form__available,
+.booking-form__cell.selecting .booking-form__weekday,
+.booking-form__cell.selecting .booking-form__available {
+    color: #fff;
+}
+
+.booking-form__cell:focus-visible {
+    outline: 3px solid rgba(23, 105, 170, 0.35);
+    outline-offset: 2px;
+}
+
+.booking-form__status {
+    color: #b42318;
+    font-size: 13px;
+    min-height: 20px;
+}
+
+@media (max-width: 900px) {
+    .booking-form__matrix {
+        grid-template-columns: repeat(4, minmax(88px, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .booking-form__matrix {
+        grid-template-columns: repeat(2, minmax(88px, 1fr));
+    }
+}
