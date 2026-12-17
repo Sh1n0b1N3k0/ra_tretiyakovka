@@ -24,10 +24,15 @@ if ($path === '/health') {
 
     return;
 }
+$isCreate = $path === '/booking/api/v1/booking';
+$cancelId = null;
 $issueId = null;
-if (preg_match('#^/booking/api/v1/booking/(\d+)/issue$#', $path, $matches) === 1) {
+if (preg_match('#^/booking/api/v1/booking/(\d+)/cancel$#', $path, $matches) === 1) {
+    $cancelId = (int)$matches[1];
+} elseif (preg_match('#^/booking/api/v1/booking/(\d+)/issue$#', $path, $matches) === 1) {
     $issueId = (int)$matches[1];
-} elseif ($path !== '/booking/api/v1/booking') {
+}
+if (!$isCreate && $cancelId === null && $issueId === null) {
     httpResponse(404, ['status' => 'error', 'error' => 'NOT_FOUND']);
 
     return;
@@ -58,12 +63,16 @@ try {
     } else {
         $controller = new BookingController();
         $controller->setCurrentUser(new CurrentUser($userId));
-        $result = $controller->createAction(
-            (string)($payload['date_from'] ?? ''),
-            (string)($payload['date_to'] ?? ''),
-            (int)($payload['card_qty'] ?? 0),
-            (int)($payload['owner_id'] ?? 0)
-        );
+        if ($cancelId !== null) {
+            $result = $controller->cancelAction($cancelId);
+        } else {
+            $result = $controller->createAction(
+                (string)($payload['date_from'] ?? ''),
+                (string)($payload['date_to'] ?? ''),
+                (int)($payload['card_qty'] ?? 0),
+                (int)($payload['owner_id'] ?? 0)
+            );
+        }
     }
     httpResponse(200, ['status' => 'success', 'data' => $result]);
 } catch (BookingValidationException $exception) {
@@ -82,12 +91,23 @@ try {
         'requested' => $exception->requested,
     ]);
 } catch (AccessDeniedException $exception) {
-    httpResponse(403, ['status' => 'error', 'error' => 'ACCESS_DENIED']);
+    httpResponse(403, [
+        'status' => 'error',
+        'error' => 'ACCESS_DENIED',
+        'errors' => [['code' => 'ACCESS_DENIED', 'message' => 'Access denied']],
+    ]);
 } catch (DomainException $exception) {
     $message = $exception->getMessage();
-    $status = $message === 'BOOKING_LIMIT_EXCEEDED' ? 409 : 422;
     $code = str_starts_with($message, 'WRONG_STATUS') ? 'WRONG_STATUS' : $message;
-    httpResponse($status, ['status' => 'error', 'error' => $code, 'detail' => $message]);
+    $status = $message === 'BOOKING_LIMIT_EXCEEDED' || ($cancelId !== null && $code === 'WRONG_STATUS')
+        ? 409
+        : 422;
+    httpResponse($status, [
+        'status' => 'error',
+        'error' => $code,
+        'detail' => $message,
+        'errors' => [['code' => $code, 'message' => $message]],
+    ]);
 } catch (InvalidArgumentException $exception) {
     httpResponse(400, ['status' => 'error', 'error' => $exception->getMessage()]);
 } catch (Throwable $exception) {

@@ -78,9 +78,9 @@ function postBooking(string $base, int $userId, array $payload): array
     return [$status, json_decode($body, true, 512, JSON_THROW_ON_ERROR)];
 }
 
-function postIssue(string $base, int $userId, int $bookingId, bool $admin = false): array
+function postBookingAction(string $base, int $userId, int $bookingId, string $action, bool $admin): array
 {
-    $handle = curl_init($base . "/booking/api/v1/booking/{$bookingId}/issue");
+    $handle = curl_init($base . "/booking/api/v1/booking/{$bookingId}/{$action}");
     $headers = ['Content-Type: application/json', 'X-Test-User-Id: ' . $userId];
     if ($admin) {
         $headers[] = 'X-Test-Admin: 1';
@@ -96,9 +96,19 @@ function postIssue(string $base, int $userId, int $bookingId, bool $admin = fals
     $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
     $error = curl_error($handle);
     curl_close($handle);
-    assertTrue(is_string($body), "Issue request failed: {$error}");
+    assertTrue(is_string($body), "HTTP {$action} request failed: {$error}");
 
     return [$status, json_decode($body, true, 512, JSON_THROW_ON_ERROR)];
+}
+
+function postBookingCancel(string $base, int $userId, int $bookingId, bool $admin = false): array
+{
+    return postBookingAction($base, $userId, $bookingId, 'cancel', $admin);
+}
+
+function postIssue(string $base, int $userId, int $bookingId, bool $admin = false): array
+{
+    return postBookingAction($base, $userId, $bookingId, 'issue', $admin);
 }
 
 function postConcurrentBookings(string $base, string $date): array
@@ -189,6 +199,77 @@ function runBookingHttpIntegrationTests(): int
                 assertSame(422, $horizonStatus);
                 assertSame('DATE_OUT_OF_HORIZON', $horizon['error']);
                 assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM b_enplus_booking')->fetchColumn());
+            },
+            'cancel HTTP endpoint enforces R1/R2 ownership, releases once and rejects repeats' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                $date = nextBookingDate();
+                insertStock($pdo, $date, 10, 0, 10);
+                [, $created] = postBooking($base, 10, [
+                    'date_from' => $date,
+                    'date_to' => $date,
+                    'card_qty' => 4,
+                ]);
+                $bookingId = (int)$created['data']['bookingId'];
+
+                [$foreignStatus, $foreign] = postBookingCancel($base, 20, $bookingId);
+                assertSame(403, $foreignStatus);
+                assertSame('ACCESS_DENIED', $foreign['errors'][0]['code']);
+                assertSame(1, (int)$pdo->query(
+                    "SELECT COUNT(*) FROM b_enplus_access_log WHERE ENDPOINT = 'booking.cancel'"
+                )->fetchColumn());
+
+                [$cancelStatus, $cancelled] = postBookingCancel($base, 10, $bookingId);
+                assertSame(200, $cancelStatus);
+                assertSame('cancelled', $cancelled['data']['status']);
+                $stock = $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch();
+                assertSame(0, (int)$stock['RESERVED']);
+                assertSame(10, (int)$stock['AVAILABLE']);
+
+                [$repeatStatus, $repeat] = postBookingCancel($base, 10, $bookingId);
+                assertSame(409, $repeatStatus);
+                assertSame('WRONG_STATUS', $repeat['errors'][0]['code']);
+                $afterRepeat = $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch();
+                assertSame($stock, $afterRepeat);
+
+                [, $other] = postBooking($base, 11, [
+                    'date_from' => $date,
+                    'date_to' => $date,
+                    'card_qty' => 2,
+                ]);
+                [$adminStatus] = postBookingCancel($base, 100, (int)$other['data']['bookingId'], true);
+                assertSame(200, $adminStatus);
+                $stock = $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch();
+                assertSame(0, (int)$stock['RESERVED']);
+                assertSame(10, (int)$stock['AVAILABLE']);
+            },
+            'issued cancel HTTP request returns WRONG_STATUS and preserves every stock column' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                $date = nextBookingDate();
+                insertStock($pdo, $date, 8, 0, 8);
+                [, $created] = postBooking($base, 10, [
+                    'date_from' => $date,
+                    'date_to' => $date,
+                    'card_qty' => 2,
+                ]);
+                $bookingId = (int)$created['data']['bookingId'];
+                $statement = $pdo->prepare('UPDATE b_enplus_booking SET STATUS = \'issued\' WHERE ID = ?');
+                $statement->execute([$bookingId]);
+                $before = $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch();
+
+                [$status, $response] = postBookingCancel($base, 10, $bookingId);
+
+                assertSame(409, $status);
+                assertSame('WRONG_STATUS', $response['errors'][0]['code']);
+                assertSame('issued', $pdo->query(
+                    'SELECT STATUS FROM b_enplus_booking WHERE ID = ' . $bookingId
+                )->fetchColumn());
+                assertSame($before, $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch());
             },
             'real HTTP issue enforces R2, MSK, WRONG_STATUS and stock preservation' => static function () use (
                 $pdo,

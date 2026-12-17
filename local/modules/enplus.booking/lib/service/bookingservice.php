@@ -295,7 +295,7 @@ class BookingService
     private function assertStatus(array $booking, BookingStatus $expected): void
     {
         if (BookingStatus::from((string)$booking['STATUS']) !== $expected) {
-            throw new \DomainException("WRONG_STATUS: {$booking['STATUS']}");
+            throw new \DomainException('WRONG_STATUS');
         }
     }
 
