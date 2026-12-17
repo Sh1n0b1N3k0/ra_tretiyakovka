@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>NsiPanel browser test</title>
+    <link rel="stylesheet" href="../../../local/components/enplus/nsi.panel/templates/default/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div id="enplus-nsi-panel-browser" data-nsi-panel>
+    <script type="application/json" data-nsi-panel-items>[{"date":"2026-12-20","display_date":"20.12.2026","total":10,"available":6,"reserved":4}]</script>
+</div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    'use strict';
+
+    const requests = [];
+    let ready;
+
+    window.BX = {
+        ready: function (callback) {
+            ready = callback;
+        },
+        ajax: {
+            runAction: function (action, options) {
+                return new Promise(function (resolve, reject) {
+                    requests.push({action: action, options: options, resolve: resolve, reject: reject});
+                });
+            }
+        }
+    };
+
+    window.addEventListener('load', function () {
+        const result = document.getElementById('result');
+
+        function assert(condition, message) {
+            if (!condition) {
+                throw new Error(message);
+            }
+        }
+
+        function flush() {
+            return new Promise(function (resolve) {
+                setTimeout(resolve, 0);
+            });
+        }
+
+        function input(editor, value) {
+            editor.textContent = value;
+            editor.dispatchEvent(new Event('input', {bubbles: true}));
+        }
+
+        async function run() {
+            ready();
+            await flush();
+
+            const row = document.querySelector('.nsi-panel__row');
+            const editor = document.querySelector('.nsi-panel__editor');
+            const available = document.querySelector('.nsi-panel__available');
+            const reserved = document.querySelector('.nsi-panel__reserved');
+            const status = document.querySelector('.nsi-panel__status');
+
+            assert(row.dataset.date === '2026-12-20', 'Initial date is missing');
+            assert(editor.textContent.trim() === '10', 'Initial total is not 10');
+            assert(available.textContent.trim() === '6', 'Initial available is not 6');
+            assert(reserved.textContent.trim() === '4', 'Initial reserved is not 4');
+
+            input(editor, '12');
+            await flush();
+            assert(row.classList.contains('changed'), 'Changed class is missing after input');
+            assert(status.textContent.includes('Не сохранено'), 'Unsaved indicator is missing after input');
+
+            editor.dispatchEvent(new FocusEvent('blur'));
+            assert(requests.length === 1, 'Blur did not send exactly one request');
+            assert(requests[0].action === 'enplus:nsi.stock.update', 'Wrong AJAX action');
+            assert(requests[0].options.data.date === '2026-12-20', 'Wrong request date');
+            assert(requests[0].options.data.total === 12, 'Wrong request total');
+            assert(row.classList.contains('changed'), 'Changed class disappeared before response');
+            assert(status.textContent.includes('Не сохранено'), 'Unsaved indicator disappeared before response');
+
+            requests[0].resolve({data: {total: 12, available: 8, reserved: 4}});
+            await flush();
+            assert(!row.classList.contains('changed'), 'Changed class remains after success');
+            assert(editor.textContent.trim() === '12', 'Saved total was not updated');
+            assert(available.textContent.trim() === '8', 'Available was not recalculated from response');
+            assert(status.textContent.includes('Сохранено'), 'Saved status is missing');
+
+            input(editor, '11');
+            await flush();
+            editor.focus();
+            editor.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true}));
+            assert(requests.length === 2, 'Enter did not save through blur');
+            requests[1].resolve({data: {total: 11, available: 7, reserved: 4}});
+            await flush();
+            assert(available.textContent.trim() === '7', 'Enter save response was not applied');
+
+            input(editor, '3');
+            await flush();
+            editor.dispatchEvent(new FocusEvent('blur'));
+            assert(requests.length === 3, 'Error scenario request is missing');
+            requests[2].reject({errors: [{message: 'TOTAL_BELOW_RESERVED'}]});
+            await flush();
+            assert(row.classList.contains('changed'), 'Changed class was cleared after AJAX error');
+            assert(editor.textContent.trim() === '3', 'Draft was lost after AJAX error');
+            assert(status.textContent.includes('Не сохранено'), 'Unsaved error status is missing');
+            assert(status.textContent.includes('TOTAL_BELOW_RESERVED'), 'Server error message is missing');
+
+            result.textContent = 'UI TESTS PASSED: initial render, blur, Enter, pending state, success and error';
+            result.dataset.status = 'passed';
+        }
+
+        run().catch(function (error) {
+            result.textContent = 'UI TESTS FAILED: ' + error.message;
+            result.dataset.status = 'failed';
+        });
+    });
+})();
+</script>
+<script src="../../../local/components/enplus/nsi.panel/templates/default/script.js"></script>
+</body>
+</html>
