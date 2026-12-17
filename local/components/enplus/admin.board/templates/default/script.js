@@ -163,7 +163,8 @@
                     issue: 'enplus:admin.issue',
                     close: 'enplus:admin.close',
                     cancel: 'enplus:booking.cancel',
-                    unissue: 'enplus:admin.unissue'
+                    unissue: 'enplus:admin.unissue',
+                    unclose: 'enplus:admin.unclose'
                 };
 
                 if (!actions[action]) {
@@ -276,7 +277,8 @@
                     issue: 'Выдать карты по брони #' + item.id + '?',
                     close: 'Закрыть бронь #' + item.id + ' и принять возврат?',
                     cancel: 'Отменить бронь #' + item.id + '?',
-                    unissue: 'Вернуть заявку в «Новые»?'
+                    unissue: 'Вернуть заявку в «Новые»?',
+                    unclose: 'Вернуть в «Выдано»?'
                 };
 
                 return actions[action];
@@ -286,7 +288,8 @@
                     issue: 'Карты выданы',
                     close: 'Бронь закрыта',
                     cancel: 'Бронь отменена',
-                    unissue: 'Выдача отменена'
+                    unissue: 'Выдача отменена',
+                    unclose: 'Закрытие отменено'
                 };
 
                 return messages[action];
@@ -360,6 +363,14 @@
                             <p v-if="item.issued_at">Выдана: {{ formatDateTime(item.issued_at) }}</p>
                             <p v-if="item.returned_at">Возвращена: {{ formatDateTime(item.returned_at) }}</p>
                             <p v-if="column.status === 'done'">Статус: {{ statusTitle(item.status) }}</p>
+                            <div class="admin-board__actions" v-if="column.status === 'done' && item.status === 'closed'">
+                                <button
+                                    type="button"
+                                    class="admin-board__button admin-board__unclose"
+                                    :disabled="loading || operationId !== null"
+                                    @click="runOperation('unclose', item)"
+                                >{{ operationId === item.id && operationAction === 'unclose' ? 'Отмена…' : 'Отмена закрытия' }}</button>
+                            </div>
                             <div class="admin-board__actions" v-if="column.status === 'new'">
                                 <button
                                     type="button"
