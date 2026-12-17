@@ -72,15 +72,7 @@ class enplus_booking extends CModule
     public function InstallAgents(): void
     {
         // Notification agent: daily at 00:30 MSK
-        \CAgent::AddAgent(
-            '\\Beta\\Enplus\\Booking\\Agent\\NotificationAgent::run();',
-            $this->MODULE_ID,
-            'Y',
-            86400,
-            '',
-            'Y',
-            '00:30:00'
-        );
+        \Beta\Enplus\Booking\Agent\NotificationAgent::register();
 
         // Overdue check agent: daily at 12:00 MSK
         \CAgent::AddAgent(
