@@ -570,4 +570,5 @@ namespace {
     require $root . '/local/modules/enplus.booking/lib/controller/nsi.php';
     require $root . '/local/modules/enplus.booking/lib/controller/availability.php';
     require $root . '/local/modules/enplus.booking/lib/controller/booking.php';
+    require $root . '/local/modules/enplus.booking/lib/controller/admin.php';
 }
