@@ -207,6 +207,6 @@ test('template is custom three-column UI with locked actions and no out-of-scope
     assert.match(component.template, /runOperation\('cancel', item\)/);
     assert.match(component.template, /:disabled="loading \|\| operationId !== null"/);
     assert.equal(source.includes('BX' + 'Kanban'), false);
-    assert.equal(component.template.includes('unissue'), false);
+    assert.equal(component.template.includes('unclose'), false);
     assert.equal(component.template.includes('is_sla'), false);
 });

@@ -162,7 +162,8 @@
                 const actions = {
                     issue: 'enplus:admin.issue',
                     close: 'enplus:admin.close',
-                    cancel: 'enplus:booking.cancel'
+                    cancel: 'enplus:booking.cancel',
+                    unissue: 'enplus:admin.unissue'
                 };
 
                 if (!actions[action]) {
@@ -274,7 +275,8 @@
                 const actions = {
                     issue: 'Выдать карты по брони #' + item.id + '?',
                     close: 'Закрыть бронь #' + item.id + ' и принять возврат?',
-                    cancel: 'Отменить бронь #' + item.id + '?'
+                    cancel: 'Отменить бронь #' + item.id + '?',
+                    unissue: 'Вернуть заявку в «Новые»?'
                 };
 
                 return actions[action];
@@ -283,7 +285,8 @@
                 const messages = {
                     issue: 'Карты выданы',
                     close: 'Бронь закрыта',
-                    cancel: 'Бронь отменена'
+                    cancel: 'Бронь отменена',
+                    unissue: 'Выдача отменена'
                 };
 
                 return messages[action];
@@ -378,6 +381,12 @@
                                     :disabled="loading || operationId !== null"
                                     @click="runOperation('close', item)"
                                 >{{ operationId === item.id && operationAction === 'close' ? 'Закрытие…' : 'Закрытие брони' }}</button>
+                                <button
+                                    type="button"
+                                    class="admin-board__button admin-board__unissue"
+                                    :disabled="loading || operationId !== null"
+                                    @click="runOperation('unissue', item)"
+                                >{{ operationId === item.id && operationAction === 'unissue' ? 'Отмена…' : 'Отмена выдачи' }}</button>
                             </div>
                         </article>
                         <p class="admin-board__empty" v-if="columnItems(column.status).length === 0">
