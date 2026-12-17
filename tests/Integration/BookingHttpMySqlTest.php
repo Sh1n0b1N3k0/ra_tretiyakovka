@@ -111,6 +111,11 @@ function postIssue(string $base, int $userId, int $bookingId, bool $admin = fals
     return postBookingAction($base, $userId, $bookingId, 'issue', $admin);
 }
 
+function postUnissue(string $base, int $userId, int $bookingId, bool $admin = false): array
+{
+    return postBookingAction($base, $userId, $bookingId, 'unissue', $admin);
+}
+
 function postConcurrentBookings(string $base, string $date): array
 {
     $multi = curl_multi_init();
@@ -322,6 +327,49 @@ function runBookingHttpIntegrationTests(): int
                 assertSame(1, (int)$pdo->query(
                     'SELECT COUNT(*) FROM b_enplus_access_log WHERE ENDPOINT = \'admin.issue\''
                 )->fetchColumn());
+            },
+            'real HTTP unissue enforces R2, preserves stock and rejects repeat with WRONG_STATUS' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                $date = nextBookingDate();
+                insertStock($pdo, $date, 10, 0, 10);
+                [, $created] = postBooking($base, 10, [
+                    'date_from' => $date,
+                    'date_to' => $date,
+                    'card_qty' => 4,
+                ]);
+                $bookingId = (int)$created['data']['bookingId'];
+                [$issuedStatus] = postIssue($base, 100, $bookingId, true);
+                assertSame(200, $issuedStatus);
+                $beforeBooking = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
+                $beforeStock = $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch();
+
+                [$deniedStatus, $denied] = postUnissue($base, 200, $bookingId);
+                assertSame(403, $deniedStatus);
+                assertSame('ACCESS_DENIED', $denied['error']);
+                assertSame(1, (int)$pdo->query(
+                    "SELECT COUNT(*) FROM b_enplus_access_log WHERE ENDPOINT = 'admin.unissue'"
+                )->fetchColumn());
+                assertSame($beforeStock, $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch());
+
+                [$status, $response] = postUnissue($base, 100, $bookingId, true);
+                assertSame(200, $status);
+                assertSame('new', $response['data']['status']);
+                $afterBooking = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
+                assertSame('new', $afterBooking['STATUS']);
+                assertTrue($afterBooking['ISSUED_AT'] === null);
+                foreach (['USER_ID', 'OWNER_ID', 'DATE_FROM', 'DATE_TO', 'RETURN_DATE', 'CARD_QTY', 'RESERVED_DATES'] as $field) {
+                    assertSame($beforeBooking[$field], $afterBooking[$field], $field);
+                }
+                assertSame($beforeStock, $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch());
+
+                [$repeatStatus, $repeat] = postUnissue($base, 100, $bookingId, true);
+                assertSame(422, $repeatStatus);
+                assertSame('WRONG_STATUS', $repeat['error']);
+                assertSame($afterBooking, $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch());
+                assertSame($beforeStock, $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch());
             },
             '100 simultaneous real HTTP POSTs yield floor(25/1) successes and no oversell' => static function () use (
                 $pdo,

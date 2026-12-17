@@ -28,6 +28,7 @@ final class BookingAccessPolicy implements AccessPolicyInterface
     private const R2_PERMISSIONS = [
         ActionDictionary::ACTION_ADMIN_WORKSPACE,
         ActionDictionary::ACTION_BOOKING_ISSUE,
+        ActionDictionary::ACTION_BOOKING_UNISSUE,
         ActionDictionary::ACTION_BOOKING_CLOSE,
         ActionDictionary::ACTION_BOOKING_CANCEL,
         ActionDictionary::ACTION_BOOKING_CREATE_FOR_OTHER,

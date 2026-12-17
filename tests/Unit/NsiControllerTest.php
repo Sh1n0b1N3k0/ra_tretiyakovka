@@ -423,7 +423,7 @@ $tests['REST and AJAX actions are registered with the required routes and filter
     $register = require $root . '/local/routes/web.php';
     $register($routes);
 
-    assertSameValue(9, count($routes->routes));
+    assertSameValue(10, count($routes->routes));
     assertSameValue('GET', $routes->namedRoutes['enplus.booking.nsi.stock.list']->method);
     assertSameValue('/booking/api/v1/nsi/stock', $routes->namedRoutes['enplus.booking.nsi.stock.list']->uri);
     assertSameValue('PUT', $routes->namedRoutes['enplus.booking.nsi.stock.update']->method);
