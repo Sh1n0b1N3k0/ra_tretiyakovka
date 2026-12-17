@@ -1,0 +1,93 @@
+.nsi-panel {
+    --nsi-border: #d9e0e8;
+    --nsi-muted: #64748b;
+    --nsi-primary: #1769aa;
+    color: #1e293b;
+    font-family: inherit;
+}
+
+.nsi-panel__table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.nsi-panel__table th,
+.nsi-panel__table td {
+    border-bottom: 1px solid var(--nsi-border);
+    padding: 10px 12px;
+    text-align: left;
+}
+
+.nsi-panel__table th {
+    background: #f8fafc;
+    color: var(--nsi-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.nsi-panel__total {
+    min-width: 90px;
+}
+
+.nsi-panel__editor {
+    border: 1px solid transparent;
+    border-radius: 4px;
+    display: inline-block;
+    min-width: 64px;
+    outline: none;
+    padding: 5px 8px;
+}
+
+.nsi-panel__editor:hover {
+    border-color: var(--nsi-border);
+}
+
+.nsi-panel__editor:focus {
+    border-color: var(--nsi-primary);
+    box-shadow: 0 0 0 2px rgba(23, 105, 170, 0.15);
+}
+
+.nsi-panel__row.changed {
+    background: #fff8e1;
+}
+
+.nsi-panel__row.changed .nsi-panel__editor {
+    border-color: #d69e2e;
+}
+
+.nsi-panel__row.saving .nsi-panel__editor {
+    opacity: 0.65;
+}
+
+.nsi-panel__status {
+    color: var(--nsi-muted);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.nsi-panel__row.changed .nsi-panel__status {
+    color: #975a16;
+}
+
+.nsi-panel__status[data-state="error"] {
+    color: #b42318;
+}
+
+.nsi-panel__status[data-state="saved"] {
+    color: #18794e;
+}
+
+.nsi-panel__empty {
+    color: var(--nsi-muted);
+    padding: 16px 0;
+}
+
+@media (max-width: 700px) {
+    .nsi-panel {
+        overflow-x: auto;
+    }
+
+    .nsi-panel__table {
+        min-width: 640px;
+    }
+}
