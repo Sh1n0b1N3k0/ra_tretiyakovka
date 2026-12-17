@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BookingForm mobile browser test</title>
+    <script>
+    window.__mobileConsoleErrors = [];
+    (function () {
+        const originalError = console.error;
+        console.error = function () {
+            window.__mobileConsoleErrors.push(Array.from(arguments).map(String).join(' '));
+            originalError.apply(console, arguments);
+        };
+        window.addEventListener('error', function (event) {
+            window.__mobileConsoleErrors.push(event.message || 'window error');
+        });
+        window.addEventListener('unhandledrejection', function (event) {
+            window.__mobileConsoleErrors.push(String(event.reason || 'unhandled rejection'));
+        });
+    })();
+    </script>
+    <link rel="stylesheet" href="../../../local/components/enplus/booking.form/templates/default/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 12px; }
+        #result { white-space: pre-wrap; overflow-wrap: anywhere; }
+    </style>
+</head>
+<body>
+<div id="enplus-booking-form-mobile" data-booking-form>
+    <script type="application/json" data-booking-form-config>
+        {"qty":3,"maxQuantity":6,"returnDatePreview":"2026-12-22","debounceDelay":300,"dates":[
+            {"date":"2026-12-21","weekday":"Пн","available":6,"status":"available"},
+            {"date":"2026-12-22","weekday":"Вт","available":5,"status":"available"},
+            {"date":"2026-12-23","weekday":"Ср","available":0,"status":"closed","reason":"V04"},
+            {"date":"2026-12-24","weekday":"Чт","available":2,"status":"insufficient","reason":"V03"},
+            {"date":"2026-12-25","weekday":"Пт","available":4,"status":"available"},
+            {"date":"2026-12-26","weekday":"Сб","available":0,"status":"closed","reason":"V02"},
+            {"date":"2026-12-27","weekday":"Вс","available":0,"status":"closed","reason":"V02"},
+            {"date":"2026-12-28","weekday":"Пн","available":8,"status":"available"}
+        ]}
+    </script>
+</div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    'use strict';
+
+    const requests = [];
+    let ready;
+
+    window.BX = {
+        ready: function (callback) {
+            ready = callback;
+        },
+        ajax: {
+            runAction: function (action, options) {
+                return new Promise(function (resolve, reject) {
+                    requests.push({action: action, options: options, resolve: resolve, reject: reject});
+                });
+            }
+        }
+    };
+
+    function assert(condition, message) {
+        if (!condition) {
+            throw new Error(message);
+        }
+    }
+
+    function cell(date) {
+        return document.querySelector('.booking-form__cell[data-date="' + date + '"]');
+    }
+
+    function responseDates() {
+        return [
+            {date: '2026-12-21', weekday: 'Пн', available: 6, status: 'available'},
+            {date: '2026-12-22', weekday: 'Вт', available: 5, status: 'available'},
+            {date: '2026-12-23', weekday: 'Ср', available: 0, status: 'closed', reason: 'V04'},
+            {date: '2026-12-24', weekday: 'Чт', available: 2, status: 'available'},
+            {date: '2026-12-25', weekday: 'Пт', available: 4, status: 'available'},
+            {date: '2026-12-26', weekday: 'Сб', available: 0, status: 'closed', reason: 'V02'},
+            {date: '2026-12-27', weekday: 'Вс', available: 0, status: 'closed', reason: 'V02'},
+            {date: '2026-12-28', weekday: 'Пн', available: 8, status: 'available'}
+        ];
+    }
+
+    async function tap(date) {
+        const element = cell(date);
+        const touch = new Touch({identifier: 1, target: element});
+        element.dispatchEvent(new TouchEvent('touchstart', {
+            bubbles: true,
+            cancelable: true,
+            touches: [touch],
+            targetTouches: [touch],
+            changedTouches: [touch]
+        }));
+        element.dispatchEvent(new TouchEvent('touchend', {
+            bubbles: true,
+            cancelable: true,
+            touches: [],
+            targetTouches: [],
+            changedTouches: [touch]
+        }));
+        await Vue.nextTick();
+        element.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}));
+        await Vue.nextTick();
+    }
+
+    async function run() {
+        assert(window.innerWidth === 375, 'Expected a real 375px viewport, got ' + window.innerWidth);
+        assert(typeof ready === 'function', 'BX.ready callback missing');
+        ready();
+        await Vue.nextTick();
+
+        const form = document.querySelector('form.booking-form');
+        const matrix = document.querySelector('.booking-form__matrix');
+        const fields = Array.from(document.querySelectorAll('.booking-form__fields > label'));
+        const controls = Array.from(document.querySelectorAll('.booking-form button, .booking-form input'));
+        assert(form && matrix, 'Mobile form did not mount');
+        assert(matrix.children.length === 8, 'Mobile T+7 matrix is incomplete');
+        assert(fields.length === 3, 'Vertical form fields are missing');
+        assert(fields[1].getBoundingClientRect().top >= fields[0].getBoundingClientRect().bottom,
+            'Form fields are not stacked vertically');
+        assert(matrix.children[1].getBoundingClientRect().top > matrix.children[0].getBoundingClientRect().top,
+            'Matrix is not a vertical mobile list');
+
+        for (const control of controls) {
+            const rect = control.getBoundingClientRect();
+            assert(rect.height >= 44, 'Control below 44px height: ' + (control.dataset.date || control.name));
+            assert(rect.width >= 44, 'Control below 44px width: ' + (control.dataset.date || control.name));
+            assert(rect.right <= window.innerWidth + 0.5, 'Control overflows 375px viewport');
+        }
+        assert(document.documentElement.scrollWidth <= 375, 'Document horizontal overflow: ' + document.documentElement.scrollWidth);
+        assert(document.body.scrollWidth <= 375, 'Body horizontal overflow: ' + document.body.scrollWidth);
+
+        await tap('2026-12-21');
+        assert(document.querySelector('[name="date_from"]').value === '2026-12-21', 'First touch tap did not select start');
+        assert(document.querySelector('[name="date_to"]').value === '', 'Synthetic click duplicated the first tap');
+        await tap('2026-12-22');
+        assert(document.querySelector('[name="date_from"]').value === '2026-12-21', 'Touch range start changed');
+        assert(document.querySelector('[name="date_to"]').value === '2026-12-22', 'Second touch tap did not finish range');
+        assert(cell('2026-12-21').classList.contains('selected'), 'Touch-selected start is not highlighted');
+        assert(cell('2026-12-22').classList.contains('selected'), 'Touch-selected end is not highlighted');
+
+        const quantity = document.querySelector('[data-booking-qty]');
+        quantity.value = '2';
+        quantity.dispatchEvent(new Event('input', {bubbles: true}));
+        await Vue.nextTick();
+        assert(cell('2026-12-24').classList.contains('available'), 'Qty did not recolor the mobile matrix');
+        await new Promise(function (resolve) { setTimeout(resolve, 330); });
+        assert(requests.length === 1, 'Mobile qty did not send one debounced request');
+        assert(requests[0].options.data.qty === 2, 'Mobile qty API payload changed');
+        requests[0].resolve({data: {dates: responseDates(), return_date_preview: '2026-12-23'}});
+        await new Promise(function (resolve) { setTimeout(resolve, 0); });
+        await Vue.nextTick();
+        assert(document.querySelector('[name="date_from"]').value === '2026-12-21', 'Qty/API behavior did not preserve valid range');
+
+        assert(document.documentElement.scrollWidth <= 375, 'Horizontal overflow appeared after interaction');
+        assert(document.body.scrollWidth <= 375, 'Body overflow appeared after interaction');
+        assert(window.__mobileConsoleErrors.length === 0, 'Console errors: ' + window.__mobileConsoleErrors.join('; '));
+
+        const result = document.getElementById('result');
+        result.dataset.status = 'passed';
+        result.dataset.bodyScrollWidth = String(document.body.scrollWidth);
+        result.dataset.viewportWidth = String(window.innerWidth);
+        result.dataset.consoleErrors = '0';
+        result.textContent = 'MOBILE UI TESTS PASSED: viewport=375 bodyScrollWidth=' + document.body.scrollWidth
+            + ' vertical form/matrix, 44px targets, two taps without duplicate clicks, qty/API, consoleErrors=0';
+        window.__mobileTestPassed = true;
+    }
+
+    window.addEventListener('load', function () {
+        run().catch(function (error) {
+            const result = document.getElementById('result');
+            result.dataset.status = 'failed';
+            result.textContent = 'MOBILE UI TESTS FAILED: ' + error.message;
+            window.__mobileTestPassed = false;
+        });
+    });
+})();
+</script>
+<script src="../../../local/components/enplus/booking.form/templates/default/script.js"></script>
+</body>
+</html>

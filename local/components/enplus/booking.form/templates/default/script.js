@@ -24,6 +24,9 @@
                 previewRange: null,
                 drag: null,
                 suppressClick: false,
+                touchStart: null,
+                suppressTouchClick: false,
+                touchClickTimer: null,
                 debounceTimer: null,
                 requestId: 0,
                 loading: false,
@@ -160,6 +163,15 @@
                     this.suppressClick = false;
                     return;
                 }
+                if (this.suppressTouchClick) {
+                    this.suppressTouchClick = false;
+                    clearTimeout(this.touchClickTimer);
+                    return;
+                }
+
+                this.selectCell(date);
+            },
+            selectCell: function (date) {
                 if (!this.isSelectable(date)) {
                     this.selectionError = 'Эта дата недоступна для выбора';
                     return;
@@ -173,6 +185,47 @@
                 }
 
                 this.commitRange(this.dateFrom, date.date);
+            },
+            startTouch: function (date, event) {
+                if (!this.isSelectable(date) || !event.touches || event.touches.length !== 1) {
+                    this.touchStart = null;
+                    return;
+                }
+
+                this.drag = null;
+                this.previewRange = null;
+                this.touchStart = {
+                    date: date.date,
+                    moved: false
+                };
+            },
+            moveTouch: function () {
+                if (this.touchStart) {
+                    this.touchStart.moved = true;
+                }
+            },
+            finishTouch: function (date, event) {
+                const touch = this.touchStart;
+                this.touchStart = null;
+                if (!touch || touch.date !== date.date) {
+                    return;
+                }
+
+                if (!touch.moved && this.isSelectable(date)) {
+                    if (event && event.cancelable) {
+                        event.preventDefault();
+                    }
+                    this.selectCell(date);
+                }
+
+                this.suppressTouchClick = true;
+                clearTimeout(this.touchClickTimer);
+                this.touchClickTimer = setTimeout(() => {
+                    this.suppressTouchClick = false;
+                }, 400);
+            },
+            cancelTouch: function () {
+                this.touchStart = null;
             },
             startDrag: function (date, event) {
                 if (!this.isSelectable(date)) {
@@ -292,11 +345,22 @@
         },
         mounted: function () {
             this.boundMouseup = () => this.finishDrag();
+            this.boundTouchend = () => this.cancelTouch();
+            this.boundTouchcancel = () => this.cancelTouch();
+            this.boundTouchmove = () => this.moveTouch();
             global.document.addEventListener('mouseup', this.boundMouseup);
+            global.document.addEventListener('touchend', this.boundTouchend, {passive: true});
+            global.document.addEventListener('touchcancel', this.boundTouchcancel, {passive: true});
+            global.document.addEventListener('touchmove', this.boundTouchmove, {passive: true});
         },
         beforeDestroy: function () {
             clearTimeout(this.debounceTimer);
+            clearTimeout(this.touchClickTimer);
+            this.touchStart = null;
             global.document.removeEventListener('mouseup', this.boundMouseup);
+            global.document.removeEventListener('touchend', this.boundTouchend);
+            global.document.removeEventListener('touchcancel', this.boundTouchcancel);
+            global.document.removeEventListener('touchmove', this.boundTouchmove);
         },
         template: `
             <form class="booking-form" @submit.prevent>
@@ -306,6 +370,7 @@
                         <input
                             class="booking-form__quantity"
                             type="number"
+                            inputmode="numeric"
                             name="card_qty"
                             min="1"
                             :max="maxQuantity"
@@ -324,7 +389,7 @@
                         <input class="booking-form__date-field" type="text" name="date_to" :value="dateTo" readonly>
                     </label>
                 </div>
-                <p class="booking-form__hint">Выберите начало и конец двумя кликами или протяните указатель по датам.</p>
+                <p class="booking-form__hint">Выберите начало и конец двумя кликами или тапами. На компьютере можно протянуть указатель по датам.</p>
                 <div class="booking-form__legend" aria-label="Легенда">
                     <span><i class="available"></i>Доступно</span>
                     <span><i class="insufficient"></i>Недостаточно карт</span>
@@ -345,6 +410,10 @@
                         @mousedown="startDrag(date, $event)"
                         @mouseover="enterDrag(date)"
                         @mouseup="finishDrag(date)"
+                        @touchstart="startTouch(date, $event)"
+                        @touchmove="moveTouch"
+                        @touchend="finishTouch(date, $event)"
+                        @touchcancel="cancelTouch"
                     >
                         <span class="booking-form__date">{{ date.displayDate }}</span>
                         <span class="booking-form__weekday">{{ date.weekday }}</span>
