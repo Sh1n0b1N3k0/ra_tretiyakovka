@@ -75,15 +75,7 @@ class enplus_booking extends CModule
         \Beta\Enplus\Booking\Agent\NotificationAgent::register();
 
         // Overdue check agent: daily at 12:00 MSK
-        \CAgent::AddAgent(
-            '\\Beta\\Enplus\\Booking\\Agent\\OverdueAgent::run();',
-            $this->MODULE_ID,
-            'Y',
-            86400,
-            '',
-            'Y',
-            '12:00:00'
-        );
+        \Beta\Enplus\Booking\Agent\OverdueAgent::register();
     }
 
     public function UnInstallAgents(): void
