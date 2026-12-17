@@ -131,11 +131,11 @@ test('unissue errors keep the issued card and do not trigger refresh', async () 
     assert(value.isReturnToday(card));
 });
 
-test('unissue button exists only in the issued actions and unclose is absent', () => {
+test('unissue button exists only in the issued actions and not in new', () => {
     assert.match(component.template, /class="admin-board__button admin-board__unissue"/);
     assert.match(component.template, /@click="runOperation\('unissue', item\)"/);
     assert.match(component.template, /Отмена выдачи/);
-    assert.equal(component.template.includes('unclose'), false);
+    assert.equal(component.template.includes('booking_for_employee'), false);
 
     const newActions = component.template.match(/<div class="admin-board__actions" v-if="column.status === 'new'">([\s\S]*?)<\/div>/);
     assert.equal(newActions[1].includes('unissue'), false);
