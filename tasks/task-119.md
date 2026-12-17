@@ -12,7 +12,7 @@
 - Вычисление в JS: `(Date.now() - new Date(booking.createdAt)) / 3600000 > 24`
 - CSS: `.sla-overdue { border: 2px solid #f97316; }` на карточке
 - Таймер обновления: `setInterval(() => rerenderColumn('new'), 300000)` (5 мин)
-- Данные: `CREATED_AT` включён в ответ `tretyakovka:booking.adminList`
+- Данные: `CREATED_AT` включён в ответ `enplus:booking.adminList`
 - Иконка: SVG-часы или `BX.UI.Icon` с классом `.sla-icon`
 
 ## Критерии готовности (Definition of Done)

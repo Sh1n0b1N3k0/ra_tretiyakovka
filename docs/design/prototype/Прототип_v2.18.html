@@ -189,8 +189,8 @@ table.t th{background:#f7f9fb;font-weight:600;color:var(--mut)}
 const NSI = {
   museum: "Третьяковская галерея",
   L01: 6,      // макс. активных карт владельца, зам. № 6 (V-05)
-  L02: 7,      // макс. срок бронирования, кал. дней, зам. № 6 (V-06)
-  L03: 7,      // дней в архиве, зам. № 4 (BP-18)
+  L02: 7,      // горизонт бронирования T+N кал. дней, зам. № 6 (V-06; ТЗ v2.3 п. 6.1)
+  archiveDays: 7, // дней в архиве, зам. № 4 (BP-18; параметр вне нумерации L)
   backupEmail: "[резервный email]", // резервный email администратора (используется при недоступности основного)
   // остатки по датам "всего"; закрытые даты
   stock: {},
@@ -209,7 +209,7 @@ for(let i=0;i<60;i++){const d=addDays(BASE,i);const s=iso(d);const wd=d.getDay()
 ["2026-12-16","2026-12-16","2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05"].forEach(s=>{NSI.closed[s]=true;NSI.stock[s]=0;});
 
 /* T+7 booking horizon */
-function horizonDate(){return iso(addDays(new Date(today()+"T00:00:00"),7));}
+function horizonDate(){return iso(addDays(new Date(today()+"T00:00:00"),NSI.L02));}
 
 let SEQ=1040;
 // время постановки заявки — база расчёта SLA 24 ч (US-22, О-3 закрыт)
@@ -298,9 +298,8 @@ function validate(){
   if(qty>NSI.L01) errs.push("Одновременно можно забронировать не более "+NSI.L01+" карт.");
   else if(held+qty>NSI.L01) errs.push("L-01: у сотрудника уже "+held+" активных карт из "+NSI.L01+
      " допустимых. Свободно "+Math.max(0,NSI.L01-held)+".");
-  // V-06 лимит срока
-  const days=daysBetween(start,end)+1;
-  if(days>NSI.L02) errs.push("Срок бронирования не может превышать "+NSI.L02+" календарных дней.");
+  // V-06 горизонт бронирования T+N (L-02)
+  if(end>horizonDate()) errs.push("Бронирование возможно не далее чем на "+NSI.L02+" календарных дней вперёд (горизонт T+"+NSI.L02+").");
   // W-01 нерабочий день внутри периода — предупреждение, не блокировка; карты на эти даты не резервируются
   const inner=span.filter(d=>d!==start&&d!==end&&!museumOpen(d));
   if(inner.length) warns.push("В выбранный период "+NSI.museum+" не работает: "+inner.join(", ")+". Карты на эти даты не выдаются и не резервируются.");
@@ -606,8 +605,8 @@ function viewA3(){
   return `<div class="card"><h3>Ведение НСИ <span class="code">A3 · BP-01</span></h3><div class="bd">
    <div class="g2">
      <div><span class="badge">L-01 макс. карт</span> <input class="field" style="width:90px;display:inline-block" type="number" value="${NSI.L01}" onchange="NSI.L01=+this.value"></div>
-     <div><span class="badge">L-02 макс. срок, дн.</span> <input class="field" style="width:90px;display:inline-block" type="number" value="${NSI.L02}" onchange="NSI.L02=+this.value"></div>
-     <div><span class="badge">L-03 архив, дн.</span> <input class="field" style="width:90px;display:inline-block" type="number" value="${NSI.L03}" onchange="NSI.L03=+this.value"></div>
+     <div><span class="badge">L-02 горизонт T+N, дн. = 7</span> <input class="field" style="width:90px;display:inline-block" type="number" value="${NSI.L02}" onchange="NSI.L02=+this.value"></div>
+     <div><span class="badge">archive_days = 7</span> <input class="field" style="width:90px;display:inline-block" type="number" value="${NSI.archiveDays}" onchange="NSI.archiveDays=+this.value"></div>
    </div>
    <div style="margin-top:12px;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;background:#fafbfd">
      <div style="font-size:12px;font-weight:600;color:var(--mut);margin-bottom:8px;text-transform:uppercase;letter-spacing:.3px">Настройки уведомлений</div>

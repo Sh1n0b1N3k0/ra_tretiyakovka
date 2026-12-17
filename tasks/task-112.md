@@ -11,9 +11,9 @@
 ## Технические детали
 - Сервис: `lib/service/reservationservice.php`, метод `reserve(int $bookingId, array $dates, int $qty)`
 - Транзакция: `$con = Application::getConnection(); $con->startTransaction()`
-- Блокировка: `$con->query('SELECT * FROM b_tretyakovka_card_stock WHERE DATE IN(?) FOR UPDATE', $dates)`
+- Блокировка: `$con->query('SELECT * FROM b_enplus_card_stock WHERE DATE IN(?) FOR UPDATE', $dates)`
 - Проверка: `if ($row['AVAILABLE'] < $qty) { $con->rollbackTransaction(); throw new InsufficientCardsException; }`
-- Обновление: `UPDATE b_tretyakovka_card_stock SET AVAILABLE = AVAILABLE - {$qty}, RESERVED = RESERVED + {$qty} WHERE DATE = ?`
+- Обновление: `UPDATE b_enplus_card_stock SET AVAILABLE = AVAILABLE - {$qty}, RESERVED = RESERVED + {$qty} WHERE DATE = ?`
 
 ## Критерии готовности (Definition of Done)
 - [ ] SELECT FOR UPDATE предотвращает параллельное изменение одних строк

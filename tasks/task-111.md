@@ -11,7 +11,7 @@
 ## Технические детали
 - Контроллер: `lib/controller/booking.php`, action `create`
 - Проверка L-03: `BookingTable::getCount(['USER_ID' => $userId, '!STATUS' => ['cancelled','closed']]) === 0`
-- CAgent: `CAgent::AddAgent('\\Tretyakovka\\Booking\\Agent::resetExpired', MODULE_ID, 'N', 1800)`
+- CAgent: `CAgent::AddAgent('\\Beta\\Enplus\\Booking\\Agent::resetExpired', MODULE_ID, 'N', 1800)`
 - Создание: `BookingTable::add([...])` внутри `DB::startTransaction()` → recalcStock → commit
 - Ответ: `{bookingId, status, returnDate, reservedDates[]}`
 

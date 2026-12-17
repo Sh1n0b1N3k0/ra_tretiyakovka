@@ -9,9 +9,9 @@
 Добавить кнопку «Отмена выдачи» на карточку в колонке «Выдано» рабочего места администратора. При нажатии — модальное подтверждение. После подтверждения — API-вызов, карточка перемещается в «Новые» без перезагрузки.
 
 ## Технические детали
-- FE: добавить кнопку в шаблон карточки в `/local/components/tretyakovka/admin.board/`
+- FE: добавить кнопку в шаблон карточки в `/local/components/enplus/admin.board/`
 - Confirm: `BX.confirm({message: 'Вернуть заявку в «Новые»?', onYes: () => runUnissue()})` или кастомный диалог
-- AJAX: `BX.ajax.runAction('tretyakovka:booking.unissue', {id})` → перерендер обеих колонок
+- AJAX: `BX.ajax.runAction('enplus:booking.unissue', {id})` → перерендер обеих колонок
 - Кнопка видна только в колонке 'issued', только для R2
 
 ## Критерии готовности (Definition of Done)

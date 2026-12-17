@@ -33,7 +33,7 @@
 - `docs/agents/review-protocol.md`, `docs/user-guides/README.md` (заглушка).
 - Docker: `docker-compose.yml`, `.env.example`, `Makefile`, `docker/nginx.conf`, `docker/README.md`. Образ Битрикс задаётся `BITRIX_IMAGE`.
 - CI: `.github/workflows/ci.yml` (markdownlint, check-links, validate-tasks, concurrency), `.markdownlint.json`, `.mlc_config.json`, PR-шаблон.
-- Каркас модуля в `local/modules/tretyakovka.booking/` и `local/components/tretyakovka/` — имя устарело, нужно `enplus.booking`.
+- Каркас модуля в `local/modules/enplus.booking/` и компонентов в `local/components/enplus/` — переименовано из `tretyakovka.*`, префикс таблиц `b_enplus_*`, namespace `Beta\Enplus\Booking\`, AJAX-префикс `enplus:`.
 
 ## Открыто
 
@@ -48,9 +48,10 @@
    - `/cursor/stores/self/uploads/enplus_repo_audit (2).md`
    - `/cursor/stores/self/uploads/enplus_booking_research.md`
    - `/cursor/stores/self/uploads/enplus_booking_frontend_research.md`
-3. Переименование каркаса `local/modules/tretyakovka.booking` → `enplus.booking` и компонентов `tretyakovka` → `enplus`. Проверить префикс таблиц в `install.sql`.
-4. Skill-файлы `docs/agents/req-agent.md`, `spec-agent.md`, `arch-agent.md` и строка в таблице ролей `AGENTS.md`.
-5. JSON как источник истины для отчётов агентов: схемы вывести из существующих MD (review-protocol, тест-кейсы, task/BP/US), `scripts/render-reports.py` генерирует MD, CI проверяет соответствие. Очередь `tasks/*.md` остаётся ручной.
+3. Skill-файлы `docs/agents/req-agent.md`, `spec-agent.md`, `arch-agent.md` и строка в таблице ролей `AGENTS.md`.
+4. JSON как источник истины для отчётов агентов: схемы вывести из существующих MD (review-protocol, тест-кейсы, task/BP/US), `scripts/render-reports.py` генерирует MD, CI проверяет соответствие. Очередь `tasks/*.md` остаётся ручной.
+
+~~Переименование каркаса `tretyakovka.booking` → `enplus.booking`~~ — выполнено (модуль, компоненты, префикс таблиц `b_enplus_*`, namespace `Beta\Enplus\Booking\`, AJAX-префикс `enplus:`).
 
 ## Как устроен конвейер
 

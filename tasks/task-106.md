@@ -9,9 +9,9 @@
 Добавить в панель НСИ форму загрузки файла календаря (drag-and-drop или выбор файла). После загрузки показывать превью: список распознанных нерабочих дней, количество новых дат, конфликты с существующими. Кнопки «Применить» и «Отменить».
 
 ## Технические детали
-- Компонент: секция в `/local/components/tretyakovka/nsi.panel/`
+- Компонент: секция в `/local/components/enplus/nsi.panel/`
 - Drag-and-drop: `addEventListener('dragover')` / `'drop'` на dropzone-элемент
-- Загрузка: `FormData` + `BX.ajax.runAction('tretyakovka:nsi.calendar.upload')`
+- Загрузка: `FormData` + `BX.ajax.runAction('enplus:nsi.calendar.upload')`
 - Превью: список дат в таблице; новые — зелёные, дубли — серые
 - Прогресс: `XMLHttpRequest.upload.onprogress` с анимированным прогрессбаром
 

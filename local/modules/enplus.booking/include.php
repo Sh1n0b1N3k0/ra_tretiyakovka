@@ -1,0 +1,55 @@
+<?php
+declare(strict_types=1);
+
+use Bitrix\Main\Loader;
+
+// Autoload all module classes
+Loader::registerAutoLoadClasses(
+    'enplus.booking',
+    [
+        // Models
+        'Beta\Enplus\Booking\Model\BookingTable'          => 'lib/model/booking.php',
+        'Beta\Enplus\Booking\Model\CardStockTable'        => 'lib/model/cardstock.php',
+        'Beta\Enplus\Booking\Model\ClosedDateTable'       => 'lib/model/closeddate.php',
+        'Beta\Enplus\Booking\Model\BookingLimitTable'     => 'lib/model/bookinglimit.php',
+        'Beta\Enplus\Booking\Model\EventLogTable'         => 'lib/model/eventlog.php',
+        'Beta\Enplus\Booking\Model\AccessLogTable'        => 'lib/model/accesslog.php',
+
+        // Services
+        'Beta\Enplus\Booking\Service\BookingService'       => 'lib/service/bookingservice.php',
+        'Beta\Enplus\Booking\Service\AvailabilityService'  => 'lib/service/availabilityservice.php',
+        'Beta\Enplus\Booking\Service\ReservationService'   => 'lib/service/reservationservice.php',
+        'Beta\Enplus\Booking\Service\ValidationService'    => 'lib/service/validationservice.php',
+        'Beta\Enplus\Booking\Service\NotificationService'  => 'lib/service/notificationservice.php',
+        'Beta\Enplus\Booking\Service\EventLogService'      => 'lib/service/eventlogservice.php',
+
+        // Controllers
+        'Beta\Enplus\Booking\Controller\BaseController'    => 'lib/controller/base.php',
+        'Beta\Enplus\Booking\Controller\BookingController' => 'lib/controller/booking.php',
+        'Beta\Enplus\Booking\Controller\AdminController'   => 'lib/controller/admin.php',
+        'Beta\Enplus\Booking\Controller\NsiController'     => 'lib/controller/nsi.php',
+        'Beta\Enplus\Booking\Controller\AvailabilityController' => 'lib/controller/availability.php',
+        'Beta\Enplus\Booking\Controller\AuthController'    => 'lib/controller/auth.php',
+        'Beta\Enplus\Booking\Controller\EventLogController' => 'lib/controller/eventlog.php',
+
+        // Access
+        'Beta\Enplus\Booking\Access\BookingAccessPolicy'   => 'lib/access/bookingaccesspolicy.php',
+        'Beta\Enplus\Booking\Access\Rule\CanBookRule'      => 'lib/access/rule/canbookrule.php',
+        'Beta\Enplus\Booking\Access\Rule\CanIssueRule'     => 'lib/access/rule/canissuerule.php',
+        'Beta\Enplus\Booking\Access\Rule\CanViewNsiRule'   => 'lib/access/rule/canviewnsirule.php',
+        'Beta\Enplus\Booking\Access\Rule\CanViewLogRule'   => 'lib/access/rule/canviewlogrule.php',
+
+        // Agents
+        'Beta\Enplus\Booking\Agent\NotificationAgent'      => 'lib/agent/notificationagent.php',
+        'Beta\Enplus\Booking\Agent\OverdueAgent'           => 'lib/agent/overdueagent.php',
+        'Beta\Enplus\Booking\Agent\BookingAgent'           => 'lib/agent/bookingagent.php',
+
+        // DTO
+        'Beta\Enplus\Booking\Dto\BookingDto'               => 'lib/dto/bookingdto.php',
+
+        // Import (Phase 2)
+        'Beta\Enplus\Booking\Import\XmlCalendarParser'     => 'lib/import/xmlcalendarparser.php',
+        'Beta\Enplus\Booking\Import\JsonCalendarParser'    => 'lib/import/jsoncalendarparser.php',
+        'Beta\Enplus\Booking\Import\IcalParser'            => 'lib/import/icalparser.php',
+    ]
+);

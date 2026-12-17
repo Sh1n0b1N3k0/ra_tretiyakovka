@@ -9,11 +9,11 @@
 Реализовать форму с выбором диапазона дат в матрице, полем количества с валидацией в реальном времени, отображением рассчитанного срока возврата до подтверждения. Добавить предупреждение о закрытых датах внутри диапазона (ответ заказчика №2 — V-04). Таймер обратного отсчёта 30 минут на незавершённую форму.
 
 ## Технические детали
-- Компонент: секция в `/local/components/tretyakovka/booking.form/`
-- Срок возврата: AJAX к `tretyakovka:booking.calcDeadline` → ближайший рабочий день
+- Компонент: секция в `/local/components/enplus/booking.form/`
+- Срок возврата: AJAX к `enplus:booking.calcDeadline` → ближайший рабочий день
 - V-04 предупреждение: проверка ClosedDate в выбранном диапазоне, `BX.message()` банер
 - Countdown-таймер: `setInterval(1000)` с localStorage timestamp старта
-- Сброс формы: при истечении 30 мин → `BX.ajax.runAction('tretyakovka:booking.reset')`
+- Сброс формы: при истечении 30 мин → `BX.ajax.runAction('enplus:booking.reset')`
 - Кнопка «Забронировать»: `disabled=true` до заполнения обязательных полей
 
 ## Критерии готовности (Definition of Done)

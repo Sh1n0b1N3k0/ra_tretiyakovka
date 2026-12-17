@@ -10,7 +10,7 @@
 
 ## Технические детали
 - Агент: `lib/agent/notificationagent.php`, метод `run(): string`
-- Регистрация: `CAgent::AddAgent('\\Tretyakovka\\Booking\\Agent\\NotificationAgent::run', MODULE_ID, 'Y', 86400, '', 'Y', '00:30:00')`
+- Регистрация: `CAgent::AddAgent('\\Beta\\Enplus\\Booking\\Agent\\NotificationAgent::run', MODULE_ID, 'Y', 86400, '', 'Y', '00:30:00')`
 - Часовая зона: `date_default_timezone_set('Europe/Moscow')` в начале метода
 - Выборка: `BookingTable::getList(['filter' => ['STATUS' => 'new|issued'], 'select' => [DATE_FROM, RETURN_DATE, USER_ID, ...]])`
 - Обработка ошибок: `try/catch` вокруг каждой отправки, лог ошибок в `\Bitrix\Main\Diag\Debug::log()`

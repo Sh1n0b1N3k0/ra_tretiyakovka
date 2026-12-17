@@ -12,7 +12,7 @@ BE: расширение endpoint создания брони полем `owner_
 - BE — поле `OWNER_ID` в BookingTable (отдельно от `USER_ID` = инициатор)
 - Поиск сотрудников: `\CUser::GetList()` с фильтром по `NAME LIKE '%...%'`
 - Fallback: поле ручного ввода ФИО+email если API оргструктуры недоступен
-- FE — Autocomplete: `BX.ajax.runAction('tretyakovka:user.search', {q})` с debounce 400 мс
+- FE — Autocomplete: `BX.ajax.runAction('enplus:user.search', {q})` с debounce 400 мс
 - Уведомления T-01..T-03: отправляются на email `OWNER_ID` (не инициатора)
 
 ## Критерии готовности (Definition of Done)

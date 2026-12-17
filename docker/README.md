@@ -1,4 +1,4 @@
-# Локальное развёртывание tretyakovka.booking
+# Локальное развёртывание enplus.booking
 
 ## Требования
 
@@ -53,8 +53,8 @@ make migrate
 
 | Локальный путь                          | Путь в контейнере                                                             |
 |-----------------------------------------|-------------------------------------------------------------------------------|
-| `./local/modules/tretyakovka.booking`   | `/var/www/html/local/modules/tretyakovka.booking`                             |
-| `./migrations`                          | `/var/www/html/local/php_interface/migrations/tretyakovka.booking`            |
+| `./local/modules/enplus.booking`   | `/var/www/html/local/modules/enplus.booking`                             |
+| `./migrations`                          | `/var/www/html/local/php_interface/migrations/enplus.booking`            |
 | `./docker/nginx.conf`                   | `/etc/nginx/sites-enabled/default`                                            |
 
 Данные MySQL хранятся в именованном томе `db_data` (не удаляются при `make down`).  

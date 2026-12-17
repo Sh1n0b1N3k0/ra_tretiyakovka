@@ -1,4 +1,4 @@
-# Тест-кейсы — `tretyakovka.booking`
+# Тест-кейсы — `enplus.booking`
 
 49 тест-кейсов по 21 User Story (US-0101..US-0122).
 

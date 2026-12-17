@@ -9,9 +9,9 @@
 Добавить в панель НСИ секцию «Группа уведомлений»: список Email-адресов с кнопкой удаления каждого, форма добавления нового адреса с валидацией email, кнопка «Сохранить».
 
 ## Технические детали
-- Компонент: секция в `/local/components/tretyakovka/nsi.panel/`
+- Компонент: секция в `/local/components/enplus/nsi.panel/`
 - Валидация email: `/^[^@]+@[^@]+\.[^@]+$/` на фронте перед добавлением
-- AJAX: `BX.ajax.runAction('tretyakovka:nsi.vkemail.update', {emails: [...]})` при сохранении
+- AJAX: `BX.ajax.runAction('enplus:nsi.vkemail.update', {emails: [...]})` при сохранении
 - Список: рендерится из `Option::get(MODULE_ID, 'vk_emails')` при загрузке страницы
 
 ## Критерии готовности (Definition of Done)

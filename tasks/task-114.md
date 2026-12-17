@@ -11,8 +11,8 @@ BE: API списка броней текущего сотрудника, иск�
 ## Технические детали
 - BE — Контроллер: `lib/controller/booking.php`, action `myList`
 - Запрос: `BookingTable::getList(['filter' => ['USER_ID' => $userId, '!STATUS' => ['cancelled','closed']]])`
-- FE — Компонент: `/local/components/tretyakovka/booking.my/`
-- Кнопка «Отменить»: `disabled` если `STATUS != 'new'`; клик → `BX.ajax.runAction('tretyakovka:booking.cancel')`
+- FE — Компонент: `/local/components/enplus/booking.my/`
+- Кнопка «Отменить»: `disabled` если `STATUS != 'new'`; клик → `BX.ajax.runAction('enplus:booking.cancel')`
 - Цвета статусов: new→синий, issued→жёлтый, overdue→красный
 
 ## Критерии готовности (Definition of Done)

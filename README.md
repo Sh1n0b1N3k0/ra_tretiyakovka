@@ -1,11 +1,11 @@
 # Бронирование промо-карт — Третьяковская галерея
 
-Модуль для 1С-Битрикс: Управление сайтом 26.800.0, реализующий полный цикл бронирования, выдачи и возврата корпоративных промо-карт ГМИИ им. А.С. Пушкина.
+Модуль для 1С-Битрикс: Управление сайтом 26.800.0, реализующий полный цикл бронирования, выдачи и возврата корпоративных промо-карт Третьяковской галереи.
 
 **Статус:** Phase 1 — в разработке  
-**Платформа:** Битрикс24 26.800.0, D7/ORM  
-**Namespace:** `\Tretyakovka\Booking`  
-**Путь модуля:** `/local/modules/tretyakovka.booking/`
+**Платформа:** 1С-Битрикс: Управление сайтом 26.800.0, D7/ORM  
+**Namespace:** `\Beta\Enplus\Booking\`  
+**Путь модуля:** `/local/modules/enplus.booking/`
 
 ---
 
@@ -42,12 +42,12 @@ ra_tretiyakovka/
 │
 └── local/
     ├── modules/
-    │   └── tretyakovka.booking/   ← Битрикс-модуль
+    │   └── enplus.booking/   ← Битрикс-модуль
     │       ├── install/           ← DoInstall, SQL-миграции
     │       ├── lib/               ← model, service, controller, access, agent, mail
     │       ├── include.php        ← autoload D7
     │       └── default_option.php ← параметры L-01..L-07
-    └── components/tretyakovka/   ← Битрикс-компоненты (booking.form, admin.board…)
+    └── components/enplus/   ← Битрикс-компоненты (booking.form, admin.board…)
 ```
 
 ---
@@ -101,7 +101,7 @@ ra_tretiyakovka/
 
 ## Технические требования
 
-- PHP 8.0+
+- PHP 8.2+
 - MySQL 8.0+ (InnoDB)
 - 1С-Битрикс: Управление сайтом 26.800.0
 - Часовая зона сервера: **Europe/Moscow (UTC+3)**

@@ -9,8 +9,8 @@
 Реализовать страницу журнала событий для администратора: таблица с колонками Время МСК / Инициатор / Роль / Операция / Объект / Было→Стало. Фильтры сверху: тип операции, диапазон дат, ID объекта. Пагинация. Доступна только R2.
 
 ## Технические детали
-- Компонент: `/local/components/tretyakovka/eventlog/`
-- Данные: `BX.ajax.runAction('tretyakovka:eventlog.list', {filters, page})`
+- Компонент: `/local/components/enplus/eventlog/`
+- Данные: `BX.ajax.runAction('enplus:eventlog.list', {filters, page})`
 - Таблица: кастомная HTML с `<thead>`, строки по страницам
 - Пагинация: BX.Main.Paginator или кастомная (prev/next + page number)
 - Защита: проверка роли R2 при загрузке страницы, ссылка скрыта для R1

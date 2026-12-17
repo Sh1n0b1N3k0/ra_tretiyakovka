@@ -9,8 +9,8 @@
 Реализовать интерактивный JS-компонент: сетка дат горизонта T+7, цветовая подсветка ячеек, количество доступных карт в каждой ячейке. При изменении поля «количество» — немедленный пересчёт и перекраска матрицы без перезагрузки страницы. Выбор диапазона дат через клик/тап.
 
 ## Технические детали
-- Компонент: `/local/components/tretyakovka/booking.form/` + `script.js`
-- API-вызов: `BX.ajax.runAction('tretyakovka:availability.get', {qty})` при изменении qty
+- Компонент: `/local/components/enplus/booking.form/` + `script.js`
+- API-вызов: `BX.ajax.runAction('enplus:availability.get', {qty})` при изменении qty
 - Debounce: 300 мс на debounce input qty для предотвращения лишних запросов
 - Цвета: `.available` (зелёный), `.insufficient` (красный), `.closed` (серый), `.selected` (синий)
 - Выбор диапазона: mousedown → mouseover → mouseup, с подсветкой промежуточных ячеек
