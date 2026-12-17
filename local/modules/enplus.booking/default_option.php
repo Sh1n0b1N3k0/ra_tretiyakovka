@@ -23,6 +23,9 @@ $enplus_booking_default_option = [
     'contact_email'         => '',    // Responsible person email
     'backup_email'          => '',    // Backup admin email
 
+    // Access roles (empty until real Bitrix group IDs are configured on the server)
+    'access_r2_group_ids'   => '',    // CSV of additional R2/R3 Bitrix group IDs
+
     // Phase 2
     'vk_emails'             => '[]',  // JSON array of VK group emails
     'archive_days'          => 7,     // Days before archiving expired bookings

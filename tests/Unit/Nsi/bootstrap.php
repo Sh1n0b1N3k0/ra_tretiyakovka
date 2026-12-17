@@ -310,11 +310,7 @@ namespace Bitrix\Main\DI {
 
         public function get(string $id): object
         {
-            if (!isset($this->services[$id])) {
-                throw new \RuntimeException('Service not registered: ' . $id);
-            }
-
-            return $this->services[$id];
+            return $this->services[$id] ??= new $id();
         }
 
         public function reset(): void
@@ -401,6 +397,10 @@ namespace Bitrix\Main\Access\User {
     interface AccessibleUser
     {
         public function isAdmin(): bool;
+
+        public function getUserId(): int;
+
+        public function getAccessCodes(): array;
     }
 }
 
@@ -410,6 +410,7 @@ namespace Bitrix\Main\Access\Model {
     class UserModel implements AccessibleUser
     {
         public static array $administrators = [];
+        public static array $accessCodes = [];
 
         public function __construct(private int $userId)
         {
@@ -423,6 +424,21 @@ namespace Bitrix\Main\Access\Model {
         public function isAdmin(): bool
         {
             return self::$administrators[$this->userId] ?? false;
+        }
+
+        public function getId(): int
+        {
+            return $this->userId;
+        }
+
+        public function getUserId(): int
+        {
+            return $this->userId;
+        }
+
+        public function getAccessCodes(): array
+        {
+            return self::$accessCodes[$this->userId] ?? [];
         }
     }
 }
@@ -534,6 +550,9 @@ namespace {
     require $root . '/local/modules/enplus.booking/lib/service/nsiservice.php';
     require $root . '/local/modules/enplus.booking/lib/service/availabilityservice.php';
     require $root . '/local/modules/enplus.booking/lib/access/actiondictionary.php';
+    require $root . '/local/modules/enplus.booking/lib/access/accesspolicyinterface.php';
+    require $root . '/local/modules/enplus.booking/lib/access/bookingaccesspolicy.php';
+    require $root . '/local/modules/enplus.booking/lib/access/rule/bookingaccessrule.php';
     require $root . '/local/modules/enplus.booking/lib/access/nsiaccesscontroller.php';
     require $root . '/local/modules/enplus.booking/lib/access/rule/nsieditrule.php';
     require $root . '/local/modules/enplus.booking/lib/controller/nsi.php';

@@ -39,6 +39,7 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Controller\EventLogController' => 'lib/controller/eventlog.php',
 
         // Access
+        'Beta\Enplus\Booking\Access\AccessPolicyInterface' => 'lib/access/accesspolicyinterface.php',
         'Beta\Enplus\Booking\Access\ActionDictionary'      => 'lib/access/actiondictionary.php',
         'Beta\Enplus\Booking\Access\AvailabilityAccessController' => 'lib/access/availabilityaccesscontroller.php',
         'Beta\Enplus\Booking\Access\Rule\AvailabilityViewRule' => 'lib/access/rule/availabilityviewrule.php',
@@ -46,7 +47,10 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Access\Rule\NsiEditRule'      => 'lib/access/rule/nsieditrule.php',
         'Beta\Enplus\Booking\Access\Rule\NsiViewRule'      => 'lib/access/rule/nsiviewrule.php',
         'Beta\Enplus\Booking\Access\BookingAccessPolicy'   => 'lib/access/bookingaccesspolicy.php',
+        'Beta\Enplus\Booking\Access\Rule\BookingAccessRule' => 'lib/access/rule/bookingaccessrule.php',
         'Beta\Enplus\Booking\Access\Rule\CanBookRule'      => 'lib/access/rule/canbookrule.php',
+        'Beta\Enplus\Booking\Access\Rule\CanCloseRule'     => 'lib/access/rule/cancloserule.php',
+        'Beta\Enplus\Booking\Access\Rule\CanCreateForOtherRule' => 'lib/access/rule/cancreateforotherrule.php',
         'Beta\Enplus\Booking\Access\Rule\CanIssueRule'     => 'lib/access/rule/canissuerule.php',
         'Beta\Enplus\Booking\Access\Rule\CanViewNsiRule'   => 'lib/access/rule/canviewnsirule.php',
         'Beta\Enplus\Booking\Access\Rule\CanViewLogRule'   => 'lib/access/rule/canviewlogrule.php',
@@ -66,3 +70,5 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Import\IcalParser'            => 'lib/import/icalparser.php',
     ]
 );
+
+\Beta\Enplus\Booking\Access\BookingAccessPolicy::register();

@@ -3,13 +3,13 @@ declare(strict_types=1);
 
 namespace Beta\Enplus\Booking\Access\Rule;
 
+use Beta\Enplus\Booking\Access\ActionDictionary;
 use Bitrix\Main\Access\AccessibleItem;
-use Bitrix\Main\Access\Rule\AbstractRule;
 
-final class AvailabilityViewRule extends AbstractRule
+final class AvailabilityViewRule extends BookingAccessRule
 {
     public function execute(?AccessibleItem $item = null, mixed $params = null): bool
     {
-        return $this->user->getId() > 0;
+        return $this->allows(ActionDictionary::ACTION_AVAILABILITY_VIEW);
     }
 }

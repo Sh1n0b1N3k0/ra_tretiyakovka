@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use Beta\Enplus\Booking\Access\BookingAccessPolicy;
 use Beta\Enplus\Booking\Service\BookingService;
 use Beta\Enplus\Booking\Service\AvailabilityService;
 use Beta\Enplus\Booking\Service\NsiService;
@@ -10,6 +11,9 @@ use Beta\Enplus\Booking\Service\ValidationService;
 return [
     'services' => [
         'value' => [
+            BookingAccessPolicy::class => [
+                'className' => BookingAccessPolicy::class,
+            ],
             BookingService::class => [
                 'className' => BookingService::class,
             ],

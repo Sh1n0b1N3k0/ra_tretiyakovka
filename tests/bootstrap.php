@@ -430,6 +430,10 @@ namespace Bitrix\Main\Access\User {
     interface AccessibleUser
     {
         public function isAdmin(): bool;
+
+        public function getUserId(): int;
+
+        public function getAccessCodes(): array;
     }
 }
 
@@ -439,6 +443,7 @@ namespace Bitrix\Main\Access\Model {
     class UserModel implements AccessibleUser
     {
         public static array $administrators = [];
+        public static array $accessCodes = [];
 
         public function __construct(private int $userId)
         {
@@ -452,6 +457,16 @@ namespace Bitrix\Main\Access\Model {
         public function getId(): int
         {
             return $this->userId;
+        }
+
+        public function getUserId(): int
+        {
+            return $this->userId;
+        }
+
+        public function getAccessCodes(): array
+        {
+            return self::$accessCodes[$this->userId] ?? [];
         }
 
         public function isAdmin(): bool
