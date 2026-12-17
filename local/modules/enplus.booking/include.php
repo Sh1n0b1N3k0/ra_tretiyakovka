@@ -28,6 +28,7 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Service\NotificationService'  => 'lib/service/notificationservice.php',
         'Beta\Enplus\Booking\Service\EventLogService'      => 'lib/service/eventlogservice.php',
         'Beta\Enplus\Booking\Service\NsiService'           => 'lib/service/nsiservice.php',
+        'Beta\Enplus\Booking\Service\CalendarImportService' => 'lib/service/calendarimportservice.php',
 
         // Controllers
         'Beta\Enplus\Booking\Controller\BaseController'    => 'lib/controller/base.php',
@@ -65,6 +66,9 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Dto\ValidationResult'         => 'lib/dto/validationresult.php',
 
         // Import (Phase 2)
+        'Beta\Enplus\Booking\Import\CalendarParserInterface' => 'lib/import/calendarparserinterface.php',
+        'Beta\Enplus\Booking\Import\AbstractCalendarParser' => 'lib/import/abstractcalendarparser.php',
+        'Beta\Enplus\Booking\Import\UnsupportedCalendarFormatException' => 'lib/import/unsupportedcalendarformatexception.php',
         'Beta\Enplus\Booking\Import\XmlCalendarParser'     => 'lib/import/xmlcalendarparser.php',
         'Beta\Enplus\Booking\Import\JsonCalendarParser'    => 'lib/import/jsoncalendarparser.php',
         'Beta\Enplus\Booking\Import\IcalParser'            => 'lib/import/icalparser.php',

@@ -2,6 +2,10 @@
 declare(strict_types=1);
 
 use Beta\Enplus\Booking\Access\BookingAccessPolicy;
+use Beta\Enplus\Booking\Import\IcalParser;
+use Beta\Enplus\Booking\Import\JsonCalendarParser;
+use Beta\Enplus\Booking\Import\XmlCalendarParser;
+use Beta\Enplus\Booking\Service\CalendarImportService;
 use Beta\Enplus\Booking\Service\BookingService;
 use Beta\Enplus\Booking\Service\AvailabilityService;
 use Beta\Enplus\Booking\Service\NsiService;
@@ -17,6 +21,9 @@ return [
             BookingService::class => [
                 'className' => BookingService::class,
             ],
+            CalendarImportService::class => [
+                'className' => CalendarImportService::class,
+            ],
             AvailabilityService::class => [
                 'className' => AvailabilityService::class,
             ],
@@ -28,6 +35,15 @@ return [
             ],
             ValidationService::class => [
                 'className' => ValidationService::class,
+            ],
+            XmlCalendarParser::class => [
+                'className' => XmlCalendarParser::class,
+            ],
+            JsonCalendarParser::class => [
+                'className' => JsonCalendarParser::class,
+            ],
+            IcalParser::class => [
+                'className' => IcalParser::class,
             ],
         ],
         'readonly' => true,

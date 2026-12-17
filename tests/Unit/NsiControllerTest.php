@@ -4,12 +4,17 @@ declare(strict_types=1);
 require __DIR__ . '/Nsi/bootstrap.php';
 
 use Beta\Enplus\Booking\Controller\NsiController;
+use Beta\Enplus\Booking\Import\IcalParser;
+use Beta\Enplus\Booking\Import\JsonCalendarParser;
+use Beta\Enplus\Booking\Import\UnsupportedCalendarFormatException;
+use Beta\Enplus\Booking\Import\XmlCalendarParser;
 use Beta\Enplus\Booking\Model\AccessLogTable;
 use Beta\Enplus\Booking\Model\CardStockTable;
 use Beta\Enplus\Booking\Model\ClosedDateTable;
 use Beta\Enplus\Booking\Model\EventLogTable;
 use Beta\Enplus\Booking\Service\NsiService;
 use Beta\Enplus\Booking\Service\AvailabilityService;
+use Beta\Enplus\Booking\Service\CalendarImportService;
 use Beta\Enplus\Booking\Service\NotificationService;
 use Bitrix\Main\Access\Model\UserModel;
 use Bitrix\Main\AccessDeniedException;
@@ -83,6 +88,11 @@ function resetEnvironment(): void
     Context::getCurrent()->resetResponse();
     ServiceLocator::getInstance()->reset();
     ServiceLocator::getInstance()->add(NsiService::class, new NsiService());
+    ServiceLocator::getInstance()->add(CalendarImportService::class, new CalendarImportService());
+    ServiceLocator::getInstance()->add(XmlCalendarParser::class, new XmlCalendarParser());
+    ServiceLocator::getInstance()->add(JsonCalendarParser::class, new JsonCalendarParser());
+    ServiceLocator::getInstance()->add(IcalParser::class, new IcalParser());
+    unset($_FILES['file']);
     $_SERVER['REMOTE_ADDR'] = '192.0.2.10';
     $_SERVER['HTTP_USER_AGENT'] = 'NsiModuleTest/1.0';
 }
@@ -115,6 +125,17 @@ function seedStock(): void
             'UPDATED_AT' => new DateTime('2026-12-16 12:00:00'),
         ],
     ]);
+}
+
+function uploadCalendarFixture(string $name): void
+{
+    $path = dirname(__DIR__) . '/Fixtures/Calendar/' . $name;
+    $_FILES['file'] = [
+        'name' => $name,
+        'tmp_name' => $path,
+        'error' => UPLOAD_ERR_OK,
+        'size' => filesize($path),
+    ];
 }
 
 $tests = [];
@@ -337,6 +358,65 @@ $tests['Date ranges and values are validated'] = static function (): void {
     );
 };
 
+$tests['R2 upload previews and applies XML with duplicate and manual-date protection'] = static function (): void {
+    resetEnvironment();
+    ClosedDateTable::seed([
+        ['ID' => 1, 'CLOSED_DATE' => '2027-02-23', 'SOURCE' => 'manual', 'NOTE' => null],
+        ['ID' => 2, 'CLOSED_DATE' => '2027-03-08', 'SOURCE' => 'manual', 'NOTE' => null],
+        ['ID' => 3, 'CLOSED_DATE' => '2026-12-30', 'SOURCE' => 'manual', 'NOTE' => 'Ручная дата'],
+    ]);
+    uploadCalendarFixture('calendar.xml');
+
+    $preview = controllerFor(100)->calendarUploadAction(false);
+    assertSameValue(5, $preview['found']);
+    assertSameValue(3, $preview['new']);
+    assertSameValue(2, $preview['existing']);
+    assertSameValue(3, count(ClosedDateTable::all()));
+
+    $applied = controllerFor(100)->calendarUploadAction(true);
+    assertSameValue(3, $applied['added']);
+    assertSameValue(6, count(ClosedDateTable::all()));
+    $repeated = controllerFor(100)->calendarUploadAction(true);
+    assertSameValue(0, $repeated['added']);
+    assertSameValue(6, count(ClosedDateTable::all()));
+    $manual = ClosedDateTable::getRow(['filter' => ['=CLOSED_DATE' => '2026-12-30']]);
+    assertSameValue('manual', $manual['SOURCE']);
+    assertSameValue('Ручная дата', $manual['NOTE']);
+};
+
+$tests['R1 calendar upload is denied and logged before any import'] = static function (): void {
+    resetEnvironment();
+    ClosedDateTable::seed([
+        ['ID' => 1, 'CLOSED_DATE' => '2026-12-30', 'SOURCE' => 'manual', 'NOTE' => null],
+    ]);
+    uploadCalendarFixture('calendar.xml');
+
+    $exception = expectException(
+        AccessDeniedException::class,
+        static fn(): array => controllerFor(200)->calendarUploadAction(true)
+    );
+    assertSameValue(403, $exception->getCode());
+    assertSameValue(1, count(ClosedDateTable::all()));
+    assertSameValue('nsi.calendar.upload', AccessLogTable::all()[0]['ENDPOINT']);
+};
+
+$tests['TC-2002 unsupported and empty uploads leave closed dates unchanged'] = static function (): void {
+    resetEnvironment();
+    ClosedDateTable::seed([
+        ['ID' => 1, 'CLOSED_DATE' => '2026-12-30', 'SOURCE' => 'manual', 'NOTE' => null],
+    ]);
+
+    foreach (['unsupported.txt', 'empty.xml'] as $fixture) {
+        uploadCalendarFixture($fixture);
+        $exception = expectException(
+            UnsupportedCalendarFormatException::class,
+            static fn(): array => controllerFor(100)->calendarUploadAction(true)
+        );
+        assertSameValue('Неподдерживаемый формат файла. Допустимы: XML, JSON, iCal', $exception->getMessage());
+    }
+    assertSameValue(1, count(ClosedDateTable::all()));
+};
+
 $tests['REST and AJAX actions are registered with the required routes and filters'] = static function (): void {
     $root = dirname(__DIR__, 2);
     $routes = new RoutingConfigurator();
@@ -365,7 +445,16 @@ $tests['REST and AJAX actions are registered with the required routes and filter
 
     $actions = controllerFor(100)->configureActions();
     assertSameValue(
-        ['stockList', 'stockGet', 'stockUpdate', 'closeddateAdd', 'closeddateDelete', 'settingsGet', 'settingsUpdate'],
+        [
+            'stockList',
+            'stockGet',
+            'stockUpdate',
+            'closeddateAdd',
+            'closeddateDelete',
+            'settingsGet',
+            'settingsUpdate',
+            'calendarUpload',
+        ],
         array_keys($actions)
     );
 };
