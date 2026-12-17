@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Enplus\Tests\Unit;
 
+use Beta\Enplus\Booking\Controller\AdminController;
 use Beta\Enplus\Booking\Controller\AvailabilityController;
 use Beta\Enplus\Booking\Controller\BookingController;
 use Beta\Enplus\Booking\Service\AvailabilityService;
@@ -199,6 +200,14 @@ function runAvailabilityUnitTests(): int
             assertSame('/booking/api/v1/booking', $bookingRoute->uri);
             assertSame(BookingController::class, $bookingRoute->controller[0]);
             assertSame('create', $bookingRoute->controller[1]);
+
+            $issueRoute = $routes->namedRoutes['enplus.booking.booking.issue'] ?? null;
+            assertTrue($issueRoute !== null, 'Booking issue route is missing');
+            assertSame('POST', $issueRoute->method);
+            assertSame('/booking/api/v1/booking/{id}/issue', $issueRoute->uri);
+            assertSame(AdminController::class, $issueRoute->controller[0]);
+            assertSame('issue', $issueRoute->controller[1]);
+            assertSame('\d+', $issueRoute->conditions['id']);
         },
     ];
 

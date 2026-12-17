@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use Beta\Enplus\Booking\Controller\AdminController;
 use Beta\Enplus\Booking\Controller\AvailabilityController;
 use Beta\Enplus\Booking\Controller\BookingController;
 use Beta\Enplus\Booking\Controller\NsiController;
@@ -9,6 +10,9 @@ use Bitrix\Main\Routing\RoutingConfigurator;
 $routes->prefix('booking/api/v1')->group(static function (RoutingConfigurator $routes): void {
     $routes->post('/booking', [BookingController::class, 'create'])
         ->name('enplus.booking.booking.create');
+    $routes->post('/booking/{id}/issue', [AdminController::class, 'issue'])
+        ->where('id', '\d+')
+        ->name('enplus.booking.booking.issue');
     $routes->get('/availability', [AvailabilityController::class, 'get'])
         ->name('enplus.booking.availability.get');
     $routes->get('/nsi/stock', [NsiController::class, 'stockList'])
