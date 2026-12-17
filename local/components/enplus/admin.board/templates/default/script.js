@@ -1,6 +1,9 @@
 (function (global) {
     'use strict';
 
+    const MOSCOW_OFFSET_MS = 3 * 60 * 60 * 1000;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
     const component = {
         name: 'EnplusAdminBoard',
         data: function () {
@@ -18,15 +21,19 @@
                 error: '',
                 success: '',
                 serverOffset: 0,
-                slaNow: Date.now()
+                slaNow: Date.now(),
+                returnToday: ''
             };
         },
         mounted: function () {
             this.loadBoard().catch(function () {});
             this.startSlaTimer();
+            this.syncReturnToday();
+            this.startReturnTodayTimer();
         },
         beforeDestroy: function () {
             this.stopSlaTimer();
+            this.stopReturnTodayTimer();
         },
         methods: {
             loadBoard: function () {
@@ -61,9 +68,55 @@
                 const parsed = Date.parse(serverTime || '');
                 this.serverOffset = Number.isFinite(parsed) ? parsed - Date.now() : 0;
                 this.slaNow = this.serverNow();
+                this.syncReturnToday();
+
+                if (this._returnTodayTimer) {
+                    this.stopReturnTodayTimer();
+                    this.startReturnTodayTimer();
+                }
             },
             serverNow: function () {
                 return Date.now() + this.serverOffset;
+            },
+            mskDate: function (timestamp) {
+                const shifted = new Date(timestamp + MOSCOW_OFFSET_MS);
+                const month = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+                const day = String(shifted.getUTCDate()).padStart(2, '0');
+
+                return shifted.getUTCFullYear() + '-' + month + '-' + day;
+            },
+            syncReturnToday: function () {
+                this.returnToday = this.mskDate(this.serverNow());
+            },
+            millisecondsToMoscowMidnight: function (timestamp) {
+                const shifted = new Date(timestamp + MOSCOW_OFFSET_MS);
+                const elapsed = ((shifted.getUTCHours() * 60 + shifted.getUTCMinutes()) * 60
+                    + shifted.getUTCSeconds()) * 1000 + shifted.getUTCMilliseconds();
+
+                return Math.max(1, DAY_MS - elapsed);
+            },
+            startReturnTodayTimer: function () {
+                if (this._returnTodayTimer) {
+                    return;
+                }
+
+                const delay = this.millisecondsToMoscowMidnight(this.serverNow());
+                this._returnTodayTimer = global.setTimeout(function () {
+                    this._returnTodayTimer = null;
+                    this.syncReturnToday();
+                    this.startReturnTodayTimer();
+                }.bind(this), delay);
+            },
+            stopReturnTodayTimer: function () {
+                if (this._returnTodayTimer) {
+                    global.clearTimeout(this._returnTodayTimer);
+                    this._returnTodayTimer = null;
+                }
+            },
+            isReturnToday: function (item) {
+                const returnDate = item.return_date || item.returnDate || '';
+
+                return item.status === 'issued' && returnDate === this.returnToday;
             },
             startSlaTimer: function () {
                 if (this._slaTimer) {
@@ -259,7 +312,7 @@
                             v-for="item in columnItems(column.status)"
                             :key="item.id"
                             class="board-card"
-                            :class="{processing: operationId === item.id, 'sla-overdue': column.status === 'new' && isSlaOverdue(item)}"
+                            :class="{processing: operationId === item.id, 'sla-overdue': column.status === 'new' && isSlaOverdue(item), 'return-today': column.status === 'issued' && isReturnToday(item)}"
                             :data-booking-id="item.id"
                         >
                             <h4>{{ item.owner_name || 'Владелец #' + item.owner_id }}</h4>
@@ -275,6 +328,11 @@
                                 </svg>
                                 <span>&gt;24 ч</span>
                             </p>
+                            <p
+                                v-if="column.status === 'issued' && isReturnToday(item)"
+                                class="admin-board__return-today"
+                                role="note"
+                            >Возврат сегодня</p>
                             <p v-if="item.owner_email" class="admin-board__muted">{{ item.owner_email }}</p>
                             <p>
                                 {{ formatDate(item.date_from) }} — {{ formatDate(item.date_to) }}

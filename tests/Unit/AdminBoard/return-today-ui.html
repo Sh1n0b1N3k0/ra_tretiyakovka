@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Return today browser test</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div id="return-today-browser" data-admin-board></div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    'use strict';
+
+    const RealDate = window.Date;
+    const realSetTimeout = window.setTimeout.bind(window);
+    let now = RealDate.parse('2026-12-16T23:59:59+03:00');
+    const timeouts = [];
+    const requests = [];
+    let ready;
+
+    class FakeDate extends RealDate {
+        constructor(...args) {
+            super(...(args.length ? args : [now]));
+        }
+
+        static now() {
+            return now;
+        }
+
+        getTimezoneOffset() {
+            return 300;
+        }
+    }
+    window.Date = FakeDate;
+    window.setTimeout = function (callback, delay) {
+        timeouts.push({callback: callback, delay: delay, cleared: false});
+        return timeouts.length;
+    };
+    window.clearTimeout = function (id) {
+        if (timeouts[id - 1]) {
+            timeouts[id - 1].cleared = true;
+        }
+    };
+    window.BX = {
+        ready: function (callback) {
+            ready = callback;
+        },
+        ajax: {
+            runAction: function (action) {
+                return new Promise(function (resolve, reject) {
+                    requests.push({action: action, resolve: resolve, reject: reject});
+                });
+            }
+        }
+    };
+
+    function booking(id, returnDate, status = 'issued') {
+        return {
+            id: id,
+            status: status,
+            owner_id: 10,
+            owner_name: 'Return Owner',
+            owner_email: 'return' + id + '@example.test',
+            initiator_id: 10,
+            initiator_name: 'Return Owner',
+            date_from: '2026-12-15',
+            date_to: '2026-12-15',
+            return_date: returnDate,
+            card_qty: 1,
+            created_at: '2026-12-15T23:59:58+03:00',
+            updated_at: '2026-12-16T10:00:00+03:00',
+            issued_at: '2026-12-16T10:00:00+03:00',
+            returned_at: null
+        };
+    }
+
+    const today = booking(930110, '2026-12-16');
+    const later = booking(930111, '2026-12-21');
+    const next = booking(930112, '2026-12-18');
+    const newCard = booking(930190, '2026-12-16', 'new');
+
+    window.addEventListener('load', function () {
+        const result = document.getElementById('result');
+
+        function assert(condition, message) {
+            if (!condition) {
+                throw new Error(message);
+            }
+        }
+
+        function flush() {
+            return new Promise(function (resolve) {
+                realSetTimeout(resolve, 0);
+            });
+        }
+
+        function card(id) {
+            return document.querySelector('.board-card[data-booking-id="' + id + '"]');
+        }
+
+        function ids() {
+            return Array.from(document.querySelectorAll('.board-col[data-status="issued"] .board-card')).map(function (node) {
+                return Number(node.dataset.bookingId);
+            });
+        }
+
+        async function run() {
+            ready();
+            await flush();
+            requests[0].resolve({data: {
+                new: [newCard],
+                issued: [later, next, today],
+                done: [],
+                server_time: '2026-12-16T23:59:59+03:00'
+            }});
+            await flush();
+
+            assert(ids().join(',') === '930110,930112,930111', 'RETURN_DATE ASC order is wrong');
+            assert(card(930110).classList.contains('return-today'), 'Today card is not highlighted');
+            assert(card(930110).textContent.includes('Возврат сегодня'), 'Today label is missing');
+            assert(getComputedStyle(card(930110)).borderLeftWidth === '4px', 'Red border width is wrong');
+            assert(getComputedStyle(card(930110)).borderLeftColor === 'rgb(220, 53, 69)', 'Red border color is wrong');
+            assert(!card(930111).classList.contains('return-today'), 'Future card is highlighted');
+            assert(!card(930112).classList.contains('return-today'), 'Future next card is highlighted');
+            assert(card(930190).classList.contains('sla-overdue'), 'SLA compatibility setup failed');
+            assert(!card(930190).classList.contains('return-today'), 'New SLA card received return-today');
+            const activeTimeouts = timeouts.filter(item => !item.cleared);
+            assert(activeTimeouts.length === 1 && activeTimeouts[0].delay === 1000, 'Midnight timeout is wrong: ' + JSON.stringify(timeouts.map(item => item.delay)));
+
+            now += 1000;
+            activeTimeouts[0].callback();
+            await flush();
+
+            assert(!card(930110).classList.contains('return-today'), 'Yesterday card remains highlighted after midnight');
+            assert(!card(930110).textContent.includes('Возврат сегодня'), 'Yesterday label remains after midnight');
+            assert(!card(930111).classList.contains('return-today'));
+            assert(!card(930112).classList.contains('return-today'));
+            assert(ids().join(',') === '930110,930112,930111', 'Midnight changed issued sorting');
+            assert(requests.length === 1, 'Midnight reloaded adminList/page');
+            assert(card(930190).classList.contains('sla-overdue'), 'Midnight broke SLA state');
+
+            result.textContent = 'RETURN TODAY UI TESTS PASSED: sorting, UTC-5 client, Moscow midnight and SLA compatibility';
+            result.dataset.status = 'passed';
+        }
+
+        run().catch(function (error) {
+            result.textContent = 'RETURN TODAY UI TESTS FAILED: ' + error.message;
+            result.dataset.status = 'failed';
+        });
+    });
+})();
+</script>
+<script src="../../../local/components/enplus/admin.board/templates/default/script.js"></script>
+</body>
+</html>

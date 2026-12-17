@@ -3,7 +3,7 @@
 **Фича:** Администрирование  
 **Тип:** FE  
 **Этап:** Phase 1 — MVP  
-**Статус:** In Progress
+**Статус:** Done
 
 ## Описание
 В колонке «Выдано» реализовать сортировку карточек по полю `RETURN_DATE` ASC и красную подсветку карточек, у которых `RETURN_DATE` = сегодня по МСК.
@@ -16,9 +16,20 @@
 - Обновление полночи: `setTimeout` до следующей полуночи МСК для перекраски
 
 ## Критерии готовности (Definition of Done)
-- [ ] Карточки в «Выдано» отсортированы по RETURN_DATE ASC
-- [ ] Карточки с RETURN_DATE = сегодня подсвечены красным
-- [ ] Подсветка меняется в полночь МСК без перезагрузки
+- [x] Карточки в «Выдано» отсортированы по RETURN_DATE ASC
+- [x] Карточки с RETURN_DATE = сегодня подсвечены красным
+- [x] Подсветка меняется в полночь МСК без перезагрузки
+
+## Проверка
+- Серверная сортировка `issued RETURN_DATE ASC, ID ASC` в `AdminBoardService` не изменялась; AdminBoard PHP/MySQL-контракт остаётся прежним.
+- `tests/Unit/AdminBoard/return-today.test.js`: 4 fake-clock/fake-timer теста — TC-1202 order 16→18→21, только today, 23:59:59→00:00:00 МСК, вчера/завтра, UTC−05 клиента, server offset, strict ISO, recursive timeout/cleanup и SLA compatibility.
+- `tests/Unit/AdminBoard/return-today-ui.html`: реальный Vue DOM-сценарий с симулированным UTC−05 клиентом пройден — красная рамка/«Возврат сегодня» только у today, перекраска в полночь МСК без reload, стабильная сортировка и SLA new-карточки; консоль чистая.
+- Browser regressions: `sla-ui.html` и исходный `ui.html` повторно пройдены.
+- AdminBoard JS 16/16; объединённый JS 53/53. `tests/run.php`: 73 unit-группы пройдены; MySQL integration в этом прогоне пропущен без DSN.
+- PHP lint, AdminBoard component PHP 3/3, NsiController 16, AccessPolicy 8, NsiPanel PHP 3, BookingForm PHP 4 пройдены.
+- Связанный тест-кейс: TC-1202.
+- Ограничение: браузерные сценарии используют настоящий Vue 2.6 DOM, но mock BX и управляемые clock/timeout; часовой пояс клиента в fixture симулируется как UTC−05. Реальная страница и middleware ядра 26.800.0 не запускались.
+- Overdue badge, unissue и unclose UI других задач не реализовывались.
 
 ## Зависимости
 - Зависит от: task-117
