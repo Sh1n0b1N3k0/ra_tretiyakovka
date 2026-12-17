@@ -60,7 +60,7 @@ class BookingService
             }
 
             $bookingId = (int)$result->getId();
-            $this->reservationService()->reserve($dates, $quantity);
+            $this->reservationService()->reserveInActiveTransaction($bookingId, $dates, $quantity);
             $this->recalcStock($dateFrom, $dateTo);
 
             return $bookingId;
