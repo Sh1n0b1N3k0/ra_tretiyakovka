@@ -47,6 +47,8 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Access\BookingAccessController' => 'lib/access/bookingaccesscontroller.php',
         'Beta\Enplus\Booking\Access\Rule\BookingCreateRule' => 'lib/access/rule/bookingcreaterule.php',
         'Beta\Enplus\Booking\Access\Rule\BookingCreateForOtherRule' => 'lib/access/rule/bookingcreateforotherrule.php',
+        'Beta\Enplus\Booking\Access\Rule\BookingCancelOwnRule' => 'lib/access/rule/bookingcancelownrule.php',
+        'Beta\Enplus\Booking\Access\Rule\BookingCancelRule' => 'lib/access/rule/bookingcancelrule.php',
         'Beta\Enplus\Booking\Access\Rule\AvailabilityViewRule' => 'lib/access/rule/availabilityviewrule.php',
         'Beta\Enplus\Booking\Access\NsiAccessController'   => 'lib/access/nsiaccesscontroller.php',
         'Beta\Enplus\Booking\Access\Rule\NsiEditRule'      => 'lib/access/rule/nsieditrule.php',

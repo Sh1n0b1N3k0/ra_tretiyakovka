@@ -23,7 +23,10 @@ if ($path === '/health') {
 
     return;
 }
-if ($path !== '/booking/api/v1/booking') {
+$isCreate = $path === '/booking/api/v1/booking';
+$cancelMatches = [];
+$isCancel = preg_match('#^/booking/api/v1/booking/(\d+)/cancel$#', $path, $cancelMatches) === 1;
+if (!$isCreate && !$isCancel) {
     httpResponse(404, ['status' => 'error', 'error' => 'NOT_FOUND']);
 
     return;
@@ -41,17 +44,24 @@ try {
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
     Enplus\Tests\useConnection($pdo);
-    UserModel::$administrators = [];
-    $payload = json_decode(file_get_contents('php://input') ?: '', true, 512, JSON_THROW_ON_ERROR);
     $userId = (int)($_SERVER['HTTP_X_TEST_USER_ID'] ?? 0);
+    UserModel::$administrators = [];
+    if (($_SERVER['HTTP_X_TEST_ADMIN'] ?? '') === '1') {
+        UserModel::$administrators[$userId] = true;
+    }
+    $payload = json_decode(file_get_contents('php://input') ?: '', true, 512, JSON_THROW_ON_ERROR);
     $controller = new BookingController();
     $controller->setCurrentUser(new CurrentUser($userId));
-    $result = $controller->createAction(
-        (string)($payload['date_from'] ?? ''),
-        (string)($payload['date_to'] ?? ''),
-        (int)($payload['card_qty'] ?? 0),
-        (int)($payload['owner_id'] ?? 0)
-    );
+    if ($isCancel) {
+        $result = $controller->cancelAction((int)$cancelMatches[1]);
+    } else {
+        $result = $controller->createAction(
+            (string)($payload['date_from'] ?? ''),
+            (string)($payload['date_to'] ?? ''),
+            (int)($payload['card_qty'] ?? 0),
+            (int)($payload['owner_id'] ?? 0)
+        );
+    }
     httpResponse(200, ['status' => 'success', 'data' => $result]);
 } catch (BookingValidationException $exception) {
     httpResponse(422, [
@@ -69,10 +79,19 @@ try {
         'requested' => $exception->requested,
     ]);
 } catch (AccessDeniedException $exception) {
-    httpResponse(403, ['status' => 'error', 'error' => 'ACCESS_DENIED']);
+    httpResponse(403, [
+        'status' => 'error',
+        'error' => 'ACCESS_DENIED',
+        'errors' => [['code' => 'ACCESS_DENIED', 'message' => 'Access denied']],
+    ]);
 } catch (DomainException $exception) {
-    $status = $exception->getMessage() === 'BOOKING_LIMIT_EXCEEDED' ? 409 : 422;
-    httpResponse($status, ['status' => 'error', 'error' => $exception->getMessage()]);
+    $error = $exception->getMessage();
+    $status = in_array($error, ['BOOKING_LIMIT_EXCEEDED', 'WRONG_STATUS'], true) ? 409 : 422;
+    httpResponse($status, [
+        'status' => 'error',
+        'error' => $error,
+        'errors' => [['code' => $error, 'message' => $error]],
+    ]);
 } catch (InvalidArgumentException $exception) {
     httpResponse(400, ['status' => 'error', 'error' => $exception->getMessage()]);
 } catch (Throwable $exception) {

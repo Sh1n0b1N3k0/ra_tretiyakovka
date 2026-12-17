@@ -112,17 +112,44 @@ class ReservationService
             }
 
             $row = $rowsByDate[$date];
-            $newReserved = (int)$row['RESERVED'] - $quantity;
+            $total = (int)$row['TOTAL'];
+            $reserved = (int)$row['RESERVED'];
+            $available = (int)$row['AVAILABLE'];
+            if ($available !== $total - $reserved) {
+                throw new RuntimeException("STOCK_INVARIANT_VIOLATION: {$date}");
+            }
+
+            $newReserved = $reserved - $quantity;
             if ($newReserved < 0) {
                 throw new RuntimeException("STOCK_RESERVE_MISMATCH: {$date}");
             }
-            $updates[] = ['id' => (int)$row['ID'], 'reserved' => $newReserved];
+            $updates[] = [
+                'id' => (int)$row['ID'],
+                'date' => $date,
+                'reserved' => $newReserved,
+                'available' => $total - $newReserved,
+            ];
         }
 
         foreach ($updates as $update) {
-            $result = CardStockTable::update($update['id'], ['RESERVED' => $update['reserved']]);
+            $result = CardStockTable::update($update['id'], [
+                'RESERVED' => $update['reserved'],
+                'AVAILABLE' => $update['available'],
+            ]);
             if (!$result->isSuccess()) {
                 throw new RuntimeException(implode('; ', $result->getErrorMessages()));
+            }
+
+            $stored = CardStockTable::getById($update['id'])->fetch();
+            if (!is_array($stored)) {
+                throw new RuntimeException("STOCK_NOT_FOUND_AFTER_UPDATE: {$update['id']}");
+            }
+
+            if ((int)$stored['RESERVED'] !== $update['reserved']
+                || (int)$stored['AVAILABLE'] !== $update['available']
+                || (int)$stored['AVAILABLE'] !== (int)$stored['TOTAL'] - (int)$stored['RESERVED']
+            ) {
+                throw new RuntimeException("STOCK_INVARIANT_VIOLATION_AFTER_UPDATE: {$update['date']}");
             }
         }
     }

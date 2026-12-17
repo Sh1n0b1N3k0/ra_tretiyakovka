@@ -6,7 +6,9 @@ namespace Beta\Enplus\Booking\Controller;
 use Beta\Enplus\Booking\Access\ActionDictionary;
 use Beta\Enplus\Booking\Access\BookingAccessController;
 use Beta\Enplus\Booking\Dto\BookingDto;
+use Beta\Enplus\Booking\Enum\BookingStatus;
 use Beta\Enplus\Booking\Model\AccessLogTable;
+use Beta\Enplus\Booking\Model\BookingTable;
 use Beta\Enplus\Booking\Service\BookingService;
 use Bitrix\Main\AccessDeniedException;
 use Bitrix\Main\Context;
@@ -24,6 +26,13 @@ final class BookingController extends Controller
     {
         return [
             'create' => [
+                'prefilters' => [
+                    new Authentication(),
+                    new HttpMethod(['POST']),
+                    new Csrf(),
+                ],
+            ],
+            'cancel' => [
                 'prefilters' => [
                     new Authentication(),
                     new HttpMethod(['POST']),
@@ -57,6 +66,32 @@ final class BookingController extends Controller
         return $this->getBookingService()->createBooking($dto);
     }
 
+    public function cancelAction(int $id): array
+    {
+        if ($id < 1) {
+            throw new \InvalidArgumentException('BOOKING_ID_REQUIRED');
+        }
+
+        $userId = (int)$this->getCurrentUser()->getId();
+        $this->requireAccess(ActionDictionary::ACTION_BOOKING_CANCEL_OWN, 'booking.cancel');
+
+        $booking = BookingTable::getById($id)->fetch();
+        if (!is_array($booking)) {
+            throw new RuntimeException("BOOKING_NOT_FOUND: {$id}");
+        }
+
+        if ((int)$booking['USER_ID'] !== $userId) {
+            $this->requireAccess(ActionDictionary::ACTION_BOOKING_CANCEL, 'booking.cancel');
+        }
+
+        $this->getBookingService()->cancel($id);
+
+        return [
+            'bookingId' => $id,
+            'status' => BookingStatus::Cancelled->value,
+        ];
+    }
+
     private function getBookingService(): BookingService
     {
         $service = ServiceLocator::getInstance()->get(BookingService::class);
@@ -67,7 +102,7 @@ final class BookingController extends Controller
         return $service;
     }
 
-    private function requireAccess(string $action): void
+    private function requireAccess(string $action, string $endpoint = 'booking.create'): void
     {
         date_default_timezone_set('Europe/Moscow');
 
@@ -78,7 +113,7 @@ final class BookingController extends Controller
 
         $result = AccessLogTable::add([
             'USER_ID' => $userId,
-            'ENDPOINT' => 'booking.create',
+            'ENDPOINT' => $endpoint,
             'LOG_TIME' => new DateTime(),
             'IP' => substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45),
             'USER_AGENT' => substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 512),

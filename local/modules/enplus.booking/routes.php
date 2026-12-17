@@ -9,6 +9,9 @@ use Bitrix\Main\Routing\RoutingConfigurator;
 $routes->prefix('booking/api/v1')->group(static function (RoutingConfigurator $routes): void {
     $routes->post('/booking', [BookingController::class, 'create'])
         ->name('enplus.booking.booking.create');
+    $routes->post('/booking/{id}/cancel', [BookingController::class, 'cancel'])
+        ->where('id', '\d+')
+        ->name('enplus.booking.booking.cancel');
     $routes->get('/availability', [AvailabilityController::class, 'get'])
         ->name('enplus.booking.availability.get');
     $routes->get('/nsi/stock', [NsiController::class, 'stockList'])
