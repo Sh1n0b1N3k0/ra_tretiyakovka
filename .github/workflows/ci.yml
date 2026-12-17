@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-markdown:
+    name: Lint Markdown
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install markdownlint-cli
+        run: npm install -g markdownlint-cli
+
+      - name: Lint markdown files
+        run: |
+          FILES=$(find tasks/ docs/ -name "*.md" 2>/dev/null; find . -maxdepth 1 -name "*.md" 2>/dev/null)
+          if [ -z "$FILES" ]; then
+            echo "No markdown files found, skipping lint."
+            exit 0
+          fi
+          echo "$FILES" | xargs markdownlint --config .markdownlint.json
+
+  validate-tasks:
+    name: Validate Task Files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate tasks/task-*.md structure
+        run: |
+          python3 - <<'EOF'
+          import glob
+          import sys
+
+          REQUIRED_FIELDS = [
+              "**Статус:**",
+              "**Описание:**",
+              "**Критерии готовности:**",
+          ]
+
+          task_files = glob.glob("tasks/task-*.md")
+
+          if not task_files:
+              print("No task files found in tasks/, skipping validation.")
+              sys.exit(0)
+
+          failed = []
+          for path in sorted(task_files):
+              with open(path, encoding="utf-8") as f:
+                  content = f.read()
+              lines = content.splitlines()
+              missing = [
+                  field for field in REQUIRED_FIELDS
+                  if not any(line.startswith(field) for line in lines)
+              ]
+              if missing:
+                  failed.append((path, missing))
+
+          if failed:
+              print("Task validation FAILED. The following files are missing required fields:\n")
+              for path, missing in failed:
+                  print(f"  {path}:")
+                  for field in missing:
+                      print(f"    - {field}")
+              sys.exit(1)
+          else:
+              print(f"All {len(task_files)} task file(s) passed validation.")
+          EOF
