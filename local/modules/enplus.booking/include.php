@@ -11,7 +11,6 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Model\BookingTable'          => 'lib/model/booking.php',
         'Beta\Enplus\Booking\Model\CardStockTable'        => 'lib/model/cardstock.php',
         'Beta\Enplus\Booking\Model\ClosedDateTable'       => 'lib/model/closeddate.php',
-        'Beta\Enplus\Booking\Model\BookingLimitTable'     => 'lib/model/bookinglimit.php',
         'Beta\Enplus\Booking\Model\EventLogTable'         => 'lib/model/eventlog.php',
         'Beta\Enplus\Booking\Model\AccessLogTable'        => 'lib/model/accesslog.php',
 
