@@ -26,7 +26,8 @@
 - `tests/Unit/NsiPanelComponentTest.php`: 3 PHP-теста компонента и шаблона пройдены.
 - `tests/Unit/NsiPanel/script.test.js` и `closed-dates.test.js`: 13 JS-тестов пройдены, включая confirm, ошибки, `BX.calendar` и выборочный сброс localStorage.
 - `tests/Unit/NsiPanel/closed-dates-ui.html`: браузерный DOM-сценарий Chrome пройден для add/delete confirmations, ASC и сброса кэша матрицы; ошибок и предупреждений консоли нет.
-- Регрессии `tests/run.php`: 14 тестовых групп booking/availability пройдены; MySQL integration test пропущен без `TEST_MYSQL_DSN`.
+- После интеграции task-108/task-110: `tests/Unit/BookingFormComponentTest.php` — 4 теста; объединённый JS-прогон — 27 тестов.
+- Регрессии `tests/run.php`: 25 тестовых групп booking/availability/validation пройдены; MySQL integration test пропущен без `TEST_MYSQL_DSN`.
 - Связанные тест-кейсы: TC-1402, TC-0202.
 - Ограничение: реальное ядро Битрикс в окружении отсутствует. D7/R2/AvailabilityService проверены на test doubles; браузерный сценарий использует настоящий Vue 2.6 DOM, но моки `BX.ajax`, `BX.confirm` и `BX.calendar`. Интеграционный QA на странице Битрикс не выполнялся.
 
