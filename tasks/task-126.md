@@ -24,7 +24,7 @@
 ## Проверка
 - `tests/Unit/NotificationAgentTest.php`: 3 группы — new/issued выборка и T-01/T-02, изоляция ошибки с `Debug::log`, `NotificationAgent::register()` и installer `InstallAgents()` с 86400/00:30 МСК.
 - `tests/Integration/NotificationAgentMySqlTest.php`: 2 MySQL-группы — D7 IN-выборка/отправки и продолжение после transport exception.
-- Полный `tests/run.php` с настоящим MySQL 8.0: 61 группа пройдена, включая 44 unit и все MySQL/HTTP/performance регрессии. Временный isolated MySQL-контейнер удалён после прогона.
+- Полный `tests/run.php` с настоящим MySQL 8.0 после интеграции task-118: 65 групп пройдено, включая 47 unit и все MySQL/HTTP/performance регрессии. Временный isolated MySQL-контейнер удалён после прогона.
 - Дополнительные регрессии: NsiController — 16, AccessPolicy — 8, NsiPanel PHP — 3, BookingForm PHP — 4, объединённый JS — 37.
 - Шаблоны task-127, NOTIF-обновления и дедупликация task-128 намеренно не реализованы. Полные TC-1601/TC-1604 требуют этих задач; здесь проверены только триггер и error-isolation части.
 - Связанные тест-кейсы: TC-1601 (часть DATE_FROM=T-01), TC-1604 (часть изоляции ошибки). TC-1606 относится к task-127/130 и остаётся Blocked по контракту имён событий.
