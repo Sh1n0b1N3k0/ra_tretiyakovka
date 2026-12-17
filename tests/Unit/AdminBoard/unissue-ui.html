@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Unissue browser test</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div id="unissue-browser" data-admin-board></div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    'use strict';
+
+    const requests = [];
+    const confirmations = [];
+    let ready;
+
+    window.BX = {
+        ready: function (callback) {
+            ready = callback;
+        },
+        confirm: function (message, callback) {
+            confirmations.push({message: message, callback: callback});
+        },
+        ajax: {
+            runAction: function (action, options) {
+                return new Promise(function (resolve, reject) {
+                    requests.push({action: action, options: options, resolve: resolve, reject: reject});
+                });
+            }
+        }
+    };
+
+    function booking(id, status) {
+        return {
+            id: id,
+            status: status,
+            owner_id: 10,
+            owner_name: 'Unissue Owner',
+            owner_email: 'unissue' + id + '@example.test',
+            initiator_id: 10,
+            initiator_name: 'Unissue Owner',
+            date_from: '2026-12-17',
+            date_to: '2026-12-18',
+            return_date: '2026-12-16',
+            card_qty: 4,
+            created_at: '2026-12-16T14:00:00+03:00',
+            updated_at: '2026-12-16T14:00:00+03:00',
+            issued_at: status === 'issued' ? '2026-12-16T14:00:00+03:00' : null,
+            returned_at: null,
+            is_overdue: status === 'issued'
+        };
+    }
+
+    const issued = booking(920010, 'issued');
+    const errorCard = booking(920020, 'issued');
+    const existingNew = booking(920110, 'new');
+
+    window.addEventListener('load', function () {
+        const result = document.getElementById('result');
+
+        function assert(condition, message) {
+            if (!condition) {
+                throw new Error(message);
+            }
+        }
+
+        function flush() {
+            return new Promise(function (resolve) {
+                setTimeout(resolve, 0);
+            });
+        }
+
+        function card(id) {
+            return document.querySelector('.board-card[data-booking-id="' + id + '"]');
+        }
+
+        async function run() {
+            ready();
+            await flush();
+            requests[0].resolve({data: {
+                new: [existingNew],
+                issued: [issued, errorCard],
+                done: [],
+                server_time: '2026-12-16T15:00:00+03:00'
+            }});
+            await flush();
+
+            assert(card(920010).querySelector('.admin-board__unissue'), 'Unissue button is missing in issued');
+            assert(!card(920110).querySelector('.admin-board__unissue'), 'New card has unissue button');
+            assert(card(920010).classList.contains('return-today'), 'Return-today setup failed');
+            assert(card(920010).querySelector('.overdue-badge'), 'Overdue setup failed');
+
+            card(920010).querySelector('.admin-board__unissue').click();
+            assert(confirmations.length === 1, 'Unissue confirmation is missing');
+            assert(confirmations[0].message === 'Вернуть заявку в «Новые»?', 'Wrong confirmation text');
+            assert(requests.length === 1, 'Unissue API ran before confirmation');
+            assert(card(920010).closest('.board-col').dataset.status === 'issued', 'Card moved before confirmation');
+
+            card(920010).querySelector('.admin-board__unissue').click();
+            confirmations[1].callback();
+            await flush();
+            assert(requests.length === 2, 'Unissue action was not sent exactly once');
+            assert(requests[1].action === 'enplus:admin.unissue', 'Wrong production unissue action');
+            assert(requests[1].options.data.id === 920010, 'Wrong unissue id');
+            assert(card(920010).querySelector('.admin-board__unissue').disabled, 'Unissue is not locked');
+
+            requests[1].resolve({data: {bookingId: 920010, status: 'new'}});
+            await flush();
+            assert(requests.length === 3 && requests[2].action === 'enplus:booking.adminList', 'Unissue did not refresh adminList');
+            requests[2].resolve({data: {
+                new: [existingNew, Object.assign({}, issued, {status: 'new', issued_at: null})],
+                issued: [errorCard],
+                done: [],
+                server_time: '2026-12-16T15:00:00+03:00'
+            }});
+            await flush();
+
+            assert(card(920010).closest('.board-col').dataset.status === 'new', 'Unissue did not move card to new');
+            assert(!card(920010).querySelector('.admin-board__unissue'), 'Returned new card kept unissue button');
+            assert(!card(920010).classList.contains('return-today'), 'Returned new card kept return-today');
+            assert(!card(920010).querySelector('.overdue-badge'), 'Returned new card kept overdue badge');
+            assert(card(920010).textContent.includes('17.12.2026 — 18.12.2026'), 'Booking dates were not preserved');
+            assert(card(920010).textContent.includes('4 карт'), 'Quantity was not preserved');
+
+            card(920020).querySelector('.admin-board__unissue').click();
+            confirmations[2].callback();
+            await flush();
+            assert(requests.length === 4, 'Error action is missing');
+            requests[3].reject({errors: [{message: 'WRONG_STATUS'}]});
+            await flush();
+
+            assert(card(920020).closest('.board-col').dataset.status === 'issued', 'Failed unissue moved card');
+            assert(document.querySelector('.admin-board__error').textContent.includes('WRONG_STATUS'), 'Unissue error is missing');
+            assert(requests.length === 4, 'Failed unissue triggered refresh');
+            assert(!card(920020).querySelector('.admin-board__unissue').disabled, 'Unissue lock was not released');
+
+            result.textContent = 'UNISSUE UI TESTS PASSED: confirm/cancel, success refresh, anti-double and error';
+            result.dataset.status = 'passed';
+        }
+
+        run().catch(function (error) {
+            result.textContent = 'UNISSUE UI TESTS FAILED: ' + error.message;
+            result.dataset.status = 'failed';
+        });
+    });
+})();
+</script>
+<script src="../../../local/components/enplus/admin.board/templates/default/script.js"></script>
+</body>
+</html>
