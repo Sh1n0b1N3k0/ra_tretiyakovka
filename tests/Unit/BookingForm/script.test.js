@@ -1,0 +1,312 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const scriptPath = path.resolve(
+    __dirname,
+    '../../../local/components/enplus/booking.form/templates/default/script.js'
+);
+const api = require(scriptPath);
+const component = api.component;
+
+function entries() {
+    return [
+        {date: '2026-12-21', weekday: 'Пн', available: 6, status: 'available'},
+        {date: '2026-12-22', weekday: 'Вт', available: 5, status: 'available'},
+        {date: '2026-12-23', weekday: 'Ср', available: 0, status: 'closed', reason: 'V04'},
+        {date: '2026-12-24', weekday: 'Чт', available: 2, status: 'insufficient', reason: 'V03'},
+        {date: '2026-12-25', weekday: 'Пт', available: 4, status: 'available'},
+        {date: '2026-12-26', weekday: 'Сб', available: 0, status: 'closed', reason: 'V02'},
+        {date: '2026-12-27', weekday: 'Вс', available: 0, status: 'closed', reason: 'V02'},
+        {date: '2026-12-28', weekday: 'Пн', available: 8, status: 'available'}
+    ];
+}
+
+function config(overrides = {}) {
+    return {
+        qty: 3,
+        maxQuantity: 6,
+        dates: entries(),
+        returnDatePreview: '2026-12-22',
+        debounceDelay: 300,
+        ...overrides
+    };
+}
+
+function createContext(overrides = {}) {
+    const context = {
+        initialConfig: config(),
+        ...component.methods
+    };
+    Object.assign(context, component.data.call(context), overrides);
+
+    return context;
+}
+
+function deferred() {
+    let resolve;
+    let reject;
+    const promise = new Promise((resolvePromise, rejectPromise) => {
+        resolve = resolvePromise;
+        reject = rejectPromise;
+    });
+
+    return {promise, resolve, reject};
+}
+
+function wait(milliseconds) {
+    return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+function input(context, value) {
+    component.methods.onQtyInput.call(context, {target: {value: String(value)}});
+}
+
+test('initial configuration maps all eight cells and preserves stock and closed states', () => {
+    const context = createContext();
+
+    assert.equal(api.DEFAULT_DEBOUNCE_DELAY, 300);
+    assert.equal(context.dates.length, 8);
+    assert.equal(context.dates[0].displayDate, '21.12.2026');
+    assert.equal(context.dates[0].available, 6);
+    assert.equal(context.dates[2].status, 'closed');
+    assert.equal(context.dates[2].available, 0);
+    assert.equal(context.maxQuantity, 6);
+});
+
+test('quantity recolors the entire matrix immediately and sends only the trailing request after 300 ms', async () => {
+    const request = deferred();
+    const calls = [];
+    global.BX = {
+        ajax: {
+            runAction: (action, options) => {
+                calls.push({action, options});
+                return request.promise;
+            }
+        }
+    };
+    const context = createContext();
+
+    input(context, 6);
+
+    assert.equal(context.dates[0].status, 'available');
+    assert.equal(context.dates[1].status, 'insufficient');
+    assert.equal(context.dates[2].status, 'closed');
+    assert.equal(context.dates[4].status, 'insufficient');
+    assert.equal(context.dates[7].status, 'available');
+    assert.equal(calls.length, 0);
+
+    input(context, 3);
+    input(context, 2);
+    assert.equal(context.dates[1].status, 'available');
+    assert.equal(context.dates[3].status, 'available');
+    assert.equal(context.dates[4].status, 'available');
+    assert.equal(calls.length, 0);
+
+    await wait(320);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].action, 'enplus:availability.get');
+    assert.deepEqual(calls[0].options, {data: {qty: 2}});
+
+    request.resolve({data: {dates: entries(), return_date_preview: '2026-12-23'}});
+    await wait(0);
+    assert.equal(context.loading, false);
+    assert.equal(context.returnDatePreview, '2026-12-23');
+});
+
+test('visual recalculation stays below the 300 ms UI budget in the Node benchmark', () => {
+    const context = createContext();
+    const samples = [];
+
+    for (let quantity = 1; quantity <= 6; quantity++) {
+        context.qty = quantity;
+        const started = performance.now();
+        context.recalculateLocal();
+        samples.push(performance.now() - started);
+    }
+
+    const maximum = Math.max(...samples);
+    assert.ok(maximum < 300, `visual recalculation took ${maximum} ms`);
+});
+
+test('invalid quantities do not call AJAX and expose the configured maximum', async () => {
+    let calls = 0;
+    global.BX = {ajax: {runAction: () => { calls++; }}};
+    const context = createContext();
+
+    for (const value of ['', 0, 7, '2.5', 'abc']) {
+        input(context, value);
+        assert.match(context.validationError, /от 1 до 6/);
+    }
+
+    await wait(310);
+    assert.equal(calls, 0);
+});
+
+test('AJAX success replaces every cell with authoritative server data', async () => {
+    const request = deferred();
+    global.BX = {ajax: {runAction: () => request.promise}};
+    const context = createContext();
+
+    const loading = context.loadAvailability(6, context.requestId);
+    assert.equal(context.loading, true);
+
+    const responseDates = entries().map((entry) => ({
+        ...entry,
+        available: entry.status === 'closed' ? 0 : 8,
+        status: entry.status === 'closed' ? 'closed' : 'available'
+    }));
+    request.resolve({data: {dates: responseDates, return_date_preview: '2026-12-29'}});
+    await loading;
+
+    assert.equal(context.dates.length, 8);
+    assert.equal(context.dates[3].available, 8);
+    assert.equal(context.dates[3].status, 'available');
+    assert.equal(context.dates[2].status, 'closed');
+    assert.equal(context.returnDatePreview, '2026-12-29');
+    assert.equal(context.loading, false);
+});
+
+test('stale AJAX responses cannot overwrite the latest quantity state', async () => {
+    const first = deferred();
+    const second = deferred();
+    const requests = [first, second];
+    global.BX = {ajax: {runAction: () => requests.shift().promise}};
+    const context = createContext({requestId: 2});
+
+    const firstLoading = context.loadAvailability(2, 1);
+    const secondLoading = context.loadAvailability(6, 2);
+    const staleDates = entries().map((entry) => ({...entry, available: 99}));
+    first.resolve({data: {dates: staleDates, return_date_preview: 'stale'}});
+    await firstLoading;
+    assert.notEqual(context.dates[0].available, 99);
+
+    second.resolve({data: {dates: entries(), return_date_preview: 'latest'}});
+    await secondLoading;
+    assert.equal(context.returnDatePreview, 'latest');
+});
+
+test('AJAX errors keep the optimistic matrix and expose a visible error', async () => {
+    const request = deferred();
+    global.BX = {ajax: {runAction: () => request.promise}};
+    const context = createContext();
+
+    const loading = context.loadAvailability(3, context.requestId);
+    request.reject({errors: [{message: 'INVALID_QTY'}]});
+    await loading;
+
+    assert.equal(context.loading, false);
+    assert.equal(context.requestError, 'INVALID_QTY');
+    assert.match(context.statusText(), /INVALID_QTY/);
+    assert.equal(context.dates.length, 8);
+});
+
+test('two clicks select an inclusive range, support reverse order and start a new range on the third click', () => {
+    const context = createContext();
+
+    context.onCellClick(context.dates[1]);
+    assert.equal(context.dateFrom, '2026-12-22');
+    assert.equal(context.dateTo, '');
+    assert.equal(context.isSelected(context.dates[1]), true);
+
+    context.onCellClick(context.dates[0]);
+    assert.equal(context.dateFrom, '2026-12-21');
+    assert.equal(context.dateTo, '2026-12-22');
+    assert.equal(context.isSelected(context.dates[0]), true);
+    assert.equal(context.isSelected(context.dates[1]), true);
+
+    context.onCellClick(context.dates[4]);
+    assert.equal(context.dateFrom, '2026-12-25');
+    assert.equal(context.dateTo, '');
+});
+
+test('closed and insufficient cells cannot be selected directly or inside a range', () => {
+    const context = createContext();
+
+    context.onCellClick(context.dates[2]);
+    assert.equal(context.dateFrom, '');
+    assert.match(context.selectionError, /недоступна/);
+
+    context.onCellClick(context.dates[3]);
+    assert.equal(context.dateFrom, '');
+
+    context.onCellClick(context.dates[0]);
+    assert.equal(context.commitRange('2026-12-21', '2026-12-25'), false);
+    assert.equal(context.dateTo, '');
+    assert.match(context.selectionError, /недоступные даты/);
+});
+
+test('mousedown, mouseover and mouseup select a valid drag range and suppress its trailing click', () => {
+    const context = createContext();
+    let prevented = false;
+
+    context.startDrag(context.dates[0], {preventDefault: () => { prevented = true; }});
+    context.enterDrag(context.dates[1]);
+    assert.equal(context.isPreviewed(context.dates[0]), true);
+    assert.equal(context.isPreviewed(context.dates[1]), true);
+    context.finishDrag(context.dates[1]);
+
+    assert.equal(prevented, true);
+    assert.equal(context.dateFrom, '2026-12-21');
+    assert.equal(context.dateTo, '2026-12-22');
+    assert.equal(context.suppressClick, true);
+
+    context.onCellClick(context.dates[1]);
+    assert.equal(context.dateFrom, '2026-12-21');
+    assert.equal(context.dateTo, '2026-12-22');
+    assert.equal(context.suppressClick, false);
+});
+
+test('a drag containing an unavailable date is rejected without changing the previous selection', () => {
+    const context = createContext({dateFrom: '2026-12-24', dateTo: '2026-12-24'});
+    context.qty = 2;
+    context.recalculateLocal();
+
+    context.startDrag(context.dates[0]);
+    context.enterDrag(context.dates[4]);
+    assert.equal(context.previewRange, null);
+    context.finishDrag();
+
+    assert.equal(context.dateFrom, '2026-12-24');
+    assert.equal(context.dateTo, '2026-12-24');
+    assert.match(context.selectionError, /недоступные даты/);
+});
+
+test('selection is cleared when a quantity update makes any selected date unavailable', () => {
+    const context = createContext({dateFrom: '2026-12-24', dateTo: '2026-12-25'});
+    context.qty = 2;
+    context.recalculateLocal();
+
+    context.qty = 6;
+    context.recalculateLocal();
+    context.ensureSelectionAvailable();
+
+    assert.equal(context.dateFrom, '');
+    assert.equal(context.dateTo, '');
+    assert.match(context.selectionError, /Выбор сброшен/);
+});
+
+test('template exposes mouse, click, disabled and accessible status bindings', () => {
+    assert.match(component.template, /@click="onCellClick\(date\)"/);
+    assert.match(component.template, /@mousedown="startDrag\(date, \$event\)"/);
+    assert.match(component.template, /@mouseover="enterDrag\(date\)"/);
+    assert.match(component.template, /@mouseup="finishDrag\(date\)"/);
+    assert.match(component.template, /:disabled="!isSelectable\(date\)"/);
+    assert.match(component.template, /aria-live="polite"/);
+});
+
+test('CSS defines all required colors and not-allowed unavailable cursors', () => {
+    const css = fs.readFileSync(path.resolve(
+        __dirname,
+        '../../../local/components/enplus/booking.form/templates/default/style.css'
+    ), 'utf8');
+
+    for (const className of ['available', 'insufficient', 'closed', 'selected']) {
+        assert.match(css, new RegExp('\\.' + className));
+    }
+    assert.match(css, /cursor:\s*not-allowed/);
+    assert.match(css, /\.booking-form__cell\.selected/);
+});
