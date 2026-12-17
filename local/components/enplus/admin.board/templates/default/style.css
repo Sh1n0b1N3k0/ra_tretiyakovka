@@ -121,3 +121,12 @@
     color: #b42318;
     font-weight: 600;
 }
+
+.overdue-badge {
+    background: #fee2e2;
+    border-radius: 4px;
+    color: #991b1b;
+    display: inline-block;
+    font-weight: 600;
+    padding: 2px 8px;
+}

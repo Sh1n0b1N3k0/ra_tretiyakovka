@@ -33,7 +33,8 @@ function addAdminBoardBooking(
     string $returnDate,
     string $updatedAt,
     int $ownerId = 10,
-    int $initiatorId = 11
+    int $initiatorId = 11,
+    string $isOverdue = 'N'
 ): void {
     BookingTable::add([
         'ID' => $id,
@@ -46,6 +47,7 @@ function addAdminBoardBooking(
         'STATUS' => $status,
         'ISSUED_AT' => $status === 'new' ? null : '2026-12-16 14:30:00',
         'RETURNED_AT' => $status === 'closed' ? '2026-12-21 11:30:00' : null,
+        'IS_OVERDUE' => $isOverdue,
         'CREATED_AT' => '2026-12-16 09:00:00',
         'UPDATED_AT' => $updatedAt,
         'RESERVED_DATES' => json_encode([$dateFrom]),
@@ -62,7 +64,7 @@ function runAdminBoardUnitTests(): int
             addAdminBoardBooking(2, 'new', '2026-12-20', '2026-12-23', '2026-12-16 10:00:00');
             addAdminBoardBooking(1, 'new', '2026-12-19', '2026-12-22', '2026-12-16 10:01:00');
             addAdminBoardBooking(4, 'issued', '2026-12-17', '2026-12-23', '2026-12-16 10:02:00');
-            addAdminBoardBooking(3, 'issued', '2026-12-17', '2026-12-22', '2026-12-16 10:03:00');
+            addAdminBoardBooking(3, 'issued', '2026-12-17', '2026-12-22', '2026-12-16 10:03:00', isOverdue: 'Y');
             addAdminBoardBooking(5, 'closed', '2026-12-17', '2026-12-21', '2026-12-16 10:04:00');
             addAdminBoardBooking(6, 'cancelled', '2026-12-17', '2026-12-21', '2026-12-16 11:00:00');
             addAdminBoardBooking(7, 'archived', '2026-12-17', '2026-12-21', '2026-12-16 12:00:00');
@@ -84,6 +86,11 @@ function runAdminBoardUnitTests(): int
             assertSame($card['created_at'], $card['createdAt']);
             assertSame(true, $card['is_sla_overdue']);
             assertSame(false, $board['issued'][0]['is_sla_overdue']);
+            assertSame(true, $board['issued'][0]['is_overdue']);
+            assertSame(true, $board['issued'][0]['isOverdue']);
+            assertSame(false, $board['issued'][1]['is_overdue']);
+            assertSame(false, $card['is_overdue']);
+            assertSame(false, $board['done'][0]['is_overdue']);
             assertSame(false, $board['done'][0]['is_sla_overdue']);
             assertTrue(str_ends_with($board['server_time'], '+03:00'));
             assertSame('2026-12-16T14:30:00+03:00', $board['issued'][0]['issued_at']);
