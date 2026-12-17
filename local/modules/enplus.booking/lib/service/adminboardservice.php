@@ -14,6 +14,9 @@ final class AdminBoardService
 {
     public function getBoard(): array
     {
+        date_default_timezone_set('Europe/Moscow');
+
+        $serverTime = new DateTimeImmutable('now', new DateTimeZone('Europe/Moscow'));
         $new = $this->fetchRows(['new'], ['DATE_FROM' => 'ASC', 'ID' => 'ASC']);
         $issued = $this->fetchRows(['issued'], ['RETURN_DATE' => 'ASC', 'ID' => 'ASC']);
         $done = $this->fetchRows(
@@ -23,9 +26,10 @@ final class AdminBoardService
         $users = $this->loadUsers(array_merge($new, $issued, $done));
 
         return [
-            'new' => array_map(fn(array $row): array => $this->normalizeRow($row, $users), $new),
-            'issued' => array_map(fn(array $row): array => $this->normalizeRow($row, $users), $issued),
-            'done' => array_map(fn(array $row): array => $this->normalizeRow($row, $users), $done),
+            'new' => array_map(fn(array $row): array => $this->normalizeRow($row, $users, $serverTime), $new),
+            'issued' => array_map(fn(array $row): array => $this->normalizeRow($row, $users, $serverTime), $issued),
+            'done' => array_map(fn(array $row): array => $this->normalizeRow($row, $users, $serverTime), $done),
+            'server_time' => $serverTime->format(DATE_ATOM),
         ];
     }
 
@@ -77,12 +81,13 @@ final class AdminBoardService
         return $users;
     }
 
-    private function normalizeRow(array $row, array $users): array
+    private function normalizeRow(array $row, array $users, DateTimeImmutable $serverTime): array
     {
         $ownerId = (int)$row['OWNER_ID'];
         $initiatorId = (int)$row['USER_ID'];
         $owner = $users[$ownerId] ?? [];
         $initiator = $users[$initiatorId] ?? [];
+        $createdAt = $this->formatDateTime($row['CREATED_AT'] ?? null);
 
         return [
             'id' => (int)$row['ID'],
@@ -97,11 +102,26 @@ final class AdminBoardService
             'date_to' => $this->formatDate($row['DATE_TO']),
             'return_date' => $this->formatDate($row['RETURN_DATE']),
             'card_qty' => (int)$row['CARD_QTY'],
-            'created_at' => $this->formatDateTime($row['CREATED_AT'] ?? null),
+            'created_at' => $createdAt,
+            'createdAt' => $createdAt,
+            'is_sla_overdue' => $this->isSlaOverdue((string)$row['STATUS'], $createdAt, $serverTime),
             'updated_at' => $this->formatDateTime($row['UPDATED_AT'] ?? null),
             'issued_at' => $this->formatDateTime($row['ISSUED_AT'] ?? null),
             'returned_at' => $this->formatDateTime($row['RETURNED_AT'] ?? null),
         ];
+    }
+
+    private function isSlaOverdue(string $status, ?string $createdAt, DateTimeImmutable $serverTime): bool
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        if ($status !== 'new' || $createdAt === null) {
+            return false;
+        }
+
+        $created = new DateTimeImmutable($createdAt);
+
+        return $serverTime->getTimestamp() - $created->getTimestamp() > 86400;
     }
 
     private function userName(array $user): string

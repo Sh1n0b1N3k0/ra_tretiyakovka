@@ -95,3 +95,19 @@
         grid-template-columns: 1fr;
     }
 }
+
+.board-card.sla-overdue {
+    border: 2px solid #f97316;
+}
+
+.admin-board__sla {
+    align-items: center;
+    color: #c2410c;
+    display: flex;
+    font-weight: 600;
+    gap: 6px;
+}
+
+.sla-icon {
+    flex: 0 0 16px;
+}

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Admin SLA browser test</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div id="admin-sla-browser" data-admin-board></div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    'use strict';
+
+    const RealDate = window.Date;
+    let now = RealDate.parse('2026-12-16T10:00:00+03:00');
+    const timers = [];
+    const requests = [];
+    const confirmations = [];
+    let ready;
+
+    class FakeDate extends RealDate {
+        constructor(...args) {
+            super(...(args.length ? args : [now]));
+        }
+
+        static now() {
+            return now;
+        }
+    }
+    window.Date = FakeDate;
+    window.setInterval = function (callback, interval) {
+        timers.push({callback: callback, interval: interval});
+        return timers.length;
+    };
+    window.clearInterval = function () {};
+
+    window.BX = {
+        ready: function (callback) {
+            ready = callback;
+        },
+        confirm: function (message, callback) {
+            confirmations.push({message: message, callback: callback});
+        },
+        ajax: {
+            runAction: function (action, options) {
+                return new Promise(function (resolve, reject) {
+                    requests.push({action: action, options: options, resolve: resolve, reject: reject});
+                });
+            }
+        }
+    };
+
+    function booking(id, createdAt, status = 'new') {
+        return {
+            id: id,
+            status: status,
+            owner_id: 10,
+            owner_name: 'SLA Owner',
+            owner_email: 'sla' + id + '@example.test',
+            initiator_id: 10,
+            initiator_name: 'SLA Owner',
+            date_from: '2026-12-17',
+            date_to: '2026-12-17',
+            return_date: '2026-12-21',
+            card_qty: 1,
+            created_at: createdAt,
+            createdAt: createdAt,
+            updated_at: '2026-12-16T10:00:00+03:00',
+            issued_at: status === 'new' ? null : '2026-12-16T10:05:00+03:00',
+            returned_at: null
+        };
+    }
+
+    const items = [
+        booking(910210, '2026-12-15T09:59:59+03:00'),
+        booking(910211, '2026-12-15T10:00:00+03:00'),
+        booking(910212, '2026-12-16T09:55:00+03:00'),
+        booking(910213, '2026-12-15T10:04:59+03:00')
+    ];
+
+    function board(newItems, issuedItems, doneItems, serverTime) {
+        return {new: newItems, issued: issuedItems, done: doneItems, server_time: serverTime};
+    }
+
+    window.addEventListener('load', function () {
+        const result = document.getElementById('result');
+
+        function assert(condition, message) {
+            if (!condition) {
+                throw new Error(message);
+            }
+        }
+
+        function flush() {
+            return new Promise(function (resolve) {
+                setTimeout(resolve, 0);
+            });
+        }
+
+        function card(id) {
+            return document.querySelector('.board-card[data-booking-id="' + id + '"]');
+        }
+
+        function marked() {
+            return Array.from(document.querySelectorAll('.board-card.sla-overdue')).map(function (node) {
+                return Number(node.dataset.bookingId);
+            }).sort();
+        }
+
+        async function run() {
+            ready();
+            await flush();
+            requests[0].resolve({data: board(items, [], [], '2026-12-16T10:00:00+03:00')});
+            await flush();
+
+            assert(marked().join(',') === '910210', 'Initial SLA boundary is wrong: ' + marked().join(','));
+            assert(card(910210).querySelectorAll('.sla-icon').length === 1, 'SLA clock is missing');
+            assert(card(910210).textContent.includes('>24 ч'), 'SLA text is missing');
+            assert(getComputedStyle(card(910210)).borderTopWidth === '2px', 'SLA border width is wrong');
+            assert(getComputedStyle(card(910210)).borderTopColor === 'rgb(249, 115, 22)', 'SLA border color is wrong');
+            assert(!card(910211).classList.contains('sla-overdue'), 'Exactly 24h was marked');
+            assert(!card(910212).classList.contains('sla-overdue'));
+            assert(!card(910213).classList.contains('sla-overdue'));
+            assert(timers.length === 1 && timers[0].interval === 300000, 'Five-minute timer is missing');
+
+            now += 300000;
+            timers[0].callback();
+            await flush();
+            assert(marked().join(',') === '910210,910211,910213', 'Five-minute update is wrong: ' + marked().join(','));
+            assert(document.querySelectorAll('.board-col[data-status="new"] .board-card').length === 4, 'Timer duplicated cards');
+            assert(requests.length === 1, 'Timer reloaded data or page');
+
+            card(910210).querySelector('.admin-board__issue').click();
+            confirmations[0].callback();
+            await flush();
+            assert(requests[1].action === 'enplus:admin.issue', 'Issue action is missing');
+            requests[1].resolve({data: {bookingId: 910210, status: 'issued'}});
+            await flush();
+            requests[2].resolve({data: board(
+                [items[1], items[2], items[3]],
+                [Object.assign({}, items[0], {status: 'issued'})],
+                [],
+                '2026-12-16T10:05:00+03:00'
+            )});
+            await flush();
+            assert(card(910210).closest('.board-col').dataset.status === 'issued', 'Issued card did not move');
+            assert(!card(910210).classList.contains('sla-overdue'), 'Issued card kept SLA class');
+            assert(card(910210).querySelector('.sla-icon') === null, 'Issued card kept SLA icon');
+
+            card(910213).querySelector('.admin-board__cancel').click();
+            confirmations[1].callback();
+            await flush();
+            assert(requests[3].action === 'enplus:booking.cancel', 'Cancel action is missing');
+            requests[3].resolve({data: {bookingId: 910213, status: 'cancelled'}});
+            await flush();
+            requests[4].resolve({data: board(
+                [items[1], items[2]],
+                [Object.assign({}, items[0], {status: 'issued'})],
+                [Object.assign({}, items[3], {status: 'cancelled'})],
+                '2026-12-16T10:05:00+03:00'
+            )});
+            await flush();
+            assert(card(910213).closest('.board-col').dataset.status === 'done', 'Cancelled card did not move');
+            assert(!card(910213).classList.contains('sla-overdue'), 'Cancelled card kept SLA class');
+            assert(card(910213).querySelector('.sla-icon') === null, 'Cancelled card kept SLA icon');
+
+            result.textContent = 'ADMIN SLA UI TESTS PASSED: strict boundaries, 5-minute update, issue/cancel cleanup';
+            result.dataset.status = 'passed';
+        }
+
+        run().catch(function (error) {
+            result.textContent = 'ADMIN SLA UI TESTS FAILED: ' + error.message;
+            result.dataset.status = 'failed';
+        });
+    });
+})();
+</script>
+<script src="../../../local/components/enplus/admin.board/templates/default/script.js"></script>
+</body>
+</html>
