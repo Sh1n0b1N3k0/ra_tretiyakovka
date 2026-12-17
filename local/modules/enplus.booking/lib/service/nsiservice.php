@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Beta\Enplus\Booking\Service;
 
 use Beta\Enplus\Booking\Model\CardStockTable;
+use Beta\Enplus\Booking\Model\ClosedDateTable;
 use Bitrix\Main\Application;
 use Bitrix\Main\Config\Option;
 use Bitrix\Main\Type\DateTime;
@@ -116,6 +117,61 @@ final class NsiService
         return $this->getStockByDate($date);
     }
 
+    public function getClosedDates(): array
+    {
+        $rows = ClosedDateTable::getList([
+            'select' => ['ID', 'CLOSED_DATE', 'SOURCE', 'NOTE'],
+            'order' => ['CLOSED_DATE' => 'ASC'],
+        ])->fetchAll();
+
+        return array_map([$this, 'normalizeClosedDateRow'], $rows);
+    }
+
+    public function addClosedDate(string $date): array
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $date = $this->validateDate($date);
+        $existing = $this->getClosedDateRow($date);
+
+        if ($existing !== null) {
+            return $this->normalizeClosedDateRow($existing);
+        }
+
+        $result = ClosedDateTable::add([
+            'CLOSED_DATE' => $date,
+            'SOURCE' => 'manual',
+            'CREATED_AT' => new DateTime(),
+        ]);
+
+        $this->assertSuccess($result);
+
+        $created = $this->getClosedDateRow($date);
+
+        if ($created === null) {
+            throw new RuntimeException('CLOSED_DATE_CREATE_FAILED');
+        }
+
+        return $this->normalizeClosedDateRow($created);
+    }
+
+    public function deleteClosedDate(string $date): array
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $date = $this->validateDate($date);
+        $existing = $this->getClosedDateRow($date);
+
+        if ($existing === null) {
+            return ['date' => $date];
+        }
+
+        $result = ClosedDateTable::delete((int)$existing['ID']);
+        $this->assertSuccess($result);
+
+        return ['date' => $date];
+    }
+
     public function getLimits(): array
     {
         $limits = [];
@@ -174,6 +230,26 @@ final class NsiService
             'reserved' => (int)$row['RESERVED'],
             'available' => (int)$row['AVAILABLE'],
             'updated_at' => is_object($updatedAt) ? $updatedAt->format(DATE_ATOM) : $updatedAt,
+        ];
+    }
+
+    private function getClosedDateRow(string $date): ?array
+    {
+        return ClosedDateTable::getRow([
+            'select' => ['ID', 'CLOSED_DATE', 'SOURCE', 'NOTE'],
+            'filter' => ['=CLOSED_DATE' => $date],
+        ]);
+    }
+
+    private function normalizeClosedDateRow(array $row): array
+    {
+        $closedDate = $row['CLOSED_DATE'];
+
+        return [
+            'id' => (int)$row['ID'],
+            'date' => is_object($closedDate) ? $closedDate->format('Y-m-d') : (string)$closedDate,
+            'source' => (string)($row['SOURCE'] ?? 'manual'),
+            'note' => $row['NOTE'] ?? null,
         ];
     }
 

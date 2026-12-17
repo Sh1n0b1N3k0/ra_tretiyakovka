@@ -52,6 +52,10 @@ namespace Bitrix\Main\ORM\Data {
     {
     }
 
+    class DeleteResult extends Result
+    {
+    }
+
     class QueryResult
     {
         public function __construct(private array $rows)
@@ -128,6 +132,13 @@ namespace Bitrix\Main\ORM\Data {
                 );
             }
 
+            if (($parameters['order']['CLOSED_DATE'] ?? null) === 'ASC') {
+                usort($rows, static fn(array $left, array $right): int =>
+                    self::normalizeComparable($left['CLOSED_DATE'])
+                    <=> self::normalizeComparable($right['CLOSED_DATE'])
+                );
+            }
+
             return new QueryResult($rows);
         }
 
@@ -148,6 +159,13 @@ namespace Bitrix\Main\ORM\Data {
             );
 
             return new UpdateResult();
+        }
+
+        public static function delete(int $id): DeleteResult
+        {
+            unset(self::$tables[static::class][$id]);
+
+            return new DeleteResult();
         }
 
         private static function normalizeComparable(mixed $value): string
@@ -511,8 +529,10 @@ namespace {
     $root = dirname(__DIR__, 3);
 
     require $root . '/local/modules/enplus.booking/lib/model/cardstock.php';
+    require $root . '/local/modules/enplus.booking/lib/model/closeddate.php';
     require $root . '/local/modules/enplus.booking/lib/model/accesslog.php';
     require $root . '/local/modules/enplus.booking/lib/service/nsiservice.php';
+    require $root . '/local/modules/enplus.booking/lib/service/availabilityservice.php';
     require $root . '/local/modules/enplus.booking/lib/access/actiondictionary.php';
     require $root . '/local/modules/enplus.booking/lib/access/nsiaccesscontroller.php';
     require $root . '/local/modules/enplus.booking/lib/access/rule/nsieditrule.php';

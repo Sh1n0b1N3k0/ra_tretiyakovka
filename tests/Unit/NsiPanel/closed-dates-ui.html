@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Closed dates browser test</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../local/components/enplus/nsi.panel/templates/default/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div id="closed-dates-browser" data-nsi-panel>
+    <script type="application/json" data-nsi-panel-items>[]</script>
+    <script type="application/json" data-nsi-panel-closed-dates>[{"id":1,"date":"2026-12-24","display_date":"24.12.2026","source":"manual"},{"id":2,"date":"2026-12-22","display_date":"22.12.2026","source":"manual"}]</script>
+</div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    'use strict';
+
+    const requests = [];
+    const confirmations = [];
+    let ready;
+
+    window.BX = {
+        ready: function (callback) {
+            ready = callback;
+        },
+        confirm: function (message, callback) {
+            confirmations.push({message: message, callback: callback});
+        },
+        calendar: function () {},
+        ajax: {
+            runAction: function (action, options) {
+                return new Promise(function (resolve, reject) {
+                    requests.push({action: action, options: options, resolve: resolve, reject: reject});
+                });
+            }
+        }
+    };
+
+    window.addEventListener('load', function () {
+        const result = document.getElementById('result');
+
+        function assert(condition, message) {
+            if (!condition) {
+                throw new Error(message);
+            }
+        }
+
+        function flush() {
+            return new Promise(function (resolve) {
+                setTimeout(resolve, 0);
+            });
+        }
+
+        function dates() {
+            return Array.from(document.querySelectorAll('.nsi-panel__closed-date-item')).map(function (row) {
+                return row.dataset.date;
+            });
+        }
+
+        function row(date) {
+            return document.querySelector('.nsi-panel__closed-date-item[data-date="' + date + '"]');
+        }
+
+        async function run() {
+            localStorage.setItem('enplus.booking.availability.matrix', 'cached');
+            localStorage.setItem('enplus.booking.closed_dates', 'cached');
+            localStorage.setItem('enplus.booking.form.started_at', 'keep');
+
+            ready();
+            await flush();
+            assert(dates().join(',') === '2026-12-22,2026-12-24', 'Initial list is not sorted ASC');
+
+            const input = document.querySelector('.nsi-panel__date-input');
+            input.value = '23.12.2026';
+            input.dispatchEvent(new Event('input', {bubbles: true}));
+            await flush();
+
+            const addButton = Array.from(document.querySelectorAll('button')).find(function (button) {
+                return button.textContent.includes('+ Добавить дату');
+            });
+            addButton.click();
+            assert(confirmations.length === 1, 'Add confirmation is missing');
+            assert(requests.length === 0, 'Add AJAX ran before confirmation');
+
+            confirmations[0].callback();
+            assert(requests.length === 1, 'Add request is missing');
+            assert(requests[0].action === 'enplus:nsi.closeddate.add', 'Wrong add action');
+            assert(requests[0].options.data.date === '2026-12-23', 'Wrong add date');
+            assert(localStorage.getItem('enplus.booking.availability.matrix') === 'cached', 'Cache cleared too early');
+
+            requests[0].resolve({data: {id: 3, date: '2026-12-23', source: 'manual'}});
+            await flush();
+            assert(dates().join(',') === '2026-12-22,2026-12-23,2026-12-24', 'Added date is not sorted ASC');
+            assert(localStorage.getItem('enplus.booking.availability.matrix') === null, 'Matrix cache was not cleared');
+            assert(localStorage.getItem('enplus.booking.closed_dates') === null, 'Closed-date cache was not cleared');
+            assert(localStorage.getItem('enplus.booking.form.started_at') === 'keep', 'Unrelated form cache was cleared');
+
+            row('2026-12-23').querySelector('button').click();
+            assert(confirmations.length === 2, 'Delete confirmation is missing');
+            assert(requests.length === 1, 'Delete AJAX ran before confirmation');
+            assert(confirmations[1].message.includes('23.12.2026'), 'Delete confirmation has wrong date');
+
+            confirmations[1].callback();
+            assert(requests.length === 2, 'Delete request is missing');
+            assert(requests[1].action === 'enplus:nsi.closeddate.delete', 'Wrong delete action');
+            assert(requests[1].options.data.date === '2026-12-23', 'Wrong delete date');
+
+            requests[1].resolve({data: {date: '2026-12-23'}});
+            await flush();
+            assert(dates().join(',') === '2026-12-22,2026-12-24', 'Deleted date remains in the list');
+
+            result.textContent = 'CLOSED DATE UI TESTS PASSED: add/delete confirmations, ASC and matrix cache reset';
+            result.dataset.status = 'passed';
+        }
+
+        run().catch(function (error) {
+            result.textContent = 'CLOSED DATE UI TESTS FAILED: ' + error.message;
+            result.dataset.status = 'failed';
+        });
+    });
+})();
+</script>
+<script src="../../../local/components/enplus/nsi.panel/templates/default/script.js"></script>
+</body>
+</html>

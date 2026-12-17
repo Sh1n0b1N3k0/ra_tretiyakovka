@@ -27,7 +27,7 @@ final class NsiController extends Controller
         ];
         $writeFilters = [
             new Authentication(),
-            new HttpMethod(['POST', 'PUT']),
+            new HttpMethod(['POST', 'PUT', 'DELETE']),
             new Csrf(),
         ];
 
@@ -35,6 +35,8 @@ final class NsiController extends Controller
             'stockList' => ['prefilters' => $readFilters],
             'stockGet' => ['prefilters' => $readFilters],
             'stockUpdate' => ['prefilters' => $writeFilters],
+            'closeddateAdd' => ['prefilters' => $writeFilters],
+            'closeddateDelete' => ['prefilters' => $writeFilters],
             'settingsGet' => ['prefilters' => $readFilters],
             'settingsUpdate' => ['prefilters' => $writeFilters],
         ];
@@ -61,6 +63,20 @@ final class NsiController extends Controller
         $this->requireR2('nsi.stock.update');
 
         return $this->getNsiService()->updateStock($date, $total);
+    }
+
+    public function closeddateAddAction(string $date): array
+    {
+        $this->requireR2('nsi.closeddate.add');
+
+        return $this->getNsiService()->addClosedDate($date);
+    }
+
+    public function closeddateDeleteAction(string $date): array
+    {
+        $this->requireR2('nsi.closeddate.delete');
+
+        return $this->getNsiService()->deleteClosedDate($date);
     }
 
     public function settingsGetAction(): array

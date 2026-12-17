@@ -6,8 +6,10 @@ require __DIR__ . '/Nsi/bootstrap.php';
 use Beta\Enplus\Booking\Controller\NsiController;
 use Beta\Enplus\Booking\Model\AccessLogTable;
 use Beta\Enplus\Booking\Model\CardStockTable;
+use Beta\Enplus\Booking\Model\ClosedDateTable;
 use Beta\Enplus\Booking\Model\EventLogTable;
 use Beta\Enplus\Booking\Service\NsiService;
+use Beta\Enplus\Booking\Service\AvailabilityService;
 use Beta\Enplus\Booking\Service\NotificationService;
 use Bitrix\Main\Access\Model\UserModel;
 use Bitrix\Main\AccessDeniedException;
@@ -72,6 +74,7 @@ function resetEnvironment(): void
     date_default_timezone_set('UTC');
     Option::reset(MODULE_ID, defaultLimits());
     CardStockTable::reset();
+    ClosedDateTable::reset();
     AccessLogTable::reset();
     EventLogTable::reset();
     UserModel::$administrators = [100 => true, 200 => false];
@@ -185,6 +188,61 @@ $tests['TOTAL below RESERVED is rejected and rolled back without breaking I-05']
     assertSameValue(6, CardStockTable::all()[0]['AVAILABLE']);
 };
 
+$tests['R2 manages closed dates through D7 with idempotency and ASC ordering'] = static function (): void {
+    resetEnvironment();
+    $controller = controllerFor(100);
+
+    $added = $controller->closeddateAddAction('2026-12-23');
+    $controller->closeddateAddAction('2026-12-22');
+    $duplicate = $controller->closeddateAddAction('2026-12-23');
+
+    assertSameValue('2026-12-23', $added['date']);
+    assertSameValue('manual', $added['source']);
+    assertSameValue($added['id'], $duplicate['id']);
+    assertSameValue(2, count(ClosedDateTable::all()));
+    assertSameValue(
+        ['2026-12-22', '2026-12-23'],
+        array_column((new NsiService())->getClosedDates(), 'date')
+    );
+    assertSameValue('+03:00', ClosedDateTable::all()[0]['CREATED_AT']->format('P'));
+
+    assertSameValue(['date' => '2026-12-23'], $controller->closeddateDeleteAction('2026-12-23'));
+    assertSameValue(['date' => '2026-12-23'], $controller->closeddateDeleteAction('2026-12-23'));
+    assertSameValue(['2026-12-22'], array_column((new NsiService())->getClosedDates(), 'date'));
+
+    expectException(
+        InvalidArgumentException::class,
+        static fn() => $controller->closeddateAddAction('2026-02-30')
+    );
+};
+
+$tests['Closed-date add and delete are immediately visible to AvailabilityService'] = static function (): void {
+    resetEnvironment();
+    CardStockTable::seed([
+        [
+            'ID' => 1,
+            'STOCK_DATE' => '2026-12-23',
+            'TOTAL' => 10,
+            'RESERVED' => 4,
+            'AVAILABLE' => 6,
+            'UPDATED_AT' => new DateTime('2026-12-16 12:00:00'),
+        ],
+    ]);
+    $controller = controllerFor(100);
+    $availability = new AvailabilityService();
+
+    $controller->closeddateAddAction('2026-12-23');
+    $closed = $availability->getMatrix(1, '2026-12-23')[0];
+    assertSameValue('closed', $closed['status']);
+    assertSameValue(0, $closed['available']);
+    assertSameValue('V04', $closed['reason']);
+
+    $controller->closeddateDeleteAction('2026-12-23');
+    $open = $availability->getMatrix(1, '2026-12-23')[0];
+    assertSameValue('available', $open['status']);
+    assertSameValue(6, $open['available']);
+};
+
 $tests['R1 receives HTTP 403 and every denied action is logged with MSK time'] = static function (): void {
     resetEnvironment();
     seedStock();
@@ -193,6 +251,8 @@ $tests['R1 receives HTTP 403 and every denied action is logged with MSK time'] =
         static fn(NsiController $controller) => $controller->stockListAction(),
         static fn(NsiController $controller) => $controller->stockGetAction('2026-12-20'),
         static fn(NsiController $controller) => $controller->stockUpdateAction('2026-12-20', 12),
+        static fn(NsiController $controller) => $controller->closeddateAddAction('2026-12-23'),
+        static fn(NsiController $controller) => $controller->closeddateDeleteAction('2026-12-23'),
         static fn(NsiController $controller) => $controller->settingsGetAction(),
         static fn(NsiController $controller) => $controller->settingsUpdateAction(['limit_max_cards' => 8]),
     ];
@@ -206,11 +266,13 @@ $tests['R1 receives HTTP 403 and every denied action is logged with MSK time'] =
     }
 
     $logs = AccessLogTable::all();
-    assertSameValue(5, count($logs));
+    assertSameValue(7, count($logs));
     assertSameValue(403, Context::getCurrent()->getResponse()->status);
     assertSameValue(200, $logs[0]['USER_ID']);
     assertSameValue('nsi.stock.list', $logs[0]['ENDPOINT']);
-    assertSameValue('nsi.settings.update', $logs[4]['ENDPOINT']);
+    assertSameValue('nsi.closeddate.add', $logs[3]['ENDPOINT']);
+    assertSameValue('nsi.closeddate.delete', $logs[4]['ENDPOINT']);
+    assertSameValue('nsi.settings.update', $logs[6]['ENDPOINT']);
     assertSameValue('192.0.2.10', $logs[0]['IP']);
     assertSameValue('NsiModuleTest/1.0', $logs[0]['USER_AGENT']);
     assertSameValue('+03:00', $logs[0]['LOG_TIME']->format('P'));
@@ -302,7 +364,10 @@ $tests['REST and AJAX actions are registered with the required routes and filter
     }
 
     $actions = controllerFor(100)->configureActions();
-    assertSameValue(['stockList', 'stockGet', 'stockUpdate', 'settingsGet', 'settingsUpdate'], array_keys($actions));
+    assertSameValue(
+        ['stockList', 'stockGet', 'stockUpdate', 'closeddateAdd', 'closeddateDelete', 'settingsGet', 'settingsUpdate'],
+        array_keys($actions)
+    );
 };
 
 $tests['Bitrix default options expose the L-01..L-07 values'] = static function (): void {
