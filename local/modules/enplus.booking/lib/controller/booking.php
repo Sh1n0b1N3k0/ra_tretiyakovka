@@ -1,0 +1,93 @@
+<?php
+declare(strict_types=1);
+
+namespace Beta\Enplus\Booking\Controller;
+
+use Beta\Enplus\Booking\Access\ActionDictionary;
+use Beta\Enplus\Booking\Access\BookingAccessController;
+use Beta\Enplus\Booking\Dto\BookingDto;
+use Beta\Enplus\Booking\Model\AccessLogTable;
+use Beta\Enplus\Booking\Service\BookingService;
+use Bitrix\Main\AccessDeniedException;
+use Bitrix\Main\Context;
+use Bitrix\Main\DI\ServiceLocator;
+use Bitrix\Main\Engine\ActionFilter\Authentication;
+use Bitrix\Main\Engine\ActionFilter\Csrf;
+use Bitrix\Main\Engine\ActionFilter\HttpMethod;
+use Bitrix\Main\Engine\Controller;
+use Bitrix\Main\Type\DateTime;
+use RuntimeException;
+
+final class BookingController extends Controller
+{
+    public function configureActions(): array
+    {
+        return [
+            'create' => [
+                'prefilters' => [
+                    new Authentication(),
+                    new HttpMethod(['POST']),
+                    new Csrf(),
+                ],
+            ],
+        ];
+    }
+
+    public function createAction(
+        string $date_from,
+        string $date_to,
+        int $card_qty,
+        int $owner_id = 0
+    ): array {
+        $userId = (int)$this->getCurrentUser()->getId();
+        $ownerId = $owner_id > 0 ? $owner_id : $userId;
+        $this->requireAccess(ActionDictionary::ACTION_BOOKING_CREATE);
+        if ($ownerId !== $userId) {
+            $this->requireAccess(ActionDictionary::ACTION_BOOKING_CREATE_FOR_OTHER);
+        }
+
+        $dto = new BookingDto(
+            dateFrom: $date_from,
+            dateTo: $date_to,
+            cardQty: $card_qty,
+            userId: $userId,
+            ownerId: $ownerId
+        );
+
+        return $this->getBookingService()->createBooking($dto);
+    }
+
+    private function getBookingService(): BookingService
+    {
+        $service = ServiceLocator::getInstance()->get(BookingService::class);
+        if (!$service instanceof BookingService) {
+            throw new RuntimeException('BookingService is not registered');
+        }
+
+        return $service;
+    }
+
+    private function requireAccess(string $action): void
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $userId = (int)$this->getCurrentUser()->getId();
+        if (BookingAccessController::can($userId, $action)) {
+            return;
+        }
+
+        $result = AccessLogTable::add([
+            'USER_ID' => $userId,
+            'ENDPOINT' => 'booking.create',
+            'LOG_TIME' => new DateTime(),
+            'IP' => substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45),
+            'USER_AGENT' => substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 512),
+        ]);
+        if (!$result->isSuccess()) {
+            throw new RuntimeException(implode('; ', $result->getErrorMessages()));
+        }
+
+        Context::getCurrent()->getResponse()->setStatus(403);
+        throw new AccessDeniedException('Access denied', 403);
+    }
+}

@@ -277,6 +277,31 @@ namespace Bitrix\Main\ORM\Data {
             );
         }
 
+        public static function getCount(array $filter = []): int
+        {
+            $where = [];
+            $values = [];
+            foreach ($filter as $expression => $value) {
+                $column = ltrim($expression, '=!');
+                if (is_array($value)) {
+                    $placeholders = implode(', ', array_fill(0, count($value), '?'));
+                    $operator = str_starts_with($expression, '!') ? 'NOT IN' : 'IN';
+                    $where[] = "`{$column}` {$operator} ({$placeholders})";
+                    $values = array_merge($values, array_values($value));
+                } else {
+                    $where[] = "`{$column}` = ?";
+                    $values[] = $value;
+                }
+            }
+            $sql = 'SELECT COUNT(*) FROM ' . static::getTableName();
+            if ($where !== []) {
+                $sql .= ' WHERE ' . implode(' AND ', $where);
+            }
+
+            return (int)Application::getConnection()->query($sql, self::normalizeValues($values))
+                ->fetch()['COUNT(*)'];
+        }
+
         public static function getList(array $parameters): QueryResult
         {
             $select = $parameters['select'] ?? [];
@@ -517,6 +542,11 @@ namespace Bitrix\Main\Routing {
             return $this->addRoute('PUT', $uri, $controller);
         }
 
+        public function post(string $uri, array $controller): Route
+        {
+            return $this->addRoute('POST', $uri, $controller);
+        }
+
         private function addRoute(string $method, string $uri, array $controller): Route
         {
             $route = new Route($this, $method, '/' . $this->prefix . $uri, $controller);
@@ -552,6 +582,44 @@ namespace Bitrix\Main\Routing {
             $this->configurator->namedRoutes[$name] = $this;
 
             return $this;
+        }
+    }
+}
+
+namespace {
+    class CAgent
+    {
+        public static array $agents = [];
+
+        public static function AddAgent(
+            string $name,
+            string $module,
+            string $periodic,
+            int $interval,
+            string $dateCheck = '',
+            string $active = 'Y'
+        ): int|false {
+            self::$agents[$name] = [
+                'name' => $name,
+                'module' => $module,
+                'periodic' => $periodic,
+                'interval' => $interval,
+                'active' => $active,
+            ];
+
+            return count(self::$agents);
+        }
+
+        public static function RemoveAgent(string $name, string $module): void
+        {
+            if ((self::$agents[$name]['module'] ?? null) === $module) {
+                unset(self::$agents[$name]);
+            }
+        }
+
+        public static function reset(): void
+        {
+            self::$agents = [];
         }
     }
 }
@@ -593,12 +661,14 @@ namespace Enplus\Tests {
         $pdo->setAttribute(\PDO::ATTR_DEFAULT_FETCH_MODE, \PDO::FETCH_ASSOC);
         Application::setConnection(new Connection($pdo));
         ServiceLocator::getInstance()->reset();
+        \CAgent::reset();
         Debug::$records = [];
         Context::getCurrent()->resetResponse();
         Option::reset('enplus.booking', [
             'limit_max_cards' => 6,
             'limit_horizon_days' => 7,
             'limit_deadline_hour' => 16,
+            'limit_form_timeout' => 1800,
         ]);
     }
 

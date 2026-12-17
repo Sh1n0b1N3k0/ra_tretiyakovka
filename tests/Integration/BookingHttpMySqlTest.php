@@ -1,0 +1,232 @@
+<?php
+declare(strict_types=1);
+
+namespace Enplus\Tests\Integration;
+
+use function Enplus\Tests\assertSame;
+use function Enplus\Tests\assertTrue;
+use function Enplus\Tests\insertStock;
+use function Enplus\Tests\Unit\nextBookingDate;
+
+function startBookingHttpServer(): array
+{
+    $socket = stream_socket_server('tcp://127.0.0.1:0', $errorCode, $errorMessage);
+    assertTrue($socket !== false, "Could not allocate HTTP port: {$errorMessage}");
+    $name = stream_socket_get_name($socket, false);
+    fclose($socket);
+    $port = (int)substr($name, strrpos($name, ':') + 1);
+    $root = dirname(__DIR__, 2);
+    $environment = array_merge(getenv(), ['PHP_CLI_SERVER_WORKERS' => '20']);
+    $process = proc_open(
+        [PHP_BINARY, '-S', "127.0.0.1:{$port}", $root . '/tests/Http/booking-router.php'],
+        [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+        $pipes,
+        $root,
+        $environment
+    );
+    assertTrue(is_resource($process), 'Could not start HTTP test server');
+    fclose($pipes[0]);
+    stream_set_blocking($pipes[1], false);
+    stream_set_blocking($pipes[2], false);
+    $base = "http://127.0.0.1:{$port}";
+
+    $ready = false;
+    for ($attempt = 0; $attempt < 100; $attempt++) {
+        $context = stream_context_create(['http' => ['timeout' => 0.1]]);
+        if (@file_get_contents($base . '/health', false, $context) !== false) {
+            $ready = true;
+            break;
+        }
+        usleep(50000);
+    }
+    if (!$ready) {
+        proc_terminate($process);
+        proc_close($process);
+        throw new \RuntimeException('HTTP test server did not become ready');
+    }
+
+    return [$process, $pipes, $base];
+}
+
+function stopBookingHttpServer(mixed $process, array $pipes): string
+{
+    proc_terminate($process);
+    $output = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+    proc_close($process);
+
+    return $output;
+}
+
+function postBooking(string $base, int $userId, array $payload): array
+{
+    $handle = curl_init($base . '/booking/api/v1/booking');
+    curl_setopt_array($handle, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 30,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'X-Test-User-Id: ' . $userId],
+        CURLOPT_POSTFIELDS => json_encode($payload, JSON_THROW_ON_ERROR),
+    ]);
+    $body = curl_exec($handle);
+    $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+    $error = curl_error($handle);
+    curl_close($handle);
+    assertTrue(is_string($body), "HTTP request failed: {$error}");
+
+    return [$status, json_decode($body, true, 512, JSON_THROW_ON_ERROR)];
+}
+
+function postConcurrentBookings(string $base, string $date): array
+{
+    $multi = curl_multi_init();
+    $handles = [];
+    for ($userId = 1001; $userId <= 1100; $userId++) {
+        $handle = curl_init($base . '/booking/api/v1/booking');
+        curl_setopt_array($handle, [
+            CURLOPT_POST => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 60,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'X-Test-User-Id: ' . $userId],
+            CURLOPT_POSTFIELDS => json_encode([
+                'date_from' => $date,
+                'date_to' => $date,
+                'card_qty' => 1,
+            ], JSON_THROW_ON_ERROR),
+        ]);
+        $handles[$userId] = $handle;
+        curl_multi_add_handle($multi, $handle);
+    }
+
+    $started = hrtime(true);
+    do {
+        $status = curl_multi_exec($multi, $running);
+        if ($running && curl_multi_select($multi, 1.0) === -1) {
+            usleep(1000);
+        }
+    } while ($running && $status === CURLM_OK);
+
+    $responses = [];
+    foreach ($handles as $userId => $handle) {
+        $body = curl_multi_getcontent($handle);
+        $error = curl_error($handle);
+        assertTrue(is_string($body) && $body !== '', "Concurrent user {$userId} failed: {$error}");
+        $responses[] = [
+            'status' => curl_getinfo($handle, CURLINFO_RESPONSE_CODE),
+            'body' => json_decode($body, true, 512, JSON_THROW_ON_ERROR),
+        ];
+        curl_multi_remove_handle($multi, $handle);
+        curl_close($handle);
+    }
+    curl_multi_close($multi);
+    $duration = (hrtime(true) - $started) / 1_000_000;
+
+    return [$responses, $duration];
+}
+
+function runBookingHttpIntegrationTests(): int
+{
+    $pdo = createMysqlConnection();
+    [$process, $pipes, $base] = startBookingHttpServer();
+
+    try {
+        $tests = [
+            'real HTTP POST returns contract and expected errors' => static function () use ($pdo, $base): void {
+                resetMysqlSchema($pdo);
+                $date = nextBookingDate();
+                insertStock($pdo, $date, 10, 0, 10);
+
+                [$createdStatus, $created] = postBooking($base, 10, [
+                    'date_from' => $date,
+                    'date_to' => $date,
+                    'card_qty' => 2,
+                ]);
+                assertSame(200, $createdStatus);
+                assertSame('success', $created['status']);
+                assertSame('new', $created['data']['status']);
+                assertSame([$date], $created['data']['reservedDates']);
+                assertTrue($created['data']['bookingId'] > 0);
+
+                [$activeStatus, $active] = postBooking($base, 10, [
+                    'date_from' => $date,
+                    'date_to' => $date,
+                    'card_qty' => 1,
+                ]);
+                assertSame(409, $activeStatus);
+                assertSame('BOOKING_LIMIT_EXCEEDED', $active['error']);
+
+                $outside = (new \DateTimeImmutable('today', new \DateTimeZone('Europe/Moscow')))
+                    ->modify('+8 days')->format('Y-m-d');
+                [$horizonStatus, $horizon] = postBooking($base, 11, [
+                    'date_from' => $outside,
+                    'date_to' => $outside,
+                    'card_qty' => 1,
+                ]);
+                assertSame(422, $horizonStatus);
+                assertSame('DATE_OUT_OF_HORIZON', $horizon['error']);
+                assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM b_enplus_booking')->fetchColumn());
+            },
+            '100 simultaneous real HTTP POSTs yield floor(25/1) successes and no oversell' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                $date = nextBookingDate();
+                insertStock($pdo, $date, 25, 0, 25);
+
+                [$responses, $duration] = postConcurrentBookings($base, $date);
+                $successful = 0;
+                $validationFailures = 0;
+                $raceFailures = 0;
+                foreach ($responses as $response) {
+                    if ($response['status'] === 200) {
+                        $successful++;
+                        assertSame('new', $response['body']['data']['status']);
+                        continue;
+                    }
+                    $error = $response['body']['error'] ?? '';
+                    if ($response['status'] === 409 && $error === 'INSUFFICIENT_CARDS') {
+                        $raceFailures++;
+                    } elseif ($response['status'] === 422 && $error === 'VALIDATION_V03') {
+                        $validationFailures++;
+                    } else {
+                        throw new \RuntimeException('Unexpected concurrent response: ' . json_encode($response));
+                    }
+                }
+                assertSame(25, $successful);
+                assertSame(75, $validationFailures + $raceFailures);
+                assertSame(25, (int)$pdo->query('SELECT COUNT(*) FROM b_enplus_booking')->fetchColumn());
+                $stock = $pdo->query('SELECT * FROM b_enplus_card_stock WHERE STOCK_DATE = ' .
+                    $pdo->quote($date))->fetch();
+                assertSame(25, (int)$stock['RESERVED']);
+                assertSame(0, (int)$stock['AVAILABLE']);
+                assertSame(
+                    0,
+                    (int)$pdo->query(
+                        'SELECT COUNT(*) FROM b_enplus_card_stock WHERE AVAILABLE < 0 OR AVAILABLE <> TOTAL - RESERVED'
+                    )->fetchColumn()
+                );
+                echo sprintf(
+                    "LOAD HTTP booking: requests=100 success=%d validation_v03=%d race=%d " .
+                    "duration_ms=%.3f available=0 negative=0 invariant_errors=0 harness=builtin-php\n",
+                    $successful,
+                    $validationFailures,
+                    $raceFailures,
+                    $duration
+                );
+            },
+        ];
+
+        $count = 0;
+        foreach ($tests as $name => $test) {
+            $test();
+            echo "OK Booking HTTP MySQL: {$name}\n";
+            $count++;
+        }
+    } finally {
+        stopBookingHttpServer($process, $pipes);
+    }
+
+    return $count;
+}
