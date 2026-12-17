@@ -28,7 +28,7 @@
 - `tests/Integration/AdminBoardMySqlTest.php`: MySQL D7 sorting + UserTable enrichment пройдены.
 - `tests/Unit/AdminBoard/script.test.js`: 8 JS-тестов adminList, сортировок, issue/close/cancel, confirm, anti-double, action/refresh/list errors и отсутствия out-of-scope UI.
 - `tests/Unit/AdminBoard/ui.html`: реальный Vue DOM-сценарий Chrome пройден — три колонки, полные карточки, сортировки, issue/close/cancel без reload, disabled/anti-double и WRONG_STATUS без перемещения; консоль чистая.
-- Полный `tests/run.php` на настоящем MySQL 8.0: 91 группа пройдена, включая production issue/close/cancel HTTP/DB и concurrency/performance регрессии. Временный MySQL-контейнер удалён.
+- Полный `tests/run.php` на настоящем MySQL 8.0 после интеграции task-132: 97 групп пройдено, включая production issue/close/cancel HTTP/DB, overdue и concurrency/performance регрессии. Временный MySQL-контейнер удалён.
 - Дополнительные регрессии: NsiController 16, AccessPolicy 8, NsiPanel PHP 3, BookingForm PHP 4, объединённый JS 45.
 - Связанные тест-кейсы: TC-1001, TC-1002, TC-1201; R2/R1 части также связаны с TC-1801/TC-1802.
 - Ограничение: браузерный сценарий использует настоящий Vue 2.6 DOM, но mock `BX.ajax`/`BX.confirm`. PHP test doubles заменяют ядро; реальные Bitrix AJAX middleware, D7, ServiceLocator и страница 26.800.0 не запускались. Интеграционный QA ядра не выполнялся.
