@@ -81,6 +81,11 @@ function runAdminBoardUnitTests(): int
             assertSame('2026-12-22', $card['return_date']);
             assertSame(4, $card['card_qty']);
             assertSame('2026-12-16T09:00:00+03:00', $card['created_at']);
+            assertSame($card['created_at'], $card['createdAt']);
+            assertSame(true, $card['is_sla_overdue']);
+            assertSame(false, $board['issued'][0]['is_sla_overdue']);
+            assertSame(false, $board['done'][0]['is_sla_overdue']);
+            assertTrue(str_ends_with($board['server_time'], '+03:00'));
             assertSame('2026-12-16T14:30:00+03:00', $board['issued'][0]['issued_at']);
             assertSame('2026-12-21T11:30:00+03:00', $board['done'][1]['returned_at']);
         },
@@ -90,7 +95,11 @@ function runAdminBoardUnitTests(): int
             $controller = new BookingController();
             $controller->setCurrentUser(new CurrentUser(100));
 
-            assertSame(['new' => [], 'issued' => [], 'done' => []], $controller->adminListAction());
+            $board = $controller->adminListAction();
+            assertSame([], $board['new']);
+            assertSame([], $board['issued']);
+            assertSame([], $board['done']);
+            assertTrue(str_ends_with($board['server_time'], '+03:00'));
             assertTrue(isset($controller->configureActions()['adminList']));
 
             $controller->setCurrentUser(new CurrentUser(200));

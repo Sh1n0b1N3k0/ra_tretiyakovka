@@ -16,11 +16,17 @@
                 operationId: null,
                 operationAction: '',
                 error: '',
-                success: ''
+                success: '',
+                serverOffset: 0,
+                slaNow: Date.now()
             };
         },
         mounted: function () {
             this.loadBoard().catch(function () {});
+            this.startSlaTimer();
+        },
+        beforeDestroy: function () {
+            this.stopSlaTimer();
         },
         methods: {
             loadBoard: function () {
@@ -34,6 +40,7 @@
                         return;
                     }
 
+                    this.syncServerTime(response.data.server_time);
                     this.columns = {
                         new: response.data.new || [],
                         issued: response.data.issued || [],
@@ -49,6 +56,38 @@
 
                     throw error;
                 }.bind(this));
+            },
+            syncServerTime: function (serverTime) {
+                const parsed = Date.parse(serverTime || '');
+                this.serverOffset = Number.isFinite(parsed) ? parsed - Date.now() : 0;
+                this.slaNow = this.serverNow();
+            },
+            serverNow: function () {
+                return Date.now() + this.serverOffset;
+            },
+            startSlaTimer: function () {
+                if (this._slaTimer) {
+                    return;
+                }
+
+                this._slaTimer = global.setInterval(function () {
+                    this.slaNow = this.serverNow();
+                }.bind(this), 300000);
+            },
+            stopSlaTimer: function () {
+                if (this._slaTimer) {
+                    global.clearInterval(this._slaTimer);
+                    this._slaTimer = null;
+                }
+            },
+            isSlaOverdue: function (item) {
+                if (item.status !== 'new') {
+                    return false;
+                }
+
+                const createdAt = Date.parse(item.created_at || item.createdAt || '');
+
+                return Number.isFinite(createdAt) && this.slaNow - createdAt > 86400000;
             },
             runOperation: function (action, item) {
                 if (this.operationId !== null || this.loading) {
@@ -220,10 +259,22 @@
                             v-for="item in columnItems(column.status)"
                             :key="item.id"
                             class="board-card"
-                            :class="{processing: operationId === item.id}"
+                            :class="{processing: operationId === item.id, 'sla-overdue': column.status === 'new' && isSlaOverdue(item)}"
                             :data-booking-id="item.id"
                         >
                             <h4>{{ item.owner_name || 'Владелец #' + item.owner_id }}</h4>
+                            <p
+                                v-if="column.status === 'new' && isSlaOverdue(item)"
+                                class="admin-board__sla"
+                                role="note"
+                                aria-label="Заявка ожидает обработки больше 24 часов"
+                            >
+                                <svg class="sla-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"></circle>
+                                    <path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2"></path>
+                                </svg>
+                                <span>&gt;24 ч</span>
+                            </p>
                             <p v-if="item.owner_email" class="admin-board__muted">{{ item.owner_email }}</p>
                             <p>
                                 {{ formatDate(item.date_from) }} — {{ formatDate(item.date_to) }}

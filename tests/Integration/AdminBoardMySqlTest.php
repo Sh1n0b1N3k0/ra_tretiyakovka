@@ -5,6 +5,7 @@ namespace Enplus\Tests\Integration;
 
 use Beta\Enplus\Booking\Service\AdminBoardService;
 use function Enplus\Tests\assertSame;
+use function Enplus\Tests\assertTrue;
 use function Enplus\Tests\Unit\addAdminBoardBooking;
 use function Enplus\Tests\Unit\addAdminBoardUser;
 
@@ -37,6 +38,9 @@ function runAdminBoardIntegrationTests(): int
             assertSame('mysql-owner@example.test', $board['new'][0]['owner_email']);
             assertSame('mysql-admin@example.test', $board['new'][0]['initiator_email']);
             assertSame('2026-12-16T09:00:00+03:00', $board['new'][0]['created_at']);
+            assertSame(true, $board['new'][0]['is_sla_overdue']);
+            assertSame(false, $board['issued'][0]['is_sla_overdue']);
+            assertTrue(str_ends_with($board['server_time'], '+03:00'));
         },
     ];
 
