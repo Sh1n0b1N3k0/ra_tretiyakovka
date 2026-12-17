@@ -1,0 +1,268 @@
+<?php
+declare(strict_types=1);
+
+namespace Beta\Enplus\Booking\Service;
+
+use Beta\Enplus\Booking\Enum\BookingStatus;
+use Beta\Enplus\Booking\Model\BookingTable;
+use Beta\Enplus\Booking\Model\CardStockTable;
+use Bitrix\Main\Application;
+use Bitrix\Main\DI\ServiceLocator;
+use Bitrix\Main\Diag\Debug;
+use Bitrix\Main\Type\DateTime;
+use RuntimeException;
+
+class BookingService
+{
+    private bool $transactionActive = false;
+
+    public function create(array $data): int
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $dateFrom = $this->normalizeDate($data['DATE_FROM'] ?? null, 'DATE_FROM');
+        $dateTo = $this->normalizeDate($data['DATE_TO'] ?? null, 'DATE_TO');
+        $returnDate = $this->normalizeDate($data['RETURN_DATE'] ?? null, 'RETURN_DATE');
+        $quantity = (int)($data['CARD_QTY'] ?? 1);
+        $userId = (int)($data['USER_ID'] ?? 0);
+        $ownerId = (int)($data['OWNER_ID'] ?? $userId);
+
+        if ($dateFrom > $dateTo) {
+            throw new \InvalidArgumentException('DATE_FROM must not be later than DATE_TO');
+        }
+        if ($quantity < 1 || $userId < 1 || $ownerId < 1) {
+            throw new \InvalidArgumentException('Valid USER_ID, OWNER_ID and CARD_QTY are required');
+        }
+
+        $dates = $this->createDateRange($dateFrom, $dateTo);
+
+        return $this->runInTransaction(function () use (
+            $dateFrom,
+            $dateTo,
+            $returnDate,
+            $quantity,
+            $userId,
+            $ownerId,
+            $dates
+        ): int {
+            $result = BookingTable::add([
+                'USER_ID' => $userId,
+                'OWNER_ID' => $ownerId,
+                'DATE_FROM' => $dateFrom,
+                'DATE_TO' => $dateTo,
+                'RETURN_DATE' => $returnDate,
+                'CARD_QTY' => $quantity,
+                'STATUS' => BookingStatus::New->value,
+                'RESERVED_DATES' => json_encode($dates, JSON_THROW_ON_ERROR),
+            ]);
+            if (!$result->isSuccess()) {
+                throw new RuntimeException(implode('; ', $result->getErrorMessages()));
+            }
+
+            $bookingId = (int)$result->getId();
+            $this->reservationService()->reserve($dates, $quantity);
+            $this->recalcStock($dateFrom, $dateTo);
+
+            return $bookingId;
+        });
+    }
+
+    public function cancel(int $bookingId): void
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $this->runInTransaction(function () use ($bookingId): void {
+            $booking = $this->reservationService()->lockBooking($bookingId);
+            $this->assertStatus($booking, BookingStatus::New);
+            $dates = $this->decodeReservedDates($booking['RESERVED_DATES']);
+
+            $this->reservationService()->release($dates, (int)$booking['CARD_QTY']);
+            $this->updateBooking($bookingId, ['STATUS' => BookingStatus::Cancelled->value]);
+            $this->recalcStock($dates[0], $dates[count($dates) - 1]);
+        });
+    }
+
+    public function issue(int $bookingId): void
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $this->runInTransaction(function () use ($bookingId): void {
+            $booking = $this->reservationService()->lockBooking($bookingId);
+            $this->assertStatus($booking, BookingStatus::New);
+
+            $this->updateBooking($bookingId, [
+                'STATUS' => BookingStatus::Issued->value,
+                'ISSUED_AT' => new DateTime(),
+            ]);
+            $this->recalcStock($booking['DATE_FROM'], $booking['DATE_TO']);
+        });
+    }
+
+    public function close(int $bookingId): void
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $this->runInTransaction(function () use ($bookingId): void {
+            $booking = $this->reservationService()->lockBooking($bookingId);
+            $this->assertStatus($booking, BookingStatus::Issued);
+            $dates = $this->decodeReservedDates($booking['RESERVED_DATES']);
+
+            $this->reservationService()->release($dates, (int)$booking['CARD_QTY']);
+            $this->updateBooking($bookingId, [
+                'STATUS' => BookingStatus::Closed->value,
+                'RETURNED_AT' => new DateTime(),
+            ]);
+            $this->recalcStock($dates[0], $dates[count($dates) - 1]);
+        });
+    }
+
+    public function recalcStock(mixed $dateFrom, mixed $dateTo): void
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $dateFrom = $this->normalizeDate($dateFrom, 'DATE_FROM');
+        $dateTo = $this->normalizeDate($dateTo, 'DATE_TO');
+        if ($dateFrom > $dateTo) {
+            throw new \InvalidArgumentException('DATE_FROM must not be later than DATE_TO');
+        }
+
+        $this->runInTransaction(function () use ($dateFrom, $dateTo): void {
+            $rows = $this->reservationService()->lockStockRange($dateFrom, $dateTo);
+
+            foreach ($rows as $row) {
+                $id = (int)$row['ID'];
+                $total = (int)$row['TOTAL'];
+                $reserved = (int)$row['RESERVED'];
+                $available = $total - $reserved;
+
+                if ($available < 0) {
+                    throw new \DomainException("NEGATIVE_AVAILABLE: {$row['STOCK_DATE']}");
+                }
+
+                $result = CardStockTable::update($id, ['AVAILABLE' => $available]);
+                if (!$result->isSuccess()) {
+                    throw new RuntimeException(implode('; ', $result->getErrorMessages()));
+                }
+
+                $stored = CardStockTable::getById($id)->fetch();
+                if (!is_array($stored)) {
+                    throw new RuntimeException("STOCK_NOT_FOUND_AFTER_UPDATE: {$id}");
+                }
+
+                $storedAvailable = (int)$stored['AVAILABLE'];
+                if ($storedAvailable < 0
+                    || $storedAvailable !== $available
+                    || $storedAvailable !== (int)$stored['TOTAL'] - (int)$stored['RESERVED']
+                ) {
+                    throw new RuntimeException("STOCK_INVARIANT_VIOLATION: {$id}");
+                }
+
+                Debug::log(json_encode([
+                    'entity' => 'card_stock',
+                    'id' => $id,
+                    'stock_date' => $this->normalizeDate($stored['STOCK_DATE'], 'STOCK_DATE'),
+                    'old_available' => (int)$row['AVAILABLE'],
+                    'total' => (int)$stored['TOTAL'],
+                    'reserved' => (int)$stored['RESERVED'],
+                    'available' => $storedAvailable,
+                ], JSON_THROW_ON_ERROR), 'enplus_booking_stock');
+            }
+        });
+    }
+
+    private function runInTransaction(callable $operation): mixed
+    {
+        if ($this->transactionActive) {
+            return $operation();
+        }
+
+        $connection = Application::getConnection();
+        $connection->startTransaction();
+        $this->transactionActive = true;
+
+        try {
+            $result = $operation();
+        } catch (\Throwable $exception) {
+            try {
+                $connection->rollbackTransaction();
+            } finally {
+                $this->transactionActive = false;
+            }
+
+            throw $exception;
+        }
+
+        $this->transactionActive = false;
+        $connection->commitTransaction();
+
+        return $result;
+    }
+
+    private function reservationService(): ReservationService
+    {
+        return ServiceLocator::getInstance()->get(ReservationService::class);
+    }
+
+    private function updateBooking(int $bookingId, array $fields): void
+    {
+        $result = BookingTable::update($bookingId, $fields);
+        if (!$result->isSuccess()) {
+            throw new RuntimeException(implode('; ', $result->getErrorMessages()));
+        }
+    }
+
+    private function assertStatus(array $booking, BookingStatus $expected): void
+    {
+        if (BookingStatus::from((string)$booking['STATUS']) !== $expected) {
+            throw new \DomainException("WRONG_STATUS: {$booking['STATUS']}");
+        }
+    }
+
+    private function decodeReservedDates(mixed $value): array
+    {
+        $dates = json_decode((string)$value, true, 512, JSON_THROW_ON_ERROR);
+        if (!is_array($dates) || $dates === []) {
+            throw new RuntimeException('RESERVED_DATES is empty');
+        }
+
+        return array_map(
+            fn(mixed $date): string => $this->normalizeDate($date, 'RESERVED_DATES'),
+            $dates
+        );
+    }
+
+    private function createDateRange(string $dateFrom, string $dateTo): array
+    {
+        $dates = [];
+        $current = new \DateTimeImmutable($dateFrom);
+        $last = new \DateTimeImmutable($dateTo);
+
+        while ($current <= $last) {
+            $dates[] = $current->format('Y-m-d');
+            $current = $current->modify('+1 day');
+        }
+
+        return $dates;
+    }
+
+    private function normalizeDate(mixed $value, string $field): string
+    {
+        if ($value instanceof \DateTimeInterface) {
+            return $value->format('Y-m-d');
+        }
+        if (!is_string($value) || $value === '') {
+            throw new \InvalidArgumentException("{$field} must be a date in Y-m-d format");
+        }
+
+        $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+        $errors = \DateTimeImmutable::getLastErrors();
+        if ($date === false
+            || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))
+            || $date->format('Y-m-d') !== $value
+        ) {
+            throw new \InvalidArgumentException("{$field} must be a date in Y-m-d format");
+        }
+
+        return $value;
+    }
+}

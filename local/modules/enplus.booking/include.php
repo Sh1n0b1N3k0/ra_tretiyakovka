@@ -14,6 +14,9 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Model\EventLogTable'         => 'lib/model/eventlog.php',
         'Beta\Enplus\Booking\Model\AccessLogTable'        => 'lib/model/accesslog.php',
 
+        // Enums
+        'Beta\Enplus\Booking\Enum\BookingStatus'           => 'lib/enum/bookingstatus.php',
+
         // Services
         'Beta\Enplus\Booking\Service\BookingService'       => 'lib/service/bookingservice.php',
         'Beta\Enplus\Booking\Service\AvailabilityService'  => 'lib/service/availabilityservice.php',
