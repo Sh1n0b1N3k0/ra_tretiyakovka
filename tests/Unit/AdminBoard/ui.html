@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Admin board browser test</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div id="admin-board-browser" data-admin-board></div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    'use strict';
+
+    const requests = [];
+    const confirmations = [];
+    let ready;
+
+    window.BX = {
+        ready: function (callback) {
+            ready = callback;
+        },
+        confirm: function (message, callback) {
+            confirmations.push({message: message, callback: callback});
+        },
+        ajax: {
+            runAction: function (action, options) {
+                return new Promise(function (resolve, reject) {
+                    requests.push({action: action, options: options, resolve: resolve, reject: reject});
+                });
+            }
+        }
+    };
+
+    function card(id, status, dateFrom, returnDate, updatedAt) {
+        return {
+            id: id,
+            status: status,
+            owner_id: 10,
+            owner_name: 'Ivan Owner',
+            owner_email: 'owner' + id + '@example.test',
+            initiator_id: 11,
+            initiator_name: 'Admin Owner',
+            initiator_email: 'admin@example.test',
+            date_from: dateFrom,
+            date_to: dateFrom,
+            return_date: returnDate,
+            card_qty: 4,
+            created_at: '2026-12-16T09:00:00+03:00',
+            updated_at: updatedAt || '2026-12-16T10:00:00+03:00',
+            issued_at: status === 'new' ? null : '2026-12-16T14:30:00+03:00',
+            returned_at: status === 'closed' ? '2026-12-21T11:30:00+03:00' : null
+        };
+    }
+
+    const initial = {
+        new: [card(101, 'new', '2026-12-20', '2026-12-23'), card(102, 'new', '2026-12-19', '2026-12-22')],
+        issued: [card(201, 'issued', '2026-12-17', '2026-12-23'), card(202, 'issued', '2026-12-17', '2026-12-22')],
+        done: [
+            card(301, 'closed', '2026-12-17', '2026-12-21', '2026-12-16T10:00:00+03:00'),
+            card(302, 'cancelled', '2026-12-17', '2026-12-21', '2026-12-16T11:00:00+03:00')
+        ]
+    };
+
+    function board(newItems, issuedItems, doneItems) {
+        return {new: newItems, issued: issuedItems, done: doneItems};
+    }
+
+    window.addEventListener('load', function () {
+        const result = document.getElementById('result');
+
+        function assert(condition, message) {
+            if (!condition) {
+                throw new Error(message);
+            }
+        }
+
+        function flush() {
+            return new Promise(function (resolve) {
+                setTimeout(resolve, 0);
+            });
+        }
+
+        function ids(status) {
+            return Array.from(document.querySelectorAll('.board-col[data-status="' + status + '"] .board-card')).map(function (node) {
+                return Number(node.dataset.bookingId);
+            });
+        }
+
+        function cardNode(id) {
+            return document.querySelector('.board-card[data-booking-id="' + id + '"]');
+        }
+
+        function columnOf(id) {
+            return cardNode(id).closest('.board-col').dataset.status;
+        }
+
+        function respondList(index, data) {
+            requests[index].resolve({data: data});
+        }
+
+        async function run() {
+            ready();
+            await flush();
+            assert(requests.length === 1 && requests[0].action === 'enplus:booking.adminList', 'Initial adminList is missing');
+            respondList(0, initial);
+            await flush();
+
+            assert(document.querySelectorAll('.board-col').length === 3, 'Three columns are missing');
+            assert(ids('new').join(',') === '102,101', 'New sorting is wrong');
+            assert(ids('issued').join(',') === '202,201', 'Issued sorting is wrong');
+            assert(ids('done').join(',') === '302,301', 'Done sorting is wrong');
+            assert(cardNode(102).textContent.includes('owner102@example.test'), 'Owner email is missing');
+            assert(cardNode(102).textContent.includes('Admin Owner'), 'Initiator is missing');
+            assert(cardNode(102).textContent.includes('4 карт'), 'Quantity is missing');
+            assert(cardNode(102).querySelector('.admin-board__issue'), 'Issue button is missing');
+            assert(cardNode(102).querySelector('.admin-board__cancel'), 'Cancel button is missing');
+
+            cardNode(102).querySelector('.admin-board__issue').click();
+            assert(requests.length === 1, 'Issue ran before confirmation');
+            confirmations[0].callback();
+            await flush();
+            assert(requests[1].action === 'enplus:admin.issue', 'Wrong issue action');
+            assert(requests[1].options.data.id === 102, 'Wrong issue id');
+            assert(cardNode(102).querySelector('.admin-board__issue').disabled, 'Operations are not locked');
+            assert(requests.length === 2, 'Double issue was sent');
+            requests[1].resolve({data: {bookingId: 102, status: 'issued'}});
+            await flush();
+            assert(requests[2].action === 'enplus:booking.adminList', 'Issue did not refresh adminList');
+            respondList(2, board(
+                [initial.new[0]],
+                [initial.issued[1], initial.issued[0], Object.assign({}, initial.new[1], {status: 'issued', issued_at: '2026-12-16T14:30:00+03:00'})],
+                initial.done
+            ));
+            await flush();
+            assert(columnOf(102) === 'issued', 'Issue did not move card to issued');
+            assert(cardNode(102).textContent.includes('Выдана: 16.12.2026 14:30'), 'Issue datetime is missing');
+
+            cardNode(202).querySelector('.admin-board__close').click();
+            confirmations[1].callback();
+            await flush();
+            assert(requests[3].action === 'enplus:admin.close', 'Wrong close action');
+            requests[3].resolve({data: {bookingId: 202, status: 'closed'}});
+            await flush();
+            respondList(4, board(
+                [initial.new[0]],
+                [initial.issued[0], Object.assign({}, initial.new[1], {status: 'issued'})],
+                [initial.done[1], initial.done[0], Object.assign({}, initial.issued[1], {status: 'closed', returned_at: '2026-12-21T11:30:00+03:00'})]
+            ));
+            await flush();
+            assert(columnOf(202) === 'done', 'Close did not move card to done');
+            assert(cardNode(202).textContent.includes('Закрыта'), 'Closed status is missing');
+
+            cardNode(101).querySelector('.admin-board__cancel').click();
+            confirmations[2].callback();
+            await flush();
+            assert(requests[5].action === 'enplus:booking.cancel', 'Wrong cancel action');
+            requests[5].resolve({data: {bookingId: 101, status: 'cancelled'}});
+            await flush();
+            respondList(6, board(
+                [],
+                [initial.issued[0], Object.assign({}, initial.new[1], {status: 'issued'})],
+                [initial.done[1], initial.done[0], Object.assign({}, initial.new[0], {status: 'cancelled'})]
+            ));
+            await flush();
+            assert(columnOf(101) === 'done', 'Cancel did not move card to done');
+            assert(cardNode(101).textContent.includes('Отменена'), 'Cancelled status is missing');
+
+            cardNode(201).querySelector('.admin-board__close').click();
+            confirmations[3].callback();
+            await flush();
+            const beforeErrorRefresh = requests.length;
+            requests[beforeErrorRefresh - 1].reject({errors: [{message: 'WRONG_STATUS'}]});
+            await flush();
+            assert(columnOf(201) === 'issued', 'Failed close moved the card');
+            assert(document.querySelector('.admin-board__error').textContent.includes('WRONG_STATUS'), 'Action error is missing');
+            assert(requests.length === beforeErrorRefresh, 'Failed action triggered refresh');
+            assert(!cardNode(201).querySelector('.admin-board__close').disabled, 'Operation lock was not released');
+
+            result.textContent = 'ADMIN BOARD UI TESTS PASSED: sorting, issue, close, cancel, anti-double and errors';
+            result.dataset.status = 'passed';
+        }
+
+        run().catch(function (error) {
+            result.textContent = 'ADMIN BOARD UI TESTS FAILED: ' + error.message;
+            result.dataset.status = 'failed';
+        });
+    });
+})();
+</script>
+<script src="../../../local/components/enplus/admin.board/templates/default/script.js"></script>
+</body>
+</html>

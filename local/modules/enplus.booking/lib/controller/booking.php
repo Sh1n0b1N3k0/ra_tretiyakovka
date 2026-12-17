@@ -10,6 +10,7 @@ use Beta\Enplus\Booking\Enum\BookingStatus;
 use Beta\Enplus\Booking\Model\AccessLogTable;
 use Beta\Enplus\Booking\Model\BookingTable;
 use Beta\Enplus\Booking\Service\BookingService;
+use Beta\Enplus\Booking\Service\AdminBoardService;
 use Bitrix\Main\AccessDeniedException;
 use Bitrix\Main\Context;
 use Bitrix\Main\DI\ServiceLocator;
@@ -39,6 +40,12 @@ final class BookingController extends Controller
                     new Csrf(),
                 ],
             ],
+            'adminList' => [
+                'prefilters' => [
+                    new Authentication(),
+                    new HttpMethod(['GET', 'POST']),
+                ],
+            ],
         ];
     }
 
@@ -64,6 +71,18 @@ final class BookingController extends Controller
         );
 
         return $this->getBookingService()->createBooking($dto);
+    }
+
+    public function adminListAction(): array
+    {
+        $this->requireAccess(ActionDictionary::ACTION_ADMIN_WORKSPACE, 'booking.adminList');
+
+        $service = ServiceLocator::getInstance()->get(AdminBoardService::class);
+        if (!$service instanceof AdminBoardService) {
+            throw new RuntimeException('AdminBoardService is not registered');
+        }
+
+        return $service->getBoard();
     }
 
     public function cancelAction(int $id): array

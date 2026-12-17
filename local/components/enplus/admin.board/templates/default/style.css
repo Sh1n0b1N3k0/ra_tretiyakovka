@@ -1,0 +1,97 @@
+.admin-board {
+    --board-border: #d9e0e8;
+    --board-muted: #64748b;
+    --board-primary: #1769aa;
+    color: #1e293b;
+}
+
+.admin-board__columns {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.board-col {
+    background: #f8fafc;
+    border: 1px solid var(--board-border);
+    border-radius: 8px;
+    min-width: 0;
+    padding: 12px;
+}
+
+.admin-board__column-header {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+}
+
+.admin-board__column-header h3 {
+    margin: 0;
+}
+
+.admin-board__column-header span {
+    background: #e2e8f0;
+    border-radius: 12px;
+    padding: 2px 9px;
+}
+
+.board-card {
+    background: #fff;
+    border: 1px solid var(--board-border);
+    border-radius: 6px;
+    margin-top: 12px;
+    padding: 12px;
+}
+
+.board-card.processing {
+    opacity: 0.65;
+}
+
+.board-card h4,
+.board-card p {
+    margin-top: 0;
+}
+
+.admin-board__muted,
+.admin-board__empty {
+    color: var(--board-muted);
+}
+
+.admin-board__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.admin-board__button {
+    background: #fff;
+    border: 1px solid var(--board-border);
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 7px 12px;
+}
+
+.admin-board__button--primary {
+    background: var(--board-primary);
+    border-color: var(--board-primary);
+    color: #fff;
+}
+
+.admin-board__button:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+.admin-board__error {
+    color: #b42318;
+}
+
+.admin-board__success {
+    color: #18794e;
+}
+
+@media (max-width: 960px) {
+    .admin-board__columns {
+        grid-template-columns: 1fr;
+    }
+}

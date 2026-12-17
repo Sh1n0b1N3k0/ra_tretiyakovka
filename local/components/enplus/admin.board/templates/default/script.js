@@ -1,0 +1,297 @@
+(function (global) {
+    'use strict';
+
+    const component = {
+        name: 'EnplusAdminBoard',
+        data: function () {
+            return {
+                columns: {new: [], issued: [], done: []},
+                columnsConfig: [
+                    {status: 'new', title: 'Новые'},
+                    {status: 'issued', title: 'Выдано'},
+                    {status: 'done', title: 'Готово или отмена'}
+                ],
+                loading: false,
+                loaded: false,
+                operationId: null,
+                operationAction: '',
+                error: '',
+                success: ''
+            };
+        },
+        mounted: function () {
+            this.loadBoard().catch(function () {});
+        },
+        methods: {
+            loadBoard: function () {
+                const serial = (this._requestSerial || 0) + 1;
+                this._requestSerial = serial;
+                this.loading = true;
+                this.error = '';
+
+                return global.BX.ajax.runAction('enplus:booking.adminList').then(function (response) {
+                    if (serial !== this._requestSerial) {
+                        return;
+                    }
+
+                    this.columns = {
+                        new: response.data.new || [],
+                        issued: response.data.issued || [],
+                        done: response.data.done || []
+                    };
+                    this.loaded = true;
+                    this.loading = false;
+                }.bind(this)).catch(function (error) {
+                    if (serial === this._requestSerial) {
+                        this.loading = false;
+                        this.error = this.errorMessage(error);
+                    }
+
+                    throw error;
+                }.bind(this));
+            },
+            runOperation: function (action, item) {
+                if (this.operationId !== null || this.loading) {
+                    return;
+                }
+
+                return this.confirmAction(
+                    this.confirmationText(action, item),
+                    function () {
+                        return this.performOperation(action, item);
+                    }.bind(this)
+                );
+            },
+            performOperation: function (action, item) {
+                if (this.operationId !== null) {
+                    return;
+                }
+
+                const actions = {
+                    issue: 'enplus:admin.issue',
+                    close: 'enplus:admin.close',
+                    cancel: 'enplus:booking.cancel'
+                };
+
+                if (!actions[action]) {
+                    throw new Error('Unknown board operation');
+                }
+
+                this.operationId = item.id;
+                this.operationAction = action;
+                this.error = '';
+                this.success = '';
+
+                return global.BX.ajax.runAction(actions[action], {
+                    data: {id: item.id}
+                }).then(function () {
+                    return this.loadBoard();
+                }.bind(this)).then(function () {
+                    this.success = this.successText(action);
+                    this.operationId = null;
+                    this.operationAction = '';
+                }.bind(this)).catch(function (error) {
+                    this.operationId = null;
+                    this.operationAction = '';
+                    this.error = this.errorMessage(error);
+                }.bind(this));
+            },
+            confirmAction: function (message, onConfirm) {
+                if (typeof global.BX.confirm === 'function') {
+                    let called = false;
+                    const callback = function () {
+                        if (called) {
+                            return;
+                        }
+                        called = true;
+                        onConfirm();
+                    };
+                    const result = global.BX.confirm(message, callback);
+
+                    if (result === true) {
+                        callback();
+                    } else if (result && typeof result.then === 'function') {
+                        result.then(function (confirmed) {
+                            if (confirmed) {
+                                callback();
+                            }
+                        });
+                    }
+
+                    return result;
+                }
+
+                return global.BX.UI.Dialogs.MessageBox.confirm(message, onConfirm);
+            },
+            columnItems: function (status) {
+                const items = (this.columns[status] || []).slice();
+
+                items.sort(function (left, right) {
+                    let leftValue;
+                    let rightValue;
+                    let direction = 1;
+
+                    if (status === 'new') {
+                        leftValue = left.date_from;
+                        rightValue = right.date_from;
+                    } else if (status === 'issued') {
+                        leftValue = left.return_date;
+                        rightValue = right.return_date;
+                    } else {
+                        leftValue = left.updated_at || left.created_at || '';
+                        rightValue = right.updated_at || right.created_at || '';
+                        direction = -1;
+                    }
+
+                    if (leftValue === rightValue) {
+                        return status === 'done' ? right.id - left.id : left.id - right.id;
+                    }
+
+                    return leftValue < rightValue ? -direction : direction;
+                });
+
+                return items;
+            },
+            formatDate: function (value) {
+                if (!value) {
+                    return '—';
+                }
+
+                return value.slice(8, 10) + '.' + value.slice(5, 7) + '.' + value.slice(0, 4);
+            },
+            formatDateTime: function (value) {
+                if (!value) {
+                    return '—';
+                }
+
+                const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})/);
+
+                return match
+                    ? match[3] + '.' + match[2] + '.' + match[1] + ' ' + match[4] + ':' + match[5]
+                    : String(value);
+            },
+            statusTitle: function (status) {
+                return status === 'closed' ? 'Закрыта' : 'Отменена';
+            },
+            confirmationText: function (action, item) {
+                const actions = {
+                    issue: 'Выдать карты по брони #' + item.id + '?',
+                    close: 'Закрыть бронь #' + item.id + ' и принять возврат?',
+                    cancel: 'Отменить бронь #' + item.id + '?'
+                };
+
+                return actions[action];
+            },
+            successText: function (action) {
+                const messages = {
+                    issue: 'Карты выданы',
+                    close: 'Бронь закрыта',
+                    cancel: 'Бронь отменена'
+                };
+
+                return messages[action];
+            },
+            errorMessage: function (error) {
+                if (error && error.errors && error.errors[0] && error.errors[0].message) {
+                    return error.errors[0].message;
+                }
+
+                return error && error.message ? error.message : 'Ошибка выполнения операции';
+            }
+        },
+        template: `
+            <div>
+                <h2>Рабочее место администратора</h2>
+                <p v-if="loading && !loaded">Загрузка заявок…</p>
+                <p class="admin-board__error" role="alert" v-if="error">{{ error }}</p>
+                <p class="admin-board__success" role="status" v-if="success">{{ success }}</p>
+                <div class="admin-board__columns">
+                    <section
+                        v-for="column in columnsConfig"
+                        :key="column.status"
+                        class="board-col"
+                        :data-status="column.status"
+                    >
+                        <header class="admin-board__column-header">
+                            <h3>{{ column.title }}</h3>
+                            <span>{{ columnItems(column.status).length }}</span>
+                        </header>
+                        <article
+                            v-for="item in columnItems(column.status)"
+                            :key="item.id"
+                            class="board-card"
+                            :class="{processing: operationId === item.id}"
+                            :data-booking-id="item.id"
+                        >
+                            <h4>{{ item.owner_name || 'Владелец #' + item.owner_id }}</h4>
+                            <p v-if="item.owner_email" class="admin-board__muted">{{ item.owner_email }}</p>
+                            <p>
+                                {{ formatDate(item.date_from) }} — {{ formatDate(item.date_to) }}
+                                · {{ item.card_qty }} карт
+                            </p>
+                            <p>Возврат: {{ formatDate(item.return_date) }}</p>
+                            <p v-if="item.initiator_id !== item.owner_id" class="admin-board__muted">
+                                Инициатор: {{ item.initiator_name || '#' + item.initiator_id }}
+                            </p>
+                            <p class="admin-board__muted">Создана: {{ formatDateTime(item.created_at) }}</p>
+                            <p v-if="item.issued_at">Выдана: {{ formatDateTime(item.issued_at) }}</p>
+                            <p v-if="item.returned_at">Возвращена: {{ formatDateTime(item.returned_at) }}</p>
+                            <p v-if="column.status === 'done'">Статус: {{ statusTitle(item.status) }}</p>
+                            <div class="admin-board__actions" v-if="column.status === 'new'">
+                                <button
+                                    type="button"
+                                    class="admin-board__button admin-board__button--primary admin-board__issue"
+                                    :disabled="loading || operationId !== null"
+                                    @click="runOperation('issue', item)"
+                                >{{ operationId === item.id && operationAction === 'issue' ? 'Выдача…' : 'Выдать' }}</button>
+                                <button
+                                    type="button"
+                                    class="admin-board__button admin-board__cancel"
+                                    :disabled="loading || operationId !== null"
+                                    @click="runOperation('cancel', item)"
+                                >Отменить</button>
+                            </div>
+                            <div class="admin-board__actions" v-if="column.status === 'issued'">
+                                <button
+                                    type="button"
+                                    class="admin-board__button admin-board__button--primary admin-board__close"
+                                    :disabled="loading || operationId !== null"
+                                    @click="runOperation('close', item)"
+                                >{{ operationId === item.id && operationAction === 'close' ? 'Закрытие…' : 'Закрытие брони' }}</button>
+                            </div>
+                        </article>
+                        <p class="admin-board__empty" v-if="columnItems(column.status).length === 0">
+                            Нет заявок
+                        </p>
+                    </section>
+                </div>
+            </div>
+        `
+    };
+
+    function mount(root) {
+        return new global.Vue({
+            render: function (createElement) {
+                return createElement(component);
+            }
+        }).$mount(root);
+    }
+
+    const api = {component: component, mount: mount};
+
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = api;
+    }
+
+    global.EnplusAdminBoard = api;
+
+    if (global.Vue) {
+        global.Vue.component('enplus-admin-board', component);
+    }
+
+    if (global.BX && global.document) {
+        global.BX.ready(function () {
+            Array.prototype.forEach.call(global.document.querySelectorAll('[data-admin-board]'), mount);
+        });
+    }
+})(typeof window !== 'undefined' ? window : globalThis);

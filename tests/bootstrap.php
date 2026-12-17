@@ -337,8 +337,12 @@ namespace Bitrix\Main\ORM\Data {
             if ($where !== []) {
                 $sql .= ' WHERE ' . implode(' AND ', $where);
             }
+            $orderBy = [];
             foreach ($parameters['order'] ?? [] as $column => $direction) {
-                $sql .= " ORDER BY `{$column}` " . ($direction === 'DESC' ? 'DESC' : 'ASC');
+                $orderBy[] = "`{$column}` " . ($direction === 'DESC' ? 'DESC' : 'ASC');
+            }
+            if ($orderBy !== []) {
+                $sql .= ' ORDER BY ' . implode(', ', $orderBy);
             }
 
             return Application::getConnection()->query($sql, self::normalizeValues($values));
@@ -760,6 +764,8 @@ namespace Enplus\Tests {
             STATUS TEXT NOT NULL,
             ISSUED_AT TEXT NULL,
             RETURNED_AT TEXT NULL,
+            CREATED_AT TEXT NULL,
+            UPDATED_AT TEXT NULL,
             IS_OVERDUE TEXT NOT NULL DEFAULT \'N\',
             NOTIF_T01_DATE TEXT NULL,
             NOTIF_T02_DATE TEXT NULL,
@@ -793,7 +799,8 @@ namespace Enplus\Tests {
             ID INTEGER PRIMARY KEY AUTOINCREMENT,
             EMAIL TEXT NULL,
             NAME TEXT NULL,
-            LAST_NAME TEXT NULL
+            LAST_NAME TEXT NULL,
+            LOGIN TEXT NULL
         )');
 
         return $pdo;
