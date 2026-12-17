@@ -27,7 +27,7 @@
 - `tests/Unit/AdminBoard/sla-ui.html`: реальный Vue DOM-сценарий пройден — начальные границы, orange `2px #f97316`, доступные SVG/`>24 ч`, обновление через 5 минут без reload, issue/cancel cleanup; консоль чистая.
 - `tests/Unit/AdminBoard/ui.html`: исходный admin.board browser regression (sorting/issue/close/cancel/errors) повторно пройден с чистой консолью.
 - `tests/Unit/AdminBoard/script.test.js` + `sla.test.js`: 12/12; объединённый admin.board + остальные JS — 49/49.
-- Полный `tests/run.php` на настоящем MySQL 8.0: 97 групп пройдено; временный контейнер удалён. PHP lint и AdminBoard component PHP 3/3 пройдены.
+- Полный `tests/run.php` на настоящем MySQL 8.0 после интеграции task-124: 110 групп пройдено; временный контейнер удалён. PHP lint и AdminBoard component PHP 3/3 пройдены.
 - Связанные тест-кейсы: TC-1003, TC-2201, TC-2202.
 - Ограничение: браузерные сценарии используют настоящий Vue 2.6 DOM, но mock BX и управляемые clock/interval. PHP test doubles заменяют ядро; реальные Bitrix middleware/D7/ServiceLocator и страница 26.800.0 не запускались.
 - Return-today/overdue и unissue UI параллельных задач не реализовывались.
