@@ -3,7 +3,7 @@
 **Фича:** Администрирование  
 **Тип:** BE  
 **Этап:** Phase 1 — MVP  
-**Статус:** In Progress
+**Статус:** Done
 
 ## Описание
 Реализовать endpoint выдачи карт: проверка статуса «Новая», смена на «Выдано», запись `ISSUED_AT` = текущее время МСК. Доступно только R2. Резерв карт сохраняется.
@@ -16,10 +16,18 @@
 - Запись в event_log (Phase 2): `EventLogService::log('issue', $id, $userId, $old, $new)`
 
 ## Критерии готовности (Definition of Done)
-- [ ] POST /booking/{id}/issue меняет STATUS на 'issued' и заполняет ISSUED_AT
-- [ ] Доступно только R2 (R1 получает 403)
-- [ ] Операция в статусе 'issued' возвращает ошибку WRONG_STATUS
-- [ ] ISSUED_AT записывается в МСК (UTC+3)
+- [x] POST /booking/{id}/issue меняет STATUS на 'issued' и заполняет ISSUED_AT
+- [x] Доступно только R2 (R1 получает 403)
+- [x] Операция в статусе 'issued' возвращает ошибку WRONG_STATUS
+- [x] ISSUED_AT записывается в МСК (UTC+3)
+
+## Проверка
+- `php tests/run.php` с MySQL 8.0: 60 групп, включая 3 issue unit-группы и реальную HTTP issue-группу.
+- R2 и настроенная R3-группа успешны; R1 получает HTTP 403, AccessLog admin.issue, статус/остатки/agent не меняются.
+- Повторная выдача возвращает WRONG_STATUS; ISSUED_AT и остатки не изменяются. TOTAL/RESERVED/AVAILABLE до/после совпадают.
+- TTL CAgent удаляется через существующий BookingService::issue lifecycle; timestamp соответствует серверному МСК.
+- Реальные HTTP/MySQL и production AdminController/BookingService; PHP built-in server harness с test doubles только отсутствующего ядра.
+- Ограничение: это не QA на Bitrix 26.800.0; реальные D7 ORM, AccessController, CAgent, CSRF и HTTP middleware не запускались.
 
 ## Зависимости
 - Зависит от: task-111
