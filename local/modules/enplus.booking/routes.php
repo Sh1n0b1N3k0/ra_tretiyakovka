@@ -5,9 +5,12 @@ use Beta\Enplus\Booking\Controller\AdminController;
 use Beta\Enplus\Booking\Controller\AvailabilityController;
 use Beta\Enplus\Booking\Controller\BookingController;
 use Beta\Enplus\Booking\Controller\NsiController;
+use Beta\Enplus\Booking\Controller\UserController;
 use Bitrix\Main\Routing\RoutingConfigurator;
 
 $routes->prefix('booking/api/v1')->group(static function (RoutingConfigurator $routes): void {
+    $routes->get('/users/search', [UserController::class, 'search'])
+        ->name('enplus.booking.user.search');
     $routes->post('/booking', [BookingController::class, 'create'])
         ->name('enplus.booking.booking.create');
     $routes->post('/booking/{id}/cancel', [BookingController::class, 'cancel'])

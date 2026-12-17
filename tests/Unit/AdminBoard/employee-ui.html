@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Employee booking browser test</title>
+    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div id="employee-board-browser" data-admin-board></div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    'use strict';
+
+    let ready;
+    let searchMode = 'success';
+    const requests = [];
+    window.__testDone = false;
+    window.BX = {
+        ready: function (callback) {
+            ready = callback;
+        },
+        ajax: {
+            runAction: function (action, options) {
+                requests.push({action: action, options: options || {}});
+                if (action === 'enplus:booking.adminList') {
+                    return Promise.resolve({data: {new: [], issued: [], done: [], server_time: new Date().toISOString()}});
+                }
+                if (action === 'enplus:user.search') {
+                    if (searchMode === 'timeout') {
+                        return Promise.reject({timeout: true, errors: [{message: 'Поиск временно недоступен'}]});
+                    }
+                    return Promise.resolve({data: {items: [{
+                        id: 200,
+                        name: 'Тест Иванов',
+                        email: 'owner@example.com',
+                        label: 'Тест Иванов (owner@example.com)',
+                        department: 'Третьяковская галерея'
+                    }]}});
+                }
+                if (action === 'enplus:booking.create') {
+                    return Promise.resolve({data: {bookingId: 777, status: 'new'}});
+                }
+                return Promise.reject(new Error('Unexpected action'));
+            }
+        }
+    };
+
+    function flush(ms) {
+        return new Promise(function (resolve) {
+            setTimeout(resolve, ms || 30);
+        });
+    }
+
+    function assert(condition, message) {
+        if (!condition) {
+            throw new Error(message);
+        }
+    }
+
+    function setInput(input, value) {
+        input.value = value;
+        input.dispatchEvent(new Event('input', {bubbles: true}));
+    }
+
+    async function run() {
+        const result = document.getElementById('result');
+        try {
+            ready();
+            await flush();
+            document.querySelector('.admin-board__employee-tab').click();
+            await flush();
+            const search = document.querySelector('.admin-board__employee-search');
+            setInput(search, 'Тест Иванов');
+            await flush(450);
+            const option = document.querySelector('.admin-board__employee-results button');
+            assert(option, 'Autocomplete result was not rendered after debounce');
+            option.click();
+            await flush();
+            const dateInputs = document.querySelectorAll('.admin-board__employee-booking input[type="date"]');
+            setInput(dateInputs[0], '2026-12-17');
+            setInput(dateInputs[1], '2026-12-18');
+            document.querySelector('.admin-board__employee-create').click();
+            await flush();
+            const create = requests.find(function (request) {
+                return request.action === 'enplus:booking.create';
+            });
+            assert(create && create.options.data.owner_id === 200, 'Numeric owner_id was not submitted');
+
+            searchMode = 'timeout';
+            setInput(search, 'Несуществующий Пользователь');
+            await flush(450);
+            const name = document.querySelector('.admin-board__manual-name');
+            const email = document.querySelector('.admin-board__manual-email');
+            assert(name && email, 'Manual fallback did not appear on timeout');
+            setInput(name, 'Тест Петров');
+            setInput(email, 'testuser02@example.com');
+            await flush();
+            assert(name.value === 'Тест Петров' && email.value === 'testuser02@example.com',
+                'Manual fallback values were not preserved');
+            assert(requests.filter(function (request) {
+                return request.action === 'enplus:booking.create';
+            }).length === 1, 'Manual fallback unexpectedly created a booking');
+
+            result.textContent = 'PASS employee booking browser';
+            window.__testDone = true;
+        } catch (error) {
+            result.textContent = 'FAIL: ' + error.message;
+            window.__testDone = true;
+            throw error;
+        }
+    }
+
+    window.addEventListener('load', run);
+})();
+</script>
+<script src="../../../local/components/enplus/admin.board/templates/default/script.js"></script>
+</body>
+</html>
