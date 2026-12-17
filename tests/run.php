@@ -8,6 +8,7 @@ require_once __DIR__ . '/Unit/ValidationServiceTest.php';
 require_once __DIR__ . '/Unit/ReservationServiceTest.php';
 require_once __DIR__ . '/Unit/CalendarImportTest.php';
 require_once __DIR__ . '/Unit/BookingCreateTest.php';
+require_once __DIR__ . '/Unit/NotificationAgentTest.php';
 
 $count = Enplus\Tests\Unit\runUnitTests();
 $count += Enplus\Tests\Unit\runAvailabilityUnitTests();
@@ -15,6 +16,7 @@ $count += Enplus\Tests\Unit\runValidationUnitTests();
 $count += Enplus\Tests\Unit\runReservationUnitTests();
 $count += Enplus\Tests\Unit\runCalendarImportUnitTests();
 $count += Enplus\Tests\Unit\runBookingCreateUnitTests();
+$count += Enplus\Tests\Unit\runNotificationAgentUnitTests();
 
 if (getenv('TEST_MYSQL_DSN')) {
     require_once __DIR__ . '/Integration/BookingServiceMySqlTest.php';
@@ -29,6 +31,8 @@ if (getenv('TEST_MYSQL_DSN')) {
     $count += Enplus\Tests\Integration\runCalendarImportIntegrationTests();
     require_once __DIR__ . '/Integration/BookingHttpMySqlTest.php';
     $count += Enplus\Tests\Integration\runBookingHttpIntegrationTests();
+    require_once __DIR__ . '/Integration/NotificationAgentMySqlTest.php';
+    $count += Enplus\Tests\Integration\runNotificationAgentIntegrationTests();
 } else {
     echo "SKIP MySQL: set TEST_MYSQL_DSN, TEST_MYSQL_USER and TEST_MYSQL_PASSWORD to run integration tests\n";
 }
