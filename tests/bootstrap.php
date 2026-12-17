@@ -51,6 +51,11 @@ namespace Bitrix\Main\DB {
         {
             return $this->statement->fetch(\PDO::FETCH_ASSOC);
         }
+
+        public function fetchAll(): array
+        {
+            return $this->statement->fetchAll(\PDO::FETCH_ASSOC);
+        }
     }
 }
 
@@ -74,6 +79,68 @@ namespace Bitrix\Main {
 
     class SystemException extends \RuntimeException
     {
+    }
+
+    class AccessDeniedException extends \RuntimeException
+    {
+    }
+
+    class HttpResponse
+    {
+        public ?int $status = null;
+
+        public function setStatus(int $status): void
+        {
+            $this->status = $status;
+        }
+    }
+
+    class Context
+    {
+        private static ?self $current = null;
+        private HttpResponse $response;
+
+        public function __construct()
+        {
+            $this->response = new HttpResponse();
+        }
+
+        public static function getCurrent(): self
+        {
+            return self::$current ??= new self();
+        }
+
+        public function getResponse(): HttpResponse
+        {
+            return $this->response;
+        }
+
+        public function resetResponse(): void
+        {
+            $this->response = new HttpResponse();
+        }
+    }
+}
+
+namespace Bitrix\Main\Config {
+    class Option
+    {
+        private static array $values = [];
+
+        public static function get(string $moduleId, string $name, mixed $default = ''): mixed
+        {
+            return self::$values[$moduleId][$name] ?? $default;
+        }
+
+        public static function set(string $moduleId, string $name, mixed $value): void
+        {
+            self::$values[$moduleId][$name] = $value;
+        }
+
+        public static function reset(string $moduleId, array $values): void
+        {
+            self::$values[$moduleId] = $values;
+        }
     }
 }
 
@@ -210,6 +277,37 @@ namespace Bitrix\Main\ORM\Data {
             );
         }
 
+        public static function getList(array $parameters): QueryResult
+        {
+            $select = $parameters['select'] ?? [];
+            $columns = $select === []
+                ? '*'
+                : implode(', ', array_map(fn(string $column): string => "`{$column}`", $select));
+            $where = [];
+            $values = [];
+            foreach ($parameters['filter'] ?? [] as $expression => $value) {
+                $operator = substr($expression, 0, 2);
+                if (in_array($operator, ['>=', '<=', '!='], true)) {
+                    $column = substr($expression, 2);
+                } else {
+                    $operator = str_starts_with($expression, '=') ? '=' : '=';
+                    $column = ltrim($expression, '=');
+                }
+                $where[] = "`{$column}` {$operator} ?";
+                $values[] = $value;
+            }
+
+            $sql = sprintf('SELECT %s FROM %s', $columns, static::getTableName());
+            if ($where !== []) {
+                $sql .= ' WHERE ' . implode(' AND ', $where);
+            }
+            foreach ($parameters['order'] ?? [] as $column => $direction) {
+                $sql .= " ORDER BY `{$column}` " . ($direction === 'DESC' ? 'DESC' : 'ASC');
+            }
+
+            return Application::getConnection()->query($sql, self::normalizeValues($values));
+        }
+
         private static function normalizeValues(array $values): array
         {
             return array_map(
@@ -257,8 +355,196 @@ namespace Bitrix\Main\ORM\Data {
     }
 }
 
+namespace Bitrix\Main\Engine {
+    class CurrentUser
+    {
+        public function __construct(private int $id)
+        {
+        }
+
+        public function getId(): int
+        {
+            return $this->id;
+        }
+    }
+
+    class Controller
+    {
+        private CurrentUser $currentUser;
+
+        public function setCurrentUser(CurrentUser $user): void
+        {
+            $this->currentUser = $user;
+        }
+
+        public function getCurrentUser(): CurrentUser
+        {
+            return $this->currentUser;
+        }
+    }
+}
+
+namespace Bitrix\Main\Engine\ActionFilter {
+    class Authentication
+    {
+    }
+
+    class Csrf
+    {
+    }
+
+    class HttpMethod
+    {
+        public function __construct(public array $methods)
+        {
+        }
+    }
+}
+
+namespace Bitrix\Main\Access {
+    interface AccessibleItem
+    {
+    }
+
+    abstract class BaseAccessController
+    {
+        public static function can(int $userId, string $action, ?int $itemId = null, mixed $params = null): bool
+        {
+            $controller = new static();
+            $controller->loadItem($itemId);
+            $ruleName = str_replace(' ', '', ucwords(str_replace('_', ' ', $action))) . 'Rule';
+            $ruleClass = (new \ReflectionClass($controller))->getNamespaceName() . '\\Rule\\' . $ruleName;
+            $rule = new $ruleClass();
+            $rule->user = $controller->loadUser($userId);
+
+            return $rule->execute(null, $params);
+        }
+
+        abstract protected function loadItem(?int $itemId = null): ?AccessibleItem;
+
+        abstract protected function loadUser(int $userId): User\AccessibleUser;
+    }
+}
+
+namespace Bitrix\Main\Access\User {
+    interface AccessibleUser
+    {
+        public function isAdmin(): bool;
+    }
+}
+
+namespace Bitrix\Main\Access\Model {
+    use Bitrix\Main\Access\User\AccessibleUser;
+
+    class UserModel implements AccessibleUser
+    {
+        public static array $administrators = [];
+
+        public function __construct(private int $userId)
+        {
+        }
+
+        public static function createFromId(int $userId): self
+        {
+            return new self($userId);
+        }
+
+        public function getId(): int
+        {
+            return $this->userId;
+        }
+
+        public function isAdmin(): bool
+        {
+            return self::$administrators[$this->userId] ?? false;
+        }
+    }
+}
+
+namespace Bitrix\Main\Access\Rule {
+    abstract class AbstractRule
+    {
+        public mixed $user;
+
+        abstract public function execute(
+            ?\Bitrix\Main\Access\AccessibleItem $item = null,
+            mixed $params = null
+        ): bool;
+    }
+}
+
+namespace Bitrix\Main\Routing {
+    class RoutingConfigurator
+    {
+        public array $routes = [];
+        public array $namedRoutes = [];
+        private string $prefix = '';
+
+        public function prefix(string $prefix): self
+        {
+            $this->prefix = trim($prefix, '/');
+
+            return $this;
+        }
+
+        public function group(callable $group): void
+        {
+            $group($this);
+        }
+
+        public function get(string $uri, array $controller): Route
+        {
+            return $this->addRoute('GET', $uri, $controller);
+        }
+
+        public function put(string $uri, array $controller): Route
+        {
+            return $this->addRoute('PUT', $uri, $controller);
+        }
+
+        private function addRoute(string $method, string $uri, array $controller): Route
+        {
+            $route = new Route($this, $method, '/' . $this->prefix . $uri, $controller);
+            $this->routes[] = $route;
+
+            return $route;
+        }
+    }
+
+    class Route
+    {
+        public array $conditions = [];
+        public ?string $name = null;
+
+        public function __construct(
+            private RoutingConfigurator $configurator,
+            public string $method,
+            public string $uri,
+            public array $controller
+        ) {
+        }
+
+        public function where(string $parameter, string $pattern): self
+        {
+            $this->conditions[$parameter] = $pattern;
+
+            return $this;
+        }
+
+        public function name(string $name): self
+        {
+            $this->name = $name;
+            $this->configurator->namedRoutes[$name] = $this;
+
+            return $this;
+        }
+    }
+}
+
 namespace Enplus\Tests {
     use Bitrix\Main\Application;
+    use Bitrix\Main\Config\Option;
+    use Bitrix\Main\Context;
     use Bitrix\Main\DB\Connection;
     use Bitrix\Main\DI\ServiceLocator;
     use Bitrix\Main\Diag\Debug;
@@ -275,6 +561,9 @@ namespace Enplus\Tests {
         if (str_ends_with($className, 'Table')) {
             $className = substr($className, 0, -5);
         }
+        if ($parts === ['Controller'] && str_ends_with($className, 'Controller')) {
+            $className = substr($className, 0, -10);
+        }
         $parts[] = $className;
         $path = dirname(__DIR__) . '/local/modules/enplus.booking/lib/'
             . str_replace('\\', '/', strtolower(implode('\\', $parts))) . '.php';
@@ -290,6 +579,12 @@ namespace Enplus\Tests {
         Application::setConnection(new Connection($pdo));
         ServiceLocator::getInstance()->reset();
         Debug::$records = [];
+        Context::getCurrent()->resetResponse();
+        Option::reset('enplus.booking', [
+            'limit_max_cards' => 6,
+            'limit_horizon_days' => 7,
+            'limit_deadline_hour' => 16,
+        ]);
     }
 
     function createSqliteConnection(): \PDO
@@ -317,6 +612,21 @@ namespace Enplus\Tests {
             AVAILABLE INTEGER NOT NULL,
             UPDATED_AT TEXT NULL
         )');
+        $pdo->exec('CREATE TABLE b_enplus_closed_date (
+            ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            CLOSED_DATE TEXT NOT NULL UNIQUE,
+            SOURCE TEXT NOT NULL DEFAULT \'manual\',
+            NOTE TEXT NULL,
+            CREATED_AT TEXT NULL
+        )');
+        $pdo->exec('CREATE TABLE b_enplus_access_log (
+            ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            USER_ID INTEGER NOT NULL,
+            ENDPOINT TEXT NOT NULL,
+            LOG_TIME TEXT NOT NULL,
+            IP TEXT NULL,
+            USER_AGENT TEXT NULL
+        )');
 
         return $pdo;
     }
@@ -327,6 +637,14 @@ namespace Enplus\Tests {
             'INSERT INTO b_enplus_card_stock (STOCK_DATE, TOTAL, RESERVED, AVAILABLE) VALUES (?, ?, ?, ?)'
         );
         $statement->execute([$date, $total, $reserved, $available]);
+    }
+
+    function insertClosedDate(\PDO $pdo, string $date): void
+    {
+        $statement = $pdo->prepare(
+            'INSERT INTO b_enplus_closed_date (CLOSED_DATE, SOURCE) VALUES (?, \'manual\')'
+        );
+        $statement->execute([$date]);
     }
 
     function fetchStock(\PDO $pdo, string $date): array

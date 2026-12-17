@@ -37,6 +37,8 @@ Loader::registerAutoLoadClasses(
 
         // Access
         'Beta\Enplus\Booking\Access\ActionDictionary'      => 'lib/access/actiondictionary.php',
+        'Beta\Enplus\Booking\Access\AvailabilityAccessController' => 'lib/access/availabilityaccesscontroller.php',
+        'Beta\Enplus\Booking\Access\Rule\AvailabilityViewRule' => 'lib/access/rule/availabilityviewrule.php',
         'Beta\Enplus\Booking\Access\NsiAccessController'   => 'lib/access/nsiaccesscontroller.php',
         'Beta\Enplus\Booking\Access\Rule\NsiEditRule'      => 'lib/access/rule/nsieditrule.php',
         'Beta\Enplus\Booking\Access\Rule\NsiViewRule'      => 'lib/access/rule/nsiviewrule.php',
