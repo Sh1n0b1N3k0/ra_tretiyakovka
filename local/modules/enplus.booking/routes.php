@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use Beta\Enplus\Booking\Controller\AdminController;
 use Beta\Enplus\Booking\Controller\AvailabilityController;
 use Beta\Enplus\Booking\Controller\BookingController;
 use Beta\Enplus\Booking\Controller\NsiController;
@@ -12,6 +13,9 @@ $routes->prefix('booking/api/v1')->group(static function (RoutingConfigurator $r
     $routes->post('/booking/{id}/cancel', [BookingController::class, 'cancel'])
         ->where('id', '\d+')
         ->name('enplus.booking.booking.cancel');
+    $routes->post('/booking/{id}/issue', [AdminController::class, 'issue'])
+        ->where('id', '\d+')
+        ->name('enplus.booking.booking.issue');
     $routes->get('/availability', [AvailabilityController::class, 'get'])
         ->name('enplus.booking.availability.get');
     $routes->get('/nsi/stock', [NsiController::class, 'stockList'])

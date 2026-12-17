@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use Beta\Enplus\Booking\Controller\AdminController;
 use Beta\Enplus\Booking\Controller\BookingController;
 use Beta\Enplus\Booking\Exception\BookingValidationException;
 use Beta\Enplus\Booking\Exception\InsufficientCardsException;
@@ -24,9 +25,14 @@ if ($path === '/health') {
     return;
 }
 $isCreate = $path === '/booking/api/v1/booking';
-$cancelMatches = [];
-$isCancel = preg_match('#^/booking/api/v1/booking/(\d+)/cancel$#', $path, $cancelMatches) === 1;
-if (!$isCreate && !$isCancel) {
+$cancelId = null;
+$issueId = null;
+if (preg_match('#^/booking/api/v1/booking/(\d+)/cancel$#', $path, $matches) === 1) {
+    $cancelId = (int)$matches[1];
+} elseif (preg_match('#^/booking/api/v1/booking/(\d+)/issue$#', $path, $matches) === 1) {
+    $issueId = (int)$matches[1];
+}
+if (!$isCreate && $cancelId === null && $issueId === null) {
     httpResponse(404, ['status' => 'error', 'error' => 'NOT_FOUND']);
 
     return;
@@ -44,23 +50,29 @@ try {
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
     Enplus\Tests\useConnection($pdo);
+    $payloadText = file_get_contents('php://input') ?: '';
+    $payload = trim($payloadText) === ''
+        ? []
+        : json_decode($payloadText, true, 512, JSON_THROW_ON_ERROR);
     $userId = (int)($_SERVER['HTTP_X_TEST_USER_ID'] ?? 0);
-    UserModel::$administrators = [];
-    if (($_SERVER['HTTP_X_TEST_ADMIN'] ?? '') === '1') {
-        UserModel::$administrators[$userId] = true;
-    }
-    $payload = json_decode(file_get_contents('php://input') ?: '', true, 512, JSON_THROW_ON_ERROR);
-    $controller = new BookingController();
-    $controller->setCurrentUser(new CurrentUser($userId));
-    if ($isCancel) {
-        $result = $controller->cancelAction((int)$cancelMatches[1]);
+    UserModel::$administrators = [$userId => ($_SERVER['HTTP_X_TEST_ADMIN'] ?? '') === '1'];
+    if ($issueId !== null) {
+        $controller = new AdminController();
+        $controller->setCurrentUser(new CurrentUser($userId));
+        $result = $controller->issueAction($issueId);
     } else {
-        $result = $controller->createAction(
-            (string)($payload['date_from'] ?? ''),
-            (string)($payload['date_to'] ?? ''),
-            (int)($payload['card_qty'] ?? 0),
-            (int)($payload['owner_id'] ?? 0)
-        );
+        $controller = new BookingController();
+        $controller->setCurrentUser(new CurrentUser($userId));
+        if ($cancelId !== null) {
+            $result = $controller->cancelAction($cancelId);
+        } else {
+            $result = $controller->createAction(
+                (string)($payload['date_from'] ?? ''),
+                (string)($payload['date_to'] ?? ''),
+                (int)($payload['card_qty'] ?? 0),
+                (int)($payload['owner_id'] ?? 0)
+            );
+        }
     }
     httpResponse(200, ['status' => 'success', 'data' => $result]);
 } catch (BookingValidationException $exception) {
@@ -85,12 +97,16 @@ try {
         'errors' => [['code' => 'ACCESS_DENIED', 'message' => 'Access denied']],
     ]);
 } catch (DomainException $exception) {
-    $error = $exception->getMessage();
-    $status = in_array($error, ['BOOKING_LIMIT_EXCEEDED', 'WRONG_STATUS'], true) ? 409 : 422;
+    $message = $exception->getMessage();
+    $code = str_starts_with($message, 'WRONG_STATUS') ? 'WRONG_STATUS' : $message;
+    $status = $message === 'BOOKING_LIMIT_EXCEEDED' || ($cancelId !== null && $code === 'WRONG_STATUS')
+        ? 409
+        : 422;
     httpResponse($status, [
         'status' => 'error',
-        'error' => $error,
-        'errors' => [['code' => $error, 'message' => $error]],
+        'error' => $code,
+        'detail' => $message,
+        'errors' => [['code' => $code, 'message' => $message]],
     ]);
 } catch (InvalidArgumentException $exception) {
     httpResponse(400, ['status' => 'error', 'error' => $exception->getMessage()]);

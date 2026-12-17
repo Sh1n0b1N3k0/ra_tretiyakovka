@@ -9,6 +9,7 @@ require_once __DIR__ . '/Unit/ReservationServiceTest.php';
 require_once __DIR__ . '/Unit/CalendarImportTest.php';
 require_once __DIR__ . '/Unit/BookingCreateTest.php';
 require_once __DIR__ . '/Unit/BookingCancelTest.php';
+require_once __DIR__ . '/Unit/BookingIssueTest.php';
 
 $count = Enplus\Tests\Unit\runUnitTests();
 $count += Enplus\Tests\Unit\runAvailabilityUnitTests();
@@ -17,6 +18,7 @@ $count += Enplus\Tests\Unit\runReservationUnitTests();
 $count += Enplus\Tests\Unit\runCalendarImportUnitTests();
 $count += Enplus\Tests\Unit\runBookingCreateUnitTests();
 $count += Enplus\Tests\Unit\runBookingCancelUnitTests();
+$count += Enplus\Tests\Unit\runBookingIssueUnitTests();
 
 if (getenv('TEST_MYSQL_DSN')) {
     require_once __DIR__ . '/Integration/BookingServiceMySqlTest.php';
