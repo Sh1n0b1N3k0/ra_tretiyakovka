@@ -27,6 +27,7 @@ $configJson = Json::encode([
             <input
                 class="booking-form__quantity"
                 type="number"
+                inputmode="numeric"
                 name="card_qty"
                 min="1"
                 max="<?= (int)$arResult['MAX_QTY'] ?>"

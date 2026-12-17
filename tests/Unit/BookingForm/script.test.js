@@ -310,3 +310,100 @@ test('CSS defines all required colors and not-allowed unavailable cursors', () =
     assert.match(css, /cursor:\s*not-allowed/);
     assert.match(css, /\.booking-form__cell\.selected/);
 });
+
+test('two touch taps use the normal range selection and synthetic clicks do not duplicate it', () => {
+    const context = createContext();
+    let prevented = 0;
+    const event = () => ({
+        touches: [{}],
+        cancelable: true,
+        preventDefault: () => { prevented++; }
+    });
+
+    context.startTouch(context.dates[0], event());
+    context.finishTouch(context.dates[0], event());
+    assert.equal(context.dateFrom, '2026-12-21');
+    assert.equal(context.dateTo, '');
+    assert.equal(context.suppressTouchClick, true);
+
+    context.onCellClick(context.dates[0]);
+    assert.equal(context.dateFrom, '2026-12-21');
+    assert.equal(context.dateTo, '');
+
+    context.startTouch(context.dates[1], event());
+    context.finishTouch(context.dates[1], event());
+    assert.equal(context.dateFrom, '2026-12-21');
+    assert.equal(context.dateTo, '2026-12-22');
+
+    context.onCellClick(context.dates[1]);
+    assert.equal(context.dateFrom, '2026-12-21');
+    assert.equal(context.dateTo, '2026-12-22');
+    assert.equal(prevented, 2);
+    clearTimeout(context.touchClickTimer);
+});
+
+test('touch scrolling and touchcancel never select a date or leak a synthetic click', () => {
+    const context = createContext();
+    const event = {touches: [{}], cancelable: true, preventDefault: () => {}};
+
+    context.startTouch(context.dates[0], event);
+    context.moveTouch();
+    context.finishTouch(context.dates[0], event);
+    assert.equal(context.dateFrom, '');
+    context.onCellClick(context.dates[0]);
+    assert.equal(context.dateFrom, '');
+
+    context.startTouch(context.dates[1], event);
+    context.cancelTouch();
+    context.finishTouch(context.dates[1], event);
+    assert.equal(context.dateFrom, '');
+    clearTimeout(context.touchClickTimer);
+});
+
+test('mount and destroy remove every document mouse and touch listener and clear timers', () => {
+    const added = [];
+    const removed = [];
+    global.document = {
+        addEventListener: (type, listener, options) => added.push({type, listener, options}),
+        removeEventListener: (type, listener) => removed.push({type, listener})
+    };
+    const context = createContext();
+
+    component.mounted.call(context);
+    assert.deepEqual(added.map((item) => item.type).sort(), [
+        'mouseup', 'touchcancel', 'touchend', 'touchmove'
+    ].sort());
+    component.beforeDestroy.call(context);
+
+    assert.deepEqual(removed.map((item) => item.type).sort(), ['mouseup', 'touchcancel', 'touchend', 'touchmove'].sort());
+    for (const item of added) {
+        const removal = removed.find((candidate) => candidate.type === item.type);
+        assert.equal(removal.listener, item.listener);
+    }
+    assert.equal(context.touchStart, null);
+    delete global.document;
+});
+
+test('template binds touch tap, cancel, numeric input and accessible native buttons', () => {
+    assert.match(component.template, /@touchstart="startTouch\(date, \$event\)"/);
+    assert.match(component.template, /@touchmove="moveTouch"/);
+    assert.match(component.template, /@touchend="finishTouch\(date, \$event\)"/);
+    assert.match(component.template, /@touchcancel="cancelTouch"/);
+    assert.match(component.template, /inputmode="numeric"/);
+    assert.match(component.template, /type="button"/);
+    assert.match(component.template, /:aria-pressed=/);
+});
+
+test('mobile CSS provides a vertical form and matrix with 44px minimum targets at 767px', () => {
+    const css = fs.readFileSync(path.resolve(
+        __dirname,
+        '../../../local/components/enplus/booking.form/templates/default/style.css'
+    ), 'utf8');
+
+    assert.match(css, /@media \(max-width: 767px\)/);
+    assert.match(css, /grid-template-columns: minmax\(0, 1fr\)/);
+    assert.match(css, /min-height: 44px/);
+    assert.match(css, /min-width: 44px/);
+    assert.match(css, /cursor: default/);
+    assert.match(css, /max-width: 100%/);
+});
