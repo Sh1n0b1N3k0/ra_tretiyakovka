@@ -7,6 +7,7 @@ use function Enplus\Tests\assertSame;
 use function Enplus\Tests\assertTrue;
 use function Enplus\Tests\insertStock;
 use function Enplus\Tests\Unit\nextBookingDate;
+use function Enplus\Tests\Unit\seedIssuedCloseFixture;
 
 function startBookingHttpServer(): array
 {
@@ -109,6 +110,29 @@ function postBookingCancel(string $base, int $userId, int $bookingId, bool $admi
 function postIssue(string $base, int $userId, int $bookingId, bool $admin = false): array
 {
     return postBookingAction($base, $userId, $bookingId, 'issue', $admin);
+}
+
+function postClose(string $base, int $userId, int $bookingId, bool $admin = false): array
+{
+    $handle = curl_init($base . "/booking/api/v1/booking/{$bookingId}/close");
+    $headers = ['Content-Type: application/json', 'X-Test-User-Id: ' . $userId];
+    if ($admin) {
+        $headers[] = 'X-Test-Admin: 1';
+    }
+    curl_setopt_array($handle, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 30,
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_POSTFIELDS => '{}',
+    ]);
+    $body = curl_exec($handle);
+    $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+    $error = curl_error($handle);
+    curl_close($handle);
+    assertTrue(is_string($body), "Close request failed: {$error}");
+
+    return [$status, json_decode($body, true, 512, JSON_THROW_ON_ERROR)];
 }
 
 function postConcurrentBookings(string $base, string $date): array
@@ -322,6 +346,68 @@ function runBookingHttpIntegrationTests(): int
                 assertSame(1, (int)$pdo->query(
                     'SELECT COUNT(*) FROM b_enplus_access_log WHERE ENDPOINT = \'admin.issue\''
                 )->fetchColumn());
+            },
+            'real HTTP close releases all dates, denies R1 and prevents double release' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                $bookingId = seedIssuedCloseFixture($pdo);
+                $before = $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll();
+
+                [$deniedStatus, $denied] = postClose($base, 200, $bookingId);
+                assertSame(403, $deniedStatus);
+                assertSame('ACCESS_DENIED', $denied['error']);
+                assertSame($before, $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll());
+                $log = $pdo->query('SELECT * FROM b_enplus_access_log WHERE ENDPOINT = \'admin.close\'')->fetch();
+                assertSame(200, (int)$log['USER_ID']);
+
+                $beforeTime = time();
+                [$closedStatus, $closed] = postClose($base, 100, $bookingId, true);
+                assertSame(200, $closedStatus);
+                assertSame('closed', $closed['data']['status']);
+                $booking = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
+                assertSame('closed', $booking['STATUS']);
+                $returnedAt = new \DateTimeImmutable($booking['RETURNED_AT'], new \DateTimeZone('Europe/Moscow'));
+                assertTrue($returnedAt->getTimestamp() >= $beforeTime - 2);
+                assertTrue($returnedAt->getTimestamp() <= time() + 2);
+                foreach (['2026-12-17', '2026-12-18'] as $date) {
+                    $stock = $pdo->query('SELECT * FROM b_enplus_card_stock WHERE STOCK_DATE = ' .
+                        $pdo->quote($date))->fetch();
+                    assertSame(0, (int)$stock['RESERVED']);
+                    assertSame(10, (int)$stock['AVAILABLE']);
+                    assertSame(10, (int)$stock['TOTAL']);
+                }
+
+                [$repeatStatus, $repeat] = postClose($base, 100, $bookingId, true);
+                assertSame(422, $repeatStatus);
+                assertSame('WRONG_STATUS', $repeat['error']);
+                $afterRepeat = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
+                assertSame($booking['RETURNED_AT'], $afterRepeat['RETURNED_AT']);
+                assertSame(0, (int)$pdo->query(
+                    'SELECT SUM(RESERVED) FROM b_enplus_card_stock'
+                )->fetchColumn());
+            },
+            'real HTTP second-date failure rolls back earlier release and booking state' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                $bookingId = seedIssuedCloseFixture($pdo);
+                $before = $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll();
+                $pdo->exec(
+                    "CREATE TRIGGER enplus_fail_close BEFORE UPDATE ON b_enplus_card_stock FOR EACH ROW " .
+                    "IF OLD.STOCK_DATE = '2026-12-18' THEN " .
+                    "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'forced close failure'; END IF"
+                );
+
+                [$status] = postClose($base, 100, $bookingId, true);
+
+                assertSame(500, $status);
+                $booking = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
+                assertSame('issued', $booking['STATUS']);
+                assertTrue(empty($booking['RETURNED_AT']));
+                assertSame($before, $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll());
             },
             '100 simultaneous real HTTP POSTs yield floor(25/1) successes and no oversell' => static function () use (
                 $pdo,

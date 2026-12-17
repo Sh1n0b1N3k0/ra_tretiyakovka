@@ -27,12 +27,15 @@ if ($path === '/health') {
 $isCreate = $path === '/booking/api/v1/booking';
 $cancelId = null;
 $issueId = null;
+$closeId = null;
 if (preg_match('#^/booking/api/v1/booking/(\d+)/cancel$#', $path, $matches) === 1) {
     $cancelId = (int)$matches[1];
 } elseif (preg_match('#^/booking/api/v1/booking/(\d+)/issue$#', $path, $matches) === 1) {
     $issueId = (int)$matches[1];
+} elseif (preg_match('#^/booking/api/v1/booking/(\d+)/close$#', $path, $matches) === 1) {
+    $closeId = (int)$matches[1];
 }
-if (!$isCreate && $cancelId === null && $issueId === null) {
+if (!$isCreate && $cancelId === null && $issueId === null && $closeId === null) {
     httpResponse(404, ['status' => 'error', 'error' => 'NOT_FOUND']);
 
     return;
@@ -56,10 +59,12 @@ try {
         : json_decode($payloadText, true, 512, JSON_THROW_ON_ERROR);
     $userId = (int)($_SERVER['HTTP_X_TEST_USER_ID'] ?? 0);
     UserModel::$administrators = [$userId => ($_SERVER['HTTP_X_TEST_ADMIN'] ?? '') === '1'];
-    if ($issueId !== null) {
+    if ($issueId !== null || $closeId !== null) {
         $controller = new AdminController();
         $controller->setCurrentUser(new CurrentUser($userId));
-        $result = $controller->issueAction($issueId);
+        $result = $issueId !== null
+            ? $controller->issueAction($issueId)
+            : $controller->closeAction($closeId);
     } else {
         $controller = new BookingController();
         $controller->setCurrentUser(new CurrentUser($userId));
