@@ -517,4 +517,5 @@ namespace {
     require $root . '/local/modules/enplus.booking/lib/access/nsiaccesscontroller.php';
     require $root . '/local/modules/enplus.booking/lib/access/rule/nsieditrule.php';
     require $root . '/local/modules/enplus.booking/lib/controller/nsi.php';
+    require $root . '/local/modules/enplus.booking/lib/controller/availability.php';
 }

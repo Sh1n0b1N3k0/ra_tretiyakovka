@@ -1,10 +1,13 @@
 <?php
 declare(strict_types=1);
 
+use Beta\Enplus\Booking\Controller\AvailabilityController;
 use Beta\Enplus\Booking\Controller\NsiController;
 use Bitrix\Main\Routing\RoutingConfigurator;
 
 $routes->prefix('booking/api/v1')->group(static function (RoutingConfigurator $routes): void {
+    $routes->get('/availability', [AvailabilityController::class, 'get'])
+        ->name('enplus.booking.availability.get');
     $routes->get('/nsi/stock', [NsiController::class, 'stockList'])
         ->name('enplus.booking.nsi.stock.list');
     $routes->get('/nsi/stock/{date}', [NsiController::class, 'stockGet'])
