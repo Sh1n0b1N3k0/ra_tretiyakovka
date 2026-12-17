@@ -9,7 +9,7 @@
 Реализовать визуальную маркировку карточек с `IS_OVERDUE = true` в колонке «Выдано»: красный бейдж «Просрочена», дата просрочки. Маркировка обновляется при перезагрузке данных.
 
 ## Технические детали
-- Данные: `IS_OVERDUE` и `RETURN_DATE` включены в ответ `tretyakovka:booking.adminList`
+- Данные: `IS_OVERDUE` и `RETURN_DATE` включены в ответ `enplus:booking.adminList`
 - CSS: `.overdue-badge { background: #fee2e2; color: #991b1b; border-radius: 4px; padding: 2px 8px; }`
 - Рендер: в шаблоне карточки `if (booking.isOverdue) { добавить бейдж }`
 - Обновление: при вызове `rerenderColumn('issued')` после любого действия

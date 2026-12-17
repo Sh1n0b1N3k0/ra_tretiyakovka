@@ -1,0 +1,1687 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ТЗ v2.18 · Бронирование промо-карт · Третьяковская галерея</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#16191d;--mut:#6b7280;--card:#fff;--line:#dfe3e8;--acc:#0b62d0;
+--acc2:#08448c;--warn:#b45309;--crit:#b91c1c;--ok:#15803d;--hl:#fff3bf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,
+"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.layout{display:grid;grid-template-columns:330px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;background:#0f1720;color:#e6ecf3;
+padding:16px 14px 40px}
+aside h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#8fa3b8;margin:18px 0 8px}
+.brand{font-weight:700;font-size:15px;line-height:1.35}
+.brand small{display:block;color:#8fa3b8;font-weight:400;font-size:12px;margin-top:4px}
+#q{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #2b3a4a;background:#16222e;
+color:#e6ecf3;font-size:13px}
+.toc a{display:block;color:#c7d5e2;padding:4px 8px;border-radius:6px;font-size:13px}
+.toc a:hover{background:#1b2836;text-decoration:none}
+.toc a.h2{padding-left:20px;font-size:12.5px;color:#9fb2c4}
+.toc a.h3{padding-left:32px;font-size:12px;color:#7c95ab}
+.toc-sep{border:0;border-top:1px solid #1f2f3f;margin:10px 0}
+.toc-btn{display:block;background:none;border:none;color:#c7d5e2;padding:4px 8px;
+border-radius:6px;font-size:12.5px;cursor:pointer;text-align:left;width:100%;
+padding-left:20px;color:#9fb2c4;font-family:inherit}
+.toc-btn:hover{background:#1b2836;color:#7cc0ff}
+main{padding:22px 34px 120px;max-width:1180px}
+.doc{display:none}.doc.on{display:block}
+.tabs{display:flex;gap:8px;margin:0 0 18px;position:sticky;top:0;background:var(--bg);
+padding:10px 0;z-index:5;border-bottom:1px solid var(--line)}
+.tab{padding:8px 14px;border-radius:999px;background:#e7ebf0;color:#334155;font-size:13.5px;
+cursor:pointer;border:1px solid transparent;font-weight:600}
+.tab.on{background:var(--acc);color:#fff}
+.tab small{display:block;font-weight:400;font-size:11px;opacity:.75;margin-top:1px}
+h1{font-size:24px;margin:26px 0 10px}
+h2{font-size:19px;margin:22px 0 8px}
+h3{font-size:16px;margin:18px 0 6px}
+[id]{scroll-margin-top:96px}
+.hdr .pil,.pil{opacity:0;margin-left:6px;font-size:.75em;font-weight:400}
+.hdr:hover .pil{opacity:.7}
+.tw{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;margin:10px 0}
+table.tbl{border-collapse:collapse;width:100%;font-size:13.5px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+.tbl thead th{background:#eef2f7;position:sticky;top:0;font-size:12.5px;text-transform:uppercase;
+letter-spacing:.03em;color:#334155;z-index:1}
+.tbl tbody tr:hover{background:#f8fafc}
+.tbl tbody tr:target,.tbl tbody tr.flash{background:#fff8d8}
+.code-cell{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+a.obj{border-bottom:1px dotted var(--acc);font-weight:600;white-space:nowrap}
+.obj-none{color:var(--mut);border-bottom:1px dotted var(--mut)}
+.badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.b-crit{background:#fee2e2;color:var(--crit)}.b-high{background:#fee2e2;color:var(--crit)}
+.b-maj{background:#ffedd5;color:var(--warn)}.b-med{background:#ffedd5;color:var(--warn)}
+.b-must{background:#dcfce7;color:var(--ok)}.b-should{background:#dbeafe;color:#1d4ed8}
+.b-could{background:#f1f5f9;color:#475569}.b-open{background:#fef3c7;color:#92400e}
+.b-low{background:#f1f5f9;color:#475569}.b-new{background:#eff6ff;color:#1d4ed8}
+.b-sys{background:#ede9fe;color:#5b21b6}.b-adm{background:#fef3c7;color:#92400e}
+.b-emp{background:#e0f2fe;color:#0369a1}.b-vk{background:#f0fdf4;color:#166534}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px;font-size:12.5px;color:var(--mut)}
+.note{background:#fff;border:1px solid var(--line);border-left:4px solid var(--acc);
+border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px}
+.note.warn{border-left-color:var(--warn);background:#fffbeb}
+.note.crit{border-left-color:var(--crit);background:#fff5f5}
+mark{background:var(--hl);padding:0 2px;border-radius:3px}
+.hide{display:none!important}
+hr.pb{border:0;border-top:1px dashed var(--line);margin:22px 0}
+/* State machine */
+.sm-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin:14px 0}
+.sm-states{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.state-box{border:2px solid;border-radius:10px;padding:8px 16px;font-weight:700;font-size:13.5px}
+.s-new{border-color:#2563eb;background:#eff6ff;color:#1d4ed8}
+.s-issued{border-color:#d97706;background:#fffbeb;color:#92400e}
+.s-closed{border-color:var(--ok);background:#f0fdf4;color:var(--ok)}
+.s-canceled{border-color:#6b7280;background:#f9fafb;color:#374151}
+.s-overdue{border-color:var(--crit);background:#fff5f5;color:var(--crit)}
+.sm-fig{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin:14px 0}
+.sm-fig svg{width:100%;height:auto;display:block}
+.figcap{font-size:12px;color:#475569;margin:8px 0 0;text-align:center}
+/* Params table */
+.param-table{width:100%;border-collapse:collapse;font-size:13px}
+.param-table th{background:#eef2f7;padding:7px 9px;text-align:left;font-size:12px;
+text-transform:uppercase;letter-spacing:.03em;color:#334155;border-bottom:1px solid var(--line)}
+.param-table td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+.param-table tr:hover td{background:#f8fafc}
+/* Open questions */
+.oq-block{border:1px solid #fed7aa;border-left:4px solid #f97316;border-radius:8px;
+background:#fffbeb;padding:12px 16px;margin:10px 0}
+.oq-id{display:inline-block;background:#f97316;color:#fff;border-radius:5px;
+padding:1px 8px;font-size:12px;font-weight:700;margin-right:8px}
+.oq-ref{font-size:12px;color:#92400e;font-weight:600}
+/* Comments tab */
+.comment-block{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:12px 0}
+.comment-head{background:linear-gradient(135deg,#1e3a5f 0%,#2b6cb0 100%);color:#fff;
+padding:12px 16px;display:flex;align-items:center;gap:10px}
+.comment-num{background:rgba(255,255,255,.2);border-radius:6px;padding:2px 10px;font-size:14px;font-weight:800}
+.comment-ref{font-size:12px;opacity:.85;font-weight:600}
+.comment-title{font-size:14px;font-weight:600;flex:1}
+.comment-crit{font-size:11.5px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.15)}
+.comment-body{padding:0}
+.comment-row{display:grid;grid-template-columns:140px 1fr;border-bottom:1px solid var(--line)}
+.comment-row:last-child{border-bottom:none}
+.comment-row-label{padding:10px 14px;background:#f8fafc;font-size:12px;font-weight:700;
+color:#334155;text-transform:uppercase;letter-spacing:.04em;border-right:1px solid var(--line)}
+.comment-row-value{padding:10px 14px;font-size:13.5px}
+.crit-critical{background:#fee2e2;color:#991b1b;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700}
+.crit-major{background:#fef3c7;color:#92400e;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700}
+.answer-box{background:#f0fff4;border-left:4px solid #22c55e;padding:10px 14px;border-radius:4px;font-size:13.5px}
+/* ====== DOSSIER OVERLAY (точно из референса) ====== */
+.ds-open{border:1px solid #cbd5e1;background:#f8fafc;color:#2563eb;border-radius:6px;
+padding:1px 8px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;
+vertical-align:middle;text-transform:none;letter-spacing:0}
+.ds-open:hover{background:#2563eb;border-color:#2563eb;color:#fff}
+.ds-open-bp{border:1px solid #cbd5e1;background:#eef4ff;color:#1d4ed8;border-radius:6px;
+padding:1px 8px;font:inherit;font-size:11px;font-weight:600;cursor:pointer;vertical-align:middle}
+.ds-open-bp:hover{background:#2563eb;border-color:#2563eb;color:#fff}
+.dossier-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:60;
+display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px;overflow:auto}
+.dossier-overlay[hidden]{display:none}
+.ds-card{background:#fff;border-radius:14px;max-width:900px;width:100%;
+box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.ds-inner>.dossier{display:none}
+.ds-inner>.dossier.on{display:block}
+.ds-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
+position:sticky;top:0;background:#fff;border-bottom:1px solid #e2e8f0;
+padding:16px 22px;border-radius:14px 14px 0 0}
+.ds-head h3{margin:0;font-size:18px;color:#1e293b}
+.ds-close{border:none;background:#f1f5f9;color:#475569;font-size:22px;line-height:1;
+width:34px;height:34px;border-radius:8px;cursor:pointer;flex-shrink:0}
+.ds-close:hover{background:#e2e8f0;color:#0f172a}
+.ds-body{padding:8px 22px 24px}
+.ds-sec{margin:18px 0}
+.ds-sec-t{font-size:12.5px;font-weight:700;color:#2563eb;text-transform:uppercase;
+letter-spacing:.04em;border-bottom:1px solid #eef2f7;padding-bottom:5px;margin-bottom:10px}
+.ds-empty{color:#94a3b8;font-size:13px;font-style:italic;margin:4px 0}
+.ds-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.ds-tbl td{border:1px solid #e2e8f0;padding:6px 9px;vertical-align:top}
+.ds-tbl td:first-child{white-space:nowrap;font-weight:600;color:#334155}
+.ds-body ul{font-size:14px;margin:4px 0;padding-left:20px}
+.ds-body li{margin:4px 0}
+.ds-body p{font-size:14px;margin:4px 0 8px}
+.ds-body ol{font-size:14px;padding-left:20px;margin:4px 0}
+.ds-story{font-size:14px;color:#334155;font-style:italic;padding:8px 12px;
+background:#f8fafc;border-left:3px solid var(--acc);border-radius:4px;margin:8px 0}
+.ds-ac-list{margin:6px 0;padding-left:18px}
+.ds-ac-list li{margin:4px 0;font-size:13.5px}
+.ds-ac-list li.changed{background:#fffde7;border-left:3px solid #f6c90e;padding-left:6px;
+list-style:none;margin-left:-18px}
+.ds-ac-list li.new-req{background:#f0fff4;border-left:3px solid #48bb78;padding-left:6px;
+list-style:none;margin-left:-18px}
+/* usg blocks */
+.usg{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:10px 0;background:#fff}
+.usg-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.usg-id{font-size:15px;font-weight:800;color:var(--acc);white-space:nowrap}
+.usg-title{font-size:14px;font-weight:600;flex:1;color:#1e293b}
+.usg-story{font-size:14px;color:#334155;font-style:italic;padding:8px 12px;
+background:#f8fafc;border-left:3px solid var(--acc);border-radius:4px;margin:8px 0}
+.usg ul{margin:6px 0;padding-left:18px}.usg li{margin:4px 0;font-size:13.5px}
+.usg li.changed{background:#fffde7;border-left:3px solid #f6c90e;padding-left:6px;list-style:none;margin-left:-18px}
+.usg li.new-req{background:#f0fff4;border-left:3px solid #48bb78;padding-left:6px;list-style:none;margin-left:-18px}
+.usg.fhidden{display:none!important}
+/* bpbar filter */
+.bpbar{position:sticky;top:60px;z-index:4;display:flex;flex-wrap:wrap;gap:5px;align-items:center;
+background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;margin:12px 0}
+.bplabel{font-size:12px;color:#475569;font-weight:600;margin-right:4px;white-space:nowrap}
+.bpchip{border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:999px;
+padding:2px 9px;font:inherit;font-size:11.5px;cursor:pointer;display:inline-flex;gap:4px;
+align-items:center;line-height:1.4;transition:background .1s}
+.bpchip:hover{border-color:#2563eb;color:#2563eb}
+.bpchip.on{background:#2563eb;border-color:#2563eb;color:#fff}
+/* ds-us accordion (точно из референса) */
+.ds-us{border:1px solid #e2e8f0;border-radius:8px;margin:8px 0;background:#fff}
+.ds-us>summary{cursor:pointer;list-style:none;padding:9px 12px;font-size:14px;font-weight:600;
+color:#0f172a;display:flex;align-items:center;flex-wrap:wrap;gap:6px;user-select:none}
+.ds-us>summary::-webkit-details-marker{display:none}
+.ds-us>summary::before{content:"▸";color:#94a3b8;font-size:12px;margin-right:2px;transition:transform .15s}
+.ds-us[open]>summary::before{transform:rotate(90deg)}
+.ds-us>summary::after{content:"Раскрыть";margin-left:auto;flex:0 0 auto;font-weight:500;
+font-size:12px;color:#2563eb;white-space:nowrap;padding-left:8px}
+.ds-us[open]>summary::after{content:"Свернуть"}
+.ds-us>summary:hover{background:#f8fafc}
+.ds-us-code{margin-right:4px;font-variant-numeric:tabular-nums}
+.ds-us-code a{color:#2563eb;text-decoration:none;font-weight:700}
+.ds-us-code a:hover{text-decoration:underline}
+.ds-us-body{padding:4px 14px 12px;border-top:1px solid #eef2f7;font-size:14px;color:#334155}
+.ds-us-body p{margin:6px 0}.ds-us-body ul{margin:4px 0;padding-left:18px}
+.ds-us-body li{margin:3px 0;font-size:13.5px}
+.ds-us-body li.changed{background:#fffde7;border-left:3px solid #f6c90e;padding-left:6px;list-style:none;margin-left:-18px}
+/* bp-sec inline section */
+.bp-sec{background:#fff;border:1px solid var(--line);border-radius:10px;
+padding:14px 18px 12px;margin:12px 0}
+.bp-sec h2{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bp-sec p{font-size:13.5px;color:#334155;margin:4px 0}
+@media(max-width:980px){.layout{grid-template-columns:1fr}aside{position:static;height:auto}
+main{padding:16px}}
+@media print{aside,.tabs,.pil,.ds-open,.ds-open-bp,.bpbar{display:none!important}.doc{display:block!important}
+.dossier-overlay{display:none!important}body{background:#fff}.tw{overflow:visible}}
+</style></head><body>
+<div class="layout"><aside>
+<div class="brand">Бронирование промо-карт<small>ТЗ v2.18 · Третьяковская галерея · 17.12.2026</small></div>
+<h2>Поиск <kbd>/</kbd></h2>
+<input id="q" placeholder="поиск по активной вкладке…" autocomplete="off">
+<div class="toc" data-doc="tz">
+<h2>ТЗ — содержание</h2>
+<a class="h1" href="#h-changelog">Список изменений v2.18</a>
+<a class="h1" href="#h-1">1. Общие сведения</a>
+<a class="h2" href="#h-1-1">1.1. Участники процесса (роли)</a>
+<a class="h2" href="#h-1-2">1.2. Машина состояний брони</a>
+<a class="h1" href="#h-2">2. Перечень автоматизируемых процессов</a>
+<hr class="toc-sep">
+<a class="h1" href="#h-3">3. Детальное описание BP</a>
+<a class="h2" href="#bp-01">BP-01. Ведение НСИ и остатков</a>
+<a class="h2" href="#bp-02">BP-02. Расчёт доступности</a>
+<a class="h2" href="#bp-03">BP-03. Оформление брони сотрудником</a>
+<a class="h2" href="#bp-04">BP-04. Бронь за сотрудника</a>
+<a class="h2" href="#bp-05">BP-05. Валидация и блокировка</a>
+<a class="h2" href="#bp-06">BP-06. Резервирование карт</a>
+<a class="h2" href="#bp-07">BP-07. Отмена брони сотрудником</a>
+<a class="h2" href="#bp-08">BP-08. Выдача карт</a>
+<a class="h2" href="#bp-09">BP-09. Отмена выдачи</a>
+<a class="h2" href="#bp-10">BP-10. Приёмка возврата</a>
+<a class="h2" href="#bp-11">BP-11. Отмена закрытия</a>
+<a class="h2" href="#bp-12">BP-12. Контроль просрочки</a>
+<a class="h2" href="#bp-13">BP-13. Уведомления</a>
+<a class="h2" href="#bp-14">BP-14. Список броней сотрудника</a>
+<a class="h2" href="#bp-15">BP-15. Рабочее место администратора</a>
+<a class="h2" href="#bp-16">BP-16. Управление ролями</a>
+<a class="h2" href="#bp-17">BP-17. Изменение параметров брони</a>
+<a class="h2" href="#bp-18">BP-18. Архивирование невостребованных</a>
+<a class="h2" href="#bp-19">BP-19. Журнал событий</a>
+<hr class="toc-sep">
+<a class="h1" href="#h-4">4. Расчёты и правила</a>
+<a class="h2" href="#h-4-1">4.1. Правила (C)</a>
+<a class="h2" href="#h-4-2">4.2. Триггеры блокировки (V)</a>
+<a class="h1" href="#h-5">5. НСИ и параметры лимитов</a>
+<a class="h1" href="#h-6">6. Перечень бизнес-требований</a>
+<a class="h2" href="#h-6-2">6.1. Список требований (US)</a>
+<a class="h2" href="#h-6-3">6.2. Матрица трассировки BP↔US</a>
+<hr class="toc-sep">
+<h2>Досье требований</h2>
+<a class="h3" href="#us-01">US-01. Бронирование карт</a>
+<a class="h3" href="#us-02">US-02. Остаток по датам</a>
+<a class="h3" href="#us-03">US-03. Подсветка дат</a>
+<a class="h3" href="#us-04">US-04. Причина недоступности</a>
+<a class="h3" href="#us-05">US-05. Расчёт срока</a>
+<a class="h3" href="#us-06">US-06. Список броней</a>
+<a class="h3" href="#us-07">US-07. Отмена брони</a>
+<a class="h3" href="#us-08">US-08. Гарантия резервирования</a>
+<a class="h3" href="#us-09">US-09. Бронь за сотрудника</a>
+<a class="h3" href="#us-10">US-10. Обработка заявок</a>
+<a class="h3" href="#us-11">US-11. Отмена выдачи</a>
+<a class="h3" href="#us-12">US-12. Приёмка возврата</a>
+<a class="h3" href="#us-13">US-13. Исправление закрытия</a>
+<a class="h3" href="#us-14">US-14. Ведение остатков</a>
+<a class="h3" href="#us-15">US-15. Контроль просрочек</a>
+<a class="h3" href="#us-16">US-16. Напоминания</a>
+<a class="h3" href="#us-17">US-17. Копии уведомлений</a>
+<a class="h3" href="#us-18">US-18. Права доступа</a>
+<a class="h3" href="#us-19">US-19. Часовая зона</a>
+<a class="h3" href="#us-20">US-20. Импорт календаря</a>
+<a class="h3" href="#us-22">US-22. SLA 24ч</a>
+<a class="h1" href="#h-7">7. Открытые вопросы</a>
+</div>
+<div class="toc hide" data-doc="comments">
+<h2>Комментарии — содержание</h2>
+<a class="h1" href="#c-top">Ответы заказчика (04.12.2026)</a>
+<a class="h2" href="#c-01">№1 — Правила отмены брони</a>
+<a class="h2" href="#c-02-q">№2 — Закрытая дата внутри диапазона</a>
+<a class="h2" href="#c-03-q">№3 — Перенос срока возврата</a>
+<a class="h2" href="#c-04-q">№4 — Брони с истёкшей датой выдачи</a>
+<a class="h2" href="#c-05-q">№5 — Время ежедневной проверки</a>
+<a class="h2" href="#c-06-q">№6 — Количественные ограничения</a>
+</div>
+</aside>
+<main>
+<div class="tabs" id="tabs">
+<div class="tab on" data-doc="tz" onclick="switchDoc('tz')">Техническое задание v2.18<small>BP-01…BP-19 · US-01…US-22</small></div>
+<div class="tab" data-doc="comments" onclick="switchDoc('comments')">Комментарии заказчика<small>ответы от 04.12.2026</small></div>
+</div>
+
+<!-- ==================== ВКЛАДКА 1: ТЗ v2.18 ==================== -->
+<div class="doc on" id="doc-tz">
+
+<div class="note warn" id="h-changelog">
+<strong>Список изменений v2.18 (17.12.2026):</strong>
+<ul style="margin:6px 0;padding-left:18px">
+<li><strong>BP-12</strong> — карты из просроченных заявок НЕ возвращаются в оборот автоматически</li>
+<li><strong>BP-03 / US-01</strong> — лимиты: горизонт T+7, одна активная бронь, сброс через 30 мин</li>
+<li><strong>US-14 / AC-5</strong> — при уменьшении лимита без авто-уведомлений; ручной разбор броней</li>
+<li><strong>US-22 (новое)</strong> — SLA обработки заявки администратором = 24 часа</li>
+<li><strong>US-20 / BP-01 (новое)</strong> — импорт производственного календаря (XML/JSON/iCal)</li>
+</ul>
+</div>
+
+<!-- ========== РАЗДЕЛ 1: ОБЩИЕ СВЕДЕНИЯ ========== -->
+<h1 id="h-1" class="hdr">1. Общие сведения<a class="pil" href="#h-1">#</a></h1>
+<p>Объект автоматизации: процесс бронирования, выдачи и возврата корпоративных промо-карт ГМИИ им. А.С. Пушкина. Платформа — Корпоративный портал Битрикс24.</p>
+
+<h2 id="h-1-1" class="hdr">1.1. Участники процесса (роли)<a class="pil" href="#h-1-1">#</a></h2>
+<div class="tw"><table class="tbl">
+<thead><tr><th style="width:7%">Роль</th><th style="width:30%">Наименование</th><th>Зона ответственности</th></tr></thead>
+<tbody>
+<tr id="r1"><td class="code-cell"><a class="obj" href="#r1">R1</a></td><td>Сотрудник (пользователь)</td><td>Оформление и отмена брони, получение и возврат карт, просмотр своих броней</td></tr>
+<tr id="r2"><td class="code-cell"><a class="obj" href="#r2">R2</a></td><td>Администратор (Дирекция по коммуникациям)</td><td>Выдача, приёмка возврата, отмены, бронирование за сотрудника, ведение остатков</td></tr>
+<tr id="r3"><td class="code-cell"><a class="obj" href="#r3">R3</a></td><td>Группа «Внутренние коммуникации»</td><td>R3 (Внутренние коммуникации) — роль совмещается с R2 (Администратор/Дирекция по коммуникациям). Отдельный интерфейс для R3 не предусмотрен.</td></tr>
+<tr id="r4"><td class="code-cell"><a class="obj" href="#r4">R4</a></td><td>Система (модуль)</td><td>Расчёт доступности, валидация, резервирование, уведомления, контроль просрочки</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="h-1-2" class="hdr">1.2. Машина состояний брони<a class="pil" href="#h-1-2">#</a></h2>
+<div class="sm-wrap">
+<div class="sm-states">
+<div class="state-box s-new">Новая</div>
+<div class="state-box s-issued">Выдано</div>
+<div class="state-box s-closed">Закрыта</div>
+<div class="state-box s-canceled">Отменена</div>
+<div class="state-box s-overdue">Просрочена</div>
+</div>
+<div class="sm-fig">
+<svg viewBox="0 0 900 480" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+<marker id="a-adm" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#2563eb"/></marker>
+<marker id="a-emp" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#0f9d58"/></marker>
+<marker id="a-sys" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#d97706"/></marker>
+</defs>
+<rect width="900" height="480" fill="#fff"/>
+<rect x="20" y="200" width="140" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="90" y="221" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">Новая</text>
+<text x="90" y="237" text-anchor="middle" font-size="10" fill="#3b82f6">статус</text>
+<rect x="230" y="200" width="140" height="50" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+<text x="300" y="221" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">Выдано</text>
+<text x="300" y="237" text-anchor="middle" font-size="10" fill="#d97706">администратор</text>
+<rect x="440" y="200" width="160" height="50" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="520" y="221" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">Закрыта</text>
+<text x="520" y="237" text-anchor="middle" font-size="10" fill="#16a34a">возврат принят</text>
+<rect x="230" y="380" width="140" height="50" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="2"/>
+<text x="300" y="401" text-anchor="middle" font-size="13" font-weight="700" fill="#374151">Отменена</text>
+<text x="300" y="417" text-anchor="middle" font-size="10" fill="#6b7280">сотрудник или R2</text>
+<rect x="440" y="380" width="160" height="50" rx="8" fill="#fff5f5" stroke="#b91c1c" stroke-width="2"/>
+<text x="520" y="401" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">Просрочена</text>
+<text x="520" y="417" text-anchor="middle" font-size="10" fill="#dc2626">система автоматически</text>
+<path d="M160,220 L230,220" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#a-adm)"/>
+<text x="195" y="215" text-anchor="middle" font-size="10" fill="#2563eb" font-weight="600">BP-08</text>
+<path d="M370,220 L440,220" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#a-adm)"/>
+<text x="405" y="215" text-anchor="middle" font-size="10" fill="#2563eb" font-weight="600">BP-10</text>
+<path d="M270,200 Q220,160 180,200" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#a-adm)"/>
+<text x="210" y="165" text-anchor="middle" font-size="10" fill="#2563eb">BP-09</text>
+<path d="M90,250 Q90,320 230,405" fill="none" stroke="#0f9d58" stroke-width="2" marker-end="url(#a-emp)"/>
+<text x="105" y="330" font-size="10" fill="#0f9d58" font-weight="600">BP-07</text>
+<path d="M170,240 Q200,330 230,390" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#a-adm)"/>
+<text x="185" y="310" font-size="10" fill="#2563eb">Отмена</text>
+<path d="M500,380 Q450,330 400,255" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#a-adm)"/>
+<text x="470" y="320" font-size="10" fill="#2563eb">BP-11</text>
+<path d="M370,240 Q420,310 440,390" fill="none" stroke="#d97706" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a-sys)"/>
+<text x="430" y="320" font-size="10" fill="#d97706">BP-12</text>
+<rect x="600" y="195" width="12" height="3" fill="#2563eb" rx="1"/>
+<text x="618" y="201" font-size="11" fill="#334155">Администратор (R2)</text>
+<line x1="600" y1="220" x2="612" y2="220" stroke="#0f9d58" stroke-width="2"/>
+<text x="618" y="224" font-size="11" fill="#334155">Сотрудник (R1)</text>
+<line x1="600" y1="243" x2="612" y2="243" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="618" y="247" font-size="11" fill="#334155">Система (R4)</text>
+</svg>
+<p class="figcap">Рис. 1. Машина состояний брони. Нажмите на ID в таблице ниже, чтобы открыть досье процесса.</p>
+</div>
+</div>
+
+<hr class="pb">
+
+<!-- ========== РАЗДЕЛ 2: ПЕРЕЧЕНЬ ПРОЦЕССОВ ========== -->
+<h1 id="h-2" class="hdr">2. Перечень автоматизируемых процессов<a class="pil" href="#h-2">#</a></h1>
+<p style="font-size:13px;color:var(--mut)">Нажмите на идентификатор процесса, чтобы открыть его полное досье.</p>
+<div class="tw">
+<table class="tbl">
+<thead><tr>
+<th style="width:85px">ID</th>
+<th>Процесс</th>
+<th style="width:120px">Инициатор</th>
+<th style="width:90px">Приоритет</th>
+<th>Связанные US</th>
+</tr></thead>
+<tbody>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-01">BP-01</button></td><td>Ведение нормативно-справочной информации и остатков карт</td><td><span class="badge b-adm">Администратор</span></td><td><span class="badge b-high">Высокий</span></td><td><a class="obj" href="#us-02">US-02</a> <a class="obj" href="#us-14">US-14</a> <a class="obj" href="#us-20">US-20</a></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-02">BP-02</button></td><td>Расчёт доступности карт и матрица доступности</td><td><span class="badge b-sys">Система</span></td><td><span class="badge b-high">Высокий</span></td><td><a class="obj" href="#us-02">US-02</a> <a class="obj" href="#us-03">US-03</a></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-03">BP-03</button></td><td>Оформление брони сотрудником (самостоятельно)</td><td><span class="badge b-emp">Сотрудник</span></td><td><span class="badge b-high">Высокий</span></td><td><a class="obj" href="#us-01">US-01</a></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-04">BP-04</button></td><td>Оформление брони администратором за другого сотрудника</td><td><span class="badge b-adm">Администратор</span></td><td><span class="badge b-med">Средний</span></td><td><a class="obj" href="#us-09">US-09</a></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-05">BP-05</button></td><td>Валидация условий бронирования и блокировка заявки</td><td><span class="badge b-sys">Система</span></td><td><span class="badge b-high">Высокий</span></td><td><a class="obj" href="#us-04">US-04</a> <a class="obj" href="#us-05">US-05</a> <a class="obj" href="#us-19">US-19</a></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-06">BP-06</button></td><td>Резервирование карт (предотвращение конкурентного бронирования)</td><td><span class="badge b-sys">Система</span></td><td><span class="badge b-high">Высокий</span></td><td><a class="obj" href="#us-08">US-08</a></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-07">BP-07</button></td><td>Отмена брони сотрудником</td><td><span class="badge b-emp">Сотрудник</span></td><td><span class="badge b-high">Высокий</span></td><td><a class="obj" href="#us-07">US-07</a></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-08">BP-08</button></td><td>Выдача карт</td><td><span class="badge b-adm">Администратор</span></td><td><span class="badge b-high">Высокий</span></td><td><a class="obj" href="#us-10">US-10</a> <a class="obj" href="#us-22">US-22</a></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-09">BP-09</button></td><td>Отмена выдачи (возврат заявки в очередь)</td><td><span class="badge b-adm">Администратор</span></td><td><span class="badge b-med">Средний</span></td><td><a class="obj" href="#us-11">US-11</a></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-10">BP-10</button></td><td>Приёмка возврата и закрытие брони</td><td><span class="badge b-adm">Администратор</span></td><td><span class="badge b-high">Высокий</span></td><td><a class="obj" href="#us-12">US-12</a></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-11">BP-11</button></td><td>Отмена закрытия брони</td><td><span class="badge b-adm">Администратор</span></td><td><span class="badge b-low">Низкий</span></td><td><a class="obj" href="#us-13">US-13</a></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-12">BP-12</button></td><td>Контроль просрочки возврата</td><td><span class="badge b-sys">Система</span></td><td><span class="badge b-high">Высокий</span></td><td><a class="obj" href="#us-15">US-15</a></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-13">BP-13</button></td><td>Уведомление участников процесса</td><td><span class="badge b-sys">Система</span></td><td><span class="badge b-high">Высокий</span></td><td><a class="obj" href="#us-16">US-16</a> <a class="obj" href="#us-17">US-17</a></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-14">BP-14</button></td><td>Просмотр сотрудником списка активных броней (личный кабинет)</td><td><span class="badge b-emp">Сотрудник</span></td><td><span class="badge b-med">Средний</span></td><td><a class="obj" href="#us-06">US-06</a></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-15">BP-15</button></td><td>Административная панель и рабочее место администратора</td><td><span class="badge b-adm">Администратор</span></td><td><span class="badge b-high">Высокий</span></td><td><a class="obj" href="#us-10">US-10</a> <a class="obj" href="#us-12">US-12</a></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-16">BP-16</button></td><td>Управление ролями и правами доступа</td><td><span class="badge b-adm">Администратор</span></td><td><span class="badge b-med">Средний</span></td><td><a class="obj" href="#us-18">US-18</a></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-17">BP-17</button></td><td>Изменение параметров брони сотрудником</td><td><span class="badge b-emp">Сотрудник</span></td><td><span class="badge b-med">Средний</span></td><td><span class="obj-none">в проработке</span></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-18">BP-18</button></td><td>Архивирование невостребованных заявок</td><td><span class="badge b-sys">Система</span></td><td><span class="badge b-med">Средний</span></td><td><span class="obj-none">в проработке</span></td></tr>
+<tr><td class=code-cell><button class="ds-open-bp" data-bp="BP-19">BP-19</button></td><td>Журнал событий по броне и остаткам</td><td><span class="badge b-sys">Система</span></td><td><span class="badge b-med">Средний</span></td><td><span class="obj-none">в проработке</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<hr class="pb">
+
+<!-- ========== РАЗДЕЛ 3: ДЕТАЛЬНОЕ ОПИСАНИЕ ПРОЦЕССОВ ========== -->
+<h1 id="h-3" class="hdr">3. Детальное описание процессов<a class="pil" href="#h-3">#</a></h1>
+<p style="font-size:13px;color:var(--mut)">Нажмите «досье» рядом с заголовком, чтобы открыть полный структурированный вид (Участники, Триггеры, Предусловия, Потоки, Пост-условия, Связанные US).</p>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-01" id="bp-01">BP-01</a>. Ведение НСИ, остатков карт и параметров лимитов <button class="ds-open-bp" data-bp="BP-01" title="Открыть досье">досье</button><a class="pil" href="#bp-01">#</a></h2>
+<p><span class="badge b-adm">R2 — Администратор</span> <span class="badge b-sys">R4 — Система</span> · <span class="badge b-high">Высокий</span></p>
+<p>Хранение таблицы остатков (доступно / зарезервировано / всего), автопересчёт при любых операциях, управление закрытыми датами и локациями, хранение параметров НСИ как настроек (не константы кода). Импорт производственного календаря (XML/JSON/iCal).</p>
+<p><strong>US:</strong> <a class="obj" href="#us-02">US-02</a> <a class="obj" href="#us-14">US-14</a> <a class="obj" href="#us-20">US-20</a></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-02" id="bp-02">BP-02</a>. Расчёт доступности и матрица доступности <button class="ds-open-bp" data-bp="BP-02" title="Открыть досье">досье</button><a class="pil" href="#bp-02">#</a></h2>
+<p><span class="badge b-sys">R4 — Система</span> · <span class="badge b-high">Высокий</span></p>
+<p>Расчёт доступного остатка по каждой дате запрошенного диапазона с учётом резервов; построение матрицы подсветки; пересчёт при каждом изменении количества карт; отображение остатка в каждой ячейке.</p>
+<p><strong>US:</strong> <a class="obj" href="#us-02">US-02</a> <a class="obj" href="#us-03">US-03</a></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-03" id="bp-03">BP-03</a>. Оформление брони сотрудником <button class="ds-open-bp" data-bp="BP-03" title="Открыть досье">досье</button><a class="pil" href="#bp-03">#</a></h2>
+<p><span class="badge b-emp">R1 — Сотрудник</span> · <span class="badge b-high">Высокий</span></p>
+<p>Выбор дат и количества карт → валидация BP-05 → резервирование BP-06 → создание заявки Новая → уведомления BP-13. Лимиты: горизонт T+7, одна активная бронь, сброс формы через 30 мин.</p>
+<p><strong>US:</strong> <a class="obj" href="#us-01">US-01</a></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-04" id="bp-04">BP-04</a>. Оформление брони администратором за другого сотрудника <button class="ds-open-bp" data-bp="BP-04" title="Открыть досье">досье</button><a class="pil" href="#bp-04">#</a></h2>
+<p><span class="badge b-adm">R2 — Администратор</span> · <span class="badge b-med">Средний</span></p>
+<p>Аналог BP-03 с дополнительным полем «Сотрудник»; в карточке фиксируются владелец карт (сотрудник) и инициатор (администратор); уведомления направляются владельцу и группе ВК.</p>
+<p><strong>US:</strong> <a class="obj" href="#us-09">US-09</a></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-05" id="bp-05">BP-05</a>. Валидация условий бронирования и блокировка заявки <button class="ds-open-bp" data-bp="BP-05" title="Открыть досье">досье</button><a class="pil" href="#bp-05">#</a></h2>
+<p><span class="badge b-sys">R4 — Система</span> · <span class="badge b-high">Высокий</span></p>
+<p>Расчёт срока (C-01..C-03); триггеры блокировки: V-01 (16:00 МСК), V-02 (выходной день), V-03 (недостаток карт). При нескольких блокировках — все причины или приоритетная.</p>
+<p><strong>US:</strong> <a class="obj" href="#us-04">US-04</a> <a class="obj" href="#us-05">US-05</a> <a class="obj" href="#us-19">US-19</a></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-06" id="bp-06">BP-06</a>. Резервирование карт <button class="ds-open-bp" data-bp="BP-06" title="Открыть досье">досье</button><a class="pil" href="#bp-06">#</a></h2>
+<p><span class="badge b-sys">R4 — Система</span> · <span class="badge b-high">Высокий</span></p>
+<p>Атомарное списание резерва по всем датам в одной транзакции БД; защита от Race Condition — при конкурентных запросах успешна первая заявка; откат транзакции при недостатке остатка.</p>
+<p><strong>US:</strong> <a class="obj" href="#us-08">US-08</a></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-07" id="bp-07">BP-07</a>. Отмена брони сотрудником <button class="ds-open-bp" data-bp="BP-07" title="Открыть досье">досье</button><a class="pil" href="#bp-07">#</a></h2>
+<p><span class="badge b-emp">R1 — Сотрудник</span> · <span class="badge b-high">Высокий</span></p>
+<p>Доступно только в статусе Новая; перевод в Отменена, освобождение резерва по всем датам. Отменённая бронь не восстанавливается — создаётся новая заявка.</p>
+<p><strong>US:</strong> <a class="obj" href="#us-07">US-07</a></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-08" id="bp-08">BP-08</a>. Выдача карт <button class="ds-open-bp" data-bp="BP-08" title="Открыть досье">досье</button><a class="pil" href="#bp-08">#</a></h2>
+<p><span class="badge b-adm">R2 — Администратор</span> · <span class="badge b-high">Высокий</span></p>
+<p>Физическое обращение сотрудника 14:00–18:00; действие «Выдать» → статус Выдано, фиксируется дата выдачи; карточка переходит в колонку «Выдано». SLA = 24 ч (US-22).</p>
+<p>Место выдачи: ресепшн 5 этажа Эн+. Ответственный: [Имя Фамилия] ([email секретаря]). Доступ к модулю: требует настройки администратором.</p>
+<p><strong>US:</strong> <a class="obj" href="#us-10">US-10</a> <a class="obj" href="#us-22">US-22</a></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-09" id="bp-09">BP-09</a>. Отмена выдачи <button class="ds-open-bp" data-bp="BP-09" title="Открыть досье">досье</button><a class="pil" href="#bp-09">#</a></h2>
+<p><span class="badge b-adm">R2 — Администратор</span> · <span class="badge b-med">Средний</span></p>
+<p>Возврат ошибочно выданной заявки из Выдано в Новая; очистка даты выдачи; резерв сохраняется; заявка возвращается в очередь «Новые» с исходными параметрами.</p>
+<p><strong>US:</strong> <a class="obj" href="#us-11">US-11</a></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-10" id="bp-10">BP-10</a>. Приёмка возврата и закрытие брони <button class="ds-open-bp" data-bp="BP-10" title="Открыть досье">досье</button><a class="pil" href="#bp-10">#</a></h2>
+<p><span class="badge b-adm">R2 — Администратор</span> · <span class="badge b-high">Высокий</span></p>
+<p>Физический возврат до 12:00; «Закрытие брони» → статус Закрыта, дата возврата, освобождение резерва, обновление остатков. Ошибочное закрытие исправляется через BP-11.</p>
+<p><strong>US:</strong> <a class="obj" href="#us-12">US-12</a></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-11" id="bp-11">BP-11</a>. Отмена закрытия брони <button class="ds-open-bp" data-bp="BP-11" title="Открыть досье">досье</button><a class="pil" href="#bp-11">#</a></h2>
+<p><span class="badge b-adm">R2 — Администратор</span> · <span class="badge b-low">Низкий</span></p>
+<p>«Отмена закрытия» в колонке «Готово или отмена» → возврат в Выдано; восстановление резерва; очистка даты возврата. Ограничение US-07 AC-4 на эту операцию не распространяется.</p>
+<p><strong>US:</strong> <a class="obj" href="#us-13">US-13</a></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-12" id="bp-12">BP-12</a>. Контроль просрочки возврата <button class="ds-open-bp" data-bp="BP-12" title="Открыть досье">досье</button><a class="pil" href="#bp-12">#</a></h2>
+<p><span class="badge b-sys">R4 — Система</span> · <span class="badge b-high">Высокий</span></p>
+<p>Ежедневная проверка не ранее 12:00 МСК; заявки Выдано с наступившей датой возврата → признак «Просрочена» + уведомление T-03. <strong>Карты НЕ возвращаются в оборот автоматически.</strong></p>
+<p><strong>US:</strong> <a class="obj" href="#us-15">US-15</a></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-13" id="bp-13">BP-13</a>. Уведомление участников процесса <button class="ds-open-bp" data-bp="BP-13" title="Открыть досье">досье</button><a class="pil" href="#bp-13">#</a></h2>
+<p><span class="badge b-sys">R4 — Система</span> · <span class="badge b-high">Высокий</span></p>
+<p>T-01 (день начала), T-02 (день возврата), T-03 (просрочка) → Email сотруднику и группе «Внутренние коммуникации». Автоматически, без ручного запуска. Не дублируется в пределах одного дня.</p>
+<p>Резервный email администратора: [резервный email] — используется при недоступности основного адреса (болезнь, отпуск и т.д.)</p>
+<p><strong>US:</strong> <a class="obj" href="#us-16">US-16</a> <a class="obj" href="#us-17">US-17</a></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-14" id="bp-14">BP-14</a>. Просмотр сотрудником списка активных броней <button class="ds-open-bp" data-bp="BP-14" title="Открыть досье">досье</button><a class="pil" href="#bp-14">#</a></h2>
+<p><span class="badge b-emp">R1 — Сотрудник</span> · <span class="badge b-med">Средний</span></p>
+<p>В верхней части страницы бронирования — список активных броней (не Отменена, не Закрыта) с датами и количеством; для статуса Новая — кнопка «Отменить» (BP-07).</p>
+<p><strong>US:</strong> <a class="obj" href="#us-06">US-06</a></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-15" id="bp-15">BP-15</a>. Рабочее место администратора <button class="ds-open-bp" data-bp="BP-15" title="Открыть досье">досье</button><a class="pil" href="#bp-15">#</a></h2>
+<p><span class="badge b-adm">R2 — Администратор</span> · <span class="badge b-high">Высокий</span></p>
+<p>Три колонки: «Новые» (сортировка по дате начала, подсветка срочных), «Выдано» (сортировка по дате возврата), «Готово или отмена». Вкладка «Календарь» = BP-04. Кастомный UI, без Канбана Битрикс24.</p>
+<p><strong>US:</strong> <a class="obj" href="#us-10">US-10</a> <a class="obj" href="#us-12">US-12</a> <a class="obj" href="#us-22">US-22</a></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-16" id="bp-16">BP-16</a>. Управление ролями и правами доступа <button class="ds-open-bp" data-bp="BP-16" title="Открыть досье">досье</button><a class="pil" href="#bp-16">#</a></h2>
+<p><span class="badge b-adm">R2 — Администратор</span> <span class="badge b-sys">R4 — Система</span> · <span class="badge b-med">Средний</span></p>
+<p>Панель администратора и оформление за другого — только R2; R1 — форма, календарь, личный кабинет. Несанкционированный запрос — отклонение с фиксацией в журнале (BP-19).</p>
+<p>R3 (Внутренние коммуникации) — роль совмещается с R2 (Администратор/Дирекция по коммуникациям). Отдельный интерфейс для R3 не предусмотрен.</p>
+<p><strong>US:</strong> <a class="obj" href="#us-18">US-18</a></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-17" id="bp-17">BP-17</a>. Изменение параметров брони сотрудником <button class="ds-open-bp" data-bp="BP-17" title="Открыть досье">досье</button> <span class="badge b-open" style="font-size:11px">в проработке</span><a class="pil" href="#bp-17">#</a></h2>
+<p><span class="badge b-emp">R1 — Сотрудник</span> · <span class="badge b-med">Средний</span></p>
+<p>Добавлена по решению заказчика. Изменение дат/количества для брони в статусе Новая с повторной валидацией и атомарным пересвопом резерва.</p>
+<p><strong>US:</strong> <span class="obj-none">в проработке</span></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-18" id="bp-18">BP-18</a>. Архивирование невостребованных заявок <button class="ds-open-bp" data-bp="BP-18" title="Открыть досье">досье</button> <span class="badge b-open" style="font-size:11px">в проработке</span><a class="pil" href="#bp-18">#</a></h2>
+<p><span class="badge b-sys">R4 — Система</span> · <span class="badge b-med">Средний</span></p>
+<p>По решению заказчика (замечание №4): заявки Новая с истёкшей датой выдачи → автоматическое освобождение резерва, через неделю → архив. Восстановление только администратором.</p>
+<p><strong>US:</strong> <span class="obj-none">в проработке</span></p></div>
+
+<div class="bp-sec"><h2 class="hdr"><a class="obj" href="#bp-19" id="bp-19">BP-19</a>. Журнал событий по броне и остаткам <button class="ds-open-bp" data-bp="BP-19" title="Открыть досье">досье</button> <span class="badge b-open" style="font-size:11px">в проработке</span><a class="pil" href="#bp-19">#</a></h2>
+<p><span class="badge b-sys">R4 — Система (запись)</span> <span class="badge b-adm">R2 — только чтение</span> · <span class="badge b-med">Средний</span></p>
+<p>Запись по каждой операции: инициатор, дата/время МСК, объект, вид операции, прежнее/новое значение. Не редактируется, не удаляется. Доступен только R2.</p>
+<p><strong>US:</strong> <span class="obj-none">в проработке</span></p></div>
+
+<hr class="pb">
+
+<!-- ========== РАЗДЕЛ 4: РАСЧЁТЫ И ПРАВИЛА ========== -->
+<h1 id="h-4" class="hdr">4. Автоматизируемые расчёты и правила<a class="pil" href="#h-4">#</a></h1>
+
+<h2 id="h-4-1" class="hdr">4.1. Сводные правила расчёта (C)<a class="pil" href="#h-4-1">#</a></h2>
+<div class="tw"><table class="tbl">
+<thead><tr><th style="width:65px">Код</th><th>Правило</th><th style="width:120px">Процесс</th></tr></thead>
+<tbody>
+<tr id="c-01"><td class="code-cell">C-01</td><td>Срок бронирования = день выдачи + день возврата включительно</td><td><a class="obj" href="#bp-05">BP-05</a></td></tr>
+<tr id="c-02"><td class="code-cell">C-02</td><td>Бронь на 1 день → автоматически +1 день буфера возврата</td><td><a class="obj" href="#bp-05">BP-05</a></td></tr>
+<tr id="c-03"><td class="code-cell">C-03</td><td>Бронь на 1 день начинается в пятницу → срок возврата на понедельник</td><td><a class="obj" href="#bp-05">BP-05</a></td></tr>
+<tr id="c-04"><td class="code-cell">C-04</td><td>Ограничение 16:00 МСК для бронирования на текущую дату</td><td><a class="obj" href="#bp-05">BP-05</a></td></tr>
+<tr id="c-05"><td class="code-cell">C-05</td><td>Запрет первого/последнего дня диапазона на субботу или воскресенье</td><td><a class="obj" href="#bp-05">BP-05</a></td></tr>
+<tr id="c-06"><td class="code-cell">C-06</td><td>Проверка достаточности остатка по каждой дате диапазона</td><td><a class="obj" href="#bp-02">BP-02</a>, <a class="obj" href="#bp-05">BP-05</a></td></tr>
+<tr id="c-07"><td class="code-cell">C-07</td><td>Пересчёт и подсветка доступных дат при изменении количества карт</td><td><a class="obj" href="#bp-02">BP-02</a></td></tr>
+<tr id="c-08"><td class="code-cell">C-08</td><td>Атомарное резервирование, защита от Race Condition</td><td><a class="obj" href="#bp-06">BP-06</a></td></tr>
+<tr id="c-09"><td class="code-cell">C-09</td><td>Автовыявление просрочки не ранее 12:00 МСК</td><td><a class="obj" href="#bp-12">BP-12</a></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="h-4-2" class="hdr">4.2. Триггеры блокировки заявки (V)<a class="pil" href="#h-4-2">#</a></h2>
+<div class="tw"><table class="tbl">
+<thead><tr><th style="width:65px">Код</th><th>Условие блокировки</th><th>Формулировка для пользователя</th></tr></thead>
+<tbody>
+<tr id="v-01"><td class="code-cell">V-01</td><td>Текущая дата, время МСК &gt; 16:00</td><td>«Бронирование на текущий день доступно до 16:00 мск»</td></tr>
+<tr id="v-02"><td class="code-cell">V-02</td><td>Первый или последний день — суббота или воскресенье</td><td>«Первым или последним днём бронирования выбран выходной день»</td></tr>
+<tr id="v-03"><td class="code-cell">V-03</td><td>Хотя бы на одну дату остаток меньше запрошенного количества</td><td>«В один из забронированных дней недостаточно карт в наличии»</td></tr>
+</tbody>
+</table></div>
+
+<div class="note">
+<strong>Требования к реализации:</strong>
+<ul style="margin:6px 0;padding-left:18px">
+<li>Тяжёлая логика (валидация, резервирование) — через REST API Битрикс24 или локальные компоненты</li>
+<li>Все временные проверки — в часовой зоне МСК</li>
+<li>Резервирование — средствами транзакций БД с блокировкой конкурентного доступа</li>
+<li>Панель администратора — кастомный UI, без стандартного Канбана Битрикс24</li>
+</ul>
+</div>
+
+<hr class="pb">
+
+<!-- ========== РАЗДЕЛ 5: НСИ И ПАРАМЕТРЫ ЛИМИТОВ ========== -->
+<h1 id="h-5" class="hdr">5. НСИ и параметры лимитов<a class="pil" href="#h-5">#</a></h1>
+<div class="note warn">Параметры хранятся как настройки НСИ, не как константы кода. Изменение — только администратором через интерфейс панели.</div>
+<div class="tw"><table class="param-table">
+<thead><tr><th style="width:65px">Код</th><th>Параметр</th><th style="width:200px">Значение v2.18</th><th>Комментарий</th></tr></thead>
+<tbody>
+<tr id="l-01"><td class="code-cell">L-01</td><td>Максимальное количество карт в одной заявке</td><td><strong>6 штук</strong></td><td>Решение заказчика (замечание №6)</td></tr>
+<tr id="l-02"><td class="code-cell">L-02</td><td>Горизонт бронирования (не далее T+N)</td><td><strong>7 календарных дней</strong></td><td>T+7 от текущей даты</td></tr>
+<tr id="l-03"><td class="code-cell">L-03</td><td>Одна активная бронь на пользователя</td><td><strong>1 бронь</strong></td><td>Новая бронь недоступна, пока есть незакрытая/неотменённая заявка</td></tr>
+<tr id="l-04"><td class="code-cell">L-04</td><td>Session timeout (сброс незавершённой формы)</td><td><strong>30 минут</strong></td><td>Незавершённый выбор параметров сбрасывается через 30 мин</td></tr>
+<tr id="l-05"><td class="code-cell">L-05</td><td>Дедлайн бронирования на текущую дату</td><td><strong>16:00 МСК</strong></td><td>Проверка V-01; всегда по серверному времени МСК</td></tr>
+<tr id="l-06"><td class="code-cell">L-06</td><td>Окно выдачи карт</td><td><strong>14:00–18:00</strong></td><td>Физический регламент Дирекции; системой не контролируется</td></tr>
+<tr id="l-07"><td class="code-cell">L-07</td><td>Дедлайн возврата карт</td><td><strong>до 12:00 следующего рабочего дня</strong></td><td>Физический регламент; определяет момент проверки BP-12</td></tr>
+</tbody>
+</table></div>
+
+<div class="tw" style="margin-top:10px"><table class="param-table">
+<thead><tr><th>Справочник (НСИ)</th><th>Описание</th><th style="width:150px">Формат</th></tr></thead>
+<tbody>
+<tr><td><strong>Таблица остатков карт</strong></td><td>По каждой дате: «доступно / зарезервировано / всего»; автопересчёт при любых операциях</td><td>БД модуля</td></tr>
+<tr><td><strong>Список закрытых дат</strong></td><td>Нерабочие (праздничные, санитарные) даты музея; дата недоступна для бронирования</td><td>БД + импорт</td></tr>
+<tr><td><strong>Производственный календарь</strong></td><td>Импортируется из внешнего файла для автоматической разметки нерабочих дней (US-20)</td><td>XML / JSON / iCal</td></tr>
+<tr><td><strong>Перечень локаций</strong></td><td>Главное здание (Волхонка, 12); Галерея (Волхонка, 14). Правило: одна карта = один проход в день</td><td>НСИ</td></tr>
+<tr><td><strong>Резервный email администратора</strong></td><td>Резервный email администратора: [резервный email] — используется при недоступности основного адреса (болезнь, отпуск и т.д.)</td><td>Параметр НСИ</td></tr>
+</tbody>
+</table></div>
+
+<hr class="pb">
+
+<!-- ========== РАЗДЕЛ 6: БИЗНЕС-ТРЕБОВАНИЯ ========== -->
+<h1 id="h-6" class="hdr">6. Перечень бизнес-требований (User Story)<a class="pil" href="#h-6">#</a></h1>
+<p>Формат: <em>«Как &lt;роль&gt;, я хочу &lt;возможность&gt;, чтобы &lt;ценность/результат&gt;»</em>. Критерии приёмки — AC (Given/When/Then). Приоритеты: <span class="badge b-must">Must</span> <span class="badge b-should">Should</span> <span class="badge b-could">Could</span>.</p>
+
+<h2 id="h-6-2" class="hdr">6.1. Требования (US-01…US-22)<a class="pil" href="#h-6-2">#</a></h2>
+<div class="bpbar" id="bp-filter-bar">
+<span class="bplabel">Фильтр по процессу:</span>
+<button class="bpchip on" data-bp="__all">Все</button>
+<button class="bpchip" data-bp="BP-01">BP-01</button>
+<button class="bpchip" data-bp="BP-02">BP-02</button>
+<button class="bpchip" data-bp="BP-03">BP-03</button>
+<button class="bpchip" data-bp="BP-04">BP-04</button>
+<button class="bpchip" data-bp="BP-05">BP-05</button>
+<button class="bpchip" data-bp="BP-06">BP-06</button>
+<button class="bpchip" data-bp="BP-07">BP-07</button>
+<button class="bpchip" data-bp="BP-08">BP-08</button>
+<button class="bpchip" data-bp="BP-09">BP-09</button>
+<button class="bpchip" data-bp="BP-10">BP-10</button>
+<button class="bpchip" data-bp="BP-11">BP-11</button>
+<button class="bpchip" data-bp="BP-12">BP-12</button>
+<button class="bpchip" data-bp="BP-13">BP-13</button>
+<button class="bpchip" data-bp="BP-14">BP-14</button>
+<button class="bpchip" data-bp="BP-15">BP-15</button>
+<button class="bpchip" data-bp="BP-16">BP-16</button>
+</div>
+
+<div class="usg" data-bp="BP-03" id="us-01">
+<div class="usg-head"><span class="usg-id">US-01</span><span class="usg-title">Бронирование карт на выбранный период — <span class="badge b-must">Must</span> (<a class="obj" href="#bp-03">BP-03</a>)</span><button class="ds-open" data-us="US-01" title="Досье требования">досье</button></div>
+<p class="usg-story">Как сотрудник, я хочу выбрать даты и количество карт и оформить бронь в пару кликов, чтобы спланировать посещение музея без переписки с Дирекцией.</p>
+<ul><li>AC-1. Выбор дат + количество → система активирует кнопку «Забронировать».</li>
+<li>AC-2. Ввод дат вручную ↔ выбор в календаре синхронны.</li>
+<li>AC-3. Подтверждение → Новая, карты резервируются, заявка в личном кабинете.</li>
+<li class="changed">AC-4. Дата &gt; T+7 → кнопка неактивна с пояснением о горизонте 7 дней.</li>
+<li>AC-5. Уже есть активная бронь → кнопка недоступна с пояснением.</li>
+<li>AC-6. Незавершённая форма сбрасывается через 30 мин.</li></ul></div>
+
+<div class="usg" data-bp="BP-02 BP-01" id="us-02">
+<div class="usg-head"><span class="usg-id">US-02</span><span class="usg-title">Остаток карт на каждую дату — <span class="badge b-must">Must</span> (<a class="obj" href="#bp-02">BP-02</a>, <a class="obj" href="#bp-01">BP-01</a>)</span><button class="ds-open" data-us="US-02" title="Досье требования">досье</button></div>
+<p class="usg-story">Как сотрудник, я хочу видеть количество доступных карт в каждой ячейке календаря, чтобы не подбирать даты вслепую.</p>
+<ul><li>AC-1. Каждая ячейка — количество доступных карт.</li>
+<li>AC-2. Пересчёт сразу после создания или отмены брони.</li>
+<li>AC-3. Нерабочая дата — нет остатка, нельзя выбрать.</li></ul></div>
+
+<div class="usg" data-bp="BP-02" id="us-03">
+<div class="usg-head"><span class="usg-id">US-03</span><span class="usg-title">Подсветка доступных дат под количество — <span class="badge b-must">Must</span> (<a class="obj" href="#bp-02">BP-02</a>)</span><button class="ds-open" data-us="US-03" title="Досье требования">досье</button></div>
+<p class="usg-story">Как сотрудник, я хочу, чтобы при указании количества карт система подсветила только пригодные даты.</p>
+<ul><li>AC-1. Изменение количества → матрица пересчитывается немедленно.</li>
+<li>AC-2. Даты с недостатком визуально отличимы от доступных.</li>
+<li>AC-3. Пересчёт для всего диапазона, а не только граничных дат.</li></ul></div>
+
+<div class="usg" data-bp="BP-05" id="us-04">
+<div class="usg-head"><span class="usg-id">US-04</span><span class="usg-title">Понятная причина недоступности — <span class="badge b-must">Must</span> (<a class="obj" href="#bp-05">BP-05</a>)</span><button class="ds-open" data-us="US-04" title="Досье требования">досье</button></div>
+<p class="usg-story">Как сотрудник, я хочу видеть конкретную причину отказа на неактивной кнопке.</p>
+<ul><li>AC-1. Текущая дата + время &gt; 16:00 МСК → текст о дедлайне 16:00.</li>
+<li>AC-2. Первый или последний день — выходной → текст о выходном дне.</li>
+<li>AC-3. Недостаток карт → текст о недостатке карт.</li>
+<li>AC-4. Несколько причин → все или приоритетная; не вводить в заблуждение.</li>
+<li>AC-5. Пока кнопка неактивна — создание заявки невозможно.</li></ul></div>
+
+<div class="usg" data-bp="BP-05" id="us-05">
+<div class="usg-head"><span class="usg-id">US-05</span><span class="usg-title">Автоматический расчёт срока бронирования — <span class="badge b-must">Must</span> (<a class="obj" href="#bp-05">BP-05</a>)</span><button class="ds-open" data-us="US-05" title="Досье требования">досье</button></div>
+<p class="usg-story">Как сотрудник, я хочу, чтобы система сама учитывала день возврата и нерабочие дни.</p>
+<ul><li>AC-1. Срок = день получения + день возврата.</li>
+<li>AC-2. Бронь на 1 день → +1 день буфера.</li>
+<li>AC-3. Бронь на 1 день начинается в пятницу → возврат в понедельник.</li>
+<li class="changed">AC-4. Рассчитанный срок показан до подтверждения и сохранён в карточке.</li></ul></div>
+
+<div class="usg" data-bp="BP-14" id="us-06">
+<div class="usg-head"><span class="usg-id">US-06</span><span class="usg-title">Список собственных активных броней — <span class="badge b-must">Must</span> (<a class="obj" href="#bp-14">BP-14</a>)</span><button class="ds-open" data-us="US-06" title="Досье требования">досье</button></div>
+<p class="usg-story">Как сотрудник, я хочу видеть свои действующие брони с сроками и количеством карт вверху страницы.</p>
+<ul><li>AC-1. Список: срок и количество карт по каждой броне.</li>
+<li>AC-2. Отменённые и закрытые — не попадают.</li>
+<li>AC-3. Список виден сразу при открытии страницы.</li></ul></div>
+
+<div class="usg" data-bp="BP-07" id="us-07">
+<div class="usg-head"><span class="usg-id">US-07</span><span class="usg-title">Самостоятельная отмена брони до выдачи — <span class="badge b-must">Must</span> (<a class="obj" href="#bp-07">BP-07</a>)</span><button class="ds-open" data-us="US-07" title="Досье требования">досье</button></div>
+<p class="usg-story">Как сотрудник, я хочу отменить бронь, если визит отменяется, чтобы карты освободились для коллег.</p>
+<ul><li>AC-1. Статус Новая → кнопка «Отменить» доступна.</li>
+<li>AC-2. Статус Выдано → кнопка недоступна.</li>
+<li>AC-3. После отмены резерв освобождается по всем датам.</li>
+<li>AC-4. Отменённая бронь не восстанавливается — создаётся новая заявка.</li></ul></div>
+
+<div class="usg" data-bp="BP-06" id="us-08">
+<div class="usg-head"><span class="usg-id">US-08</span><span class="usg-title">Гарантия сохранения карт за заявкой — <span class="badge b-must">Must</span> (<a class="obj" href="#bp-06">BP-06</a>)</span><button class="ds-open" data-us="US-08" title="Досье требования">досье</button></div>
+<p class="usg-story">Как сотрудник, я хочу быть уверен, что забронированные карты не будут одновременно отданы другому коллеге.</p>
+<ul><li>AC-1. Конкурирующие заявки суммарно &gt; N карт → успешны только в пределах N.</li>
+<li>AC-2. Резервирование атомарно: частичного резерва нет.</li>
+<li>AC-3. Итог конкурентной попытки воспроизводим в тестах.</li></ul></div>
+
+<div class="usg" data-bp="BP-04" id="us-09">
+<div class="usg-head"><span class="usg-id">US-09</span><span class="usg-title">Оформление брони за другого сотрудника — <span class="badge b-should">Should</span> (<a class="obj" href="#bp-04">BP-04</a>)</span><button class="ds-open" data-us="US-09" title="Досье требования">досье</button></div>
+<p class="usg-story">Как администратор, я хочу оформить бронь на конкретного сотрудника.</p>
+<ul><li>AC-1. Поле выбора сотрудника: поиск по ФИО или оргструктуре Битрикс24.</li>
+<li>AC-2. Форма = форма сотрудника + поле «Сотрудник».</li>
+<li>AC-3. В карточке различимы владелец и инициатор.</li>
+<li class="changed">AC-4. Уведомления уходят владельцу и группе ВК.</li></ul></div>
+
+<div class="usg" data-bp="BP-15 BP-08" id="us-10">
+<div class="usg-head"><span class="usg-id">US-10</span><span class="usg-title">Обработка новых заявок — <span class="badge b-must">Must</span> (<a class="obj" href="#bp-15">BP-15</a>, <a class="obj" href="#bp-08">BP-08</a>)</span><button class="ds-open" data-us="US-10" title="Досье требования">досье</button></div>
+<p class="usg-story">Как администратор, я хочу видеть очередь новых заявок с ближайшими выдачами сверху и подсветкой срочных.</p>
+<ul><li>AC-1. «Новые» — сортировка по дате начала, ближайшие сверху.</li>
+<li>AC-2. День выдачи = сегодня → красный фон.</li>
+<li>AC-3. «Выдать» → «Выдано» + дата.</li>
+<li>AC-4. «Отменить» → «Готово или отмена» + освобождение резерва.</li>
+<li>AC-5. Панель — кастомный UI из трёх колонок; Канбан Битрикс24 не используется.</li></ul></div>
+
+<div class="usg" data-bp="BP-09" id="us-11">
+<div class="usg-head"><span class="usg-id">US-11</span><span class="usg-title">Отмена ошибочной выдачи — <span class="badge b-should">Should</span> (<a class="obj" href="#bp-09">BP-09</a>)</span><button class="ds-open" data-us="US-11" title="Досье требования">досье</button></div>
+<p class="usg-story">Как администратор, я хочу вернуть заявку из «Выдано» в «Новые».</p>
+<ul><li>AC-1. «Отмена выдачи» доступна для заявки в «Выдано».</li>
+<li>AC-2. При возврате очищается дата выдачи; резерв сохраняется.</li>
+<li>AC-3. Заявка возвращается в «Новые» с исходными параметрами.</li></ul></div>
+
+<div class="usg" data-bp="BP-10" id="us-12">
+<div class="usg-head"><span class="usg-id">US-12</span><span class="usg-title">Приёмка возврата и закрытие брони — <span class="badge b-must">Must</span> (<a class="obj" href="#bp-10">BP-10</a>)</span><button class="ds-open" data-us="US-12" title="Досье требования">досье</button></div>
+<p class="usg-story">Как администратор, я хочу фиксировать возврат карт одной операцией.</p>
+<ul><li>AC-1. «Закрытие брони» → «Готово или отмена» + дата возврата.</li>
+<li>AC-2. После закрытия резерв освобождается, остаток увеличивается.</li>
+<li>AC-3. «Выдано» — сортировка по дате возврата; день = сегодня → красный.</li></ul></div>
+
+<div class="usg" data-bp="BP-11" id="us-13">
+<div class="usg-head"><span class="usg-id">US-13</span><span class="usg-title">Исправление ошибочного закрытия — <span class="badge b-could">Could</span> (<a class="obj" href="#bp-11">BP-11</a>)</span><button class="ds-open" data-us="US-13" title="Досье требования">досье</button></div>
+<p class="usg-story">Как администратор, я хочу отменить ошибочное закрытие брони.</p>
+<ul><li>AC-1. «Отмена закрытия» в «Готово или отмена» → возврат в «Выдано».</li>
+<li>AC-2. Восстанавливается резерв; дата возврата очищается.</li>
+<li>AC-3. Ограничение US-07 AC-4 на эту операцию не распространяется.</li></ul></div>
+
+<div class="usg" data-bp="BP-01" id="us-14">
+<div class="usg-head"><span class="usg-id">US-14</span><span class="usg-title">Ведение остатков карт и закрытых дат — <span class="badge b-must">Must</span> (<a class="obj" href="#bp-01">BP-01</a>)</span><button class="ds-open" data-us="US-14" title="Досье требования">досье</button></div>
+<p class="usg-story">Как администратор, я хочу поддерживать актуальное количество карт и отмечать нерабочие дни.</p>
+<ul><li>AC-1. Остатки с привязкой к дате: доступные и зарезервированные.</li>
+<li>AC-2. Автопересчёт при создании, отмене, закрытии.</li>
+<li>AC-3. Закрытая дата недоступна для выбора.</li>
+<li class="changed">AC-4. Учётное кол-во = фактическому; расхождения не допускаются.</li>
+<li class="changed">AC-5. При уменьшении «Всего карт» — уведомления НЕ отправляются автоматически; ручной разбор.</li>
+<li class="changed">AC-6. Нерабочие дни → импорт через US-20; ручное управление остаётся доступным.</li></ul></div>
+
+<div class="usg" data-bp="BP-12" id="us-15">
+<div class="usg-head"><span class="usg-id">US-15</span><span class="usg-title">Контроль просроченных возвратов — <span class="badge b-must">Must</span> (<a class="obj" href="#bp-12">BP-12</a>)</span><button class="ds-open" data-us="US-15" title="Досье требования">досье</button></div>
+<p class="usg-story">Как администратор, я хочу, чтобы система сама выявляла невозвращённые в срок карты.</p>
+<ul><li>AC-1. Выдано + дата возврата наступила, возврат не принят → Просрочена.</li>
+<li>AC-2. По факту просрочки → T-03 (US-16).</li>
+<li>AC-3. Просроченные доступны администратору без ручного пересчёта.</li></ul></div>
+
+<div class="usg" data-bp="BP-13" id="us-16">
+<div class="usg-head"><span class="usg-id">US-16</span><span class="usg-title">Напоминания о начале и возврате — <span class="badge b-must">Must</span> (<a class="obj" href="#bp-13">BP-13</a>)</span><button class="ds-open" data-us="US-16" title="Досье требования">досье</button></div>
+<p class="usg-story">Как сотрудник, я хочу получать письма в день начала брони и в день возврата.</p>
+<ul><li>AC-1. День начала → T-01.</li>
+<li>AC-2. День возврата → T-02.</li>
+<li>AC-3. Просрочка → T-03 «Срок истёк, вы являетесь должником».</li>
+<li>AC-4. Канал — Email; автоматически, без ручного запуска.</li>
+<li>AC-5. Не дублируется в пределах одного дня.</li></ul></div>
+
+<div class="usg" data-bp="BP-13" id="us-17">
+<div class="usg-head"><span class="usg-id">US-17</span><span class="usg-title">Копии уведомлений в профильную группу — <span class="badge b-should">Should</span> (<a class="obj" href="#bp-13">BP-13</a>)</span><button class="ds-open" data-us="US-17" title="Досье требования">досье</button></div>
+<p class="usg-story">Как группа «Внутренние коммуникации», я хочу получать копии уведомлений о начале брони, сроках возврата и просрочках.</p>
+<ul><li>AC-1. T-01, T-02, T-03 — группе ВК одновременно с письмом сотруднику.</li>
+<li>AC-2. Состав группы настраивается без изменения кода.</li>
+<li>AC-3. R3 (Внутренние коммуникации) совмещается с R2 (Администратор/Дирекция по коммуникациям); отдельный интерфейс для R3 не предусмотрен.</li></ul></div>
+
+<div class="usg" data-bp="BP-16" id="us-18">
+<div class="usg-head"><span class="usg-id">US-18</span><span class="usg-title">Разграничение прав доступа — <span class="badge b-must">Must</span> (<a class="obj" href="#bp-16">BP-16</a>)</span><button class="ds-open" data-us="US-18" title="Досье требования">досье</button></div>
+<p class="usg-story">Как администратор, я хочу, чтобы служебные операции были доступны только Дирекции по коммуникациям.</p>
+<ul><li>AC-1. R1 — форма бронирования, календарь, собственные брони; «Выдано» и «Готово или отмена» недоступны.</li>
+<li>AC-2. Панель и оформление за другого — только R2.</li>
+<li>AC-3. Несанкционированный запрос — отклонение с фиксацией отказа.</li>
+<li>AC-4. R3 (Внутренние коммуникации) совмещается с R2 (Администратор/Дирекция по коммуникациям); отдельный интерфейс для R3 не предусмотрен.</li></ul></div>
+
+<div class="usg" data-bp="BP-05" id="us-19">
+<div class="usg-head"><span class="usg-id">US-19</span><span class="usg-title">Единая часовая зона расчётов (МСК) — <span class="badge b-must">Must</span> (<a class="obj" href="#bp-05">BP-05</a>)</span><button class="ds-open" data-us="US-19" title="Досье требования">досье</button></div>
+<p class="usg-story">Как система, я должна выполнять все временные проверки в часовой зоне МСК.</p>
+<ul><li>AC-1. Проверка 16:00 по времени сервера/МСК, не браузера.</li>
+<li>AC-2. Дедлайны дня начала, возврата и просрочки — по дате МСК.</li></ul></div>
+
+<div class="usg" data-bp="BP-01" id="us-20">
+<div class="usg-head"><span class="usg-id">US-20</span><span class="usg-title">Импорт производственного календаря НСИ — <span class="badge b-should">Should</span> (<a class="obj" href="#bp-01">BP-01</a>) <span class="badge b-new">новое</span></span><button class="ds-open" data-us="US-20" title="Досье требования">досье</button></div>
+<p class="usg-story">Как администратор, я хочу импортировать производственный календарь галереи из файла.</p>
+<ul><li>AC-1. Загрузка XML/JSON или iCal → автоматическая разметка нерабочих дней.</li>
+<li>AC-2. Ручное ведение закрытых дат остаётся доступным.</li></ul></div>
+
+<div class="usg" data-bp="BP-08 BP-15" id="us-22">
+<div class="usg-head"><span class="usg-id">US-22</span><span class="usg-title">SLA обработки заявки администратором (24 ч) — <span class="badge b-must">Must</span> (<a class="obj" href="#bp-08">BP-08</a>, <a class="obj" href="#bp-15">BP-15</a>) <span class="badge b-new">новое</span></span><button class="ds-open" data-us="US-22" title="Досье требования">досье</button></div>
+<p class="usg-story">Как администратор, я обязуюсь обрабатывать заявки в рамках SLA.</p>
+<ul><li>AC-1. Новая заявка → обработать (выдать или отменить) в течение 24 часов.</li>
+<li>AC-2. SLA виден в панели; заявки &gt; 24 ч выделяются визуально.</li></ul></div>
+
+<h2 id="h-6-3" class="hdr">6.2. Матрица трассировки BP ↔ US<a class="pil" href="#h-6-3">#</a></h2>
+<div class="tw"><table class="tbl">
+<thead><tr><th>Процесс</th><th>Закрывающие требования</th></tr></thead>
+<tbody>
+<tr><td><a class="obj" href="#bp-01">BP-01</a> Ведение НСИ и остатков</td><td><a class="obj" href="#us-02">US-02</a>, <a class="obj" href="#us-14">US-14</a>, <a class="obj" href="#us-20">US-20</a></td></tr>
+<tr><td><a class="obj" href="#bp-02">BP-02</a> Расчёт доступности и матрицы</td><td><a class="obj" href="#us-02">US-02</a>, <a class="obj" href="#us-03">US-03</a></td></tr>
+<tr><td><a class="obj" href="#bp-03">BP-03</a> Бронирование сотрудником</td><td><a class="obj" href="#us-01">US-01</a></td></tr>
+<tr><td><a class="obj" href="#bp-04">BP-04</a> Бронирование за сотрудника</td><td><a class="obj" href="#us-09">US-09</a></td></tr>
+<tr><td><a class="obj" href="#bp-05">BP-05</a> Валидация и блокировка</td><td><a class="obj" href="#us-04">US-04</a>, <a class="obj" href="#us-05">US-05</a>, <a class="obj" href="#us-19">US-19</a></td></tr>
+<tr><td><a class="obj" href="#bp-06">BP-06</a> Резервирование</td><td><a class="obj" href="#us-08">US-08</a></td></tr>
+<tr><td><a class="obj" href="#bp-07">BP-07</a> Отмена брони сотрудником</td><td><a class="obj" href="#us-07">US-07</a></td></tr>
+<tr><td><a class="obj" href="#bp-08">BP-08</a> Выдача карт</td><td><a class="obj" href="#us-10">US-10</a>, <a class="obj" href="#us-22">US-22</a></td></tr>
+<tr><td><a class="obj" href="#bp-09">BP-09</a> Отмена выдачи</td><td><a class="obj" href="#us-11">US-11</a></td></tr>
+<tr><td><a class="obj" href="#bp-10">BP-10</a> Приёмка возврата</td><td><a class="obj" href="#us-12">US-12</a></td></tr>
+<tr><td><a class="obj" href="#bp-11">BP-11</a> Отмена закрытия</td><td><a class="obj" href="#us-13">US-13</a></td></tr>
+<tr><td><a class="obj" href="#bp-12">BP-12</a> Контроль просрочки</td><td><a class="obj" href="#us-15">US-15</a></td></tr>
+<tr><td><a class="obj" href="#bp-13">BP-13</a> Уведомления</td><td><a class="obj" href="#us-16">US-16</a>, <a class="obj" href="#us-17">US-17</a></td></tr>
+<tr><td><a class="obj" href="#bp-14">BP-14</a> Личный кабинет</td><td><a class="obj" href="#us-06">US-06</a></td></tr>
+<tr><td><a class="obj" href="#bp-15">BP-15</a> Рабочее место администратора</td><td><a class="obj" href="#us-10">US-10</a>, <a class="obj" href="#us-12">US-12</a>, <a class="obj" href="#us-22">US-22</a></td></tr>
+<tr><td><a class="obj" href="#bp-16">BP-16</a> Права доступа</td><td><a class="obj" href="#us-18">US-18</a></td></tr>
+<tr><td><a class="obj" href="#bp-17">BP-17</a>…<a class="obj" href="#bp-19">BP-19</a></td><td><span class="obj-none">в проработке</span></td></tr>
+</tbody>
+</table></div>
+
+<hr class="pb">
+
+<!-- ========== РАЗДЕЛ 7: ОТКРЫТЫЕ ВОПРОСЫ ========== -->
+<h1 id="h-7" class="hdr">7. Открытые вопросы<a class="pil" href="#h-7">#</a></h1>
+<p>Вопросы, требующие уточнения. Ответы заказчика от 04.12.2026 — <a href="#" onclick="switchDoc('comments');return false">см. вкладку «Комментарии заказчика»</a>.</p>
+
+<div class="oq-block" id="oq-01"><span class="oq-id">О-1</span><span class="oq-ref">BP-07, US-07 AC-4 ↔ BP-11, US-13 AC-3</span>
+<p><strong>Суть:</strong> Взаимоисключающие правила отмены. BP-07/US-07 AC-4 запрещают восстановление самоотменённой брони, но BP-11/US-13 AC-3 прямо указывают, что ограничение US-07 на «Отмену закрытия» не распространяется — противоречие закрепляется.</p>
+<p><span class="badge b-crit">Критично</span> Риск: два противоречащих AC сделают приёмку непроходной.</p></div>
+
+<div class="oq-block" id="oq-02"><span class="oq-id">О-2</span><span class="oq-ref">BP-01, BP-05 (V-02), C-06</span>
+<p><strong>Суть:</strong> V-02 блокирует только субботу/воскресенье на <em>границах</em> диапазона. Если закрытая дата попадает <em>внутрь</em> — формулировка ошибочна («недостаточно карт» вместо «нерабочий день»).</p>
+<p><span class="badge b-crit">Критично</span> Риск: вводящее в заблуждение сообщение; рост обращений в поддержку.</p></div>
+
+<div class="oq-block" id="oq-03"><span class="oq-id">О-3</span><span class="oq-ref">C-02, C-03, BP-05</span>
+<p><strong>Суть:</strong> C-03 покрывает только однодневную бронь в пятницу. Нет общего правила переноса срока возврата через нерабочие дни → ложные просрочки по BP-12.</p>
+<p><span class="badge b-crit">Критично</span> Риск: ложные уведомления о задолженности.</p></div>
+
+<div class="oq-block" id="oq-04"><span class="oq-id">О-4</span><span class="oq-ref">Машина состояний, BP-12</span>
+<p><strong>Суть:</strong> Не описана обработка брони «Новая» с истёкшей датой выдачи — удерживает резерв неопределённо долго.</p>
+<p><span class="badge b-crit">Критично</span> Риск: резерв по несостоявшимся заявкам; остаток занижается.</p></div>
+
+<div class="oq-block" id="oq-05"><span class="oq-id">О-5</span><span class="oq-ref">BP-12, BP-13 (T-03)</span>
+<p><strong>Суть:</strong> BP-12 — «ежедневная проверка» без указания времени. Если до 12:00 — сотрудник получит письмо-«должника» при соблюдённом регламентом сроке.</p>
+<p><span class="badge b-maj">Существенно</span> Риск: претензионный характер письма.</p></div>
+
+<div class="oq-block" id="oq-06"><span class="oq-id">О-6</span><span class="oq-ref">BP-03, BP-05, US-01</span>
+<p><strong>Суть:</strong> Не установлены количественные ограничения: максимум карт в заявке, предел броней на пользователя, горизонт планирования.</p>
+<p><span class="badge b-maj">Существенно</span> Риск: монополизация оборота карт.</p></div>
+
+</div><!-- /doc-tz -->
+
+<!-- ==================== ВКЛАДКА 2: КОММЕНТАРИИ ЗАКАЗЧИКА ==================== -->
+<div class="doc" id="doc-comments">
+<h1 id="c-top" style="margin-top:8px">Комментарии заказчика</h1>
+<div class="note">
+<strong>Документ:</strong> «Комментарии по замечаниям к ТЗ Третьяковка» · <strong>Дата ответов:</strong> 04.12.2026
+</div>
+
+<div class="comment-block" id="c-01">
+<div class="comment-head">
+<span class="comment-num">№1</span>
+<span class="comment-ref">BP-07, US-07 AC-4 ↔ BP-11, US-13 AC-3</span>
+<span class="comment-title">Взаимоисключающие правила отмены брони</span>
+<span class="comment-crit"><span class="crit-critical">Критично</span></span>
+</div>
+<div class="comment-body">
+<div class="comment-row"><div class="comment-row-label">Суть замечания</div><div class="comment-row-value">BP-07 и US-07 AC-4 запрещают восстановление самоотменённой брони. При этом BP-11 и US-13 предоставляют «Отмену закрытия» для всей колонки «Готово или отмена», AC-3 требования US-13 прямо указывает, что ограничение US-07 не распространяется — противоречие закрепляется.</div></div>
+<div class="comment-row"><div class="comment-row-label">Риск</div><div class="comment-row-value">Размывание ответственности; два противоречащих AC сделают приёмку непроходной.</div></div>
+<div class="comment-row"><div class="comment-row-label">Предложение</div><div class="comment-row-value">Развести статусы «Отменена сотрудником» и «Отменена администратором». Или распространить «Отмену закрытия» только на результат закрытия (возврата).</div></div>
+<div class="comment-row"><div class="comment-row-label">Ответ заказчика</div><div class="comment-row-value"><div class="answer-box">Если пользователь отменил бронь, карты вновь появляются в обороте. Он (или любой другой) может сразу их забронировать. <strong>Возможность отмены для администратора — оставить.</strong></div></div></div>
+</div></div>
+
+<div class="comment-block" id="c-02-q">
+<div class="comment-head">
+<span class="comment-num">№2</span>
+<span class="comment-ref">BP-01, BP-05 (V-02), C-06</span>
+<span class="comment-title">Не определено поведение при закрытой дате внутри диапазона</span>
+<span class="comment-crit"><span class="crit-critical">Критично</span></span>
+</div>
+<div class="comment-body">
+<div class="comment-row"><div class="comment-row-label">Суть замечания</div><div class="comment-row-value">V-02 блокирует только субботу/воскресенье на границах. Закрытая дата внутри диапазона: заявка проходит V-02, но блокируется по C-06 с формулировкой «недостаточно карт» вместо «нерабочий день».</div></div>
+<div class="comment-row"><div class="comment-row-label">Риск</div><div class="comment-row-value">Вводящее в заблуждение сообщение об ошибке; рост обращений в поддержку.</div></div>
+<div class="comment-row"><div class="comment-row-label">Предложение</div><div class="comment-row-value">Дополнить BP-05 триггером V-04: наличие закрытой даты в любом месте диапазона с отдельной формулировкой. Либо зафиксировать, что карты на закрытую дату не резервируются.</div></div>
+<div class="comment-row"><div class="comment-row-label">Ответ заказчика</div><div class="comment-row-value"><div class="answer-box"><strong>Сделать надпись перед подтверждением брони: «Обратите внимание! Третьяковская галерея не работает по понедельникам».</strong></div></div></div>
+</div></div>
+
+<div class="comment-block" id="c-03-q">
+<div class="comment-head">
+<span class="comment-num">№3</span>
+<span class="comment-ref">C-02, C-03, BP-05</span>
+<span class="comment-title">Правило переноса срока возврата сформулировано только для частного случая</span>
+<span class="comment-crit"><span class="crit-critical">Критично</span></span>
+</div>
+<div class="comment-body">
+<div class="comment-row"><div class="comment-row-label">Суть замечания</div><div class="comment-row-value">C-03 покрывает только однодневную бронь начиная в пятницу. Нет общего правила переноса через нерабочие дни → ложные просрочки и необоснованные уведомления.</div></div>
+<div class="comment-row"><div class="comment-row-label">Риск</div><div class="comment-row-value">Для многодневной брони перед праздниками система проставит неисполнимый срок возврата → ложные письма-«должников».</div></div>
+<div class="comment-row"><div class="comment-row-label">Предложение</div><div class="comment-row-value">Заменить C-02 и C-03 единым правилом: срок возврата = ближайший рабочий день музея, следующий за последним днём бронирования.</div></div>
+<div class="comment-row"><div class="comment-row-label">Ответ заказчика</div><div class="comment-row-value"><div class="answer-box"><strong>При календарной невозможности возврата — ставить срок на ближайший рабочий день.</strong></div></div></div>
+</div></div>
+
+<div class="comment-block" id="c-04-q">
+<div class="comment-head">
+<span class="comment-num">№4</span>
+<span class="comment-ref">Машина состояний, BP-12</span>
+<span class="comment-title">Не описана обработка брони «Новая» с истёкшей датой выдачи</span>
+<span class="comment-crit"><span class="crit-critical">Критично</span></span>
+</div>
+<div class="comment-body">
+<div class="comment-row"><div class="comment-row-label">Суть замечания</div><div class="comment-row-value">BP-12 контролирует просрочку только для «Выдано». Заявка «Новая» с истёкшей датой выдачи остаётся в системе неопределённо долго, удерживая резерв.</div></div>
+<div class="comment-row"><div class="comment-row-label">Риск</div><div class="comment-row-value">Резерв удерживается по несостоявшимся заявкам; остаток занижается; метрика расхождений ≠ 0.</div></div>
+<div class="comment-row"><div class="comment-row-label">Предложение</div><div class="comment-row-value">Ввести переход «Новая → Автоотменена» по окончании дня выдачи с освобождением резерва.</div></div>
+<div class="comment-row"><div class="comment-row-label">Ответ заказчика</div><div class="comment-row-value"><div class="answer-box"><strong>Архивировать истёкшие заявки через неделю</strong> (с возможностью восстановления администратором); карты возвращать в оборот.</div></div></div>
+</div></div>
+
+<div class="comment-block" id="c-05-q">
+<div class="comment-head">
+<span class="comment-num">№5</span>
+<span class="comment-ref">BP-12, BP-13 (T-03)</span>
+<span class="comment-title">Не определено время ежедневной проверки просрочки</span>
+<span class="comment-crit"><span class="crit-major">Существенно</span></span>
+</div>
+<div class="comment-body">
+<div class="comment-row"><div class="comment-row-label">Суть замечания</div><div class="comment-row-value">BP-12 — «ежедневная проверка» без указания времени. Регламент допускает возврат до 12:00. Если проверка произойдёт до 12:00 — сотрудник получит письмо-«должника» при соблюдённом сроке.</div></div>
+<div class="comment-row"><div class="comment-row-label">Риск</div><div class="comment-row-value">Претензионный характер письма при формально соблюдённом сотрудником сроке.</div></div>
+<div class="comment-row"><div class="comment-row-label">Предложение</div><div class="comment-row-value">Зафиксировать время проверки не ранее 12:00 МСК рабочего дня.</div></div>
+<div class="comment-row"><div class="comment-row-label">Ответ заказчика</div><div class="comment-row-value"><div class="answer-box"><strong>Направлять письмо «должника» на следующий день просрочки.</strong> Таким образом избежим накладок по времени.</div></div></div>
+</div></div>
+
+<div class="comment-block" id="c-06-q">
+<div class="comment-head">
+<span class="comment-num">№6</span>
+<span class="comment-ref">BP-03, BP-05, US-01</span>
+<span class="comment-title">Не установлены количественные ограничения бронирования</span>
+<span class="comment-crit"><span class="crit-major">Существенно</span></span>
+</div>
+<div class="comment-body">
+<div class="comment-row"><div class="comment-row-label">Суть замечания</div><div class="comment-row-value">Не определены: максимум карт в заявке, предельное число активных броней на пользователя, горизонт планирования. Один сотрудник может зарезервировать весь оборот.</div></div>
+<div class="comment-row"><div class="comment-row-label">Риск</div><div class="comment-row-value">Монополизация оборота карт; блокировка процесса для остальных сотрудников.</div></div>
+<div class="comment-row"><div class="comment-row-label">Предложение</div><div class="comment-row-value">Дополнить BP-05 триггерами по превышению лимитов. Значения — параметры НСИ.</div></div>
+<div class="comment-row"><div class="comment-row-label">Ответ заказчика</div><div class="comment-row-value"><div class="answer-box"><strong>Предельное число бронирования — 6 штук в руки. Лимит по датам — 7 календарных дней.</strong></div></div></div>
+</div></div>
+
+</div><!-- /doc-comments -->
+</main></div><!-- /.layout -->
+
+<!-- ==================== DOSSIER OVERLAY ==================== -->
+<div class="dossier-overlay" id="dossier" hidden>
+<div class="ds-card">
+<div class="ds-inner">
+
+<!-- ===== BP DOSSIERS ===== -->
+<div class="dossier" data-bp="BP-01">
+<div class="ds-head"><h3>BP-01 · досье процесса</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-adm">R2 — Администратор</span> <span class="badge b-sys">R4 — Система</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Решение о количестве карт в обороте; изменения режима работы музея; ручная корректировка администратором</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Модуль инициализирован; роль R2 аутентифицирована</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div><ul>
+<li>Хранение таблицы остатков с привязкой к дате (доступно / зарезервировано / всего)</li>
+<li>Автопересчёт остатка при создании, изменении, отмене, закрытии брони</li>
+<li>Поддержка закрытых (нерабочих) дат — дата не предлагается к бронированию</li>
+<li>Ведение локаций галереи и правила «одна карта = один проход в день»</li>
+<li>Хранение параметров НСИ: L-01 (макс. карт — 6), L-02 (горизонт — 7 дней), L-03 (срок архивирования)</li>
+<li>Импорт производственного календаря (XML/JSON или iCal)</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>При уменьшении «Всего карт» ниже зарезервированного — уведомления затронутым сотрудникам НЕ отправляются автоматически; формируется список для ручного разбора (US-14 AC-5)</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Достоверный остаток по каждой дате; расхождение = 0</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные требования · 3</div>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-02">US-02</a></span> Остаток карт на каждую дату — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как сотрудник, я хочу видеть количество доступных карт в каждой ячейке календаря.</p><ul><li>AC-1. Каждая ячейка — количество доступных карт.</li><li>AC-2. Пересчёт сразу после создания или отмены брони.</li><li>AC-3. Нерабочая дата — нет остатка, нельзя выбрать.</li></ul></div></details>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-14">US-14</a></span> Ведение остатков карт и закрытых дат — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как администратор, я хочу поддерживать актуальное количество карт и отмечать нерабочие дни.</p><ul><li>AC-1. Остатки с привязкой к дате: доступные и зарезервированные.</li><li>AC-5. При уменьшении «Всего карт» — уведомления НЕ отправляются автоматически.</li><li>AC-6. Нерабочие дни → импорт через US-20; ручное управление остаётся доступным.</li></ul></div></details>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-20">US-20</a></span> Импорт производственного календаря НСИ — <span class="badge b-should">Should</span></summary><div class="ds-us-body"><p>Как администратор, я хочу импортировать производственный календарь галереи из файла.</p><ul><li>AC-1. Загрузка XML/JSON или iCal → автоматическая разметка нерабочих дней.</li><li>AC-2. Ручное ведение закрытых дат остаётся доступным.</li></ul></div></details>
+</div>
+</div></div>
+
+<div class="dossier" data-bp="BP-02">
+<div class="ds-head"><h3>BP-02 · досье процесса</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-emp">R1 — Сотрудник</span> <span class="badge b-adm">R2 — Администратор</span> <span class="badge b-sys">R4 — Система</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Выбор или изменение количества карт; открытие страницы бронирования</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Таблица остатков актуальна (BP-01)</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div><ul>
+<li>Расчёт доступного остатка по каждой дате диапазона с учётом резервов</li>
+<li>Построение матрицы: подсветка дат с достаточным остатком, затемнение недостаточных</li>
+<li>Пересчёт при каждом изменении количества карт</li>
+<li>Отображение числа доступных карт в каждой ячейке календаря</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>Нет доступных дат — все ячейки затемнены; нерабочая дата — ячейка закрыта</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Актуальная матрица доступности отображена в интерфейсе</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные требования · 2</div>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-02">US-02</a></span> Остаток карт на каждую дату — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как сотрудник, я хочу видеть количество доступных карт в каждой ячейке.</p><ul><li>AC-1. Каждая ячейка — количество доступных карт.</li><li>AC-2. Пересчёт сразу после создания или отмены брони.</li></ul></div></details>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-03">US-03</a></span> Подсветка доступных дат под количество — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как сотрудник, я хочу, чтобы система подсветила только пригодные даты.</p><ul><li>AC-1. Изменение количества → матрица пересчитывается немедленно.</li><li>AC-2. Даты с недостатком визуально отличимы от доступных.</li></ul></div></details>
+</div>
+</div></div>
+
+<div class="dossier" data-bp="BP-03">
+<div class="ds-head"><h3>BP-03 · досье процесса</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-emp">R1 — Сотрудник</span> <span class="badge b-sys">R4 — Система</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Намерение сотрудника забронировать промо-карты; открытие формы бронирования</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><ul>
+<li>Нет активной брони (Новая или Выдано) у данного сотрудника</li>
+<li>Выбранная дата не превышает горизонт T+7</li>
+<li>Форма не превысила 30-минутный тайм-аут</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div><ol>
+<li>Сотрудник открывает форму, выбирает даты начала и окончания</li>
+<li>Указывает количество карт; система пересчитывает матрицу (BP-02)</li>
+<li>Система выполняет валидацию (BP-05)</li>
+<li>При успешной валидации активируется кнопка «Забронировать»; сотрудник подтверждает</li>
+<li>Система создаёт заявку Новая, резервирует карты (BP-06), применяет правила срока (BP-05)</li>
+<li>Заявка в личном кабинете (BP-14); отправляются уведомления (BP-13)</li>
+</ol></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><ul>
+<li>V-01 (текущая дата, после 16:00 МСК)</li>
+<li>V-02 (первый или последний день — выходной)</li>
+<li>V-03 (недостаточно карт)</li>
+<li>Превышение T+7 — кнопка недоступна с пояснением</li>
+<li>Уже есть активная бронь — кнопка недоступна</li>
+<li>Незавершённая форма сбрасывается через 30 минут</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Заявка в статусе Новая; карты зарезервированы по всем датам диапазона</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные требования · 1</div>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-01">US-01</a></span> Бронирование карт на выбранный период — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как сотрудник, я хочу выбрать даты и оформить бронь в пару кликов.</p><ul><li>AC-4. Дата &gt; T+7 → кнопка неактивна с пояснением о горизонте.</li><li>AC-5. Уже есть активная бронь → кнопка недоступна.</li><li>AC-6. Незавершённая форма сбрасывается через 30 мин.</li></ul></div></details>
+</div>
+</div></div>
+
+<div class="dossier" data-bp="BP-04">
+<div class="ds-head"><h3>BP-04 · досье процесса</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-adm">R2 — Администратор</span> <span class="badge b-sys">R4 — Система</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Обращение сотрудника к администратору; необходимость оформить бронь за сотрудника без доступа к порталу</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Роль R2 аутентифицирована; целевой сотрудник определён (поиск по ФИО или оргструктуре Битрикс24)</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div><ul>
+<li>Администратор открывает форму с полем «Сотрудник»</li>
+<li>Заполняет поле сотрудника, выбирает даты и количество карт</li>
+<li>Система повторяет сценарий BP-03 применительно к выбранному сотруднику</li>
+<li>В карточке фиксируются: владелец карт (сотрудник) и инициатор (администратор)</li>
+<li>Уведомления направляются владельцу и группе «Внутренние коммуникации»</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>Те же блокировки, что в BP-03 (применяются к выбранному сотруднику)</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Заявка от имени сотрудника; инициатор-администратор зафиксирован</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные требования · 1</div>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-09">US-09</a></span> Оформление брони за другого сотрудника — <span class="badge b-should">Should</span></summary><div class="ds-us-body"><p>Как администратор, я хочу оформить бронь на конкретного сотрудника.</p><ul><li>AC-1. Поле выбора сотрудника: поиск по ФИО или оргструктуре.</li><li>AC-3. В карточке различимы владелец и инициатор.</li><li>AC-4. Уведомления уходят владельцу и группе ВК.</li></ul></div></details>
+</div>
+</div></div>
+
+<div class="dossier" data-bp="BP-05">
+<div class="ds-head"><h3>BP-05 · досье процесса</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-sys">R4 — Система</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Любое изменение параметров брони (выбор дат, изменение количества карт)</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Параметры брони введены; матрица доступности актуальна (BP-02)</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div>
+<p><strong>Правила расчёта срока:</strong></p>
+<ul>
+<li>C-01: Срок = день выдачи + день возврата включительно</li>
+<li>C-02: Бронь на 1 день → +1 день буфера возврата</li>
+<li>C-03: Бронь на 1 день начинается в пятницу → возврат в понедельник</li>
+</ul>
+<p><strong>Триггеры блокировки:</strong></p>
+<ul>
+<li>V-01: текущая дата, время МСК &gt; 16:00</li>
+<li>V-02: первый или последний день — суббота или воскресенье</li>
+<li>V-03: остаток меньше запрошенного на одну из дат</li>
+</ul>
+</div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>При срабатывании нескольких блокировок — все причины или приоритетная (не вводить в заблуждение — US-04 AC-4)</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Кнопка активна (валидация пройдена) или заблокирована с причиной</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные требования · 3</div>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-04">US-04</a></span> Понятная причина недоступности бронирования — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как сотрудник, я хочу видеть конкретную причину отказа.</p><ul><li>AC-1. 16:00 МСК → текст о дедлайне.</li><li>AC-2. Выходной день → текст о выходном дне.</li><li>AC-3. Недостаток карт → текст о недостатке.</li></ul></div></details>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-05">US-05</a></span> Автоматический расчёт срока бронирования — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как сотрудник, я хочу, чтобы система сама учитывала день возврата.</p><ul><li>AC-2. Бронь на 1 день → +1 день буфера.</li><li>AC-3. Пятница → возврат в понедельник.</li><li>AC-4. Рассчитанный срок показан до подтверждения.</li></ul></div></details>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-19">US-19</a></span> Единая часовая зона расчётов (МСК) — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как система, я должна выполнять все временные проверки в зоне МСК.</p><ul><li>AC-1. Проверка 16:00 по времени сервера/МСК, не браузера.</li><li>AC-2. Дедлайны — по дате МСК.</li></ul></div></details>
+</div>
+</div></div>
+
+<div class="dossier" data-bp="BP-06">
+<div class="ds-head"><h3>BP-06 · досье процесса</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-sys">R4 — Система</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Успешная валидация (BP-05) и подтверждение брони пользователем</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Валидация пройдена; остаток по всем датам диапазона достаточен</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div><ul>
+<li>Атомарное списание резерва по всем датам в одной транзакции БД</li>
+<li>Предотвращение Race Condition: успешна заявка, первой зафиксировавшая резерв</li>
+<li>Освобождение резерва при отмене брони или закрытии возврата</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>Откат транзакции и повторная валидация при недостатке остатка; конкурирующей заявке — мотивированный отказ</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Карты зарезервированы; остаток обновлён. Метрика: количество случаев сверх остатка = 0</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные требования · 1</div>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-08">US-08</a></span> Гарантия сохранения карт за заявкой — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как сотрудник, я хочу быть уверен, что карты не будут одновременно отданы другому коллеге.</p><ul><li>AC-1. Конкурирующие заявки суммарно &gt; N → успешны только в пределах N.</li><li>AC-2. Резервирование атомарно: частичного резерва нет.</li></ul></div></details>
+</div>
+</div></div>
+
+<div class="dossier" data-bp="BP-07">
+<div class="ds-head"><h3>BP-07 · досье процесса</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-emp">R1 — Сотрудник</span> <span class="badge b-sys">R4 — Система</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Нажатие кнопки «Отменить» в личном кабинете</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Статус брони — Новая; сотрудник является владельцем брони</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div><ul>
+<li>Перевод брони в статус Отменена</li>
+<li>Освобождение резерва по всем датам диапазона (BP-06)</li>
+<li>Обновление остатков и матрицы (BP-01, BP-02)</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>Статус Выдано — кнопка «Отменить» недоступна. Отменённая бронь не восстанавливается — создаётся новая заявка</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Бронь Отменена; освобождённые карты доступны для других</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные требования · 1</div>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-07">US-07</a></span> Самостоятельная отмена брони до выдачи — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как сотрудник, я хочу отменить бронь, если визит отменяется.</p><ul><li>AC-1. Статус Новая → кнопка «Отменить» доступна.</li><li>AC-2. Статус Выдано → кнопка недоступна.</li><li>AC-4. Отменённая бронь не восстанавливается.</li></ul></div></details>
+</div>
+</div></div>
+
+<div class="dossier" data-bp="BP-08">
+<div class="ds-head"><h3>BP-08 · досье процесса</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-adm">R2 — Администратор</span> <span class="badge b-emp">R1 — Сотрудник (получатель)</span></p><p>Место выдачи: ресепшн 5 этажа Эн+. Ответственный: [Имя Фамилия] ([email секретаря]). Доступ к модулю: требует настройки администратором.</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Физическое обращение сотрудника за картами (14:00–18:00); действие «Выдать» в панели</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Заявка в колонке «Новые» (статус Новая)</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div><ul>
+<li>Администратор выполняет действие «Выдать»</li>
+<li>Система переводит заявку в статус Выдано, фиксирует дату выдачи</li>
+<li>Карточка перемещается в колонку «Выдано»</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>Ошибочная выдача → BP-09. SLA обработки заявки = 24 ч (US-22)</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Заявка в статусе Выдано; дата выдачи зафиксирована</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные требования · 2</div>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-10">US-10</a></span> Обработка новых заявок — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как администратор, я хочу видеть очередь новых заявок с ближайшими выдачами сверху.</p><ul><li>AC-2. День выдачи = сегодня → красный фон.</li><li>AC-3. «Выдать» → «Выдано» + дата.</li></ul></div></details>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-22">US-22</a></span> SLA обработки заявки администратором (24 ч) — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как администратор, я обязуюсь обрабатывать заявки в течение 24 ч.</p><ul><li>AC-1. Новая заявка → обработать в течение 24 ч.</li><li>AC-2. Заявки &gt; 24 ч выделяются визуально.</li></ul></div></details>
+</div>
+</div></div>
+
+<div class="dossier" data-bp="BP-09">
+<div class="ds-head"><h3>BP-09 · досье процесса</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-adm">R2 — Администратор</span> <span class="badge b-sys">R4 — Система</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Ошибочно зафиксированная выдача; действие «Отмена выдачи»</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Статус брони — Выдано</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div><ul>
+<li>Администратор выполняет «Отмена выдачи»</li>
+<li>Система возвращает заявку в статус Новая</li>
+<li>Поле «Дата выдачи» очищается; резерв сохраняется</li>
+<li>Заявка в колонке «Новые» с исходными параметрами</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>—</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Заявка снова в очереди «Новые»</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные требования · 1</div>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-11">US-11</a></span> Отмена ошибочной выдачи — <span class="badge b-should">Should</span></summary><div class="ds-us-body"><p>Как администратор, я хочу вернуть заявку из «Выдано» в «Новые».</p><ul><li>AC-1. «Отмена выдачи» доступна для заявки в «Выдано».</li><li>AC-2. Дата выдачи очищается; резерв сохраняется.</li></ul></div></details>
+</div>
+</div></div>
+
+<div class="dossier" data-bp="BP-10">
+<div class="ds-head"><h3>BP-10 · досье процесса</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-adm">R2 — Администратор</span> <span class="badge b-emp">R1 — Сотрудник (возвращающий)</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Физический возврат карт до 12:00 следующего рабочего дня; действие «Закрытие брони»</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Заявка в статусе Выдано</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div><ul>
+<li>Администратор выполняет «Закрытие брони»</li>
+<li>Заявка → статус «Готово или отмена»; фиксируется дата возврата</li>
+<li>Освобождается резерв (BP-06); обновляются остатки (BP-01)</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>Ошибочное закрытие исправляется через BP-11</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Резерв освобождён; карты доступны для других</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные требования · 1</div>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-12">US-12</a></span> Приёмка возврата и закрытие брони — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как администратор, я хочу фиксировать возврат карт одной операцией.</p><ul><li>AC-1. «Закрытие брони» → «Готово или отмена» + дата возврата.</li><li>AC-2. После закрытия резерв освобождается, остаток увеличивается.</li></ul></div></details>
+</div>
+</div></div>
+
+<div class="dossier" data-bp="BP-11">
+<div class="ds-head"><h3>BP-11 · досье процесса</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-adm">R2 — Администратор</span> <span class="badge b-sys">R4 — Система</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Обнаружение ошибочного закрытия; действие «Отмена закрытия»</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Статус брони — «Готово или отмена»</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div><ul>
+<li>Администратор выполняет «Отмена закрытия»</li>
+<li>Бронь → статус Выдано; восстанавливается резерв; дата возврата очищается</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>Ограничение US-07 AC-4 на эту операцию не распространяется</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Бронь снова в статусе Выдано; резерв восстановлен</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные требования · 1</div>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-13">US-13</a></span> Исправление ошибочного закрытия — <span class="badge b-could">Could</span></summary><div class="ds-us-body"><p>Как администратор, я хочу отменить ошибочное закрытие.</p><ul><li>AC-1. «Отмена закрытия» в «Готово или отмена» → возврат в «Выдано».</li><li>AC-2. Восстанавливается резерв; дата возврата очищается.</li></ul></div></details>
+</div>
+</div></div>
+
+<div class="dossier" data-bp="BP-12">
+<div class="ds-head"><h3>BP-12 · досье процесса</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-sys">R4 — Система</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Ежедневная автоматическая проверка не ранее 12:00 МСК</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Существуют заявки в статусе Выдано с наступившей датой возврата</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div><ul>
+<li>Система проверяет заявки Выдано с наступившей датой возврата</li>
+<li>Таким заявкам присваивается признак «Просрочена»</li>
+<li>Формируется и отправляется уведомление T-03 (BP-13)</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p style="background:#fff5f5;border-left:3px solid var(--crit);padding:6px 10px;border-radius:4px"><strong>Карты из просроченных заявок НЕ возвращаются в оборот автоматически.</strong> Только администратор вручную переводит заявку и определяет дальнейшую судьбу резерва.</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Просроченные брони помечены; T-03 отправлен. Метрика: время до уведомления = следующий день после наступления просрочки</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные требования · 1</div>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-15">US-15</a></span> Контроль просроченных возвратов — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как администратор, я хочу, чтобы система сама выявляла невозвращённые карты.</p><ul><li>AC-1. Выдано + дата возврата наступила → Просрочена.</li><li>AC-2. По факту просрочки → T-03.</li></ul></div></details>
+</div>
+</div></div>
+
+<div class="dossier" data-bp="BP-13">
+<div class="ds-head"><h3>BP-13 · досье процесса</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-sys">R4 — Система</span> <span class="badge b-emp">R1 — Сотрудник (получатель)</span> <span class="badge b-vk">R3 — Группа ВК (получатель)</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div>
+<table class="ds-tbl"><tbody>
+<tr><td id="t-01">T-01</td><td>День начала бронирования</td><td>Сотрудник, группа ВК</td></tr>
+<tr><td id="t-02">T-02</td><td>День возврата</td><td>Сотрудник, группа ВК</td></tr>
+<tr><td id="t-03">T-03</td><td>Просрочка возврата</td><td>Сотрудник, группа ВК</td></tr>
+</tbody></table></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Соответствующее событие наступило; активная бронь существует</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div><ul>
+<li>Автоотправка Email по шаблону триггера T-01/T-02/T-03</li>
+<li>Канал — Email; реализация через события Битрикс24 или Агентов</li>
+<li>Резервный email администратора: [резервный email] — используется при недоступности основного адреса (болезнь, отпуск и т.д.)</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>Дублирование в пределах одного дня — не выполняется (US-16 AC-5)</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Email доставлен сотруднику и группе ВК</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные требования · 2</div>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-16">US-16</a></span> Напоминания о начале и возврате — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как сотрудник, я хочу получать письма в день начала брони и в день возврата.</p><ul><li>AC-1. День начала → T-01.</li><li>AC-2. День возврата → T-02.</li><li>AC-3. Просрочка → T-03 «Срок истёк, вы являетесь должником».</li></ul></div></details>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-17">US-17</a></span> Копии уведомлений в профильную группу — <span class="badge b-should">Should</span></summary><div class="ds-us-body"><p>Как группа «ВК», я хочу получать копии уведомлений о начале брони, сроках возврата и просрочках.</p><ul><li>AC-1. T-01, T-02, T-03 — группе ВК одновременно с письмом сотруднику.</li></ul></div></details>
+</div>
+</div></div>
+
+<div class="dossier" data-bp="BP-14">
+<div class="ds-head"><h3>BP-14 · досье процесса</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-emp">R1 — Сотрудник</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Открытие страницы бронирования</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Сотрудник аутентифицирован</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div><ul>
+<li>В верхней части страницы — список активных броней (не Отменена, не Закрыта)</li>
+<li>Для каждой броней: срок, количество карт, статус</li>
+<li>Для Новой — кнопка «Отменить» (BP-07)</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>Нет активных броней — пустой список</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Список отображён без дополнительных действий</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные требования · 1</div>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-06">US-06</a></span> Список собственных активных броней — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как сотрудник, я хочу видеть действующие брони с сроками и количеством карт вверху страницы.</p><ul><li>AC-1. Список: срок и количество карт по каждой броне.</li><li>AC-2. Отменённые и закрытые — не попадают.</li></ul></div></details>
+</div>
+</div></div>
+
+<div class="dossier" data-bp="BP-15">
+<div class="ds-head"><h3>BP-15 · досье процесса</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-adm">R2 — Администратор</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Открытие панели администратора</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Роль R2 аутентифицирована (BP-16)</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div>
+<table class="ds-tbl"><tbody>
+<tr><td><strong>«Новые»</strong></td><td>Сортировка по дате начала; красный фон если день = сегодня</td><td>«Выдать» (BP-08), «Отменить» (BP-07)</td></tr>
+<tr><td><strong>«Выдано»</strong></td><td>Сортировка по дате возврата; красный фон если дата = сегодня</td><td>«Отмена выдачи» (BP-09), «Закрытие брони» (BP-10)</td></tr>
+<tr><td><strong>«Готово или отмена»</strong></td><td>—</td><td>«Отмена закрытия» (BP-11)</td></tr>
+</tbody></table>
+<p>Вторая вкладка — «Календарь бронирования» (BP-04). Реализация — кастомный UI; стандартный Канбан Битрикс24 не допускается.</p>
+</div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>Заявки, ожидающие обработки &gt; 24 ч, визуально выделяются (US-22 AC-2)</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Администратор видит актуальное состояние всех заявок</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные требования · 3</div>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-10">US-10</a></span> Обработка новых заявок — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как администратор, я хочу видеть очередь новых заявок с ближайшими выдачами сверху.</p><ul><li>AC-1. «Новые» — сортировка по дате начала, ближайшие сверху.</li><li>AC-5. Панель — кастомный UI из трёх колонок.</li></ul></div></details>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-12">US-12</a></span> Приёмка возврата и закрытие брони — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как администратор, я хочу фиксировать возврат одной операцией.</p><ul><li>AC-1. «Закрытие брони» → «Готово или отмена» + дата возврата.</li><li>AC-3. «Выдано» — сортировка по дате возврата; день = сегодня → красный.</li></ul></div></details>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-22">US-22</a></span> SLA обработки заявки администратором (24 ч) — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как администратор, я обязуюсь обрабатывать заявки в течение 24 ч.</p><ul><li>AC-2. Заявки &gt; 24 ч выделяются визуально в панели.</li></ul></div></details>
+</div>
+</div></div>
+
+<div class="dossier" data-bp="BP-16">
+<div class="ds-head"><h3>BP-16 · досье процесса</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-adm">R2 — Администратор</span> <span class="badge b-sys">R4 — Система</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Настройка прав; попытка несанкционированного доступа к функциям R2</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Система настроена с ролевой моделью (R1–R4)</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div><ul>
+<li>Доступ к панели и операциям R2 — только для R2</li>
+<li>R1 — форма бронирования, календарь, личный кабинет, отмена своих броней</li>
+<li>R3 (Внутренние коммуникации) — роль совмещается с R2 (Администратор/Дирекция по коммуникациям). Отдельный интерфейс для R3 не предусмотрен.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>Несанкционированный запрос — отклонение с фиксацией в журнале (BP-19, US-18 AC-3)</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Разграничение прав функционирует корректно</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные требования · 1</div>
+<details class="ds-us"><summary><span class="ds-us-code"><a href="#us-18">US-18</a></span> Разграничение прав доступа — <span class="badge b-must">Must</span></summary><div class="ds-us-body"><p>Как администратор, я хочу, чтобы служебные операции были доступны только Дирекции.</p><ul><li>AC-2. Панель и оформление за другого — только R2.</li><li>AC-3. Несанкционированный запрос — отклонение с фиксацией.</li></ul></div></details>
+</div>
+</div></div>
+
+<div class="dossier" data-bp="BP-17">
+<div class="ds-head"><h3>BP-17 · досье процесса <span class="badge b-open" style="font-size:11px">в проработке</span></h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-emp">R1 — Сотрудник</span> <span class="badge b-sys">R4 — Система</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Нажатие кнопки «Изменить бронь» (добавлена по решению заказчика)</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Статус брони — Новая</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div><ul>
+<li>Сотрудник изменяет даты и/или количество карт</li>
+<li>Повторная валидация (BP-05) включая лимиты</li>
+<li>При успехе — атомарный пересвоп резерва (BP-06)</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>Недостаточно карт — операция отклоняется; исходная бронь сохраняется</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Бронь обновлена с новыми параметрами</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные US</div><p class="ds-empty">требование к v2.18 не сформулировано; в проработке</p></div>
+</div></div>
+
+<div class="dossier" data-bp="BP-18">
+<div class="ds-head"><h3>BP-18 · досье процесса <span class="badge b-open" style="font-size:11px">в проработке</span></h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-sys">R4 — Система</span> <span class="badge b-adm">R2 — Администратор (восстановление)</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Окончание дня начала бронирования (24:00 МСК) для заявки Новая без выдачи</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Заявки Новая с истёкшей датой выдачи</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div><ul>
+<li>Освобождение резерва; маркировка как невостребованная</li>
+<li>Уведомление сотруднику и администратору (BP-13)</li>
+<li>Через 7 дней — архив; восстановление только администратором с повторной валидацией</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>Решение заказчика (замечание №4): архивировать через неделю, карты в оборот</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Резерв освобождён; карты в обороте; заявка в архиве</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные US</div><p class="ds-empty">требование к v2.18 не сформулировано; в проработке</p></div>
+</div></div>
+
+<div class="dossier" data-bp="BP-19">
+<div class="ds-head"><h3>BP-19 · досье процесса <span class="badge b-open" style="font-size:11px">в проработке</span></h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Участники</div><p><span class="badge b-sys">R4 — Система (запись)</span> <span class="badge b-adm">R2 — Администратор (только чтение)</span></p></div>
+<div class="ds-sec"><div class="ds-sec-t">Триггер(ы)</div><p>Любая операция над бронью (создание, изменение, отмена, выдача, возврат) или остатками</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Предусловия</div><p>Операция успешно выполнена</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Основной поток</div>
+<p><strong>Состав записи:</strong> инициатор (ФИО, роль), дата/время МСК, объект, вид операции, прежнее/новое значение, основание.</p>
+<ul>
+<li>Создание, изменение (BP-17) и отмена брони</li>
+<li>Выдача, отмена выдачи, закрытие, отмена закрытия</li>
+<li>Перевод в невостребованные и в архив (BP-18)</li>
+<li>Ручная корректировка остатков (BP-01)</li>
+<li>Отказ в доступе R2 (US-18 AC-3)</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Альтернативы / исключения</div><p>Записи не изменяются и не удаляются; только R2</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Пост-условия</div><p>Запись неизменна и доступна для аудита</p></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные US</div><p class="ds-empty">требование к v2.18 не сформулировано; в проработке</p></div>
+</div></div>
+
+<!-- ===== US DOSSIERS ===== -->
+<div class="dossier" data-us="US-01">
+<div class="ds-head"><h3>US-01 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-must">Must</span> — BP-03</div>
+<p class="ds-story">Как сотрудник, я хочу выбрать даты и количество карт и оформить бронь в пару кликов, чтобы спланировать посещение музея без переписки с Дирекцией.</p>
+<ul class="ds-ac-list">
+<li>AC-1. Выбор дат + количество → система активирует кнопку «Забронировать».</li>
+<li>AC-2. Ввод дат вручную ↔ выбор в календаре синхронны.</li>
+<li>AC-3. Подтверждение → Новая, карты резервируются, заявка в личном кабинете.</li>
+<li class="changed">AC-4. Дата &gt; T+7 → кнопка неактивна с пояснением о горизонте 7 дней.</li>
+<li>AC-5. Уже есть активная бронь → кнопка недоступна с пояснением.</li>
+<li>AC-6. Незавершённая форма сбрасывается через 30 мин.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-03">BP-03</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-02">
+<div class="ds-head"><h3>US-02 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-must">Must</span> — BP-02, BP-01</div>
+<p class="ds-story">Как сотрудник, я хочу видеть количество доступных карт в каждой ячейке календаря, чтобы не подбирать даты вслепую.</p>
+<ul class="ds-ac-list">
+<li>AC-1. Каждая ячейка — количество доступных карт.</li>
+<li>AC-2. Пересчёт сразу после создания или отмены брони.</li>
+<li>AC-3. Нерабочая дата — нет остатка, нельзя выбрать.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-02">BP-02</a>, <a class="obj" href="#bp-01">BP-01</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-03">
+<div class="ds-head"><h3>US-03 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-must">Must</span> — BP-02</div>
+<p class="ds-story">Как сотрудник, я хочу, чтобы при указании количества карт система подсветила только пригодные даты, чтобы не проверять каждую вручную.</p>
+<ul class="ds-ac-list">
+<li>AC-1. Изменение количества → матрица пересчитывается немедленно.</li>
+<li>AC-2. Даты с недостатком визуально отличимы от доступных.</li>
+<li>AC-3. Пересчёт для всего диапазона, не только граничных дат.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-02">BP-02</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-04">
+<div class="ds-head"><h3>US-04 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-must">Must</span> — BP-05</div>
+<p class="ds-story">Как сотрудник, я хочу видеть конкретную причину отказа на неактивной кнопке, чтобы самостоятельно исправить условия.</p>
+<ul class="ds-ac-list">
+<li>AC-1. Текущая дата + время &gt; 16:00 МСК → текст о дедлайне.</li>
+<li>AC-2. Первый или последний день — выходной → текст о выходном дне.</li>
+<li>AC-3. Недостаток карт → текст о недостатке.</li>
+<li>AC-4. Несколько причин → все или приоритетная; не вводить в заблуждение.</li>
+<li>AC-5. Пока кнопка неактивна — создание заявки невозможно.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-05">BP-05</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-05">
+<div class="ds-head"><h3>US-05 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-must">Must</span> — BP-05</div>
+<p class="ds-story">Как сотрудник, я хочу, чтобы система сама учитывала день возврата и нерабочие дни.</p>
+<ul class="ds-ac-list">
+<li>AC-1. Срок = день получения + день возврата.</li>
+<li>AC-2. Бронь на 1 день → +1 день буфера.</li>
+<li>AC-3. Бронь на 1 день начинается в пятницу → возврат в понедельник.</li>
+<li class="changed">AC-4. Рассчитанный срок показан до подтверждения и сохранён в карточке.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-05">BP-05</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-06">
+<div class="ds-head"><h3>US-06 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-must">Must</span> — BP-14</div>
+<p class="ds-story">Как сотрудник, я хочу видеть свои действующие брони с сроками и количеством карт вверху страницы.</p>
+<ul class="ds-ac-list">
+<li>AC-1. Список: срок и количество карт по каждой броне.</li>
+<li>AC-2. Отменённые и закрытые — не попадают.</li>
+<li>AC-3. Список виден сразу при открытии страницы.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-14">BP-14</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-07">
+<div class="ds-head"><h3>US-07 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-must">Must</span> — BP-07</div>
+<p class="ds-story">Как сотрудник, я хочу отменить бронь, если визит отменяется, чтобы карты освободились для коллег.</p>
+<ul class="ds-ac-list">
+<li>AC-1. Статус Новая → кнопка «Отменить» доступна.</li>
+<li>AC-2. Статус Выдано → кнопка недоступна.</li>
+<li>AC-3. После отмены резерв освобождается по всем датам.</li>
+<li>AC-4. Отменённая бронь не восстанавливается — создаётся новая заявка.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-07">BP-07</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-08">
+<div class="ds-head"><h3>US-08 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-must">Must</span> — BP-06</div>
+<p class="ds-story">Как сотрудник, я хочу быть уверен, что забронированные карты не будут одновременно отданы другому коллеге.</p>
+<ul class="ds-ac-list">
+<li>AC-1. Конкурирующие заявки суммарно &gt; N карт → успешны только в пределах N.</li>
+<li>AC-2. Резервирование атомарно: частичного резерва нет.</li>
+<li>AC-3. Итог конкурентной попытки воспроизводим в тестах.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-06">BP-06</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-09">
+<div class="ds-head"><h3>US-09 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-should">Should</span> — BP-04</div>
+<p class="ds-story">Как администратор, я хочу оформить бронь на конкретного сотрудника, чтобы помогать коллегам без доступа к порталу.</p>
+<ul class="ds-ac-list">
+<li>AC-1. Поле выбора сотрудника: поиск по ФИО или оргструктуре Битрикс24.</li>
+<li>AC-2. Форма администратора = форма пользователя + поле «Сотрудник».</li>
+<li>AC-3. В карточке различимы владелец (сотрудник) и инициатор (администратор).</li>
+<li class="changed">AC-4. Уведомления уходят владельцу и группе ВК.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-04">BP-04</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-10">
+<div class="ds-head"><h3>US-10 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-must">Must</span> — BP-15, BP-08</div>
+<p class="ds-story">Как администратор, я хочу видеть очередь новых заявок с ближайшими выдачами сверху и подсветкой срочных.</p>
+<ul class="ds-ac-list">
+<li>AC-1. «Новые» — сортировка по дате начала, ближайшие сверху.</li>
+<li>AC-2. День выдачи = сегодня → красный фон.</li>
+<li>AC-3. «Выдать» → «Выдано» + дата.</li>
+<li>AC-4. «Отменить» → «Готово или отмена» + освобождение резерва.</li>
+<li>AC-5. Панель — кастомный UI из трёх колонок; Канбан Битрикс24 не используется.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-15">BP-15</a>, <a class="obj" href="#bp-08">BP-08</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-11">
+<div class="ds-head"><h3>US-11 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-should">Should</span> — BP-09</div>
+<p class="ds-story">Как администратор, я хочу вернуть заявку из «Выдано» в «Новые», если выдача отмечена ошибочно.</p>
+<ul class="ds-ac-list">
+<li>AC-1. «Отмена выдачи» доступна для заявки в «Выдано».</li>
+<li>AC-2. При возврате очищается дата выдачи; резерв сохраняется.</li>
+<li>AC-3. Заявка возвращается в «Новые» с исходными параметрами.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-09">BP-09</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-12">
+<div class="ds-head"><h3>US-12 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-must">Must</span> — BP-10</div>
+<p class="ds-story">Как администратор, я хочу фиксировать возврат карт одной операцией, чтобы карты сразу становились доступными.</p>
+<ul class="ds-ac-list">
+<li>AC-1. «Закрытие брони» → «Готово или отмена» + дата возврата.</li>
+<li>AC-2. После закрытия резерв освобождается, остаток увеличивается.</li>
+<li>AC-3. «Выдано» — сортировка по дате возврата; день = сегодня → красный.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-10">BP-10</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-13">
+<div class="ds-head"><h3>US-13 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-could">Could</span> — BP-11</div>
+<p class="ds-story">Как администратор, я хочу отменить ошибочное закрытие, чтобы не создавать дублирующую заявку.</p>
+<ul class="ds-ac-list">
+<li>AC-1. «Отмена закрытия» в «Готово или отмена» → возврат в «Выдано».</li>
+<li>AC-2. Восстанавливается резерв; дата возврата очищается.</li>
+<li>AC-3. Ограничение US-07 AC-4 на эту операцию не распространяется.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-11">BP-11</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-14">
+<div class="ds-head"><h3>US-14 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-must">Must</span> — BP-01</div>
+<p class="ds-story">Как администратор, я хочу поддерживать актуальное количество карт и отмечать нерабочие дни.</p>
+<ul class="ds-ac-list">
+<li>AC-1. Остатки с привязкой к дате: доступные и зарезервированные.</li>
+<li>AC-2. Автопересчёт при создании, отмене, закрытии брони.</li>
+<li>AC-3. Закрытая дата недоступна для выбора.</li>
+<li class="changed">AC-4. Учётное кол-во = фактическому; расхождения не допускаются.</li>
+<li class="changed">AC-5. При уменьшении «Всего карт» — уведомления НЕ отправляются автоматически; ручной разбор.</li>
+<li class="changed">AC-6. Нерабочие дни → импорт через US-20; ручное управление остаётся доступным.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-01">BP-01</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-15">
+<div class="ds-head"><h3>US-15 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-must">Must</span> — BP-12</div>
+<p class="ds-story">Как администратор, я хочу, чтобы система сама выявляла невозвращённые в срок карты.</p>
+<ul class="ds-ac-list">
+<li>AC-1. Выдано + дата возврата наступила, возврат не принят → Просрочена.</li>
+<li>AC-2. По факту просрочки → T-03 (US-16).</li>
+<li>AC-3. Просроченные доступны администратору без ручного пересчёта.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-12">BP-12</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-16">
+<div class="ds-head"><h3>US-16 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-must">Must</span> — BP-13</div>
+<p class="ds-story">Как сотрудник, я хочу получать письма в день начала брони и в день возврата, чтобы не забыть получить и вернуть карты.</p>
+<ul class="ds-ac-list">
+<li>AC-1. День начала → T-01.</li>
+<li>AC-2. День возврата → T-02.</li>
+<li>AC-3. Просрочка → T-03 «Срок истёк, вы являетесь должником».</li>
+<li>AC-4. Канал — Email; автоматически, без ручного запуска.</li>
+<li>AC-5. Не дублируется в пределах одного дня.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-13">BP-13</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-17">
+<div class="ds-head"><h3>US-17 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-should">Should</span> — BP-13</div>
+<p class="ds-story">Как группа «Внутренние коммуникации», я хочу получать копии уведомлений о начале брони, сроках возврата и просрочках.</p>
+<ul class="ds-ac-list">
+<li>AC-1. T-01, T-02, T-03 — группе ВК одновременно с письмом сотруднику.</li>
+<li>AC-2. Состав группы настраивается без изменения кода.</li>
+<li>AC-3. R3 (Внутренние коммуникации) совмещается с R2 (Администратор/Дирекция по коммуникациям); отдельный интерфейс для R3 не предусмотрен.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-13">BP-13</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-18">
+<div class="ds-head"><h3>US-18 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-must">Must</span> — BP-16</div>
+<p class="ds-story">Как администратор, я хочу, чтобы служебные операции были доступны только Дирекции по коммуникациям.</p>
+<ul class="ds-ac-list">
+<li>AC-1. R1 — форма бронирования, календарь, собственные брони; «Выдано» и «Готово или отмена» недоступны.</li>
+<li>AC-2. Панель и оформление за другого — только R2.</li>
+<li>AC-3. Несанкционированный запрос — отклонение с фиксацией отказа.</li>
+<li>AC-4. R3 (Внутренние коммуникации) совмещается с R2 (Администратор/Дирекция по коммуникациям); отдельный интерфейс для R3 не предусмотрен.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-16">BP-16</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-19">
+<div class="ds-head"><h3>US-19 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-must">Must</span> — BP-05</div>
+<p class="ds-story">Как система, я должна выполнять все временные проверки в часовой зоне МСК.</p>
+<ul class="ds-ac-list">
+<li>AC-1. Проверка 16:00 по времени сервера/МСК, не браузера.</li>
+<li>AC-2. Дедлайны дня начала, возврата и просрочки — по дате МСК.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-05">BP-05</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-20">
+<div class="ds-head"><h3>US-20 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-should">Should</span> — BP-01 <span class="badge b-new">новое</span></div>
+<p class="ds-story">Как администратор, я хочу импортировать производственный календарь галереи из файла, чтобы не вводить нерабочие дни вручную.</p>
+<ul class="ds-ac-list">
+<li>AC-1. Загрузка файла (XML/JSON или iCal) → система разбирает и автоматически отмечает нерабочие дни.</li>
+<li>AC-2. Ручное ведение закрытых дат остаётся доступным как резервный способ.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-01">BP-01</a></p></div>
+</div></div>
+
+<div class="dossier" data-us="US-22">
+<div class="ds-head"><h3>US-22 · досье требования</h3><button class="ds-close" aria-label="Закрыть">×</button></div>
+<div class="ds-body">
+<div class="ds-sec"><div class="ds-sec-t">Требование · <span class="badge b-must">Must</span> — BP-08, BP-15 <span class="badge b-new">новое</span></div>
+<p class="ds-story">Как администратор, я обязуюсь обрабатывать входящие заявки в рамках SLA, чтобы сотрудники могли планировать посещение.</p>
+<ul class="ds-ac-list">
+<li>AC-1. Новая заявка → администратор обрабатывает (выдаёт или отменяет) в течение 24 часов.</li>
+<li>AC-2. SLA виден в панели; заявки &gt; 24 ч выделяются визуально.</li>
+</ul></div>
+<div class="ds-sec"><div class="ds-sec-t">Связанные BP</div><p><a class="obj" href="#bp-08">BP-08</a>, <a class="obj" href="#bp-15">BP-15</a></p></div>
+</div></div>
+
+</div><!-- /ds-inner -->
+</div><!-- /ds-card -->
+</div><!-- /dossier-overlay -->
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+// Tab switching
+function switchDoc(docId){
+  $$('.doc').forEach(d=>d.classList.toggle('on',d.id==='doc-'+docId));
+  $$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.doc===docId));
+  $$('aside .toc').forEach(e=>e.classList.toggle('hide',e.dataset.doc!==docId));
+  if($('#q')){$('#q').value='';clearSearch();}
+  window.scrollTo({top:0});
+}
+
+// BP filter for US section
+function bpFilter(bp){
+  const all=bp==='__all';
+  $$('#doc-tz .usg').forEach(g=>g.classList.toggle('fhidden',!all&&!(g.dataset.bp||'').includes(bp)));
+  $$('.bpchip').forEach(c=>c.classList.toggle('on',c.dataset.bp===bp));
+}
+$$('.bpchip').forEach(c=>c.addEventListener('click',()=>bpFilter(c.dataset.bp)));
+
+// Dossier overlay (точно из референса)
+function openDossier(attr,val){
+  const ov=document.getElementById('dossier');if(!ov)return;
+  $$('#dossier .dossier').forEach(d=>d.classList.toggle('on',d.dataset[attr]===val));
+  ov.hidden=false;document.body.style.overflow='hidden';
+  const card=ov.querySelector('.ds-card');if(card)card.scrollTop=0;
+}
+function closeDossier(){
+  const ov=document.getElementById('dossier');if(!ov)return;
+  ov.hidden=true;document.body.style.overflow='';
+}
+document.addEventListener('click',e=>{
+  const o=e.target.closest('.ds-open');if(o){openDossier('us',o.dataset.us);return;}
+  const bp=e.target.closest('.ds-open-bp');if(bp){openDossier('bp',bp.dataset.bp);return;}
+  if(e.target.closest('.ds-close')){closeDossier();return;}
+  if(e.target.id==='dossier'){closeDossier();return;}
+  if(e.target.closest('a[href^="#"]'))closeDossier();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDossier();});
+
+// Search
+var qEl=document.getElementById('q');
+function clearSearch(){
+  if(!qEl)return;
+  var activeDoc=document.querySelector('.doc.on');
+  if(!activeDoc)return;
+  activeDoc.querySelectorAll('mark').forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));
+}
+function doSearch(){
+  var q=qEl.value.trim().toLowerCase();
+  var activeDoc=document.querySelector('.doc.on');
+  if(!activeDoc)return;
+  activeDoc.querySelectorAll('mark').forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));
+  if(!q)return;
+  function walkAndMark(node){
+    if(node.nodeType===3){
+      var text=node.textContent;var lower=text.toLowerCase();var idx=lower.indexOf(q);
+      if(idx>=0){var frag=document.createDocumentFragment();var last=0;
+        while(idx>=0){frag.appendChild(document.createTextNode(text.slice(last,idx)));
+          var mark=document.createElement('mark');mark.textContent=text.slice(idx,idx+q.length);
+          frag.appendChild(mark);last=idx+q.length;idx=lower.indexOf(q,last);}
+        frag.appendChild(document.createTextNode(text.slice(last)));
+        node.parentNode.replaceChild(frag,node);}
+    }else if(node.nodeType===1&&!['SCRIPT','STYLE','INPUT'].includes(node.tagName)){
+      node.childNodes.forEach(walkAndMark);}
+  }
+  walkAndMark(activeDoc);
+}
+qEl.addEventListener('input',doSearch);
+document.addEventListener('keydown',function(e){
+  if(e.key==='/'&&document.activeElement!==qEl){e.preventDefault();qEl.focus();qEl.select();}
+  if(e.key==='Escape'&&document.activeElement===qEl){qEl.value='';clearSearch();qEl.blur();}
+});
+
+// TOC active link highlighting on scroll
+window.addEventListener('scroll',function(){
+  var activeDoc=document.querySelector('.doc.on');if(!activeDoc)return;
+  var headings=activeDoc.querySelectorAll('[id]');
+  var tocLinks=document.querySelectorAll('.toc:not(.hide) a');
+  var scrollY=window.scrollY+110;var current='';
+  headings.forEach(function(h){if(h.getBoundingClientRect().top+window.scrollY<=scrollY)current=h.id;});
+  tocLinks.forEach(function(a){
+    var isActive=a.getAttribute('href')==='#'+current;
+    a.style.background=isActive?'#1b2836':'';a.style.color=isActive?'#7cc0ff':'';
+  });
+},{passive:true});
+</script>
+</body></html>

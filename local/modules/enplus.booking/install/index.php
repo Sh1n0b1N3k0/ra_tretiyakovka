@@ -8,14 +8,14 @@ use Bitrix\Main\Config\Option;
 
 Loc::loadMessages(__FILE__);
 
-class tretyakovka_booking extends CModule
+class enplus_booking extends CModule
 {
-    public string $MODULE_ID       = 'tretyakovka.booking';
+    public string $MODULE_ID       = 'enplus.booking';
     public string $MODULE_VERSION  = '1.0.0';
     public string $MODULE_VERSION_DATE = '2026-12-16';
     public string $MODULE_NAME     = 'Бронирование промо-карт';
     public string $MODULE_DESCRIPTION = 'Модуль бронирования промо-карт Третьяковской галереи';
-    public string $PARTNER_NAME    = 'Tretyakovka';
+    public string $PARTNER_NAME    = 'En+';
     public string $PARTNER_URI     = '';
 
     public function DoInstall(): bool
@@ -73,7 +73,7 @@ class tretyakovka_booking extends CModule
     {
         // Notification agent: daily at 00:30 MSK
         \CAgent::AddAgent(
-            '\\Tretyakovka\\Booking\\Agent\\NotificationAgent::run();',
+            '\\Beta\\Enplus\\Booking\\Agent\\NotificationAgent::run();',
             $this->MODULE_ID,
             'Y',
             86400,
@@ -84,7 +84,7 @@ class tretyakovka_booking extends CModule
 
         // Overdue check agent: daily at 12:00 MSK
         \CAgent::AddAgent(
-            '\\Tretyakovka\\Booking\\Agent\\OverdueAgent::run();',
+            '\\Beta\\Enplus\\Booking\\Agent\\OverdueAgent::run();',
             $this->MODULE_ID,
             'Y',
             86400,

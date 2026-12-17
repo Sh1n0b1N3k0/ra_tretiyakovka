@@ -13,7 +13,7 @@
 - Запрос: JOIN CardStock LEFT JOIN ClosedDate WHERE DATE BETWEEN $today AND $today+7
 - Правила C-06: `AVAILABLE >= $qty` для доступности; C-07: пересчёт при изменении qty
 - Статусы: const AVAILABLE='available', INSUFFICIENT='insufficient', CLOSED='closed', BLOCKED='blocked'
-- Эндпоинт: `GET /tretyakovka.booking/availability?qty=N` → JSON {date: status, available}
+- Эндпоинт: `GET /enplus.booking/availability?qty=N` → JSON {date: status, available}
 - Часовая зона: `new \Bitrix\Main\Type\DateTime()` с конвертацией в МСК (UTC+3)
 
 ## Критерии готовности (Definition of Done)

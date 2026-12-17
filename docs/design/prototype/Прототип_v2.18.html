@@ -3,40 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Интерактивный прототип — модуль «Бронирование промо-карт» v2.16</title>
+<title>Интерактивный прототип — модуль «Бронирование промо-карт» v2.18</title>
 <style>
+@import url("https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&display=swap");
+
+@import url("https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&display=swap");
 :root{
-  --line:#c9d0d8; --line2:#e4e8ec; --ink:#1f2733; --mut:#6b7684;
-  --bg:#eef1f5; --panel:#fff; --accent:#33415c; --accent2:#4a5d82;
+  --line:#c9d0d8; --line2:#e4e8ec; --ink:#393330; --mut:rgba(57,51,48,0.6);
+  --bg:#eef1f5; --panel:#fff; --accent:#F04923; --accent2:#F87759;
   --ok:#e8f2e6; --okb:#9dc49a; --dim:#f3f3f3; --warn:#fff6e0; --warnb:#d9a406;
-  --err:#fdeceb; --errb:#e0a9a4; --sel:#33415c; --today:#d9a406;
+  --err:#fdeceb; --errb:#e0a9a4; --sel:#F04923; --today:#d9a406;
 }
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
-.topbar{position:sticky;top:0;z-index:40;background:var(--accent);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+body{margin:0;font:14px/1.45 "Geologica","Arial",sans-serif;color:var(--ink);background:var(--bg)}
+.topbar{position:sticky;top:0;z-index:40;background:#00504E;color:#fff;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
 .topbar b{font-weight:600}
 .topbar .sp{flex:1}
 .seg{display:inline-flex;border:1px solid rgba(255,255,255,.4);border-radius:8px;overflow:hidden}
 .seg button{background:transparent;color:#fff;border:0;padding:6px 14px;cursor:pointer;font-size:13px}
-.seg button.on{background:#fff;color:var(--accent);font-weight:600}
+.seg button.on{background:#fff;color:#F04923;font-weight:600}
 .topbar label{font-size:12px;opacity:.9}
 .topbar input[type=date],.topbar input[type=time]{border:0;border-radius:6px;padding:4px 6px;font-size:12px}
 .wrap{max-width:1180px;margin:0 auto;padding:16px}
 .tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-.tabs button{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:13px}
-.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:16px;overflow:hidden}
-.card>h3{margin:0;padding:10px 14px;border-bottom:1px solid var(--line2);font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);background:#f7f9fb}
+.tabs button{background:#fff;border:1px solid var(--line);border-radius:60px;padding:7px 14px;cursor:pointer;font-size:13px}
+.tabs button.on{background:#F04923;color:#fff;border-color:#F04923}
+.card{background:var(--panel);border:1px solid rgba(57,51,48,0.1);border-radius:12px;margin-bottom:16px;overflow:hidden}
+.card>h3{margin:0;padding:10px 14px;border-bottom:1px solid var(--line2);font-weight:500;font-size:13px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);background:#f7f9fb}
 .card>h3 .code{font-weight:400;text-transform:none;color:var(--accent2);font-size:12px;margin-left:6px}
 .card .bd{padding:14px}
 .row{display:flex;gap:16px;flex-wrap:wrap}
 .col{flex:1;min-width:260px}
 .lbl{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
-.field{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font-size:14px;background:#fff}
+.field{width:100%;padding:8px 10px;border:1px solid rgba(57,51,48,0.1);border-radius:8px;font-size:14px;background:#fff}
+.field:focus{outline:none;border-color:#F04923;box-shadow:0 0 0 2px rgba(240,73,35,0.12)}
 .field[readonly]{background:#f4f6f8;color:var(--mut)}
-.btn{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 13px;cursor:pointer;font-size:13px;user-select:none}
+.btn{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:60px;padding:7px 13px;transition:background .3s ease,border-color .3s ease,color .3s ease;cursor:pointer;font-size:13px;user-select:none}
 .btn:hover{border-color:var(--accent2)}
-.btn.p{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.p{background:#F04923;color:#fff;border-color:#F04923}
 .btn.d{color:#b23b31;border-color:#e0a9a4}
 .btn.dis{opacity:.5;cursor:not-allowed}
 .btn.big{width:100%;text-align:center;padding:11px}
@@ -63,7 +67,7 @@ body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;colo
 table.t{width:100%;border-collapse:collapse;font-size:13px}
 table.t th,table.t td{border:1px solid var(--line2);padding:6px 8px;text-align:left;vertical-align:top}
 table.t th{background:#f7f9fb;font-weight:600;color:var(--mut)}
-.pill{display:inline-block;font-size:11px;border-radius:20px;padding:1px 9px;border:1px solid var(--line);background:#f2f4f7}
+.pill{display:inline-block;font-size:11px;border-radius:60px;padding:1px 9px;border:1px solid var(--line);background:#f2f4f7}
 .pill.New{background:#eaf1fb;border-color:#9dbdf0;color:#245}
 .pill.Issued{background:#e8f2e6;border-color:var(--okb);color:#265}
 .pill.Done{background:#f0eefb;border-color:#bcb2e8;color:#43c}
@@ -75,15 +79,15 @@ table.t th{background:#f7f9fb;font-weight:600;color:var(--mut)}
 .kb{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .kb .col-h{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;padding:6px;background:#f7f9fb;border:1px solid var(--line2);border-bottom:0;border-radius:8px 8px 0 0}
 .kb .col-b{border:1px solid var(--line2);border-radius:0 0 8px 8px;min-height:60px;padding:8px;display:flex;flex-direction:column;gap:8px;background:#fbfcfd}
-.kcard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px}
+.kcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;font-size:12px}
 .kcard.red{background:#fdf1ef;border-color:var(--errb)}
 .kcard .t{font-weight:600;margin-bottom:2px}
 .kcard .acts{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
 /* modal */
 .ov{position:fixed;inset:0;background:rgba(20,26,34,.45);display:none;align-items:flex-start;justify-content:center;z-index:60;padding:40px 14px;overflow:auto}
 .ov.on{display:flex}
-.modal{background:#fff;border-radius:12px;width:520px;max-width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25)}
-.modal h4{margin:0;padding:13px 16px;border-bottom:1px solid var(--line2);font-size:15px}
+.modal{background:#fff;border-radius:16px;width:520px;max-width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.modal h4{margin:0;padding:13px 16px;border-bottom:1px solid var(--line2);font-weight:500;font-size:15px}
 .modal .mb{padding:16px}
 .modal .mf{padding:12px 16px;border-top:1px solid var(--line2);display:flex;gap:8px;justify-content:flex-end}
 .note{font-size:12px;color:var(--mut)}
@@ -100,14 +104,14 @@ table.t th{background:#f7f9fb;font-weight:600;color:var(--mut)}
 .mob .modal{width:100%}
 .mob .mf{flex-direction:column}
 .mob .mf .btn{width:100%;text-align:center}
-.mobtop{display:none;background:#33415c;color:#fff;text-align:center;padding:8px;font-size:13px}
+.mobtop{display:none;background:#F04923;color:#fff;text-align:center;padding:8px;font-size:13px}
 .mob .mobtop{display:block}
 /* приёмочный чек-лист */
-.accBtn{background:#7a5b00;border-color:#7a5b00}
+.accBtn{background:#F04923;border-color:#F04923}
 .accPanel{position:fixed;top:0;right:-420px;width:400px;max-width:92vw;height:100vh;background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.18);z-index:70;transition:right .22s ease;display:flex;flex-direction:column}
 .accPanel.on{right:0}
-.accHead{padding:12px 14px;background:var(--accent);color:#fff}
-.accHead h3{margin:0;font-size:15px}
+.accHead{padding:12px 14px;background:#F04923;color:#fff}
+.accHead h3{margin:0;font-weight:500;font-size:15px}
 .accHead p{margin:4px 0 0;font-size:12px;opacity:.9}
 .accProg{height:6px;background:rgba(255,255,255,.3);border-radius:4px;margin-top:8px;overflow:hidden}
 .accProg i{display:block;height:100%;background:#7fd18a;width:0}
@@ -132,28 +136,28 @@ table.t th{background:#f7f9fb;font-weight:600;color:var(--mut)}
 .accNA{font-size:11px;color:#8a6d00;background:#fff6e0;border-radius:4px;padding:1px 6px}
 .accFoot{padding:8px 12px;border-top:1px solid var(--line2);font-size:12px;color:var(--mut);display:flex;gap:8px}
 @media(max-width:640px){.accPanel{width:100vw;max-width:100vw}}
-/* v2.16 additions */
+/* v2.18 additions */
 .cell.disabled{background:#f0f2f5;color:#b8c0cc;cursor:not-allowed;opacity:.55}
 .timer-box{background:#fff8e6;border:1px solid var(--warnb);border-radius:7px;padding:8px 12px;display:flex;align-items:center;gap:10px;margin:10px 0;font-size:13px}
 .timer-box .timer-val{font-size:20px;font-weight:700;color:#a05d00;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .block-booking{background:var(--warn);border:1px solid var(--warnb);border-radius:10px;padding:16px 18px;margin:10px 0}
-.block-booking h4{margin:0 0 8px;color:#7a5b00;font-size:15px}
+.block-booking h4{margin:0 0 8px;color:#7a5b00;font-weight:500;font-size:15px}
 .block-booking p{margin:4px 0;font-size:13px;color:#5a4200}
 .import-block{border:1px solid var(--line2);border-radius:8px;padding:12px 14px;margin-top:14px;background:#fafbfd}
-.import-block h4{margin:0 0 8px;font-size:13px;color:var(--accent2)}
+.import-block h4{margin:0 0 8px;font-weight:500;font-size:13px;color:var(--accent2)}
 .import-status{font-size:12px;color:var(--mut);margin-top:6px}
 </style>
 </head>
 <body>
 <div class="topbar">
   <b>Прототип · Бронирование промо-карт</b>
-  <span class="badge">v2.16 · каркас, не финальный CSS</span>
+  <span class="badge">v2.18 · каркас, не финальный CSS</span>
   <span class="sp"></span>
   <div class="seg" id="roleSeg">
     <button data-role="R1" class="on">R1 Сотрудник</button>
     <button data-role="R2">R2 Администратор</button>
   </div>
-  <label>Сегодня <input type="date" id="simDate" value="2026-12-02"></label>
+  <label>Сегодня <input type="date" id="simDate" value="16.12.2026"></label>
   <label>Время <input type="time" id="simTime" value="10:00"></label>
   <div class="seg" id="devSeg">
     <button data-dev="desk" class="on">Десктоп</button>
@@ -163,7 +167,8 @@ table.t th{background:#f7f9fb;font-weight:600;color:var(--mut)}
   <button class="btn accBtn" onclick="toggleAcc()">☑ Чек-лист приёмки</button>
 </div>
 <div class="mobtop">‹ Бронирование промо-карт</div>
-<div class="wrap" style="padding:0 16px"><p class="hint" style="margin:8px 0 0"><b>Редакция v2.16 от 11.12.2026</b> (по ТЗ ред. 2.2). Добавлены: горизонт бронирования T+7 (календарь), блокировка при активной брони (E1) с демо-переключателем, 30-минутный таймер незавершённой формы, ручной возврат карт по просроченным заявкам (A1/A6), импорт производственного календаря (A3).</p></div>
+<div class="wrap" style="padding:0 16px"><p class="hint" style="margin:8px 0 0"><b>Редакция v2.18 от 11.12.2026</b> (по ТЗ ред. 2.2). Добавлены: горизонт бронирования T+7 (календарь), блокировка при активной брони (E1) с демо-переключателем, 30-минутный таймер незавершённой формы, ручной возврат карт по просроченным заявкам (A1/A6), импорт производственного календаря (A3).</p>
+<p class="hint" style="margin:4px 0 0"><b>Слиты правки v2.13.1 (ревью):</b> подпись «Осталось N» в ячейках (G4); фильтр по подразделению в A2 (G6); сноска о серверном времени МСК (G8); нерабочий день внутри периода — предупреждение W-01 без блокировки, V-03 только по рабочим дням; «Забронировать до» = предыдущий рабочий день 23:59 МСК и колонка в «Моих бронях»; восстановление из «Закрыта» через M4 с основанием; активный список «Мои брони» — только «Новая» и «Выдана»; сортировка колонок панели; поле количества ограничено L-01.</p></div>
 <div class="wrap" id="app"></div>
 
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
@@ -171,7 +176,7 @@ table.t th{background:#f7f9fb;font-weight:600;color:var(--mut)}
   <div class="accHead">
     <h3>Чек-лист приёмки макета</h3>
     <p>23 бизнес-требования (US). Роль — из формулировки «Как …, я хочу». Отмечайте выполненные.</p>
-    <p style="margin-top:4px">Роли: R1 сотрудник · R2 администратор · R3 группа «Внутренние коммуникации» · R4 система</p>
+    <p style="margin-top:4px">Роли: R1 сотрудник · R2 администратор (совмещает R3 — группа «Внутренние коммуникации») · R4 система. Отдельный интерфейс R3 не предусмотрен: функции группы выполняются в рамках роли R2.</p>
     <div class="accProg"><i id="accBar"></i></div>
     <div id="accCount" style="font-size:12px;margin-top:4px">Отмечено 0 из 23</div>
   </div>
@@ -184,26 +189,27 @@ table.t th{background:#f7f9fb;font-weight:600;color:var(--mut)}
 const NSI = {
   museum: "Третьяковская галерея",
   L01: 6,      // макс. активных карт владельца, зам. № 6 (V-05)
-  L02: 7,      // макс. срок бронирования, кал. дней, зам. № 6 (V-06)
-  L03: 7,      // дней в архиве, зам. № 4 (BP-18)
+  L02: 7,      // горизонт бронирования T+N кал. дней, зам. № 6 (V-06; ТЗ v2.3 п. 6.1)
+  archiveDays: 7, // дней в архиве, зам. № 4 (BP-18; параметр вне нумерации L)
+  backupEmail: "[резервный email]", // резервный email администратора (используется при недоступности основного)
   // остатки по датам "всего"; закрытые даты
   stock: {},
   closed: {},  // дата -> true
   slots: {issueFrom:"14:00", issueTo:"18:00", returnTo:"12:00"}
 };
 // генерируем остатки на 45 дней от базовой даты
-const BASE = new Date("2026-12-01T00:00:00");
+const BASE = new Date("2026-12-16T00:00:00");
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-function fmtD(s){if(!s)return"";const[y,m,d]=s.slice(0,10).split("-");return d+":"+m+":"+y;}
+function fmtD(s){if(!s)return"";const[y,m,d]=s.slice(0,10).split("-");return d+"."+m+"."+y;}
 function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
 for(let i=0;i<60;i++){const d=addDays(BASE,i);const s=iso(d);const wd=d.getDay();
   NSI.stock[s] = (wd===0||wd===6)?0:(6+ (i%3)); // выходные 0, будни 6..8 (L-01 = 6 достижим)
 }
 // закрытые даты (в т.ч. будни)
-["2026-12-04","2026-12-31","2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05"].forEach(s=>{NSI.closed[s]=true;NSI.stock[s]=0;});
+["2026-12-16","2026-12-16","2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05"].forEach(s=>{NSI.closed[s]=true;NSI.stock[s]=0;});
 
 /* T+7 booking horizon */
-function horizonDate(){return iso(addDays(new Date(today()+"T00:00:00"),7));}
+function horizonDate(){return iso(addDays(new Date(today()+"T00:00:00"),NSI.L02));}
 
 let SEQ=1040;
 // время постановки заявки — база расчёта SLA 24 ч (US-22, О-3 закрыт)
@@ -212,14 +218,14 @@ const USERS=[{id:"u1",name:"Тиунов С.А.",dept:"Дирекция по к�
              {id:"u2",name:"Иванова А.П.",dept:"Дирекция по маркетингу"},
              {id:"u3",name:"Петров В.С.",dept:"Отдел событий"}];
 const state={ role:"R1", dev:"desk",
-  sim:new Date("2026-12-02T10:00:00"),
+  sim:new Date("2026-12-16T10:00:00"),
   demoHasBooking:true,
   sel:{start:null,end:null,qty:1,emp:"u1"},
   bookings:[
-    {id:"А-1042",owner:"u1",init:"u1",start:"2026-12-10",end:"2026-12-12",qty:2,status:"New",created:"2026-12-01 11:00",reserved:[],log:[]},
-    {id:"А-1039",owner:"u1",init:"u1",start:"2026-12-08",end:"2026-12-09",qty:1,status:"Issued",created:"2026-11-30 09:00",reserved:[],log:[]},
+    {id:"А-1042",owner:"u1",init:"u1",start:"2026-12-10",end:"2026-12-12",qty:2,status:"Done",created:"2026-12-01 11:00",reserved:[],log:[]},
+    {id:"А-1039",owner:"u1",init:"u1",start:"2026-12-08",end:"2026-12-09",qty:1,status:"Done",created:"2026-11-30 09:00",reserved:[],log:[]},
     {id:"А-1031",owner:"u2",init:"u1",start:"2026-11-28",end:"2026-11-30",qty:2,status:"Over",created:"2026-11-25 15:00",reserved:[],log:[]},
-    {id:"А-1025",owner:"u3",init:"u3",start:"2026-12-01",end:"2026-12-02",qty:1,status:"New",created:"2026-12-02 09:30",reserved:[],log:[]}
+    {id:"А-1025",owner:"u3",init:"u3",start:"2026-12-16",end:"2026-12-16",qty:1,status:"New",created:"2026-12-16 09:30",reserved:[],log:[]}
   ]
 };
 function userName(id){const u=USERS.find(x=>x.id===id);return u?u.name:id;}
@@ -255,8 +261,13 @@ function nextWorkingDay(date){
   do{d=addDays(d,1);}while(!museumOpen(iso(d)));
   return iso(d);
 }
+function prevWorkingDay(date){
+  let d=new Date(date+"T00:00:00");
+  do{d=addDays(d,-1);}while(!museumOpen(iso(d)));
+  return iso(d);
+}
 function calcTerms(start,end){
-  const res={reserveUntil:fmtD(end)+" 23:59 МСК"};
+  const res={reserveUntil:fmtD(prevWorkingDay(start))+" 23:59 МСК"};
   const ret=nextWorkingDay(end);
   res.returnBy=fmtD(ret)+" 12:00 МСК";
   res.days=daysBetween(start,end)+1;
@@ -274,11 +285,12 @@ function validate(){
   // V-02 границы периода — рабочий день
   if(!museumOpen(start)) errs.push("Первым днём бронирования выбран нерабочий день музея.");
   if(!museumOpen(end)) errs.push("Последним днём бронирования выбран нерабочий день музея.");
-  // V-03 достаточно карт на каждый день
+  // V-03 достаточно карт на каждый РАБОЧИЙ день; закрытые даты внутри периода не резервируются (W-01)
   const span=[]; for(let d=start;d<=end;d=iso(addDays(new Date(d+"T00:00:00"),1))) span.push(d);
-  const short=span.filter(d=>availableOn(d)<qty);
-  if(short.length) errs.push("В один из забронированных дней недостаточно карт в наличии. Минимум доступн"+
-     (Math.min(...span.map(d=>availableOn(d)))===0?"о 0 карт":"о "+Math.min(...span.map(d=>availableOn(d)))+" карт."));
+  const work=span.filter(d=>museumOpen(d));
+  const short=work.filter(d=>availableOn(d)<qty);
+  if(short.length){const m=Math.min(...work.map(d=>availableOn(d)));
+    errs.push("В один из забронированных дней недостаточно карт в наличии. Минимум доступно "+m+" карт.");}
   // V-04 дата не в прошлом
   if(start<today()) errs.push("Нельзя бронировать на прошедшую дату.");
   // V-05 лимит одновременных карт — сумма активных карт ВЛАДЕЛЬЦА (US-09 AC-3)
@@ -286,12 +298,11 @@ function validate(){
   if(qty>NSI.L01) errs.push("Одновременно можно забронировать не более "+NSI.L01+" карт.");
   else if(held+qty>NSI.L01) errs.push("L-01: у сотрудника уже "+held+" активных карт из "+NSI.L01+
      " допустимых. Свободно "+Math.max(0,NSI.L01-held)+".");
-  // V-06 лимит срока
-  const days=daysBetween(start,end)+1;
-  if(days>NSI.L02) errs.push("Срок бронирования не может превышать "+NSI.L02+" календарных дней.");
-  // W-01 закрытый день внутри периода — предупреждение, не блокировка
-  const inner=span.filter(d=>d!==start&&d!==end&&isClosed(d));
-  if(inner.length) warns.push("В выбранный период "+NSI.museum+" не работает: "+inner.join(", ")+". Карты на эти даты не выдаются.");
+  // V-06 горизонт бронирования T+N (L-02)
+  if(end>horizonDate()) errs.push("Бронирование возможно не далее чем на "+NSI.L02+" календарных дней вперёд (горизонт T+"+NSI.L02+").");
+  // W-01 нерабочий день внутри периода — предупреждение, не блокировка; карты на эти даты не резервируются
+  const inner=span.filter(d=>d!==start&&d!==end&&!museumOpen(d));
+  if(inner.length) warns.push("В выбранный период "+NSI.museum+" не работает: "+inner.join(", ")+". Карты на эти даты не выдаются и не резервируются.");
   return {errs,warns};
 }
 
@@ -317,7 +328,7 @@ function monthGrid(anchor){
     if(!beyond&&(state.sel.start===s||state.sel.end===s)) cls+=" sel";
     else if(!beyond&&state.sel.start&&state.sel.end&&s>state.sel.start&&s<state.sel.end) cls+=" sel-mid";
     const mon=isMonday(s);
-    const nn = beyond?"горизонт":(cl? "закрыта" : (we?"вых.":(av+" карт")));
+    const nn = beyond?"горизонт":(cl? "закрыта" : (we?"вых.":("Осталось "+av)));
     const monBadge=(!beyond&&mon)?`<span class="mon-warn" title="Обращаем Ваше внимание! Третьяковская галерея не работает по понедельникам!">!</span>`:"";
     const clickable=!beyond&&!cl&&!we;
     html+=`<div class="${cls}" data-date="${s}" ${clickable?`onclick="pickDate('${s}')"`:''}><span class="d">${dd}${monBadge}</span><span class="n">${nn}</span></div>`;
@@ -340,7 +351,7 @@ function statusName(st){return {New:"Новая",Issued:"Выдана",Done:"З�
 function pill(st){const m={New:"Новая",Issued:"Выдана",Done:"Закрыта",Cancel:"Отменена",Over:"Просрочена",Arch:"Архив"};return `<span class="pill ${st}">${m[st]}</span>`;}
 function activeCards(owner){return state.bookings.filter(b=>b.owner===owner&&["New","Issued","Over"].includes(b.status))
     .reduce((s,b)=>s+b.qty,0);}
-function myBookings(owner){return state.bookings.filter(b=>b.owner===owner&&["New","Issued","Over"].includes(b.status));}
+function myBookings(owner){return state.bookings.filter(b=>b.owner===owner&&["New","Issued"].includes(b.status));}
 
 /* M1 подтверждение */
 function m1(){
@@ -353,7 +364,7 @@ function m1(){
     <tr><th>Вернуть до</th><td><b>${term.returnBy}</b> <span class="tag">C-02/C-03</span></td></tr>
     <tr><th>Срок</th><td>${term.days} кал. дн.</td></tr></table>
     ${warns.map(w=>`<div class="warn">${w}</div>`).join("")}
-    <div class="warn">Получение: Дирекция по коммуникациям, 14:00–18:00 МСК. Возврат — до 12:00 МСК след. рабочего дня.</div>
+    <div class="warn">Выдача производится на ресепшн 5 этажа Эн+, секретарь [Имя Фамилия], [email секретаря]. Время выдачи: 14:00–18:00 МСК. Возврат — до 12:00 МСК след. рабочего дня.</div>
     <p class="note">Значения сроков рассчитаны «сервером» (модель), а не фронтом.</p>
   </div><div class="mf"><span class="btn" onclick="closeModal()">Отмена</span><span class="btn p" onclick="confirmBooking()">Подтвердить</span></div>`);
 }
@@ -363,7 +374,7 @@ function confirmBooking(){
     log:[{ts:today(),who:userName(emp),op:"Создание брони",from:"—",to:"Новая"}]};
   state.bookings.unshift(b); state.sel={start:null,end:null,qty:1,emp:emp};
   closeModal(); render();
-  flash("Заявка "+b.id+" создана. Уведомления T-01/T-04 поставлены в очередь.");
+  flash("Заявка "+b.id+" создана. Выдача: ресепшн 5 этажа Эн+, секретарь [Имя Фамилия], [email секретаря]. Уведомления T-01/T-04 поставлены в очередь.");
 }
 /* M2 изменение */
 function m2(id){const b=bk(id);
@@ -390,7 +401,7 @@ function m2save(id){const b=bk(id);const s=document.getElementById("m2s").value,
 function m3(id){const b=bk(id);
   openModal(`<h4>Отмена брони ${id}</h4><div class="mb">
     <table class="t"><tr><th>Период</th><td>${fmtD(b.start)} — ${fmtD(b.end)}</td></tr><tr><th>Карт</th><td>${b.qty}</td></tr></table>
-    <div class="warn">Карты вернутся в оборот. Восстановить заявку самостоятельно нельзя.</div>
+    <div class="warn">Карты вернутся в оборот. Восстановить заявку самостоятельно нельзя — только администратор.</div>
   </div><div class="mf"><span class="btn" onclick="closeModal()">Не отменять</span><span class="btn d" onclick="doCancel('${id}')">Отменить бронь</span></div>`);
 }
 function doCancel(id){const b=bk(id);b.status="Cancel";b.log.push({ts:today(),who:userName(b.owner),op:"Отмена",from:"Новая",to:"Отменена"});closeModal();render();flash("Бронь "+id+" отменена, карты освобождены.");}
@@ -408,8 +419,8 @@ function viewE1(){
   const activeBooking=state.bookings.find(b=>b.owner==="u1"&&["New","Issued"].includes(b.status));
   return `
   <div class="card"><h3>Мои брони <span class="code">E1 · блок сверху</span></h3><div class="bd">
-    ${mine.length?`<table class="t"><tr><th>№</th><th>Период</th><th>Карт</th><th>Вернуть до</th><th>Статус</th><th></th></tr>
-      ${mine.map(b=>`<tr><td>${b.id}</td><td>${fmtD(b.start)} – ${fmtD(b.end)}</td><td>${b.qty}</td><td>${calcTerms(b.start,b.end).returnBy}</td><td>${pill(b.status)}</td>
+    ${mine.length?`<table class="t"><tr><th>№</th><th>Период</th><th>Карт</th><th>Забронировать до</th><th>Вернуть до</th><th>Статус</th><th></th></tr>
+      ${mine.map(b=>`<tr><td>${b.id}</td><td>${fmtD(b.start)} – ${fmtD(b.end)}</td><td>${b.qty}</td><td>${calcTerms(b.start,b.end).reserveUntil}</td><td>${calcTerms(b.start,b.end).returnBy}</td><td>${pill(b.status)}</td>
       <td class="right">${b.status==="New"?`<span class="btn sm" onclick="m2('${b.id}')">Изменить</span> <span class="btn sm d" onclick="m3('${b.id}')">Отменить</span>`:`<span class="muted">—</span>`}</td></tr>`).join("")}</table>`
       :`<p class="muted">Активных броней нет.</p>`}
   </div></div>
@@ -431,7 +442,7 @@ function viewE1(){
       <div><label class="lbl">Дата начала</label><input class="field" type="date" value="${state.sel.start||""}" onchange="setSel('start',this.value)"></div>
       <div><label class="lbl">Дата окончания</label><input class="field" type="date" value="${state.sel.end||""}" onchange="setSel('end',this.value)"></div>
     </div>
-    <label class="lbl">Количество карт</label><input class="field" type="number" min="1" max="9" value="${state.sel.qty}" onchange="setSel('qty',+this.value)">
+    <label class="lbl">Количество карт</label><input class="field" type="number" min="1" max="${NSI.L01}" value="${state.sel.qty}" onchange="setSel('qty',+this.value)">
     <div class="legend">
       <span><i style="background:var(--ok);border-color:var(--okb)"></i>доступно</span>
       <span><i style="background:repeating-linear-gradient(45deg,#eee,#eee 3px,#dcdcdc 3px,#dcdcdc 6px)"></i>закрыта/вых.</span>
@@ -445,7 +456,7 @@ function viewE1(){
     ${errs.map(e=>`<div class="msg">${e}</div>`).join("")}
     ${warns.map(w=>`<div class="warn">${w}</div>`).join("")}
     <div style="margin-top:12px"><span class="btn p big ${errs.length?'dis':''}" onclick="m1()">Забронировать</span></div>
-    <p class="hint">Горизонт бронирования: не более 7 календарных дней от сегодня (T+7). Комментарий о причине недоступности — под кнопкой.</p>
+    <p class="hint">Горизонт бронирования: не более 7 календарных дней от сегодня (T+7). Комментарий о причине недоступности — под кнопкой. Все расчёты — по серверному времени МСК (модель «Сегодня/Время» в шапке), а не по времени браузера (G8, US-19).</p>
     `}
   </div></div>`;
 }
@@ -462,7 +473,11 @@ function viewR1(){
 /* ============ R2: A1 ПАНЕЛЬ ============ */
 const COLS=[["New",["New"],"Новые"],["Issued",["Issued"],"Выдано"],
             ["Done",["Done","Cancel"],"Готово или отмена"],["Arch",["Arch"],"Архив"]];
-function colItems(st){const s=Array.isArray(st)?st:[st];return state.bookings.filter(b=>s.includes(b.status));}
+function colItems(st){const s=Array.isArray(st)?st:[st];const arr=state.bookings.filter(b=>s.includes(b.status));
+  if(s.includes("New")&&!s.includes("Done")) arr.sort((a,b)=>a.start.localeCompare(b.start));
+  else if(s.length===1&&s[0]==="Issued") arr.sort((a,b)=>calcTerms(a.start,a.end).returnBy.localeCompare(calcTerms(b.start,b.end).returnBy));
+  else arr.sort((a,b)=>a.start.localeCompare(b.start));
+  return arr;}
 function viewA1(){
   return `<div class="card"><h3>Панель администратора <span class="code">A1 · 4 колонки · состав подтверждён</span></h3><div class="bd">
    <div class="kb">
@@ -492,15 +507,13 @@ function a1Actions(b){
      <span class="btn sm p" onclick="m7close('${b.id}')">Закрытие брони</span>`;
   if(b.status==="Over") return `<span class="btn sm p" onclick="m7returnOver('${b.id}')">Вернуть карты в оборот</span>`;
   if(b.status==="Done") return `<span class="btn sm" onclick="m4('${b.id}','unclose')">Отмена закрытия</span>
-     <span class="btn sm" onclick="restore('${b.id}')">Восстановить</span>`;
+     <span class="btn sm" onclick="m4('${b.id}','restoreDone')">Восстановить</span>`;
   if(b.status==="Cancel") return `<span class="btn sm" onclick="m4('${b.id}','restore')">Восстановить</span>`;
   if(b.status==="Arch") return `<span class="btn sm" onclick="m4('${b.id}','restore')">Восстановить</span>`;
   return "";
 }
-function issue(id){const b=bk(id);b.status="Issued";b.log.push({ts:today(),who:"Администратор",op:"Выдача",from:"Новая",to:"Выдана"});render();flash("Карты выданы. T-05 отменён.");}
+function issue(id){const b=bk(id);b.status="Issued";b.log.push({ts:today(),who:"Администратор",op:"Выдача",from:"Новая",to:"Выдана"});render();flash("Карты выданы. Место выдачи: ресепшн 5 этажа Эн+, секретарь [Имя Фамилия], [email секретаря]. T-05 отменён.");}
 function unissue(id){const b=bk(id);b.status="New";b.log.push({ts:today(),who:"Администратор",op:"Отмена выдачи",from:"Выдана",to:"Новая"});render();}
-function restore(id){const b=bk(id);const from=b.status;b.status="New";
-  b.log.push({ts:today(),who:"Администратор",op:"Восстановление",from:statusName(from),to:"Новая"});render();}
 function viewOver(){
   const over=state.bookings.filter(b=>b.status==="Over");
   return `<div class="card"><h3>Просроченные возвраты <span class="code">A1-1 · BP-12</span></h3><div class="bd">
@@ -545,6 +558,7 @@ function m4go(id,kind){const c=document.getElementById("m4c").value;
   if(!c.trim()){document.getElementById("m4c").focus();return;}
   const b=bk(id);
   if(kind==="unclose"){b.status="Issued";b.log.push({ts:today(),who:"Администратор",op:"Отмена закрытия",from:"Закрыта",to:"Выдана",base:c});}
+  else if(kind==="restoreDone"){b.status="New";b.log.push({ts:today(),who:"Администратор",op:"Восстановление",from:"Закрыта",to:"Новая",base:c});}
   else {b.status="New";b.log.push({ts:today(),who:"Администратор",op:"Восстановление",from:"Отменена/Архив",to:"Новая",base:c});}
   closeModal();render();flash("Операция выполнена, основание записано в журнал.");
 }
@@ -553,11 +567,22 @@ function m4go(id,kind){const c=document.getElementById("m4c").value;
 function viewA2(){
   const a=state.sel.start?new Date(state.sel.start+"T00:00:00"):new Date(state.sim);
   const {errs,warns}=validate();
+  const depts=[...new Set(USERS.map(u=>u.dept))];
+  const dept=state.sel.dept||"";
+  const emps=dept?USERS.filter(u=>u.dept===dept):USERS;
   return `<div class="card"><h3>Бронь за сотрудника <span class="code">A2 · BP-04</span></h3><div class="bd">
-   <label class="lbl">Сотрудник (поиск по ФИО)</label>
-   <select class="field" onchange="setSel('emp',this.value)">
-     ${USERS.map(u=>`<option value="${u.id}" ${state.sel.emp===u.id?"selected":""}>${u.name} — ${u.dept}</option>`).join("")}
-   </select>
+   <label class="lbl">Сотрудник (владелец карт) — два способа выбора (G6, US-09 AC-1)</label>
+   <div class="g2">
+     <div><label class="lbl">Подразделение</label>
+       <select class="field" onchange="setSel('dept',this.value)">
+         <option value="" ${dept===""?"selected":""}>Все подразделения</option>
+         ${depts.map(d=>`<option value="${d}" ${dept===d?"selected":""}>${d}</option>`).join("")}
+       </select></div>
+     <div><label class="lbl">Поиск по ФИО</label>
+       <select class="field" onchange="setSel('emp',this.value)">
+         ${emps.map(u=>`<option value="${u.id}" ${state.sel.emp===u.id?"selected":""}>${u.name}</option>`).join("")}
+       </select></div>
+   </div>
    <div class="g2" style="margin-top:8px">
      <div><label class="lbl">Дата начала</label><input class="field" type="date" value="${state.sel.start||""}" onchange="setSel('start',this.value)"></div>
      <div><label class="lbl">Дата окончания</label><input class="field" type="date" value="${state.sel.end||""}" onchange="setSel('end',this.value)"></div>
@@ -580,8 +605,16 @@ function viewA3(){
   return `<div class="card"><h3>Ведение НСИ <span class="code">A3 · BP-01</span></h3><div class="bd">
    <div class="g2">
      <div><span class="badge">L-01 макс. карт</span> <input class="field" style="width:90px;display:inline-block" type="number" value="${NSI.L01}" onchange="NSI.L01=+this.value"></div>
-     <div><span class="badge">L-02 макс. срок, дн.</span> <input class="field" style="width:90px;display:inline-block" type="number" value="${NSI.L02}" onchange="NSI.L02=+this.value"></div>
-     <div><span class="badge">L-03 архив, дн.</span> <input class="field" style="width:90px;display:inline-block" type="number" value="${NSI.L03}" onchange="NSI.L03=+this.value"></div>
+     <div><span class="badge">L-02 горизонт T+N, дн. = 7</span> <input class="field" style="width:90px;display:inline-block" type="number" value="${NSI.L02}" onchange="NSI.L02=+this.value"></div>
+     <div><span class="badge">archive_days = 7</span> <input class="field" style="width:90px;display:inline-block" type="number" value="${NSI.archiveDays}" onchange="NSI.archiveDays=+this.value"></div>
+   </div>
+   <div style="margin-top:12px;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;background:#fafbfd">
+     <div style="font-size:12px;font-weight:600;color:var(--mut);margin-bottom:8px;text-transform:uppercase;letter-spacing:.3px">Настройки уведомлений</div>
+     <label class="lbl">Резервный email администратора</label>
+     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+       <input class="field" style="width:300px;display:inline-block" type="email" value="${NSI.backupEmail}" onchange="NSI.backupEmail=this.value" placeholder="[резервный email]">
+       <span class="note">используется при недоступности основного</span>
+     </div>
    </div>
    <table class="t" style="margin-top:10px"><tr><th>Дата</th><th>Всего</th><th>Резерв</th><th>Доступно</th><th></th></tr>${rows}</table>
    <p class="hint">Ручная корректировка «всего» ниже резерва → предупреждение и перечень затронутых броней (M5→M6).</p>
@@ -632,6 +665,7 @@ function viewA6(id){const b=bk(id);const term=calcTerms(b.start,b.end);
      <tr><th>Владелец / инициатор</th><td>${userName(b.owner)} / ${userName(b.init)}</td></tr>
      <tr><th>Забронировать до</th><td>${term.reserveUntil}</td></tr>
      <tr><th>Вернуть до</th><td>${term.returnBy}</td></tr>
+     <tr><th>Место выдачи</th><td>Ресепшн 5 этажа Эн+, секретарь [Имя Фамилия], [email секретаря]. Время: 14:00–18:00 МСК</td></tr>
    </table>
    <div style="margin-top:10px">
      ${b.status==="Over"?`<div class="warn" style="margin-bottom:8px"><b>Просроченный возврат.</b> Карты не возвращены в срок. Требуется явное действие администратора: получить карты физически и зафиксировать возврат.</div>`:""}
@@ -679,7 +713,7 @@ const US=[
  {c:"US-01",role:"R1",p:"Must",bp:"BP-03",t:"Бронирование карт на выбранный период",go:"R1",
   how:"Выберите даты и количество → кнопка «Забронировать» активна. Подтвердите → заявка со статусом «Новая» появилась в «Мои брони»."},
  {c:"US-02",role:"R1",p:"Must",bp:"BP-02, BP-01",t:"Остаток карт на каждую дату",go:"R1",
-  how:"В каждой ячейке календаря — число доступных карт. Закрытая/выходная дата остатка не имеет и не выбирается."},
+  how:"В каждой ячейке календаря — подпись «Осталось N» с числом доступных карт (G4). Закрытая/выходная дата остатка не имеет и не выбирается."},
  {c:"US-03",role:"R1",p:"Must",bp:"BP-02",t:"Подсветка доступных дат под количество",go:"R1",
   how:"Меняйте «Количество карт» — матрица пересчитывается сразу, даты с нехваткой затемняются по всему диапазону."},
  {c:"US-04",role:"R1",p:"Must",bp:"BP-05",t:"Причина недоступности и предупреждение о закрытых днях",go:"R1",pre:"todayLate",
@@ -693,7 +727,7 @@ const US=[
  {c:"US-08",role:"R1",p:"Must",bp:"BP-06",t:"Гарантия сохранения карт за заявкой",go:"R1",
   how:"Создайте бронь — доступность на её даты сразу уменьшилась (резерв учтён)."},
  {c:"US-09",role:"R2",p:"Should",bp:"BP-04",t:"Оформление брони за другого сотрудника",go:"R2a2",
-  how:"Вкладка «Календарь сотрудника»: поиск по ФИО, инициатор — администратор, владелец — сотрудник."},
+  how:"Вкладка «Календарь сотрудника»: два способа выбора — поиск по ФИО и фильтр по подразделению (G6); инициатор — администратор, владелец — сотрудник."},
  {c:"US-10",role:"R2",p:"Must",bp:"BP-15, BP-08",t:"Обработка новых заявок",go:"R2a1",
   how:"Колонка «Новые» панели, действие «Выдать» → статус «Выдана»."},
  {c:"US-11",role:"R2",p:"Should",bp:"BP-09",t:"Отмена ошибочной выдачи",go:"R2a1",
@@ -708,8 +742,8 @@ const US=[
   how:"Блок «Просроченные возвраты» с датой возврата и задолженностью."},
  {c:"US-16",role:"R1",p:"Must",bp:"BP-13",t:"Напоминания о начале, возврате и просрочке",go:"R1",na:"email T-01…T-03",
   how:"Письма формируются планировщиком — в макете не реализованы, показана логика очередей."},
- {c:"US-17",role:"R2+R3",p:"Must",bp:"BP-13",t:"Уведомления администратору и копии группе",go:"R2a1",na:"email T-04…T-06",
-  how:"Письма администратору/группе — вне макета; в макете видны события-триггеры."},
+ {c:"US-17",role:"R2+R3",p:"Must",bp:"BP-13",t:"Уведомления администратору и копии группе (R3 совмещена с R2)",go:"R2a1",na:"email T-04…T-06",
+  how:"Письма администратору/группе — вне макета; в макете видны события-триггеры. R3 (группа «Внутренние коммуникации») совмещена с R2, отдельного интерфейса R3 нет."},
  {c:"US-18",role:"R4",p:"Must",bp:"BP-16",t:"Разграничение прав доступа",go:"R1",na:"роль в демо",
   how:"R1 не видит контур R2. В демо переключатель роли условен; в продукте — группы портала и серверные проверки."},
  {c:"US-19",role:"R4",p:"Must",bp:"BP-05",t:"Единая часовая зона расчётов",go:"R1",
@@ -730,7 +764,7 @@ function accGo(id){const it=US.find(x=>x.c===id);if(!it)return;
   else{state.role="R2";setSeg("roleSeg","R2");r2tab=it.go.replace("R2","");monthShift=0;}
   if(it.pre==="todayLate"){state.sim=new Date(today()+"T17:00:00");state.sel={start:today(),end:iso(addDays(new Date(today()+"T00:00:00"),1)),qty:1,emp:"u1"};
     syncSimInputs();}
-  if(it.pre==="terms"){state.sim=new Date("2026-12-02T10:00:00");state.sel={start:"2026-12-11",end:"2026-12-11",qty:1,emp:"u1"};syncSimInputs();render();m1();return;}
+  if(it.pre==="terms"){state.sim=new Date("2026-12-16T10:00:00");state.sel={start:"2026-12-16",end:"2026-12-16",qty:1,emp:"u1"};syncSimInputs();render();m1();return;}
   render();
 }
 function setSeg(seg,val){document.querySelectorAll("#"+seg+" button").forEach(b=>b.classList.toggle("on",b.dataset.role===val||b.dataset.dev===val));}
@@ -758,12 +792,12 @@ function demoImportCalendar(){
   if(el) el.innerHTML='<span style="color:var(--warnb)">Загрузка…</span>';
   setTimeout(()=>{
     // Имитация: пометить несколько дат как закрытые
-    ["2026-12-25","2026-12-28","2027-01-07"].forEach(s=>{NSI.closed[s]=true;NSI.stock[s]=0;});
+    ["2026-12-16","2026-12-16","2027-01-07"].forEach(s=>{NSI.closed[s]=true;NSI.stock[s]=0;});
     const ts=new Date(state.sim);
     const tss=ts.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
     if(el) el.innerHTML=`Последняя синхронизация: <b style="color:var(--ok-dark,#2a7a2a)">${tss} МСК</b> · загружено 3 нерабочих дня`;
     render();
-    flash("Производственный календарь импортирован: 3 даты закрыты (2026-12-25, 2026-12-28, 2027-01-07).");
+    flash("Производственный календарь импортирован: 3 даты закрыты (16.12.2026, 16.12.2026, 2027-01-07).");
   },900);
 }
 

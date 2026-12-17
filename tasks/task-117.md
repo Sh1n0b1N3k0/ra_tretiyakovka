@@ -9,11 +9,11 @@
 Реализовать страницу администратора с тремя колонками: «Новые» (сортировка по дате начала ASC, кнопки «Выдать»/«Отменить»), «Выдано» (сортировка по дате возврата ASC), «Готово или отмена». Кастомный компонент без использования стандартного Канбана Битрикс24. Данные обновляются без перезагрузки страницы при выполнении любого действия.
 
 ## Технические детали
-- Компонент: `/local/components/tretyakovka/admin.board/`
-- Данные: `BX.ajax.runAction('tretyakovka:booking.adminList')` при загрузке и после каждого действия
+- Компонент: `/local/components/enplus/admin.board/`
+- Данные: `BX.ajax.runAction('enplus:booking.adminList')` при загрузке и после каждого действия
 - Колонки: три контейнера `.board-col` с `data-status='new|issued|done'`
 - Сортировка: `Новые` по `DATE_FROM ASC`, `Выдано` по `RETURN_DATE ASC`
-- Действия: `BX.ajax.runAction('tretyakovka:booking.issue|close|cancel')` → перерендер колонки
+- Действия: `BX.ajax.runAction('enplus:booking.issue|close|cancel')` → перерендер колонки
 - Без Канбана: не использовать `BXKanban` / `BX.Kanban.View`
 
 ## Критерии готовности (Definition of Done)

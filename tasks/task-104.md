@@ -9,8 +9,8 @@
 Добавить в панель НСИ блок управления закрытыми датами: компонент-календарь для добавления/удаления дат, список текущих закрытых дат с кнопкой удаления. Все операции требуют подтверждения. После сохранения матрица доступности на странице бронирования обновляется.
 
 ## Технические детали
-- Компонент: секция в `/local/components/tretyakovka/nsi.panel/`
-- AJAX: `BX.ajax.runAction('tretyakovka:nsi.closeddate.add', {data: {date}})` и `.delete`
+- Компонент: секция в `/local/components/enplus/nsi.panel/`
+- AJAX: `BX.ajax.runAction('enplus:nsi.closeddate.add', {data: {date}})` и `.delete`
 - Datepicker: `BX.calendar` (встроенный Bitrix) для выбора даты
 - Confirm dialog: `BX.confirm()` перед удалением
 - Влияние на матрицу: закрытые даты кэшируются в localStorage, сброс при изменении

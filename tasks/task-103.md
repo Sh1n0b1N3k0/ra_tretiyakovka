@@ -9,8 +9,8 @@
 Реализовать страницу администратора с таблицей остатков по датам: колонки — Дата, Всего, Доступно, Зарезервировано. Поддержка inline-редактирования поля «Всего» с сохранением по строке. Страница доступна только R2.
 
 ## Технические детали
-- Компонент: `/local/components/tretyakovka/nsi.panel/` (class-based)
-- AJAX-сохранение: `BX.ajax.runAction('tretyakovka:nsi.stock.update', {data: {date, total}})`
+- Компонент: `/local/components/enplus/nsi.panel/` (class-based)
+- AJAX-сохранение: `BX.ajax.runAction('enplus:nsi.stock.update', {data: {date, total}})`
 - Индикация изменений: CSS-класс `.changed` на строке до сохранения
 - Доступ: проверка `\Bitrix\Main\Access\AccessController::can(R2, 'nsi_view')` на странице
 - Таблица: BX.Grid или кастомная HTML-таблица с contenteditable-ячейками

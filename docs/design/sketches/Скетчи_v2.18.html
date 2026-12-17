@@ -3,24 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Скетчи экранных форм по ролевой модели — модуль «Бронирование промо-карт» v2.16</title>
+<title>Скетчи экранных форм по ролевой модели — модуль «Бронирование промо-карт» v2.18</title>
 <style>
-:root{--ink:#1f2733;--mut:#5a6472;--line:#d5d9e0;--soft:#f4f5f7;--head:#eceff3;--brand:#33415c;--amber:#d9a406;--red:#c0392b;--r1:#1f6f8b;--r2:#7a4b9c;--r3:#8a6d1f;--r4:#4a5560}
+@import url("https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&display=swap");
+
+@import url("https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&display=swap");
+:root{--ink:#393330;--mut:rgba(57,51,48,0.6);--line:#d5d9e0;--soft:#F5F5F5;--head:#eceff3;--brand:#F04923;--amber:#d9a406;--red:#D00000;--r1:#1f6f8b;--r2:#7a4b9c;--r3:#8a6d1f;--r4:#393330}
 *{box-sizing:border-box}
-body{margin:0;background:var(--soft);color:var(--ink);font:14px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{margin:0;background:var(--soft);color:var(--ink);font:14px/1.5 "Geologica","Arial",sans-serif}
 .sheet{max-width:1240px;margin:0 auto;padding:24px 20px 80px}
-h1{font-size:26px;margin:0 0 4px}
-h2{font-size:19px;margin:46px 0 6px;padding-bottom:6px;border-bottom:2px solid var(--line)}
-h3{font-size:15px;margin:22px 0 8px;color:var(--brand)}
+h1{font-weight:500;font-size:26px;margin:0 0 4px}
+h2{font-weight:500;font-size:19px;margin:46px 0 6px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+h3{font-weight:500;font-size:15px;margin:22px 0 8px;color:var(--brand)}
 .sub{color:var(--mut);margin:0 0 18px}
-.card{background:#fff;border:1px solid var(--line);border-radius:10px;margin:18px 0;overflow:hidden}
+.card{background:#fff;border:1px solid rgba(57,51,48,0.1);border-radius:12px;margin:18px 0;overflow:hidden}
 .card>header{padding:10px 14px;background:var(--head);border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .card>header b{font-size:15px}
 .card>.bd{padding:14px}
 .card.r1{border-left:5px solid var(--r1)}
 .card.r2{border-left:5px solid var(--r2)}
 .code{font:12px/1 ui-monospace,Menlo,Consolas,monospace;background:#fff;border:1px solid var(--line);border-radius:4px;padding:3px 7px;color:var(--brand)}
-.pill{font-size:11px;border-radius:9px;padding:2px 8px;background:#e7ebf0;border:1px solid var(--line);white-space:nowrap}
+.pill{font-size:11px;border-radius:60px;padding:2px 8px;background:#e7ebf0;border:1px solid var(--line);white-space:nowrap}
 .must{background:#e8f2e6;border-color:#9dc49a;color:#2c6b28}
 .should{background:#fff6e0;border-color:#e3c46a;color:#7a5b00}
 .r1b{background:#e4f0f5;border-color:#8bbdd0;color:#155a72}
@@ -36,14 +39,17 @@ h3{font-size:15px;margin:22px 0 8px;color:var(--brand)}
 .row{display:flex;gap:14px;flex-wrap:wrap}
 .col{flex:1;min-width:260px}
 .panel{border:1px solid #cfd5dd;border-radius:6px;padding:10px;background:#fff}
-.panel>h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut)}
-.btn{display:inline-block;border:1px solid #9aa3ad;background:#f2f4f7;border-radius:4px;padding:4px 10px;font-size:12px;white-space:nowrap}
+.panel>h4{margin:0 0 8px;font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut)}
+
+.btn:hover{border-color:rgba(57,51,48,0.4)}
+.btn.p:hover{background:#F87759;border-color:#F87759}
+.btn{display:inline-block;border:1px solid #9aa3ad;background:#f2f4f7;border-radius:60px;padding:4px 10px;font-size:12px;white-space:nowrap}
 .btn.p{background:var(--brand);color:#fff;border-color:var(--brand)}
 .btn.d{color:#a33;border-color:#d9b3b3}
 .btn.dis{opacity:.45}
 .btn.big{display:block;width:100%;text-align:center;padding:9px 10px;font-size:13px}
 .bcap{font-size:11px;color:#9c2b22;background:#fdeceb;border:1px solid #e8c4c0;border-radius:4px;padding:5px 8px;margin-top:6px}
-.field{border:1px solid #b9c0ca;border-radius:4px;padding:5px 8px;font-size:12px;background:#fff;width:100%}
+.field{border:1px solid rgba(57,51,48,0.1);border-radius:8px;padding:5px 8px;font-size:12px;background:#fff;width:100%}
 .lbl{display:block;font-size:11px;color:var(--mut);margin:8px 0 3px}
 table.wf{width:100%;border-collapse:collapse;font-size:12px}
 table.wf th{background:#f0f2f5;text-align:left;padding:6px;border:1px solid #dde1e7;font-weight:600}
@@ -64,8 +70,8 @@ table.wf td{padding:6px;border:1px solid #dde1e7;vertical-align:top}
 .cell.past{opacity:.4}
 .kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .kcol{border:1px solid #cfd5dd;border-radius:6px;background:#f7f8fa}
-.kcol>h5{padding:8px;margin:0;font-size:12px;border-bottom:1px solid #e2e6ec;background:#eef1f5;display:flex;justify-content:space-between}
-.kcard{background:#fff;border:1px solid #d8dde4;border-radius:5px;margin:8px;padding:8px;font-size:11px}
+.kcol>h5{padding:8px;margin:0;font-weight:500;font-size:12px;border-bottom:1px solid #e2e6ec;background:#eef1f5;display:flex;justify-content:space-between}
+.kcard{background:#fff;border:1px solid #d8dde4;border-radius:12px;margin:8px;padding:8px;font-size:11px}
 .kcard.r{border-left:4px solid var(--red);background:#fdf1ef}
 .kcard .acts{margin-top:6px;display:flex;gap:4px;flex-wrap:wrap}
 .msg{border-left:3px solid var(--red);background:#fdf1ef;padding:6px 8px;font-size:12px;margin:4px 0}
@@ -74,8 +80,8 @@ table.wf td{padding:6px;border:1px solid #dde1e7;vertical-align:top}
 .tab{padding:6px 12px;font-size:12px;background:#eef1f5;border:1px solid #cfd5dd;border-bottom:none;border-radius:5px 5px 0 0}
 .tab.on{background:#fff;font-weight:600}
 .mwrap{background:#c9ced6;padding:22px;display:flex;justify-content:center;border-radius:6px}
-.modal{background:#fff;border-radius:8px;width:560px;max-width:100%;box-shadow:0 10px 28px rgba(0,0,0,.28)}
-.modal>h5{margin:0;padding:12px 14px;font-size:14px;border-bottom:1px solid var(--line)}
+.modal{background:#fff;border-radius:16px;width:560px;max-width:100%;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.modal>h5{margin:0;padding:12px 14px;font-weight:500;font-size:14px;border-bottom:1px solid var(--line)}
 .modal>.mb{padding:14px}
 .modal>.mf{padding:12px 14px;border-top:1px solid var(--line);background:#fafbfc;display:flex;gap:8px;justify-content:flex-end}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -98,7 +104,7 @@ pre.diagram{margin:0;font-size:12px;line-height:1.7;overflow-x:auto;background:#
 
 .mobrow{display:flex;gap:18px;flex-wrap:wrap;justify-content:flex-start}
 .mobwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
-.mobwrap>h5{margin:0;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.mobwrap>h5{margin:0;font-weight:500;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
 .mob .modal{box-shadow:none;width:100%;border:1px solid var(--line)}
 .mob .mwrap{background:#e9edf1;padding:10px;border-radius:8px}
 .mob .mb,.mob .mf{padding:10px}
@@ -112,7 +118,7 @@ pre.diagram{margin:0;font-size:12px;line-height:1.7;overflow-x:auto;background:#
 .cell.horizon{background:#ececec;color:#b0b0b0;border-color:#d0d0d0;cursor:not-allowed}
 .cell.horizon .d{color:#b0b0b0}.cell.horizon .n{color:#c0c0c0}
 .timer-box{display:flex;align-items:center;gap:8px;background:#fff6e0;border:1px solid var(--amber);border-radius:5px;padding:7px 10px;font-size:13px;font-weight:600;color:#7a5b00;margin-top:10px}
-.timer-box .tc{font-size:16px;font-variant-numeric:tabular-nums;letter-spacing:.5px;color:#c0392b}
+.timer-box .tc{font-size:16px;font-variant-numeric:tabular-nums;letter-spacing:.5px;color:#D00000}
 .timer-box .tl{font-size:12px;font-weight:400}
 </style>
 </head>
@@ -120,12 +126,12 @@ pre.diagram{margin:0;font-size:12px;line-height:1.7;overflow-x:auto;background:#
 <div class="sheet">
 
 <h1>Скетчи экранных форм по ролевой модели</h1>
-<p class="sub">Модуль «Бронирование промо-карт» · ТЗ ред. 2.2 · редакция v2.16 от 14:12:2026 (по ред. ТЗ 2.2) · площадка «1С-Битрикс: Управление сайтом» · 7 экранов + 7 модальных окон, сгруппированы по ролям R1…R4 (п. 1.1 ТЗ)</p>
+<p class="sub">Модуль «Бронирование промо-карт» · ТЗ ред. 2.2 · редакция v2.18 от 16.12.2026 (по ред. ТЗ 2.2) · площадка «1С-Битрикс: Управление сайтом» · 7 экранов + 7 модальных окон, сгруппированы по ролям R1…R4 (п. 1.1 ТЗ)</p>
 
 <p class="note"><b>О референсе.</b> Референс заказчика по компоновке контура R1 носит характер примерного представления. Расхождения скетчей с референсом не являются ошибкой или блокирующим замечанием: нормативным основанием остаются ТЗ ред. 2.13 и протокол разногласий. В документе оставлены только отметки о совпадении с референсом и нейтральные пометки «в референсе не представлено».</p>
-<p class="note"><b>Сверка с комментариями заказчика (Комментарии по замечаниям к ТЗ, колонка «КОММЕНТАРИИ», 10 замечаний).</b> Учтены: № 1 (восстановление отменённой брони администратором — A1/A6), № 2 (W-01 до подтверждения), № 3 (перенос срока по рабочим дням НСИ), № 7 (кнопка «Изменить»), № 8 (журнал), № 9 (ручная корректировка остатка). Синхронизированы значения: № 4 — L-03 = 7 дней (было 30); № 6 — L-01 = 6 карт, L-02 = 7 календарных дней (пример в A2 исправлен); № 5 — T-03 на следующий рабочий день просрочки; № 10 — SLA 24 часа подтверждён как срок согласования заявки, открытый вопрос О-3 закрыт.</p>
-<p class="note"><b>Что изменилось в v2.16 (14:12:2026, по ТЗ ред. 2.2).</b> (1) <b>Горизонт T+7</b> — в E1 ячейки календаря за 7-дневным горизонтом выделены серым, добавлена аннотация. (2) <b>Одна активная бронь</b> — добавлено состояние «E1 · Заблокировано (активная бронь)» — экран-заглушка со ссылкой на E3. (3) <b>Таймаут 30 мин</b> — в форме E1 добавлен таймер «Осталось: 29:45». (4) <b>Просроченные в A1-1 и A6</b> — кнопка «Вернуть карты в оборот» вместо автоматического возврата. (5) <b>НСИ A3</b> — новый блок «Импорт производственного календаря».</p>
-<p class="note"><b>Что изменилось в v2.14 (08:12:2026).</b> Зафиксировано <b>подтверждение заказчиком состава колонок панели администратора A1</b>: «Новые», «Выдано», «Готово или отмена», «Архив». Пометка «предварительно» и соответствующая строка открытых вопросов сняты; правка состава колонок отныне трактуется как изменение требований, а не как уточнение вёрстки. Состав экранов, окон и объём работ от этой правки не изменились. Отдельного механизма ролей в модуле не проектируется: назначение роли R2 выполняется штатной настройкой групп пользователей Битрикс24 с правами доступа к закрытому разделу.</p>
+<p class="note"><b>Сверка с комментариями заказчика (Комментарии по замечаниям к ТЗ, колонка «КОММЕНТАРИИ», 10 замечаний).</b> Учтены: № 1 (восстановление отменённой брони администратором — A1/A6), № 2 (W-01 до подтверждения), № 3 (перенос срока по рабочим дням НСИ), № 7 (кнопка «Изменить»), № 8 (журнал), № 9 (ручная корректировка остатка). Синхронизированы значения: № 4 — archive_days = 7 дней (было 30; ранее обозначался L-03, нумерация отменена — ТЗ v2.3 п. 6.1); № 6 — L-01 = 6 карт, L-02 = горизонт T+7 (пример в A2 исправлен); № 5 — T-03 на следующий рабочий день просрочки; № 10 — SLA 24 часа подтверждён как срок согласования заявки, открытый вопрос О-3 закрыт.</p>
+<p class="note"><b>Что изменилось в v2.18 (16.12.2026, по ТЗ ред. 2.2).</b> (1) <b>Горизонт T+7</b> — в E1 ячейки календаря за 7-дневным горизонтом выделены серым, добавлена аннотация. (2) <b>Одна активная бронь</b> — добавлено состояние «E1 · Заблокировано (активная бронь)» — экран-заглушка со ссылкой на E3. (3) <b>Таймаут 30 мин</b> — в форме E1 добавлен таймер «Осталось: 29:45». (4) <b>Просроченные в A1-1 и A6</b> — кнопка «Вернуть карты в оборот» вместо автоматического возврата. (5) <b>НСИ A3</b> — новый блок «Импорт производственного календаря».</p>
+<p class="note"><b>Что изменилось в v2.14 (08.12.2026).</b> Зафиксировано <b>подтверждение заказчиком состава колонок панели администратора A1</b>: «Новые», «Выдано», «Готово или отмена», «Архив». Пометка «предварительно» и соответствующая строка открытых вопросов сняты; правка состава колонок отныне трактуется как изменение требований, а не как уточнение вёрстки. Состав экранов, окон и объём работ от этой правки не изменились. Отдельного механизма ролей в модуле не проектируется: назначение роли R2 выполняется штатной настройкой групп пользователей Битрикс24 с правами доступа к закрытому разделу.</p>
 <p class="note"><b>Что изменилось в v2.13.1 (доработка по реестру несоответствий).</b> G1 — при нескольких сработавших правилах блокировки причины выводятся <b>списком</b> (US-04 AC-6). G4 — в ячейку календаря добавлена подпись «Осталось карт» (US-02 AC-1). G5 — перенос срока возврата сформулирован как <b>правило по календарю НСИ</b>, а не частный случай «пятница→понедельник» (US-05 AC-3). G6 — в A2 добавлен <b>второй способ выбора сотрудника</b> (US-09 AC-1). G7 — добавлено пустое состояние «Нет активных броней» и явная граница активного списка (US-06 AC-2/AC-3). G8 — сноска, что расчёт ведётся по <b>серверному времени МСК</b> (US-19 AC-1). G2/G3/G9 — подсветка дня выдачи/возврата и SLA в панели была и ранее (состояние карточки); в легенду добавлены явные подписи, чтобы состояния читались однозначно.</p>
 <p class="note"><b>Что изменилось в v2.13.</b> (0) Добавлены мобильные версии контура R1 (раздел 7). (1) Единицы UI сгруппированы по ролям с явными правами доступа. (2) Блок валидации на E1 уточнён по референсу заказчика: причина недоступности выводится <b>на кнопке</b>, а не в отдельном слоте. (3) Добавлена сверка единиц UI с референсом заказчика. (4) Добавлена схема пересечения ролей R1∩R2.</p>
 
@@ -134,10 +140,10 @@ pre.diagram{margin:0;font-size:12px;line-height:1.7;overflow-x:auto;background:#
 <span><i style="background:#f3f3f3;border:1px solid #cfd5dd"></i>недостаточно карт</span>
 <span><i style="background:repeating-linear-gradient(45deg,#eee,#eee 3px,#dcdcdc 3px,#dcdcdc 6px)"></i>закрытая дата (НСИ)</span>
 <span><span class="mon-warn" style="display:inline-block;margin-right:5px;font-size:10px;font-weight:700;color:#fff;background:#d9a406;border-radius:50%;width:14px;height:14px;line-height:14px;text-align:center;vertical-align:middle">!</span>понедельник — Третьяковская галерея не работает, бронь доступна</span>
-<span><i style="background:#33415c;border:2px solid #33415c"></i>начало/конец диапазона</span>
-<span><i style="background:#dce3ef;border:2px solid #33415c"></i>промежуточные дни диапазона</span>
+<span><i style="background:#F04923;border:2px solid #F04923"></i>начало/конец диапазона</span>
+<span><i style="background:#dce3ef;border:2px solid #F04923"></i>промежуточные дни диапазона</span>
 <span><i style="background:#fff;box-shadow:inset 0 0 0 2px #d9a406"></i>сегодня</span>
-<span><i style="background:#fdf1ef;border-left:4px solid #c0392b"></i>красный фон карточки — день выдачи/возврата сегодня (US-10 AC-2, US-12 AC-3)</span>
+<span><i style="background:#fdf1ef;border-left:4px solid #D00000"></i>красный фон карточки — день выдачи/возврата сегодня (US-10 AC-2, US-12 AC-3)</span>
 <span><i style="background:#fff;border:1px solid #d9a406;box-shadow:inset 0 0 0 2px #d9a406"></i>обводка — необработана &gt; 24 ч / SLA согласования заявки (US-22 AC-1; закрыто зам. № 10)</span>
 <span><i style="background:#e4f0f5;border:1px solid #8bbdd0"></i>совпадает с референсом</span>
 <span><i style="background:#eef1f5;border:1px solid #c9d0d8"></i>в референсе не представлено</span>
@@ -152,7 +158,7 @@ pre.diagram{margin:0;font-size:12px;line-height:1.7;overflow-x:auto;background:#
 <tr><th>Роль</th><th>Наименование по ТЗ</th><th>Экраны</th><th>Окна</th><th>Итого</th><th>Зона доступа</th></tr>
 <tr><td><span class="pill r1b">R1</span></td><td>Сотрудник (пользователь)</td><td>2</td><td>3</td><td><b>5</b></td><td>публичная часть, авторизованные портала</td></tr>
 <tr><td><span class="pill r2b">R2</span></td><td>Администратор (Дирекция по коммуникациям)</td><td>5</td><td>4</td><td><b>9</b></td><td>закрытый раздел <code>/booking/admin/</code></td></tr>
-<tr><td><span class="pill r3b">R3</span></td><td>Группа «Внутренние коммуникации»</td><td>0</td><td>0</td><td><b>0</b></td><td>интерфейса нет — только почтовые уведомления</td></tr>
+<tr><td><span class="pill r3b">R3</span></td><td>Группа «Внутренние коммуникации» <span class="anno">(совмещена с R2, отдельного интерфейса нет)</span></td><td>0</td><td>0</td><td><b>0</b></td><td>интерфейса нет — роль совмещена с R2, только почтовые уведомления</td></tr>
 <tr><td><span class="pill r4b">R4</span></td><td>Система (модуль)</td><td>0</td><td>0</td><td><b>0</b></td><td>фоновые задачи планировщика, сервисный слой</td></tr>
 <tr><td colspan="2"><b>Всего</b></td><td><b>7</b></td><td><b>7</b></td><td><b>14</b></td><td></td></tr>
 </table>
@@ -185,7 +191,7 @@ pre.diagram{margin:0;font-size:12px;line-height:1.7;overflow-x:auto;background:#
               имеет обе зоны: бронирует себе (R1)
               и обрабатывает чужие заявки (R2)
 
-R3 «Внутренние коммуникации»  →  интерфейс отсутствует, только письма T-04, T-05, T-06
+R3 «Внутренние коммуникации»  →  совмещена с R2, отдельного интерфейса нет; письма T-04, T-05, T-06
 R4 Система                     →  cron: BP-12 (просрочка после 12:00 МСК), BP-18 (архив),
                                   BP-06 (резервирование), BP-13 (почта), BP-19 (журнал)
 </pre>
@@ -237,9 +243,9 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <h4>1 · «Мои брони» — верх страницы <span class="anno">BP-14, US-06</span> <span class="ref">«в верхней части страницы отобразятся ваши брони с указанием срока бронирования и количества карт»</span></h4>
 <table class="wf">
 <tr><th>№</th><th>Период</th><th>Карт</th><th>Забронировать до</th><th>Вернуть до</th><th>Статус</th><th>Действия</th></tr>
-<tr><td>А-1042</td><td>10:12 – 12:12:2026</td><td>2</td><td>09:12 23:59</td><td>15:12 12:00</td><td>Новая</td>
+<tr><td>А-1042</td><td>10:12 – 12.12.2026</td><td>2</td><td>09:12 23:59</td><td>15:12 12:00</td><td>Новая</td>
 <td><span class="btn">Изменить</span> <span class="btn d">Отменить</span></td></tr>
-<tr><td>А-1039</td><td>08:12 – 09:12:2026</td><td>1</td><td>—</td><td>10:12 12:00</td><td>Выдана</td>
+<tr><td>А-1039</td><td>08:12 – 09.12.2026</td><td>1</td><td>—</td><td>10:12 12:00</td><td>Выдана</td>
 <td><span class="btn dis">Изменить</span> <span class="btn dis">Отменить</span></td></tr>
 </table>
 <p class="note">Расположение над календарём — как в референсе. Кнопка «Изменить» в референсе не представлена (см. M2) — показана как Should по ТЗ.</p>
@@ -281,9 +287,9 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <div class="panel">
 <h4>3 · Параметры <span class="anno">US-01, US-05</span> <span class="ref">«на календаре выбрать…; ввести даты в полях справа»</span></h4>
 <label class="lbl">Дата начала</label>
-<input class="field" value="05:12:2026">
+<input class="field" value="05.12.2026">
 <label class="lbl">Дата окончания</label>
-<input class="field" value="08:12:2026">
+<input class="field" value="08.12.2026">
 <label class="lbl">Количество карт</label>
 <input class="field" value="2">
 <p class="note">Два равнозначных синхронных способа ввода дат прямо в референсе. Поля расположены справа от календаря.</p>
@@ -328,7 +334,7 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <tr><td>V-02</td><td>Первым или последним днём бронирования выбран нерабочий день музея</td><td><span class="ref">совпадает</span>. В референсе формулировка уже: «выбран <b>выходной</b> день»; в ТЗ — закрытый день по НСИ, то есть шире. Нормативно — ТЗ</td></tr>
 <tr><td>V-03</td><td>В один из забронированных дней недостаточно карт в наличии</td><td><span class="ref">совпадает</span></td></tr>
 <tr><td>V-05</td><td>Одновременно можно забронировать не более {L-01} карт</td><td><span class="new">в референсе не представлено</span> — лимит введён по зам. № 6</td></tr>
-<tr><td>V-06</td><td>Срок бронирования не может превышать {L-02} календарных дней</td><td><span class="new">в референсе не представлено</span> — лимит введён по зам. № 6</td></tr>
+<tr><td>V-06</td><td>Бронирование не далее горизонта {L-02} = T+7 календарных дней</td><td><span class="new">в референсе не представлено</span> — лимит введён по зам. № 6; нотация по ТЗ v2.3 п. 6.1</td></tr>
 <tr><td>W-01</td><td>Закрытый день внутри диапазона — предупреждение без блокировки</td><td><span class="new">в референсе не представлено</span> — введено по зам. № 2</td></tr>
 </table>
 </div>
@@ -354,7 +360,7 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 </div>
 </div>
 
-<!-- E1-blocked: добавлено v2.16 — состояние блокировки при наличии активной брони (ТЗ ред. 2.2) -->
+<!-- E1-blocked: добавлено v2.18 — состояние блокировки при наличии активной брони (ТЗ ред. 2.2) -->
 <h3 id="e1-blocked">E1 · Заблокировано (активная бронь) <span class="pill r1b">R1</span> <span class="pill must">Must</span></h3>
 <p class="sub">ТЗ ред. 2.2 · одна активная бронь на пользователя · состояние, когда у сотрудника уже есть бронь в статусе «Новая» или «Выдана»</p>
 
@@ -391,11 +397,11 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <tr><th style="width:42%">Статус</th><td><b>Новая</b></td></tr>
 <tr><th>Владелец карт</th><td>Иванова А. С., Дирекция по коммуникациям</td></tr>
 <tr><th>Инициатор</th><td>Иванова А. С. (самостоятельно)</td></tr>
-<tr><th>Период</th><td>10:12:2026 — 12:12:2026</td></tr>
+<tr><th>Период</th><td>10.12.2026 — 12.12.2026</td></tr>
 <tr><th>Количество</th><td>2 карты</td></tr>
-<tr><th>Забронировать до</th><td>09:12:2026 23:59 МСК <span class="anno">C-01</span> <span class="ref">«срок включает день получения и день возврата»</span></td></tr>
-<tr><th>Вернуть до</th><td>15:12:2026 12:00 МСК <span class="anno">C-02, C-11</span></td></tr>
-<tr><th>Закрытые даты в периоде</th><td>10:12:2026</td></tr>
+<tr><th>Забронировать до</th><td>09.12.2026 23:59 МСК <span class="anno">C-01</span> <span class="ref">«срок включает день получения и день возврата»</span></td></tr>
+<tr><th>Вернуть до</th><td>15.12.2026 12:00 МСК <span class="anno">C-02, C-11</span></td></tr>
+<tr><th>Закрытые даты в периоде</th><td>10.12.2026</td></tr>
 </table>
 </div>
 </div>
@@ -411,7 +417,7 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 </div>
 <div class="panel" style="margin-top:12px">
 <h4>Порядок получения карт <span class="ref">подтверждено референсом</span></h4>
-<p class="note" style="margin:0">Выдача — в Дирекции по коммуникациям с 14:00 до 18:00 МСК. Возврат — до 12:00 МСК следующего рабочего дня. Для получения свяжитесь с Дирекцией по коммуникациям. <span class="anno">ред. зам. № 13</span></p>
+<p class="note" style="margin:0">Выдача: ресепшн 5 этажа Эн+, секретарь [Имя Фамилия], [email секретаря]. Часы выдачи — 14:00–18:00 МСК. Возврат — до 12:00 МСК следующего рабочего дня. <span class="anno">ред. зам. № 13</span></p>
 </div>
 </div>
 </div>
@@ -431,13 +437,13 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <h5>Подтверждение бронирования</h5>
 <div class="mb">
 <table class="wf">
-<tr><th style="width:46%">Период</th><td>05:12:2026 — 08:12:2026</td></tr>
+<tr><th style="width:46%">Период</th><td>05.12.2026 — 08.12.2026</td></tr>
 <tr><th>Количество</th><td>2 карты</td></tr>
-<tr><th>Забронировать до</th><td><b>04:12:2026 23:59 МСК</b> <span class="anno">C-01</span></td></tr>
-<tr><th>Вернуть до</th><td><b>09:12:2026 12:00 МСК</b> <span class="anno">C-02, C-03</span></td></tr>
+<tr><th>Забронировать до</th><td><b>04.12.2026 23:59 МСК</b> <span class="anno">C-01</span></td></tr>
+<tr><th>Вернуть до</th><td><b>09.12.2026 12:00 МСК</b> <span class="anno">C-02, C-03</span></td></tr>
 </table>
 <div class="warn" style="margin-top:10px">В выбранный период музей закрыт: 06.12. Карты на эти даты не выдаются. <span class="anno">W-01</span></div>
-<div class="warn">Получение карт: Дирекция по коммуникациям, 14:00–18:00 МСК. Возврат — до 12:00 МСК следующего рабочего дня. <span class="ref">текст из референса</span></div>
+<div class="warn">Выдача: ресепшн 5 этажа Эн+, секретарь [Имя Фамилия], [email секретаря]. Часы выдачи — 14:00–18:00 МСК. Возврат — до 12:00 МСК следующего рабочего дня. <span class="ref">текст из референса</span></div>
 <p class="note">Значения сроков отдаёт <b>сервер</b>, а не считает фронт. Предупреждение видно до нажатия «Подтвердить». <b>Правило переноса (US-05 AC-3, доработка G5):</b> если расчётный день возврата выпадает на закрытый день музея, срок переносится на ближайший <b>рабочий день по календарю НСИ</b>. Правило не зависит от названия дня недели — «пятница → понедельник» является лишь частным случаем, когда понедельник закрыт. Нормативное основание — C-03 в ТЗ, а не пример из референса.</p>
 </div>
 <div class="mf"><span class="btn">Отмена</span> <span class="btn p">Подтвердить</span></div>
@@ -460,7 +466,7 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <div class="mb">
 <div class="msg">Не удалось создать бронь: в момент подтверждения карт на выбранные даты не осталось. Обновите страницу и попробуйте выбрать другие даты или меньшее количество. <span class="anno">BP-06, US-08</span></div>
 <table class="wf" style="margin-top:10px">
-<tr><th style="width:50%">Запрошено</th><td>2 карты · 05:12 – 08:12:2026</td></tr>
+<tr><th style="width:50%">Запрошено</th><td>2 карты · 05:12 – 08.12.2026</td></tr>
 <tr><th>Доступно при подтверждении</th><td style="color:var(--red);font-weight:600">0 карт — конфликт</td></tr>
 </table>
 <p class="note">Бронь не создана; резерв не удерживается. Пользователю предлагается обновить страницу и повторить выбор. Механизм: <code>startTransaction</code> + блокировка строк остатка (BP-06).</p>
@@ -483,11 +489,11 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <h5>Изменение брони А-1042</h5>
 <div class="mb">
 <div class="g2">
-<div><label class="lbl">Дата начала</label><input class="field" value="10:12:2026"></div>
-<div><label class="lbl">Дата окончания</label><input class="field" value="13:12:2026"></div>
+<div><label class="lbl">Дата начала</label><input class="field" value="10.12.2026"></div>
+<div><label class="lbl">Дата окончания</label><input class="field" value="13.12.2026"></div>
 </div>
 <label class="lbl">Количество карт</label><input class="field" value="2">
-<div class="msg">V-03 · На 13:12:2026 доступно 1 карта из 2 запрошенных. Изменение не сохранено, исходная броня сохранена. <span class="anno">US-20 AC-3</span></div>
+<div class="msg">V-03 · На 13.12.2026 доступно 1 карта из 2 запрошенных. Изменение не сохранено, исходная броня сохранена. <span class="anno">US-20 AC-3</span></div>
 <p class="note">Повторная валидация V-01…V-06 и W-01; после успеха — пересчёт срока бронирования и срока возврата.</p>
 </div>
 <div class="mf"><span class="btn">Отмена</span> <span class="btn p">Сохранить</span></div>
@@ -509,7 +515,7 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <h5>Отмена брони А-1042</h5>
 <div class="mb">
 <table class="wf">
-<tr><th style="width:40%">Период</th><td>10:12 – 12:12:2026</td></tr>
+<tr><th style="width:40%">Период</th><td>10:12 – 12.12.2026</td></tr>
 <tr><th>Количество</th><td>2 карты</td></tr>
 </table>
 <div class="warn" style="margin-top:10px">Карты вернутся в оборот. Восстановить заявку самостоятельно нельзя. <span class="anno">US-07 AC-4</span></div>
@@ -581,11 +587,11 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 </div>
 <div class="kcol">
 <h5>Архив <span>1</span></h5>
-<div class="kcard">А-0996 · 1 карта<br>помещена 02.12<br><small>L-03 = 7 дней <span class="anno">зам. № 4</span> <span class="anno">BP-18</span></small>
+<div class="kcard">А-0996 · 1 карта<br>помещена 02.12<br><small>archive_days = 7 дней <span class="anno">зам. № 4</span> <span class="anno">BP-18</span></small>
 <div class="acts"><span class="btn">Восстановить</span></div></div>
 </div>
 </div>
-<p class="note">Сортировка: «Новые» — по дате начала, «Выдано» — по дате возврата, «Готово или отмена» — по дате закрытия, «Архив» — по дате помещения (US-10 AC-2). Красный фон — день выдачи или возврата наступил (US-10 AC-3, US-16). Панель кастомная, на данных модуля. <b>Состав колонок («Новые», «Выдано», «Готово или отмена», «Архив») подтверждён заказчиком</b> — изменение состава колонок считается изменением требований.</p>
+<p class="note">Сортировка: «Новые» — по дате начала, «Выдано» — по дате возврата, «Готово или отмена» — по дате закрытия, «Архив» — по дате помещения (US-10 AC-2). Красный фон — день выдачи или возврата наступил (US-10 AC-3, US-16). Панель кастомная, на данных модуля. <b>Состав колонок («Новые», «Выдано», «Готово или отмена», «Архив») подтверждён заказчиком</b> — изменение состава колонок считается изменением требований.<br><b>Выдача: ресепшн 5 этажа Эн+, секретарь [Имя Фамилия], [email секретаря]. Часы выдачи — 14:00–18:00 МСК.</b></p>
 </div>
 </div>
 
@@ -599,7 +605,7 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <tr class="red"><td>А-1017</td><td>18:11 – 19.11</td><td>1</td><td>Петров В. И.</td><td>20:11 12:00</td><td>10 рабочих дней</td>
 <td><span class="btn p">Закрытие брони</span> <span class="btn" style="border-color:#2c6b28;background:#e8f2e6;color:#2c5c26">Вернуть карты в оборот</span></td></tr>
 </table>
-<p class="note"><b>Изменение v2.16 (ТЗ 2.2).</b> Вместо автоматического возврата карт в оборот при просрочке — явное действие администратора «Вернуть карты в оборот». После нажатия: резерв карт освобождается, статус заявки сохраняется «Просрочена», действие фиксируется в журнале (BP-19). «Закрытие брони» — отдельное действие для формальной фиксации через M7.</p>
+<p class="note"><b>Изменение v2.18 (ТЗ 2.2).</b> Вместо автоматического возврата карт в оборот при просрочке — явное действие администратора «Вернуть карты в оборот». После нажатия: резерв карт освобождается, статус заявки сохраняется «Просрочена», действие фиксируется в журнале (BP-19). «Закрытие брони» — отдельное действие для формальной фиксации через M7.</p>
 <p class="note">Формируется задачей планировщика <b>после 12:00 МСК рабочего дня музея</b>; письмо-претензия T-03 — <b>на следующий рабочий день просрочки</b> (зам. № 5) — не агентом, иначе порог поплывёт и T-03 уйдёт ложно.</p>
 </div>
 </div>
@@ -670,8 +676,8 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <input class="field" value="Козлов Денис Андреевич">
 <p class="note" style="margin-top:4px">Автодополнение по <code>CUser::GetList</code>, подразделение — <code>UF_DEPARTMENT</code>. <b>Два способа выбора (US-09 AC-1, доработка G6):</b> (1) поиск по ФИО — как показано; (2) выбор из списка подразделения (свой контроль по <code>UF_DEPARTMENT</code>). <span class="new">Особенность платформы:</span> в «1С-Битрикс: Управление сайтом» оргструктуры и виджета выбора Битрикс24 нет — оба способа реализуются собственным контролем. Формулировку BP-04 и US-09 AC-1 о поиске «через организационную структуру Битрикс24» править.</p>
 <div style="margin-top:6px"><span class="btn">Поиск по ФИО</span> <span class="btn">Выбор из подразделения ▾</span></div>
-<label class="lbl">Дата начала</label><input class="field" value="05:12:2026">
-<label class="lbl">Дата окончания</label><input class="field" value="07:12:2026">
+<label class="lbl">Дата начала</label><input class="field" value="05.12.2026">
+<label class="lbl">Дата окончания</label><input class="field" value="07.12.2026">
 <label class="lbl">Количество карт</label><input class="field" value="2">
 <div class="msg">L-01: у сотрудника уже 6 активных карт из 6 допустимых (зам. № 6). <span class="anno">US-09 AC-3</span></div>
 <div style="margin-top:10px"><span class="btn p big">Забронировать</span></div>
@@ -690,41 +696,43 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <header><b>A3</b> <span class="code">/booking/admin/?tab=nsi</span> <span class="pill">Highload-блоки + COption</span></header>
 <div class="bd">
 <div class="tabs">
-<span class="tab on">Остатки по датам</span><span class="tab">Закрытые даты</span><span class="tab">Лимиты L-01…L-03</span><span class="tab">Карточка музея</span><span class="tab" style="background:#e8f2e6;border-color:#9dc49a;color:#2c5c26">Производственный календарь <span class="anno" style="margin-left:4px">ТЗ 2.2</span></span>
+<span class="tab on">Остатки по датам</span><span class="tab">Закрытые даты</span><span class="tab">Лимиты L-01…L-07</span><span class="tab">Карточка музея</span><span class="tab" style="background:#e8f2e6;border-color:#9dc49a;color:#2c5c26">Производственный календарь <span class="anno" style="margin-left:4px">ТЗ 2.2</span></span>
 </div>
 <div class="panel">
 <h4>Остатки карт <span class="anno">US-14 AC-1…AC-3, AC-7</span></h4>
 <table class="wf">
 <tr><th>Дата</th><th>Всего</th><th>Зарезервировано</th><th>Доступно</th><th>Комментарий</th><th>Действие</th></tr>
-<tr><td>05:12:2026</td><td>6</td><td>1</td><td>5</td><td>—</td><td><span class="btn">Скорректировать</span></td></tr>
-<tr><td>08:12:2026</td><td>6</td><td>2</td><td>4</td><td>2 карты в ремонте</td><td><span class="btn">Скорректировать</span></td></tr>
-<tr class="red"><td>09:12:2026</td><td>1</td><td>3</td><td>—</td><td>конфликт: «всего» &lt; зарезервировано</td><td><span class="btn">Скорректировать</span></td></tr>
+<tr><td>05.12.2026</td><td>6</td><td>1</td><td>5</td><td>—</td><td><span class="btn">Скорректировать</span></td></tr>
+<tr><td>08.12.2026</td><td>6</td><td>2</td><td>4</td><td>2 карты в ремонте</td><td><span class="btn">Скорректировать</span></td></tr>
+<tr class="red"><td>09.12.2026</td><td>1</td><td>3</td><td>—</td><td>конфликт: «всего» &lt; зарезервировано</td><td><span class="btn">Скорректировать</span></td></tr>
 </table>
 <p class="note">«Доступно» вычисляется, не вводится. При значении меньше зарезервированного — <a href="#m5">M5</a> → <a href="#m6">M6</a>.</p>
 </div>
 <div class="row" style="margin-top:14px">
 <div class="col"><div class="panel">
 <h4>Закрытые даты <span class="anno">US-14 AC-4</span></h4>
-<input class="field" value="04:12:2026">
-<input class="field" value="10:12:2026" style="margin-top:6px">
-<input class="field" value="31:12:2026 – 08:01:2027" style="margin-top:6px">
+<input class="field" value="04.12.2026">
+<input class="field" value="10.12.2026" style="margin-top:6px">
+<input class="field" value="31.12.2026 – 08.01.2027" style="margin-top:6px">
 <div style="margin-top:8px"><span class="btn p">Добавить</span> <span class="btn d">Удалить</span></div>
 <p class="note">Одиночная дата и диапазон. Влияет на W-01, V-02 и выбор в календаре. В код не «шьётся» — решение по зам. № 2.</p>
 </div></div>
 <div class="col"><div class="panel">
 <h4>Лимиты и карточка музея</h4>
-<label class="lbl">L-01 · максимум активных карт = 6 (зам. № 6)</label><input class="field" value="3">
-<label class="lbl">L-02 · максимум дней в периоде = 7 календарных (зам. № 6)</label><input class="field" value="14">
-<label class="lbl">L-03 · срок архивирования, дней = 7 (зам. № 4)</label><input class="field" value="30">
+<label class="lbl">L-01 · максимум активных карт = 6 (зам. № 6)</label><input class="field" value="6">
+<label class="lbl">L-02 · горизонт бронирования = T+7 календарных дней (зам. № 6; нотация по ТЗ v2.3 п. 6.1)</label><input class="field" value="7">
+<label class="lbl">archive_days · срок архивирования, дней = 7 (зам. № 4; параметр вне нумерации L)</label><input class="field" value="7">
 <label class="lbl">Наименование музея (для W-01)</label><input class="field" value="Третьяковская галерея">
+<label class="lbl">Резервный email администратора</label><input class="field" value="[резервный email]">
+<p class="note" style="margin-top:4px">Используется при недоступности основного адреса администратора модуля. <code>COption</code> модуля.</p>
 <p class="note"><code>COption</code> модуля. Значения подставляются в V-01…V-06 и W-01.</p>
 </div></div>
 </div>
 </div>
 
-<!-- A3: импорт производственного календаря — добавлено v2.16 (ТЗ 2.2) -->
+<!-- A3: импорт производственного календаря — добавлено v2.18 (ТЗ 2.2) -->
 <div class="card r2" style="margin-top:14px">
-<header><b>A3 · Импорт производственного календаря</b> <span class="pill must">Must</span> <span class="anno">ТЗ 2.2</span> <span class="pill r2b">R2</span> <span class="new">новый блок v2.16</span></header>
+<header><b>A3 · Импорт производственного календаря</b> <span class="pill must">Must</span> <span class="anno">ТЗ 2.2</span> <span class="pill r2b">R2</span> <span class="new">новый блок v2.18</span></header>
 <div class="bd">
 <div class="panel">
 <h4>Импорт производственного календаря <span class="anno">ТЗ 2.2, US-14-new</span></h4>
@@ -741,7 +749,7 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <div class="panel" style="background:#f4f5f7">
 <h4>Последняя синхронизация</h4>
 <table class="wf">
-<tr><th style="width:50%">Дата и время</th><td>10:12:2026 09:41 МСК</td></tr>
+<tr><th style="width:50%">Дата и время</th><td>10.12.2026 09:41 МСК</td></tr>
 <tr><th>Статус</th><td><span style="color:#2c6b28;font-weight:600">✓ Успешно</span></td></tr>
 <tr><th>Загружено дат</th><td>247 (нерабочих)</td></tr>
 <tr><th>Обновлено в НСИ</th><td>14 новых закрытых дат</td></tr>
@@ -766,7 +774,7 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <div class="panel">
 <div class="g3">
 <div><label class="lbl">Сотрудник</label><input class="field" placeholder="ФИО"></div>
-<div><label class="lbl">Период</label><input class="field" value="01:12 – 04:12:2026"></div>
+<div><label class="lbl">Период</label><input class="field" value="01:12 – 04.12.2026"></div>
 <div><label class="lbl">Тип операции</label><input class="field" value="Все"></div>
 </div>
 <table class="wf" style="margin-top:12px">
@@ -794,9 +802,9 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <table class="wf">
 <tr><th style="width:42%">Статус</th><td><b>Новая</b></td></tr>
 <tr><th>Владелец / инициатор</th><td>Иванова А. С. / Иванова А. С.</td></tr>
-<tr><th>Период · количество</th><td>10:12 – 12:12:2026 · 2 карты</td></tr>
-<tr><th>Забронировать до</th><td>09:12:2026 23:59 МСК</td></tr>
-<tr><th>Вернуть до</th><td>15:12:2026 12:00 МСК</td></tr>
+<tr><th>Период · количество</th><td>10:12 – 12.12.2026 · 2 карты</td></tr>
+<tr><th>Забронировать до</th><td>09.12.2026 23:59 МСК</td></tr>
+<tr><th>Вернуть до</th><td>15.12.2026 12:00 МСК</td></tr>
 <tr><th>Дата фактической выдачи</th><td>— <span class="anno">BP-08</span></td></tr>
 <tr><th>Дата фактического возврата</th><td>— <span class="anno">BP-10</span></td></tr>
 </table>
@@ -809,6 +817,7 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 </div></div>
 <div class="col"><div class="panel">
 <h4>Действия по состоянию</h4>
+<div class="warn" style="margin-bottom:8px">Выдача: ресепшн 5 этажа Эн+, секретарь [Имя Фамилия], [email секретаря]. Часы выдачи — 14:00–18:00 МСК.</div>
 <div style="display:flex;flex-direction:column;gap:7px">
 <span class="btn p">Выдать → M7</span>
 <span class="btn">Изменить → M2</span>
@@ -838,9 +847,9 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <h4>Реквизиты · Новая</h4>
 <table class="wf">
 <tr><th style="width:42%">Статус</th><td><b>Новая</b></td></tr>
-<tr><th>Период · карт</th><td>10:12 – 12:12:2026 · 2 карты</td></tr>
-<tr><th>Забронировать до</th><td>09:12:2026 23:59 МСК</td></tr>
-<tr><th>Вернуть до</th><td>15:12:2026 12:00 МСК</td></tr>
+<tr><th>Период · карт</th><td>10:12 – 12.12.2026 · 2 карты</td></tr>
+<tr><th>Забронировать до</th><td>09.12.2026 23:59 МСК</td></tr>
+<tr><th>Вернуть до</th><td>15.12.2026 12:00 МСК</td></tr>
 </table>
 </div></div>
 <div class="col"><div class="panel">
@@ -864,9 +873,9 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <h4>Реквизиты · Выдана</h4>
 <table class="wf">
 <tr><th style="width:42%">Статус</th><td><b>Выдана</b></td></tr>
-<tr><th>Период · карт</th><td>08:12 – 09:12:2026 · 1 карта</td></tr>
-<tr><th>Дата фактической выдачи</th><td>08:12:2026 <span class="anno">BP-08</span></td></tr>
-<tr><th>Вернуть до</th><td>10:12:2026 12:00 МСК</td></tr>
+<tr><th>Период · карт</th><td>08:12 – 09.12.2026 · 1 карта</td></tr>
+<tr><th>Дата фактической выдачи</th><td>08.12.2026 <span class="anno">BP-08</span></td></tr>
+<tr><th>Вернуть до</th><td>10.12.2026 12:00 МСК</td></tr>
 </table>
 </div></div>
 <div class="col"><div class="panel">
@@ -889,8 +898,8 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <h4>Реквизиты · Закрыта</h4>
 <table class="wf">
 <tr><th style="width:42%">Статус</th><td><b>Закрыта</b></td></tr>
-<tr><th>Период · карт</th><td>24:11 – 26:11:2026 · 2 карты</td></tr>
-<tr><th>Дата фактического возврата</th><td>27:11:2026 <span class="anno">BP-10</span></td></tr>
+<tr><th>Период · карт</th><td>24:11 – 26.11.2026 · 2 карты</td></tr>
+<tr><th>Дата фактического возврата</th><td>27.11.2026 <span class="anno">BP-10</span></td></tr>
 </table>
 </div></div>
 <div class="col"><div class="panel">
@@ -912,8 +921,8 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <h4>Реквизиты · Отменена</h4>
 <table class="wf">
 <tr><th style="width:42%">Статус</th><td><b>Отменена</b></td></tr>
-<tr><th>Период · карт</th><td>01:12 – 03:12:2026 · 1 карта</td></tr>
-<tr><th>Отменена</th><td>01:12:2026, сотрудником</td></tr>
+<tr><th>Период · карт</th><td>01:12 – 03.12.2026 · 1 карта</td></tr>
+<tr><th>Отменена</th><td>01.12.2026, сотрудником</td></tr>
 </table>
 </div></div>
 <div class="col"><div class="panel">
@@ -935,8 +944,8 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <h4>Реквизиты · Просрочена</h4>
 <table class="wf">
 <tr><th style="width:42%">Статус</th><td><b>Просрочена</b></td></tr>
-<tr><th>Период · карт</th><td>25:11 – 27:11:2026 · 2 карты</td></tr>
-<tr><th>Вернуть до</th><td>30:11:2026 12:00 МСК — <span style="color:var(--red)">просрочено</span></td></tr>
+<tr><th>Период · карт</th><td>25:11 – 27.11.2026 · 2 карты</td></tr>
+<tr><th>Вернуть до</th><td>30.11.2026 12:00 МСК — <span style="color:var(--red)">просрочено</span></td></tr>
 </table>
 </div></div>
 <div class="col"><div class="panel">
@@ -997,19 +1006,19 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <div class="bd">
 <div class="row">
 <div class="col"><div class="mwrap"><div class="modal" style="width:100%">
-<h5>M5 · Корректировка остатка на 09:12:2026</h5>
+<h5>M5 · Корректировка остатка на 09.12.2026</h5>
 <div class="mb">
 <table class="wf">
 <tr><th style="width:50%">Зарезервировано</th><td>3</td></tr>
 <tr><th>Всего (новое значение)</th><td><input class="field" value="1"></td></tr>
 </table>
 <div class="msg" style="margin-top:10px">Новое значение «всего» меньше зарезервированного. Будет нарушено 3 действующие брони.</div>
-<label class="lbl">Комментарий</label><input class="field" value="Акт о списании №2 от 04:12:2026">
+<label class="lbl">Комментарий</label><input class="field" value="Акт о списании №2 от 04.12.2026">
 </div>
 <div class="mf"><span class="btn">Отмена</span> <span class="btn p">Далее → M6</span></div>
 </div></div></div>
 <div class="col"><div class="mwrap"><div class="modal" style="width:100%">
-<h5>M6 · Затронутые брони — 09:12:2026</h5>
+<h5>M6 · Затронутые брони — 09.12.2026</h5>
 <div class="mb">
 <table class="wf">
 <tr><th>№</th><th>Сотрудник</th><th>Период</th><th>Карт</th><th>Статус</th></tr>
@@ -1032,9 +1041,9 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <h5>Выдача брони А-1042</h5>
 <div class="mb">
 <label class="lbl">Дата фактической выдачи</label>
-<input class="field" value="04:12:2026">
+<input class="field" value="04.12.2026">
 <p class="note">По умолчанию текущая дата. Значение идёт в карточку и в журнал. Тот же диалог — для «Закрытия брони» с полем «Дата фактического возврата».</p>
-<div class="msg" style="margin-top:8px">Вариант отказа: на 10:12:2026 доступно 1 карта из 2. Выдача невозможна, остаток не изменён. <span class="anno">US-12 AC-2</span></div>
+<div class="msg" style="margin-top:8px">Вариант отказа: на 10.12.2026 доступно 1 карта из 2. Выдача невозможна, остаток не изменён. <span class="anno">US-12 AC-2</span></div>
 </div>
 <div class="mf"><span class="btn">Отмена</span> <span class="btn p">Выдать</span></div>
 </div></div>
@@ -1045,6 +1054,7 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <div class="gsec r3" id="g-r3">
 <h2>4 · Группа R3 — «Внутренние коммуникации»: интерфейс отсутствует</h2>
 <p>Зона ответственности по ТЗ: получение уведомлений, информирование сотрудников. Единиц UI — 0.</p>
+<p><b>Роль R3 совмещена с R2 — отдельный интерфейс не предусмотрен.</b> Сотрудники группы «Внутренние коммуникации» работают в том же закрытом разделе, что и R2, без дополнительных единиц UI.</p>
 </div>
 
 <div class="card"><div class="bd">
@@ -1055,8 +1065,8 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <tr><td>T-06</td><td>О перемещении в архив</td><td>BP-18, BP-13</td></tr>
 <tr><td>Настройка</td><td>Состав группы и адресаты — без изменения кода</td><td>US-22 AC-4</td></tr>
 </table>
-<div class="risk" style="border-left:3px solid var(--red);background:#fdeceb;padding:8px 10px;font-size:13px;margin-top:12px">
-<b>Противоречие ролевой модели.</b> R3 получает сигналы о проблемах (T-04 — новая заявка, T-05 — отмена, T-06 — невостребованная), но инструмента отработать их не имеет: доступ к панели A1 ТЗ для R3 не описан. Роль получает задачу и не может её закрыть. Возможные решения: (а) R3 совмещается с R2 — тогда отдельная роль в интерфейсе не нужна; (б) R3 получает доступ к A1 в режиме просмотра — это новое требование, в ТЗ его нет, потребуется оценка. До ответа заказчика держу вариант (а) как рабочий.
+<div class="warn" style="border-left:3px solid var(--brand);background:#eef1f5;padding:8px 10px;font-size:13px;margin-top:12px">
+<b>Решение принято: Роль R3 совмещена с R2 — отдельный интерфейс не предусмотрен.</b> Сотрудники группы «Внутренние коммуникации» входят в группу R2 и работают в закрытом разделе <code>/booking/admin/</code>. Уведомления T-04, T-05, T-06 направляются им как адресатам группы R2. Вариант (б) — отдельный просмотровый доступ — не реализуется.
 </div>
 </div></div>
 
@@ -1069,7 +1079,7 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <table class="wf">
 <tr><th>Компонент</th><th>Назначение</th><th>Требование</th><th>Примечание по реализации</th></tr>
 <tr><td>Задача планировщика (cron)</td><td>Контроль просрочки возврата</td><td>BP-12, US-15</td><td>не ранее 12:00 МСК рабочего дня музея; <b>не агент</b> — агент выполняется при обращении к сайту, порог поплывёт, T-03 уйдёт ложно</td></tr>
-<tr><td>Задача планировщика (cron)</td><td>Освобождение резерва невостребованной заявки и архивирование через L-03</td><td>BP-18</td><td>то же ограничение</td></tr>
+<tr><td>Задача планировщика (cron)</td><td>Освобождение резерва невостребованной заявки и архивирование через archive_days</td><td>BP-18</td><td>то же ограничение</td></tr>
 <tr><td>Сервисный слой</td><td>Атомарное резервирование</td><td>BP-06</td><td>транзакция <code>startTransaction</code> + блокировка строк остатков</td></tr>
 <tr><td>Сервисный слой</td><td>Валидация V-01…V-06, расчёт C-01/C-02/C-03/C-11</td><td>BP-05</td><td>только серверные проверки, фронт — подсказка</td></tr>
 <tr><td>Почтовая подсистема</td><td>Доставка T-01…T-06</td><td>BP-13</td><td><code>CEvent::SendAuthorized</code>, без дублирования в течение дня</td></tr>
@@ -1122,8 +1132,8 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 
 <div class="mobwrap"><h5>середина — выбор дат</h5>
 <div class="mob">
-<label class="lbl">Дата начала</label><input class="field" value="05:12:2026">
-<label class="lbl">Дата окончания</label><input class="field" value="08:12:2026">
+<label class="lbl">Дата начала</label><input class="field" value="05.12.2026">
+<label class="lbl">Дата окончания</label><input class="field" value="08.12.2026">
 <label class="lbl">Количество карт</label><input class="field" value="2">
 <div class="lbl">Доступные даты · декабрь 2026</div>
 <table class="wf">
@@ -1163,17 +1173,17 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <div class="chrome" style="text-align:center">‹ Заявка А-1042</div>
 <table class="wf">
 <tr><td>Статус</td><td><b>Новая</b></td></tr>
-<tr><td>Период</td><td>10:12 – 12:12:2026</td></tr>
+<tr><td>Период</td><td>10:12 – 12.12.2026</td></tr>
 <tr><td>Количество</td><td>2 карты</td></tr>
-<tr><td>Забронировать до</td><td>09:12:2026 23:59 МСК</td></tr>
-<tr><td>Вернуть до</td><td>15:12:2026 12:00 МСК</td></tr>
-<tr><td>Закрытые даты</td><td>10:12:2026</td></tr>
+<tr><td>Забронировать до</td><td>09.12.2026 23:59 МСК</td></tr>
+<tr><td>Вернуть до</td><td>15.12.2026 12:00 МСК</td></tr>
+<tr><td>Закрытые даты</td><td>10.12.2026</td></tr>
 </table>
 <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
 <span class="btn big">Изменить</span>
 <span class="btn d big">Отменить</span>
 </div>
-<div class="warn" style="margin-top:10px">Получение: Дирекция по коммуникациям, 14:00–18:00 МСК. Возврат — до 12:00 МСК следующего рабочего дня.</div>
+<div class="warn" style="margin-top:10px">Выдача: ресепшн 5 этажа Эн+, секретарь [Имя Фамилия], [email секретаря]. 14:00–18:00 МСК. Возврат — до 12:00 МСК следующего рабочего дня.</div>
 <p class="note">Действия — полноэкранные кнопки для попадания пальцем. Кнопка «Отменить» активна только в статусе «Новая».</p>
 </div>
 </div>
@@ -1207,8 +1217,8 @@ R4 Система                     →  cron: BP-12 (просрочка по�
 <div class="mwrap"><div class="modal">
 <h5>Изменение А-1042</h5>
 <div class="mb">
-<label class="lbl">Дата начала</label><input class="field" value="10:12:2026">
-<label class="lbl">Дата окончания</label><input class="field" value="13:12:2026">
+<label class="lbl">Дата начала</label><input class="field" value="10.12.2026">
+<label class="lbl">Дата окончания</label><input class="field" value="13.12.2026">
 <label class="lbl">Количество</label><input class="field" value="2">
 <div class="msg">V-03 · На 13:12 доступна 1 карта из 2. Не сохранено, исходная броня сохранена.</div>
 </div>
@@ -1284,7 +1294,7 @@ R4 · ФОН             →  cron BP-12 (после 12:00 МСК), cron BP-18, 
 <tr><td>L-01/L-02 (V-05, V-06) и W-01: в референсе не представлены</td><td>состава не касаются</td><td>низкая</td></tr>
 <tr><td>V-02: в референсе «выходной день», в ТЗ — «закрытый день по НСИ»</td><td>состава не касается; нормативно — ТЗ</td><td>низкая</td></tr>
 <tr><td>Действующий сервис бронирования заказчика: можно ли переиспользовать компонент календаря и расчёт сроков</td><td>может снять до половины объёма контура R1</td><td><b>высокая</b></td></tr>
-<tr><td>R3 без интерфейса</td><td>при варианте «доступ к A1 на просмотр» — новое требование и доработка A1</td><td>средняя</td></tr>
+<tr><td>R3 без интерфейса <span class="ok">закрыто</span></td><td>Роль R3 совмещена с R2 — отдельный интерфейс не предусмотрен. Вариант «доступ к A1 на просмотр» не реализуется.</td><td>закрыто</td></tr>
 <tr><td>Формулировки BP-04 и US-09 AC-1 про оргструктуру Битрикс24</td><td>реализация поля «Сотрудник» в A2 — свой контроль автодополнения</td><td>средняя</td></tr>
 <tr><td>О-4 · конфликт остатка (блокирующий)</td><td>может появиться механизм автоматического переноса броней — новые экраны</td><td><b>высокая</b></td></tr>
 <tr><td>О-9 · возврат «Просрочена» → «Выдана»</td><td>действие в A6 и окно M4, без новых экранов</td><td>средняя</td></tr>
@@ -1293,7 +1303,7 @@ R4 · ФОН             →  cron BP-12 (после 12:00 МСК), cron BP-18, 
 <tr><td><s>Подтверждение 4 колонок панели</s> — <b>закрыто</b>: заказчик подтвердил состав «Новые / Выдано / Готово или отмена / Архив»</td><td>только вёрстка A1; правок в состав не вносит</td><td>закрыто</td></tr>
 </table>
 
-<p class="note" style="margin-top:26px">Редакция v2.14 от 08:12:2026 (по ТЗ ред. 2.13). Основания: ТЗ ред. 2.13; решения руководителя (площадка «1С-Битрикс: Управление сайтом», подтверждение брони — модальная форма, состав колонок панели администратора подтверждён заказчиком, роль R2 — штатная группа пользователей); референс заказчика по компоновке контура R1. Визуальный стиль будет приведён к CSS сайта после получения файлов.</p>
+<p class="note" style="margin-top:26px">Редакция v2.14 от 08.12.2026 (по ТЗ ред. 2.13). Основания: ТЗ ред. 2.13; решения руководителя (площадка «1С-Битрикс: Управление сайтом», подтверждение брони — модальная форма, состав колонок панели администратора подтверждён заказчиком, роль R2 — штатная группа пользователей); референс заказчика по компоновке контура R1. Визуальный стиль будет приведён к CSS сайта после получения файлов.</p>
 
 </div>
 </body>

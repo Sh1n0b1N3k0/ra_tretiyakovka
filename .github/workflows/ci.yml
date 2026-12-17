@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-markdown:
+    name: Lint Markdown
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install markdownlint-cli
+        run: npm install -g markdownlint-cli
+
+      - name: Lint markdown files
+        run: |
+          FILES=$(find tasks/ docs/ -name "*.md" 2>/dev/null; find . -maxdepth 1 -name "*.md" 2>/dev/null)
+          if [ -z "$FILES" ]; then
+            echo "No markdown files found, skipping lint."
+            exit 0
+          fi
+          echo "$FILES" | xargs markdownlint --config .markdownlint.json
+
+  check-links:
+    name: Check Markdown Links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check links in markdown files
+        uses: gaurav-nelson/github-action-markdown-link-check@v1
+        with:
+          use-quiet-mode: 'yes'
+          config-file: '.mlc_config.json'
+
+  validate-tasks:
+    name: Validate Task Files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate tasks/task-*.md structure
+        run: |
+          python3 - <<'EOF'
+          import glob
+          import sys
+          import os
+
+          # Fields to find; each entry is (display_name, list_of_acceptable_substrings)
+          REQUIRED_FIELDS = [
+              ("**Статус:**",           ["**Статус:**"]),
+              ("Описание",              ["**Описание:**", "## Описание"]),
+              ("Критерии готовности",   ["**Критерии готовности:**", "## Критерии готовности"]),
+          ]
+
+          task_files = glob.glob("tasks/task-*.md")
+
+          summary_lines = []
+
+          if not task_files:
+              print("No task files found in tasks/, skipping validation.")
+              summary_lines.append("### Результат валидации task-файлов")
+              summary_lines.append("ℹ️ Файлы `tasks/task-*.md` не найдены — проверка пропущена.")
+          else:
+              failed = []
+              for path in sorted(task_files):
+                  with open(path, encoding="utf-8") as f:
+                      lines = f.read().splitlines()
+                  missing = [
+                      display
+                      for display, variants in REQUIRED_FIELDS
+                      if not any(
+                          any(variant in line for variant in variants)
+                          for line in lines
+                      )
+                  ]
+                  if missing:
+                      failed.append((path, missing))
+
+              summary_lines.append("### Результат валидации task-файлов")
+              if failed:
+                  print("Task validation FAILED. The following files are missing required fields:\n")
+                  summary_lines.append(f"❌ Проверка не пройдена — {len(failed)} файл(ов) с ошибками:\n")
+                  for path, missing in failed:
+                      print(f"  {path}:")
+                      summary_lines.append(f"**{path}**")
+                      for field in missing:
+                          print(f"    - {field}")
+                          summary_lines.append(f"- отсутствует: `{field}`")
+                  sys.exit(1)
+              else:
+                  msg = f"All {len(task_files)} task file(s) passed validation."
+                  print(msg)
+                  summary_lines.append(f"✅ Все {len(task_files)} файл(ов) прошли проверку.")
+
+          step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if step_summary:
+              with open(step_summary, "a", encoding="utf-8") as f:
+                  f.write("\n".join(summary_lines) + "\n")
+          EOF

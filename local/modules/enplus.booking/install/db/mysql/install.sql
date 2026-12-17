@@ -1,8 +1,8 @@
--- tretyakovka.booking module — table installation
+-- enplus.booking module — table installation
 -- Generated: 2026-12-16
 -- Platform: MySQL 8.0+ InnoDB, charset utf8mb4
 
-CREATE TABLE IF NOT EXISTS b_tretyakovka_booking (
+CREATE TABLE IF NOT EXISTS b_enplus_booking (
     ID            INT UNSIGNED NOT NULL AUTO_INCREMENT,
     USER_ID       INT UNSIGNED NOT NULL COMMENT 'Initiator (who created)',
     OWNER_ID      INT UNSIGNED NOT NULL COMMENT 'Owner (who gets cards); = USER_ID for self-booking',
@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS b_tretyakovka_booking (
     INDEX idx_created  (CREATED_AT)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Promo card bookings';
 
-CREATE TABLE IF NOT EXISTS b_tretyakovka_card_stock (
+CREATE TABLE IF NOT EXISTS b_enplus_card_stock (
     ID         INT UNSIGNED NOT NULL AUTO_INCREMENT,
     STOCK_DATE DATE         NOT NULL COMMENT 'Date (one row per date)',
     TOTAL      TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Total cards',
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS b_tretyakovka_card_stock (
     INDEX idx_avail (STOCK_DATE, AVAILABLE)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Card stock by date. Invariant: AVAILABLE = TOTAL - RESERVED';
 
-CREATE TABLE IF NOT EXISTS b_tretyakovka_closed_date (
+CREATE TABLE IF NOT EXISTS b_enplus_closed_date (
     ID          INT UNSIGNED NOT NULL AUTO_INCREMENT,
     CLOSED_DATE DATE         NOT NULL COMMENT 'Non-working date',
     SOURCE      ENUM('manual','import') NOT NULL DEFAULT 'manual',
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS b_tretyakovka_closed_date (
     UNIQUE KEY uq_closed_date (CLOSED_DATE)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Museum closed/non-working dates';
 
-CREATE TABLE IF NOT EXISTS b_tretyakovka_access_log (
+CREATE TABLE IF NOT EXISTS b_enplus_access_log (
     ID         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     USER_ID    INT UNSIGNED    NOT NULL,
     ENDPOINT   VARCHAR(255)    NOT NULL,
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS b_tretyakovka_access_log (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Unauthorized access log';
 
 -- Phase 2: event log (insert-only)
-CREATE TABLE IF NOT EXISTS b_tretyakovka_event_log (
+CREATE TABLE IF NOT EXISTS b_enplus_event_log (
     ID          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     LOG_TIME    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'MSK time',
     ACTOR_ID    INT UNSIGNED    NOT NULL,

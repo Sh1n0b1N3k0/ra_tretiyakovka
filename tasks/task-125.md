@@ -11,7 +11,7 @@
 ## Технические детали
 - FE: условный рендер кнопки `v-if='booking.status === "closed"'` (или аналог без Vue)
 - Confirm: `BX.confirm({message: 'Вернуть в «Выдано»?', onYes: () => runUnclose()})` 
-- AJAX: `BX.ajax.runAction('tretyakovka:booking.unclose', {id})` → перерендер
+- AJAX: `BX.ajax.runAction('enplus:booking.unclose', {id})` → перерендер
 - Кнопка скрыта для STATUS='cancelled' (проверка через `booking.status`)
 
 ## Критерии готовности (Definition of Done)
