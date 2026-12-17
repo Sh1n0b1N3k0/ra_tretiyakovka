@@ -5,6 +5,7 @@ use Beta\Enplus\Booking\Service\BookingService;
 use Beta\Enplus\Booking\Service\AvailabilityService;
 use Beta\Enplus\Booking\Service\NsiService;
 use Beta\Enplus\Booking\Service\ReservationService;
+use Beta\Enplus\Booking\Service\ValidationService;
 
 return [
     'services' => [
@@ -20,6 +21,9 @@ return [
             ],
             ReservationService::class => [
                 'className' => ReservationService::class,
+            ],
+            ValidationService::class => [
+                'className' => ValidationService::class,
             ],
         ],
         'readonly' => true,
