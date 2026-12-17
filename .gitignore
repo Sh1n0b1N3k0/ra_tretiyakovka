@@ -1,0 +1,21 @@
+# Bitrix cache and temp
+/bitrix/cache/
+/bitrix/managed_cache/
+/bitrix/stack_cache/
+/upload/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# PHP dependencies (if Composer used locally)
+/vendor/
+composer.lock
+
+# Logs
+*.log
