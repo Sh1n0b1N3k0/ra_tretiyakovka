@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Backup email browser test</title>
+    <link rel="stylesheet" href="../../../local/components/enplus/nsi.panel/templates/default/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div id="backup-email-browser" data-nsi-panel>
+    <script type="application/json" data-nsi-panel-items>[]</script>
+    <script type="application/json" data-nsi-panel-closed-dates>[]</script>
+    <script type="application/json" data-nsi-panel-settings>{"backup_email":"admin@example.com"}</script>
+</div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    'use strict';
+
+    let ready;
+    let failTest = false;
+    const requests = [];
+    window.__testDone = false;
+    window.BX = {
+        ready: function (callback) {
+            ready = callback;
+        },
+        ajax: {
+            runAction: function (action, options) {
+                requests.push({action: action, options: options});
+                if (action === 'enplus:nsi.settings.update') {
+                    return Promise.resolve({
+                        data: {backup_email: options.data.settings.backup_email}
+                    });
+                }
+                if (action === 'enplus:nsi.testEmail') {
+                    return failTest
+                        ? Promise.reject({errors: [{message: 'SMTP unavailable'}]})
+                        : Promise.resolve({data: {message: 'Тестовое письмо поставлено в очередь'}});
+                }
+                return Promise.reject(new Error('Unexpected action'));
+            }
+        }
+    };
+
+    function flush() {
+        return new Promise(function (resolve) {
+            setTimeout(resolve, 20);
+        });
+    }
+
+    function assert(condition, message) {
+        if (!condition) {
+            throw new Error(message);
+        }
+    }
+
+    async function run() {
+        const result = document.getElementById('result');
+        try {
+            ready();
+            await flush();
+            const input = document.querySelector('.nsi-panel__backup-email-input');
+            const save = document.querySelector('.nsi-panel__backup-email-save');
+            const testButton = document.querySelector('.nsi-panel__test-email');
+            const status = document.querySelector('.nsi-panel__backup-email-status');
+            assert(input && save && testButton && status, 'Backup email controls are missing');
+            assert(testButton.textContent.indexOf('Тестовая рассылка') !== -1, 'Test button label is missing');
+
+            input.value = 'other@example.com';
+            input.dispatchEvent(new Event('input', {bubbles: true}));
+            save.click();
+            await flush();
+            assert(requests[0].action === 'enplus:nsi.settings.update', 'Settings update was not called');
+            assert(status.dataset.state === 'saved', 'Save success state is missing');
+
+            testButton.click();
+            await flush();
+            assert(requests[1].action === 'enplus:nsi.testEmail', 'Test email action was not called');
+            assert(status.dataset.state === 'success', 'Queue success state is missing');
+
+            failTest = true;
+            testButton.click();
+            await flush();
+            assert(status.dataset.state === 'error', 'Transport error state is missing');
+            assert(status.textContent.indexOf('SMTP unavailable') !== -1, 'Transport error message is missing');
+
+            input.value = 'not-an-email';
+            input.dispatchEvent(new Event('input', {bubbles: true}));
+            const count = requests.length;
+            save.click();
+            await flush();
+            assert(requests.length === count, 'Invalid email triggered AJAX');
+            assert(status.dataset.state === 'error', 'Invalid email state is missing');
+
+            result.textContent = 'PASS backup email browser';
+            window.__testDone = true;
+        } catch (error) {
+            result.textContent = 'FAIL: ' + error.message;
+            window.__testDone = true;
+            throw error;
+        }
+    }
+
+    window.addEventListener('load', run);
+})();
+</script>
+<script src="../../../local/components/enplus/nsi.panel/templates/default/script.js"></script>
+</body>
+</html>

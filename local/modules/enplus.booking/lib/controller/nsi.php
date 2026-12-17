@@ -46,6 +46,7 @@ final class NsiController extends Controller
             'closeddateDelete' => ['prefilters' => $writeFilters],
             'settingsGet' => ['prefilters' => $readFilters],
             'settingsUpdate' => ['prefilters' => $writeFilters],
+            'testEmail' => ['prefilters' => $uploadFilters],
             'calendarUpload' => ['prefilters' => $uploadFilters],
         ];
     }
@@ -99,6 +100,13 @@ final class NsiController extends Controller
         $this->requireR2('nsi.settings.update');
 
         return $this->getNsiService()->updateLimits($settings);
+    }
+
+    public function testEmailAction(): array
+    {
+        $this->requireR2('nsi.testEmail');
+
+        return $this->getNsiService()->sendTestEmail();
     }
 
     public function calendarUploadAction(bool $apply = false): array

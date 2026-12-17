@@ -7,6 +7,7 @@ use Beta\Enplus\Booking\Model\CardStockTable;
 use Beta\Enplus\Booking\Model\ClosedDateTable;
 use Bitrix\Main\Application;
 use Bitrix\Main\Config\Option;
+use Bitrix\Main\Mail\Event;
 use Bitrix\Main\Type\DateTime;
 use DateTimeImmutable;
 use InvalidArgumentException;
@@ -28,6 +29,7 @@ final class NsiService
         'issue_window_start' => 'time',
         'issue_window_end' => 'time',
         'return_deadline_hour' => 'int',
+        'backup_email' => 'email',
     ];
 
     public function getStock(?string $dateFrom = null, ?string $dateTo = null): array
@@ -179,11 +181,15 @@ final class NsiService
         foreach (self::LIMIT_TYPES as $name => $type) {
             $value = Option::get(self::MODULE_ID, $name);
 
-            if ($value === null || $value === false || $value === '') {
+            if (($value === null || $value === false || $value === '') && $name !== 'backup_email') {
                 throw new RuntimeException('LIMIT_NOT_CONFIGURED: ' . $name);
             }
 
-            $limits[$name] = $type === 'int' ? (int)$value : (string)$value;
+            $limits[$name] = match ($type) {
+                'int' => (int)$value,
+                'email' => trim((string)$value),
+                default => (string)$value,
+            };
         }
 
         return $limits;
@@ -216,6 +222,34 @@ final class NsiService
         }
 
         return $limits;
+    }
+
+    public function sendTestEmail(): array
+    {
+        $email = trim((string)Option::get(self::MODULE_ID, 'backup_email'));
+        if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            throw new InvalidArgumentException('BACKUP_EMAIL_NOT_CONFIGURED');
+        }
+
+        $result = Event::send([
+            'EVENT_NAME' => 'ENPLUS_TEST',
+            'LID' => defined('SITE_ID') ? SITE_ID : 's1',
+            'C_FIELDS' => [
+                'EMAIL' => $email,
+                'EMAIL_TO' => $email,
+                'SUBJECT' => 'Проверка уведомлений enplus.booking',
+                'MESSAGE' => 'Тестовое письмо из панели НСИ. Почтовый транспорт Битрикс настроен.',
+            ],
+        ]);
+        if ($result === false || (is_object($result) && method_exists($result, 'isSuccess') && !$result->isSuccess())) {
+            throw new RuntimeException('TEST_EMAIL_TRANSPORT_FAILED');
+        }
+
+        return [
+            'email' => $email,
+            'status' => 'queued',
+            'message' => 'Тестовое письмо поставлено в очередь на ' . $email,
+        ];
     }
 
     public function normalizeStockRow(array $row): array
@@ -273,6 +307,15 @@ final class NsiService
 
     private function validateLimit(string $name, mixed $value, string $type): int|string
     {
+        if ($type === 'email') {
+            $email = trim((string)$value);
+            if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                throw new InvalidArgumentException('INVALID_BACKUP_EMAIL');
+            }
+
+            return $email;
+        }
+
         if ($type === 'time') {
             $value = (string)$value;
 

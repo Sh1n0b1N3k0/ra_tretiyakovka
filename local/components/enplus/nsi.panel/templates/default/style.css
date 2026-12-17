@@ -270,3 +270,31 @@
     gap: 8px;
     margin-top: 12px;
 }
+
+.nsi-panel__backup-email {
+    margin-top: 24px;
+}
+
+.nsi-panel__backup-email-form {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.nsi-panel__backup-email-input {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    min-width: 260px;
+    padding: 7px 9px;
+}
+
+.nsi-panel__backup-email-status[data-state="error"] {
+    color: #b42318;
+}
+
+.nsi-panel__backup-email-status[data-state="saved"],
+.nsi-panel__backup-email-status[data-state="success"] {
+    color: #18794e;
+}

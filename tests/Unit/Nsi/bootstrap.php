@@ -528,6 +528,37 @@ namespace Bitrix\Main\Routing {
     }
 }
 
+namespace Bitrix\Main\Mail {
+    class Event
+    {
+        public static array $events = [];
+        public static mixed $result = null;
+        public static ?\Throwable $exception = null;
+
+        public static function send(array $fields): mixed
+        {
+            if (self::$exception !== null) {
+                throw self::$exception;
+            }
+            self::$events[] = $fields;
+
+            return self::$result ?? new class {
+                public function isSuccess(): bool
+                {
+                    return true;
+                }
+            };
+        }
+
+        public static function reset(): void
+        {
+            self::$events = [];
+            self::$result = null;
+            self::$exception = null;
+        }
+    }
+}
+
 namespace Beta\Enplus\Booking\Service {
     class NotificationService
     {

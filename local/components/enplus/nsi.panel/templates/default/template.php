@@ -14,10 +14,12 @@ $containerId = htmlspecialcharsbx($arResult['CONTAINER_ID']);
 $closedDates = $arResult['CLOSED_DATES'] ?? [];
 $itemsJson = Json::encode($arResult['STOCKS'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 $closedDatesJson = Json::encode($closedDates, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+$settingsJson = Json::encode($arResult['SETTINGS'] ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 ?>
 <div id="<?= $containerId ?>" class="nsi-panel" data-nsi-panel>
     <script type="application/json" data-nsi-panel-items><?= $itemsJson ?></script>
     <script type="application/json" data-nsi-panel-closed-dates><?= $closedDatesJson ?></script>
+    <script type="application/json" data-nsi-panel-settings><?= $settingsJson ?></script>
     <noscript>
         <table class="nsi-panel__table">
             <thead>
