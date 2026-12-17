@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Calendar Year="2027">
+  <CalendarItem>
+    <Date>2027-01-01</Date>
+    <DayType>1</DayType>
+  </CalendarItem>
+  <CalendarItem>
+    <Date>2027-01-07</Date>
+    <DayType>1</DayType>
+  </CalendarItem>
+  <CalendarItem>
+    <Date>2027-01-08</Date>
+    <DayType>1</DayType>
+  </CalendarItem>
+  <CalendarItem>
+    <Date>2027-02-23</Date>
+    <DayType>1</DayType>
+  </CalendarItem>
+  <CalendarItem>
+    <Date>2027-03-08</Date>
+    <DayType>1</DayType>
+  </CalendarItem>
+</Calendar>
