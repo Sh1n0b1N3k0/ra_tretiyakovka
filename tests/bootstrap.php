@@ -322,8 +322,11 @@ namespace Bitrix\Main\ORM\Data {
                 $operator = substr($expression, 0, 2);
                 if (in_array($operator, ['>=', '<=', '!='], true)) {
                     $column = substr($expression, 2);
+                } elseif (str_starts_with($expression, '<') || str_starts_with($expression, '>')) {
+                    $operator = substr($expression, 0, 1);
+                    $column = substr($expression, 1);
                 } else {
-                    $operator = str_starts_with($expression, '=') ? '=' : '=';
+                    $operator = '=';
                     $column = ltrim($expression, '=');
                 }
                 $where[] = "`{$column}` {$operator} ?";
@@ -757,6 +760,10 @@ namespace Enplus\Tests {
             STATUS TEXT NOT NULL,
             ISSUED_AT TEXT NULL,
             RETURNED_AT TEXT NULL,
+            IS_OVERDUE TEXT NOT NULL DEFAULT \'N\',
+            NOTIF_T01_DATE TEXT NULL,
+            NOTIF_T02_DATE TEXT NULL,
+            NOTIF_T03_DATE TEXT NULL,
             RESERVED_DATES TEXT NOT NULL
         )');
         $pdo->exec('CREATE TABLE b_enplus_card_stock (
