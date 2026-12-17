@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 // Default values for module options (L-01..L-07 and other settings)
 // Change via admin panel → Module settings, NOT by editing this file
-$arDefOptions = [
+$enplus_booking_default_option = [
     // Booking limits
-    'limit_max_cards'       => 6,     // L-01: max cards per booking
+    'limit_max_cards'       => 6,     // L-01: max active cards per owner
     'limit_horizon_days'    => 7,     // L-02: booking horizon T+N days
     'limit_active_bookings' => 1,     // L-03: one active booking per user
     'limit_form_timeout'    => 1800,  // L-04: form TTL in seconds (30 min)

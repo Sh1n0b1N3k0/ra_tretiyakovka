@@ -1,0 +1,238 @@
+<?php
+declare(strict_types=1);
+
+namespace Beta\Enplus\Booking\Service;
+
+use Beta\Enplus\Booking\Model\CardStockTable;
+use Bitrix\Main\Application;
+use Bitrix\Main\Config\Option;
+use Bitrix\Main\Type\DateTime;
+use DateTimeImmutable;
+use InvalidArgumentException;
+use RuntimeException;
+use Throwable;
+
+final class NsiService
+{
+    public const MODULE_ID = 'enplus.booking';
+
+    private const MAX_STOCK_VALUE = 255;
+
+    private const LIMIT_TYPES = [
+        'limit_max_cards' => 'int',
+        'limit_horizon_days' => 'int',
+        'limit_active_bookings' => 'int',
+        'limit_form_timeout' => 'int',
+        'limit_deadline_hour' => 'int',
+        'issue_window_start' => 'time',
+        'issue_window_end' => 'time',
+        'return_deadline_hour' => 'int',
+    ];
+
+    public function getStock(?string $dateFrom = null, ?string $dateTo = null): array
+    {
+        $filter = [];
+
+        if ($dateFrom !== null && $dateFrom !== '') {
+            $filter['>=STOCK_DATE'] = $this->validateDate($dateFrom);
+        }
+
+        if ($dateTo !== null && $dateTo !== '') {
+            $filter['<=STOCK_DATE'] = $this->validateDate($dateTo);
+        }
+
+        if (isset($filter['>=STOCK_DATE'], $filter['<=STOCK_DATE'])
+            && $filter['>=STOCK_DATE'] > $filter['<=STOCK_DATE']
+        ) {
+            throw new InvalidArgumentException('INVALID_DATE_RANGE');
+        }
+
+        $rows = CardStockTable::getList([
+            'select' => ['ID', 'STOCK_DATE', 'TOTAL', 'RESERVED', 'AVAILABLE', 'UPDATED_AT'],
+            'filter' => $filter,
+            'order' => ['STOCK_DATE' => 'ASC'],
+        ])->fetchAll();
+
+        return array_map([$this, 'normalizeStockRow'], $rows);
+    }
+
+    public function getStockByDate(string $date): array
+    {
+        $items = $this->getStock($date, $date);
+
+        if ($items === []) {
+            throw new RuntimeException('STOCK_NOT_FOUND');
+        }
+
+        return $items[0];
+    }
+
+    public function updateStock(string $date, int $total): array
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $date = $this->validateDate($date);
+
+        if ($total < 0 || $total > self::MAX_STOCK_VALUE) {
+            throw new InvalidArgumentException('INVALID_TOTAL');
+        }
+
+        $connection = Application::getConnection();
+        $connection->startTransaction();
+
+        try {
+            $row = CardStockTable::getRow([
+                'select' => ['ID', 'STOCK_DATE', 'TOTAL', 'RESERVED', 'AVAILABLE'],
+                'filter' => ['=STOCK_DATE' => $date],
+            ]);
+
+            $reserved = (int)($row['RESERVED'] ?? 0);
+
+            if ($total < $reserved) {
+                throw new InvalidArgumentException('TOTAL_BELOW_RESERVED');
+            }
+
+            $fields = [
+                'TOTAL' => $total,
+                'RESERVED' => $reserved,
+                'AVAILABLE' => $total - $reserved,
+                'UPDATED_AT' => new DateTime(),
+            ];
+
+            if ($row === null) {
+                $fields['STOCK_DATE'] = $date;
+                $result = CardStockTable::add($fields);
+            } else {
+                $result = CardStockTable::update((int)$row['ID'], $fields);
+            }
+
+            $this->assertSuccess($result);
+            $connection->commitTransaction();
+        } catch (Throwable $exception) {
+            $connection->rollbackTransaction();
+            throw $exception;
+        }
+
+        return $this->getStockByDate($date);
+    }
+
+    public function getLimits(): array
+    {
+        $limits = [];
+
+        foreach (self::LIMIT_TYPES as $name => $type) {
+            $value = Option::get(self::MODULE_ID, $name);
+
+            if ($value === null || $value === false || $value === '') {
+                throw new RuntimeException('LIMIT_NOT_CONFIGURED: ' . $name);
+            }
+
+            $limits[$name] = $type === 'int' ? (int)$value : (string)$value;
+        }
+
+        return $limits;
+    }
+
+    public function updateLimits(array $values): array
+    {
+        if ($values === []) {
+            throw new InvalidArgumentException('EMPTY_LIMITS');
+        }
+
+        $unknown = array_diff(array_keys($values), array_keys(self::LIMIT_TYPES));
+
+        if ($unknown !== []) {
+            throw new InvalidArgumentException('UNKNOWN_LIMIT: ' . reset($unknown));
+        }
+
+        $limits = $this->getLimits();
+
+        foreach ($values as $name => $value) {
+            $limits[$name] = $this->validateLimit($name, $value, self::LIMIT_TYPES[$name]);
+        }
+
+        if ($limits['issue_window_start'] >= $limits['issue_window_end']) {
+            throw new InvalidArgumentException('INVALID_ISSUE_WINDOW');
+        }
+
+        foreach ($values as $name => $value) {
+            Option::set(self::MODULE_ID, $name, $limits[$name]);
+        }
+
+        return $limits;
+    }
+
+    public function normalizeStockRow(array $row): array
+    {
+        $stockDate = $row['STOCK_DATE'];
+        $updatedAt = $row['UPDATED_AT'] ?? null;
+
+        return [
+            'id' => (int)$row['ID'],
+            'date' => is_object($stockDate) ? $stockDate->format('Y-m-d') : (string)$stockDate,
+            'total' => (int)$row['TOTAL'],
+            'reserved' => (int)$row['RESERVED'],
+            'available' => (int)$row['AVAILABLE'],
+            'updated_at' => is_object($updatedAt) ? $updatedAt->format(DATE_ATOM) : $updatedAt,
+        ];
+    }
+
+    private function validateDate(string $date): string
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        $errors = DateTimeImmutable::getLastErrors();
+
+        if (
+            $parsed === false
+            || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))
+            || $parsed->format('Y-m-d') !== $date
+        ) {
+            throw new InvalidArgumentException('INVALID_DATE');
+        }
+
+        return $date;
+    }
+
+    private function validateLimit(string $name, mixed $value, string $type): int|string
+    {
+        if ($type === 'time') {
+            $value = (string)$value;
+
+            if (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $value)) {
+                throw new InvalidArgumentException('INVALID_LIMIT: ' . $name);
+            }
+
+            return $value;
+        }
+
+        if (is_int($value)) {
+            $normalized = $value;
+        } elseif (is_string($value) && preg_match('/^-?\d+$/', $value)) {
+            $normalized = (int)$value;
+        } else {
+            throw new InvalidArgumentException('INVALID_LIMIT: ' . $name);
+        }
+
+        $valid = match ($name) {
+            'limit_max_cards', 'limit_active_bookings', 'limit_form_timeout' => $normalized > 0,
+            'limit_horizon_days' => $normalized >= 0,
+            'limit_deadline_hour', 'return_deadline_hour' => $normalized >= 0 && $normalized <= 23,
+            default => false,
+        };
+
+        if (!$valid) {
+            throw new InvalidArgumentException('INVALID_LIMIT: ' . $name);
+        }
+
+        return $normalized;
+    }
+
+    private function assertSuccess(object $result): void
+    {
+        if (!$result->isSuccess()) {
+            throw new RuntimeException(implode('; ', $result->getErrorMessages()));
+        }
+    }
+}

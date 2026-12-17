@@ -21,6 +21,7 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Service\ValidationService'    => 'lib/service/validationservice.php',
         'Beta\Enplus\Booking\Service\NotificationService'  => 'lib/service/notificationservice.php',
         'Beta\Enplus\Booking\Service\EventLogService'      => 'lib/service/eventlogservice.php',
+        'Beta\Enplus\Booking\Service\NsiService'           => 'lib/service/nsiservice.php',
 
         // Controllers
         'Beta\Enplus\Booking\Controller\BaseController'    => 'lib/controller/base.php',
@@ -32,6 +33,9 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Controller\EventLogController' => 'lib/controller/eventlog.php',
 
         // Access
+        'Beta\Enplus\Booking\Access\ActionDictionary'      => 'lib/access/actiondictionary.php',
+        'Beta\Enplus\Booking\Access\NsiAccessController'   => 'lib/access/nsiaccesscontroller.php',
+        'Beta\Enplus\Booking\Access\Rule\NsiEditRule'      => 'lib/access/rule/nsieditrule.php',
         'Beta\Enplus\Booking\Access\BookingAccessPolicy'   => 'lib/access/bookingaccesspolicy.php',
         'Beta\Enplus\Booking\Access\Rule\CanBookRule'      => 'lib/access/rule/canbookrule.php',
         'Beta\Enplus\Booking\Access\Rule\CanIssueRule'     => 'lib/access/rule/canissuerule.php',

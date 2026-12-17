@@ -1,0 +1,333 @@
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/Nsi/bootstrap.php';
+
+use Beta\Enplus\Booking\Controller\NsiController;
+use Beta\Enplus\Booking\Model\AccessLogTable;
+use Beta\Enplus\Booking\Model\CardStockTable;
+use Beta\Enplus\Booking\Model\EventLogTable;
+use Beta\Enplus\Booking\Service\NsiService;
+use Beta\Enplus\Booking\Service\NotificationService;
+use Bitrix\Main\Access\Model\UserModel;
+use Bitrix\Main\AccessDeniedException;
+use Bitrix\Main\Application;
+use Bitrix\Main\Config\Option;
+use Bitrix\Main\Context;
+use Bitrix\Main\DI\ServiceLocator;
+use Bitrix\Main\Engine\CurrentUser;
+use Bitrix\Main\Routing\RoutingConfigurator;
+use Bitrix\Main\Type\DateTime;
+
+const MODULE_ID = 'enplus.booking';
+
+function assertSameValue(mixed $expected, mixed $actual, string $message = ''): void
+{
+    if ($expected !== $actual) {
+        throw new RuntimeException(
+            ($message !== '' ? $message . ': ' : '')
+            . 'expected ' . var_export($expected, true) . ', got ' . var_export($actual, true)
+        );
+    }
+}
+
+function assertTrueValue(bool $condition, string $message): void
+{
+    if (!$condition) {
+        throw new RuntimeException($message);
+    }
+}
+
+function expectException(string $class, callable $callback): Throwable
+{
+    try {
+        $callback();
+    } catch (Throwable $exception) {
+        if (!$exception instanceof $class) {
+            throw new RuntimeException('Expected ' . $class . ', got ' . $exception::class, 0, $exception);
+        }
+
+        return $exception;
+    }
+
+    throw new RuntimeException('Expected exception ' . $class . ' was not thrown');
+}
+
+function defaultLimits(): array
+{
+    return [
+        'limit_max_cards' => 6,
+        'limit_horizon_days' => 7,
+        'limit_active_bookings' => 1,
+        'limit_form_timeout' => 1800,
+        'limit_deadline_hour' => 16,
+        'issue_window_start' => '14:00',
+        'issue_window_end' => '18:00',
+        'return_deadline_hour' => 12,
+    ];
+}
+
+function resetEnvironment(): void
+{
+    date_default_timezone_set('UTC');
+    Option::reset(MODULE_ID, defaultLimits());
+    CardStockTable::reset();
+    AccessLogTable::reset();
+    EventLogTable::reset();
+    UserModel::$administrators = [100 => true, 200 => false];
+    NotificationService::$calls = [];
+    Application::getConnection()->reset();
+    Context::getCurrent()->resetResponse();
+    ServiceLocator::getInstance()->reset();
+    ServiceLocator::getInstance()->add(NsiService::class, new NsiService());
+    $_SERVER['REMOTE_ADDR'] = '192.0.2.10';
+    $_SERVER['HTTP_USER_AGENT'] = 'NsiModuleTest/1.0';
+}
+
+function controllerFor(int $userId): NsiController
+{
+    $controller = new NsiController();
+    $controller->setCurrentUser(new CurrentUser($userId));
+
+    return $controller;
+}
+
+function seedStock(): void
+{
+    CardStockTable::seed([
+        [
+            'ID' => 1,
+            'STOCK_DATE' => '2026-12-20',
+            'TOTAL' => 10,
+            'RESERVED' => 4,
+            'AVAILABLE' => 6,
+            'UPDATED_AT' => new DateTime('2026-12-16 12:00:00'),
+        ],
+        [
+            'ID' => 2,
+            'STOCK_DATE' => '2026-12-21',
+            'TOTAL' => 8,
+            'RESERVED' => 2,
+            'AVAILABLE' => 6,
+            'UPDATED_AT' => new DateTime('2026-12-16 12:00:00'),
+        ],
+    ]);
+}
+
+$tests = [];
+
+$tests['R2 reads a sorted stock range through the controller action'] = static function (): void {
+    resetEnvironment();
+    seedStock();
+
+    $result = controllerFor(100)->stockListAction('2026-12-20', '2026-12-20');
+
+    assertSameValue(1, count($result['items']));
+    assertSameValue('2026-12-20', $result['items'][0]['date']);
+    assertSameValue(10, $result['items'][0]['total']);
+    assertSameValue(4, $result['items'][0]['reserved']);
+    assertSameValue(6, $result['items'][0]['available']);
+    assertSameValue([], AccessLogTable::all());
+};
+
+$tests['TC-1401: changing TOTAL recalculates AVAILABLE and commits once'] = static function (): void {
+    resetEnvironment();
+    seedStock();
+
+    $result = controllerFor(100)->stockUpdateAction('2026-12-20', 12);
+
+    assertSameValue(12, $result['total']);
+    assertSameValue(4, $result['reserved']);
+    assertSameValue(8, $result['available']);
+    assertSameValue(1, Application::getConnection()->started);
+    assertSameValue(1, Application::getConnection()->committed);
+    assertSameValue(0, Application::getConnection()->rolledBack);
+    assertSameValue('Europe/Moscow', date_default_timezone_get());
+};
+
+$tests['PUT by date creates a missing stock row with zero reserve'] = static function (): void {
+    resetEnvironment();
+
+    $result = controllerFor(100)->stockUpdateAction('2026-12-22', 6);
+    $loaded = controllerFor(100)->stockGetAction('2026-12-22');
+
+    assertSameValue(6, $result['available']);
+    assertSameValue(0, $result['reserved']);
+    assertSameValue($result, $loaded);
+};
+
+$tests['TC-1403: allowed TOTAL decrease sends no notifications or change events'] = static function (): void {
+    resetEnvironment();
+    seedStock();
+
+    $result = controllerFor(100)->stockUpdateAction('2026-12-20', 5);
+
+    assertSameValue(5, $result['total']);
+    assertSameValue(1, $result['available']);
+    assertSameValue([], NotificationService::$calls);
+    assertSameValue([], EventLogTable::all());
+    assertSameValue([], AccessLogTable::all());
+};
+
+$tests['TOTAL below RESERVED is rejected and rolled back without breaking I-05'] = static function (): void {
+    resetEnvironment();
+    seedStock();
+
+    $exception = expectException(
+        InvalidArgumentException::class,
+        static fn() => controllerFor(100)->stockUpdateAction('2026-12-20', 3)
+    );
+
+    assertSameValue('TOTAL_BELOW_RESERVED', $exception->getMessage());
+    assertSameValue(1, Application::getConnection()->rolledBack);
+    assertSameValue(0, Application::getConnection()->committed);
+    assertSameValue(10, CardStockTable::all()[0]['TOTAL']);
+    assertSameValue(6, CardStockTable::all()[0]['AVAILABLE']);
+};
+
+$tests['R1 receives HTTP 403 and every denied action is logged with MSK time'] = static function (): void {
+    resetEnvironment();
+    seedStock();
+
+    $actions = [
+        static fn(NsiController $controller) => $controller->stockListAction(),
+        static fn(NsiController $controller) => $controller->stockGetAction('2026-12-20'),
+        static fn(NsiController $controller) => $controller->stockUpdateAction('2026-12-20', 12),
+        static fn(NsiController $controller) => $controller->settingsGetAction(),
+        static fn(NsiController $controller) => $controller->settingsUpdateAction(['limit_max_cards' => 8]),
+    ];
+
+    foreach ($actions as $action) {
+        $exception = expectException(
+            AccessDeniedException::class,
+            static fn() => $action(controllerFor(200))
+        );
+        assertSameValue(403, $exception->getCode());
+    }
+
+    $logs = AccessLogTable::all();
+    assertSameValue(5, count($logs));
+    assertSameValue(403, Context::getCurrent()->getResponse()->status);
+    assertSameValue(200, $logs[0]['USER_ID']);
+    assertSameValue('nsi.stock.list', $logs[0]['ENDPOINT']);
+    assertSameValue('nsi.settings.update', $logs[4]['ENDPOINT']);
+    assertSameValue('192.0.2.10', $logs[0]['IP']);
+    assertSameValue('NsiModuleTest/1.0', $logs[0]['USER_AGENT']);
+    assertSameValue('+03:00', $logs[0]['LOG_TIME']->format('P'));
+    assertSameValue(10, CardStockTable::all()[0]['TOTAL']);
+};
+
+$tests['L-01..L-07 are read from Option and updates persist all supplied values'] = static function (): void {
+    resetEnvironment();
+    $controller = controllerFor(100);
+
+    assertSameValue(defaultLimits(), $controller->settingsGetAction());
+
+    $updated = $controller->settingsUpdateAction([
+        'limit_max_cards' => '8',
+        'limit_horizon_days' => 10,
+        'issue_window_start' => '13:30',
+    ]);
+
+    assertSameValue(8, Option::get(MODULE_ID, 'limit_max_cards'));
+    assertSameValue(10, Option::get(MODULE_ID, 'limit_horizon_days'));
+    assertSameValue('13:30', Option::get(MODULE_ID, 'issue_window_start'));
+    assertSameValue(8, $updated['limit_max_cards']);
+    assertSameValue(1800, $updated['limit_form_timeout']);
+};
+
+$tests['Invalid or unknown limits are rejected atomically'] = static function (): void {
+    resetEnvironment();
+    $controller = controllerFor(100);
+
+    expectException(
+        InvalidArgumentException::class,
+        static fn() => $controller->settingsUpdateAction(['unknown_limit' => 1])
+    );
+    expectException(
+        InvalidArgumentException::class,
+        static fn() => $controller->settingsUpdateAction(['issue_window_start' => '19:00'])
+    );
+    expectException(
+        InvalidArgumentException::class,
+        static fn() => $controller->settingsUpdateAction(['limit_deadline_hour' => 24])
+    );
+
+    assertSameValue(defaultLimits(), Option::$values[MODULE_ID]);
+};
+
+$tests['Date ranges and values are validated'] = static function (): void {
+    resetEnvironment();
+    seedStock();
+    $controller = controllerFor(100);
+
+    expectException(
+        InvalidArgumentException::class,
+        static fn() => $controller->stockListAction('2026-12-21', '2026-12-20')
+    );
+    expectException(
+        InvalidArgumentException::class,
+        static fn() => $controller->stockUpdateAction('2026-02-30', 1)
+    );
+    expectException(
+        InvalidArgumentException::class,
+        static fn() => $controller->stockUpdateAction('2026-12-20', -1)
+    );
+};
+
+$tests['REST and AJAX actions are registered with the required routes and filters'] = static function (): void {
+    $root = dirname(__DIR__, 2);
+    $routes = new RoutingConfigurator();
+    $register = require $root . '/local/routes/web.php';
+    $register($routes);
+
+    assertSameValue(5, count($routes->routes));
+    assertSameValue('GET', $routes->namedRoutes['enplus.booking.nsi.stock.list']->method);
+    assertSameValue('/booking/api/v1/nsi/stock', $routes->namedRoutes['enplus.booking.nsi.stock.list']->uri);
+    assertSameValue('PUT', $routes->namedRoutes['enplus.booking.nsi.stock.update']->method);
+    assertSameValue(
+        '/booking/api/v1/nsi/stock/{date}',
+        $routes->namedRoutes['enplus.booking.nsi.stock.update']->uri
+    );
+    assertSameValue(
+        '\d{4}-\d{2}-\d{2}',
+        $routes->namedRoutes['enplus.booking.nsi.stock.update']->conditions['date']
+    );
+
+    foreach ($routes->routes as $route) {
+        assertTrueValue(
+            method_exists($route->controller[0], $route->controller[1] . 'Action'),
+            'Missing controller action for ' . $route->name
+        );
+    }
+
+    $actions = controllerFor(100)->configureActions();
+    assertSameValue(['stockList', 'stockGet', 'stockUpdate', 'settingsGet', 'settingsUpdate'], array_keys($actions));
+};
+
+$tests['Bitrix default options expose the L-01..L-07 values'] = static function (): void {
+    $root = dirname(__DIR__, 2);
+    require $root . '/local/modules/enplus.booking/default_option.php';
+
+    assertSameValue(defaultLimits(), array_intersect_key($enplus_booking_default_option, defaultLimits()));
+};
+
+$failures = 0;
+
+foreach ($tests as $name => $test) {
+    try {
+        $test();
+        fwrite(STDOUT, "PASS: {$name}\n");
+    } catch (Throwable $exception) {
+        $failures++;
+        fwrite(STDERR, "FAIL: {$name}\n{$exception->getMessage()}\n{$exception->getTraceAsString()}\n");
+    }
+}
+
+fwrite(STDOUT, sprintf(
+    "Module tests with Bitrix test doubles: %d passed, %d failed.\n",
+    count($tests) - $failures,
+    $failures
+));
+
+exit($failures === 0 ? 0 : 1);
