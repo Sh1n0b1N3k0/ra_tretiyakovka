@@ -5,7 +5,9 @@ namespace Beta\Enplus\Booking\Controller;
 
 use Beta\Enplus\Booking\Access\ActionDictionary;
 use Beta\Enplus\Booking\Access\NsiAccessController;
+use Beta\Enplus\Booking\Import\UnsupportedCalendarFormatException;
 use Beta\Enplus\Booking\Model\AccessLogTable;
+use Beta\Enplus\Booking\Service\CalendarImportService;
 use Beta\Enplus\Booking\Service\NsiService;
 use Bitrix\Main\AccessDeniedException;
 use Bitrix\Main\Context;
@@ -30,6 +32,11 @@ final class NsiController extends Controller
             new HttpMethod(['POST', 'PUT', 'DELETE']),
             new Csrf(),
         ];
+        $uploadFilters = [
+            new Authentication(),
+            new HttpMethod(['POST']),
+            new Csrf(),
+        ];
 
         return [
             'stockList' => ['prefilters' => $readFilters],
@@ -39,6 +46,7 @@ final class NsiController extends Controller
             'closeddateDelete' => ['prefilters' => $writeFilters],
             'settingsGet' => ['prefilters' => $readFilters],
             'settingsUpdate' => ['prefilters' => $writeFilters],
+            'calendarUpload' => ['prefilters' => $uploadFilters],
         ];
     }
 
@@ -91,6 +99,36 @@ final class NsiController extends Controller
         $this->requireR2('nsi.settings.update');
 
         return $this->getNsiService()->updateLimits($settings);
+    }
+
+    public function calendarUploadAction(bool $apply = false): array
+    {
+        $this->requireR2('nsi.calendar.upload');
+
+        $file = $_FILES['file'] ?? null;
+        if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            throw new UnsupportedCalendarFormatException();
+        }
+        $path = (string)($file['tmp_name'] ?? '');
+        if ($path === '' || !is_file($path) || !is_readable($path)) {
+            throw new UnsupportedCalendarFormatException();
+        }
+        $content = file_get_contents($path);
+        if (!is_string($content) || trim($content) === '') {
+            throw new UnsupportedCalendarFormatException();
+        }
+
+        return $this->getCalendarImportService()->import($content, $apply);
+    }
+
+    private function getCalendarImportService(): CalendarImportService
+    {
+        $service = ServiceLocator::getInstance()->get(CalendarImportService::class);
+        if (!$service instanceof CalendarImportService) {
+            throw new RuntimeException('CalendarImportService is not registered');
+        }
+
+        return $service;
     }
 
     private function getNsiService(): NsiService
