@@ -30,6 +30,13 @@ final class AdminController extends Controller
                     new Csrf(),
                 ],
             ],
+            'unissue' => [
+                'prefilters' => [
+                    new Authentication(),
+                    new HttpMethod(['POST']),
+                    new Csrf(),
+                ],
+            ],
         ];
     }
 
@@ -44,6 +51,17 @@ final class AdminController extends Controller
         ];
     }
 
+    public function unissueAction(int $id): array
+    {
+        $this->requireR2(ActionDictionary::ACTION_BOOKING_UNISSUE, 'admin.unissue');
+        $this->getBookingService()->unissue($id);
+
+        return [
+            'bookingId' => $id,
+            'status' => BookingStatus::New->value,
+        ];
+    }
+
     private function getBookingService(): BookingService
     {
         $service = ServiceLocator::getInstance()->get(BookingService::class);
@@ -54,7 +72,7 @@ final class AdminController extends Controller
         return $service;
     }
 
-    private function requireR2(string $action): void
+    private function requireR2(string $action, string $endpoint = 'admin.issue'): void
     {
         date_default_timezone_set('Europe/Moscow');
 
@@ -65,7 +83,7 @@ final class AdminController extends Controller
 
         $result = AccessLogTable::add([
             'USER_ID' => $userId,
-            'ENDPOINT' => 'admin.issue',
+            'ENDPOINT' => $endpoint,
             'LOG_TIME' => new DateTime(),
             'IP' => substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45),
             'USER_AGENT' => substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 512),
