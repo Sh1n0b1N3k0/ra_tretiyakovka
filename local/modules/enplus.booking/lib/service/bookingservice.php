@@ -174,6 +174,21 @@ class BookingService
         BookingAgent::remove($bookingId);
     }
 
+    public function unissue(int $bookingId): void
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $this->runInTransaction(function () use ($bookingId): void {
+            $booking = $this->reservationService()->lockBooking($bookingId);
+            $this->assertStatus($booking, BookingStatus::Issued);
+
+            $this->updateBooking($bookingId, [
+                'STATUS' => BookingStatus::New->value,
+                'ISSUED_AT' => null,
+            ]);
+        });
+    }
+
     public function close(int $bookingId): void
     {
         date_default_timezone_set('Europe/Moscow');

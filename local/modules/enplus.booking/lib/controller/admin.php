@@ -37,6 +37,13 @@ final class AdminController extends Controller
                     new Csrf(),
                 ],
             ],
+            'unissue' => [
+                'prefilters' => [
+                    new Authentication(),
+                    new HttpMethod(['POST']),
+                    new Csrf(),
+                ],
+            ],
         ];
     }
 
@@ -59,6 +66,17 @@ final class AdminController extends Controller
         return [
             'bookingId' => $id,
             'status' => BookingStatus::Closed->value,
+        ];
+    }
+
+    public function unissueAction(int $id): array
+    {
+        $this->requireR2(ActionDictionary::ACTION_BOOKING_UNISSUE, 'admin.unissue');
+        $this->getBookingService()->unissue($id);
+
+        return [
+            'bookingId' => $id,
+            'status' => BookingStatus::New->value,
         ];
     }
 

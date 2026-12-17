@@ -112,27 +112,14 @@ function postIssue(string $base, int $userId, int $bookingId, bool $admin = fals
     return postBookingAction($base, $userId, $bookingId, 'issue', $admin);
 }
 
+function postUnissue(string $base, int $userId, int $bookingId, bool $admin = false): array
+{
+    return postBookingAction($base, $userId, $bookingId, 'unissue', $admin);
+}
+
 function postClose(string $base, int $userId, int $bookingId, bool $admin = false): array
 {
-    $handle = curl_init($base . "/booking/api/v1/booking/{$bookingId}/close");
-    $headers = ['Content-Type: application/json', 'X-Test-User-Id: ' . $userId];
-    if ($admin) {
-        $headers[] = 'X-Test-Admin: 1';
-    }
-    curl_setopt_array($handle, [
-        CURLOPT_POST => true,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 30,
-        CURLOPT_HTTPHEADER => $headers,
-        CURLOPT_POSTFIELDS => '{}',
-    ]);
-    $body = curl_exec($handle);
-    $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
-    $error = curl_error($handle);
-    curl_close($handle);
-    assertTrue(is_string($body), "Close request failed: {$error}");
-
-    return [$status, json_decode($body, true, 512, JSON_THROW_ON_ERROR)];
+    return postBookingAction($base, $userId, $bookingId, 'close', $admin);
 }
 
 function postConcurrentBookings(string $base, string $date): array
@@ -346,6 +333,49 @@ function runBookingHttpIntegrationTests(): int
                 assertSame(1, (int)$pdo->query(
                     'SELECT COUNT(*) FROM b_enplus_access_log WHERE ENDPOINT = \'admin.issue\''
                 )->fetchColumn());
+            },
+            'real HTTP unissue enforces R2, preserves stock and rejects repeat with WRONG_STATUS' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                $date = nextBookingDate();
+                insertStock($pdo, $date, 10, 0, 10);
+                [, $created] = postBooking($base, 10, [
+                    'date_from' => $date,
+                    'date_to' => $date,
+                    'card_qty' => 4,
+                ]);
+                $bookingId = (int)$created['data']['bookingId'];
+                [$issuedStatus] = postIssue($base, 100, $bookingId, true);
+                assertSame(200, $issuedStatus);
+                $beforeBooking = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
+                $beforeStock = $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch();
+
+                [$deniedStatus, $denied] = postUnissue($base, 200, $bookingId);
+                assertSame(403, $deniedStatus);
+                assertSame('ACCESS_DENIED', $denied['error']);
+                assertSame(1, (int)$pdo->query(
+                    "SELECT COUNT(*) FROM b_enplus_access_log WHERE ENDPOINT = 'admin.unissue'"
+                )->fetchColumn());
+                assertSame($beforeStock, $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch());
+
+                [$status, $response] = postUnissue($base, 100, $bookingId, true);
+                assertSame(200, $status);
+                assertSame('new', $response['data']['status']);
+                $afterBooking = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
+                assertSame('new', $afterBooking['STATUS']);
+                assertTrue($afterBooking['ISSUED_AT'] === null);
+                foreach (['USER_ID', 'OWNER_ID', 'DATE_FROM', 'DATE_TO', 'RETURN_DATE', 'CARD_QTY', 'RESERVED_DATES'] as $field) {
+                    assertSame($beforeBooking[$field], $afterBooking[$field], $field);
+                }
+                assertSame($beforeStock, $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch());
+
+                [$repeatStatus, $repeat] = postUnissue($base, 100, $bookingId, true);
+                assertSame(422, $repeatStatus);
+                assertSame('WRONG_STATUS', $repeat['error']);
+                assertSame($afterBooking, $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch());
+                assertSame($beforeStock, $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch());
             },
             'real HTTP close releases all dates, denies R1 and prevents double release' => static function () use (
                 $pdo,
