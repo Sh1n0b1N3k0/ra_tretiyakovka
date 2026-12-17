@@ -311,6 +311,14 @@ namespace Bitrix\Main\ORM\Data {
             $where = [];
             $values = [];
             foreach ($parameters['filter'] ?? [] as $expression => $value) {
+                if (is_array($value)) {
+                    $column = ltrim($expression, '=');
+                    $placeholders = implode(', ', array_fill(0, count($value), '?'));
+                    $where[] = "`{$column}` IN ({$placeholders})";
+                    $values = array_merge($values, array_values($value));
+                    continue;
+                }
+
                 $operator = substr($expression, 0, 2);
                 if (in_array($operator, ['>=', '<=', '!='], true)) {
                     $column = substr($expression, 2);
@@ -377,6 +385,57 @@ namespace Bitrix\Main\ORM\Data {
         {
             return [];
         }
+    }
+}
+
+namespace Bitrix\Main {
+    class UserTable extends ORM\Data\DataManager
+    {
+        public static function getTableName(): string
+        {
+            return 'b_enplus_test_user';
+        }
+    }
+}
+
+namespace Bitrix\Main\Mail {
+    class Event
+    {
+        public static array $sent = [];
+        public static array $failFor = [];
+
+        public static function send(array $fields): void
+        {
+            $bookingId = (int)($fields['C_FIELDS']['BOOKING_ID'] ?? 0);
+            $eventName = (string)$fields['EVENT_NAME'];
+
+            if (in_array($bookingId . ':' . $eventName, self::$failFor, true)) {
+                throw new \RuntimeException('Mail transport failed for booking ' . $bookingId);
+            }
+
+            self::$sent[] = $fields;
+        }
+
+        public static function reset(): void
+        {
+            self::$sent = [];
+            self::$failFor = [];
+        }
+    }
+}
+
+namespace Bitrix\Main\Localization {
+    class Loc
+    {
+        public static function loadMessages(string $file): void
+        {
+        }
+    }
+}
+
+namespace Bitrix\Main {
+    class ModuleManager
+    {
     }
 }
 
@@ -587,6 +646,14 @@ namespace Bitrix\Main\Routing {
 }
 
 namespace {
+    if (!defined('SITE_ID')) {
+        define('SITE_ID', 's1');
+    }
+
+    class CModule
+    {
+    }
+
     class CAgent
     {
         public static array $agents = [];
@@ -597,7 +664,8 @@ namespace {
             string $periodic,
             int $interval,
             string $dateCheck = '',
-            string $active = 'Y'
+            string $active = 'Y',
+            string $nextExec = ''
         ): int|false {
             self::$agents[$name] = [
                 'name' => $name,
@@ -605,6 +673,7 @@ namespace {
                 'periodic' => $periodic,
                 'interval' => $interval,
                 'active' => $active,
+                'next_exec' => $nextExec,
             ];
 
             return count(self::$agents);
@@ -662,6 +731,7 @@ namespace Enplus\Tests {
         Application::setConnection(new Connection($pdo));
         ServiceLocator::getInstance()->reset();
         \CAgent::reset();
+        \Bitrix\Main\Mail\Event::reset();
         Debug::$records = [];
         Context::getCurrent()->resetResponse();
         Option::reset('enplus.booking', [
@@ -711,6 +781,12 @@ namespace Enplus\Tests {
             LOG_TIME TEXT NOT NULL,
             IP TEXT NULL,
             USER_AGENT TEXT NULL
+        )');
+        $pdo->exec('CREATE TABLE b_enplus_test_user (
+            ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            EMAIL TEXT NULL,
+            NAME TEXT NULL,
+            LAST_NAME TEXT NULL
         )');
 
         return $pdo;
