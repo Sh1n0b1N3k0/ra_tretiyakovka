@@ -162,7 +162,7 @@ function runAvailabilityUnitTests(): int
             assertSame(AvailabilityService::AVAILABLE, $response['dates'][0]['status']);
             assertSame('2026-12-22', $response['return_date_preview']);
             assertSame(8, count(availabilityController(100)->getAction(6, '2026-12-21')['dates']));
-            assertSame(2, count(availabilityController(10)->configureActions()['get']['prefilters']));
+            assertSame(3, count(availabilityController(10)->configureActions()['get']['prefilters']));
 
             $exception = expectException(
                 static fn(): array => availabilityController(0)->getAction(1, '2026-12-21'),

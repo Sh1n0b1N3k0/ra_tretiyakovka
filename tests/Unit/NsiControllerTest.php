@@ -552,8 +552,8 @@ $tests['REST and AJAX actions are registered with the required routes and filter
         ],
         array_keys($actions)
     );
-    assertSameValue(['POST'], $actions['testEmail']['prefilters'][1]->methods);
-    assertSameValue('Bitrix\Main\Engine\ActionFilter\Csrf', $actions['testEmail']['prefilters'][2]::class);
+    assertSameValue(['POST'], $actions['testEmail']['prefilters'][2]->methods);
+    assertSameValue('Bitrix\Main\Engine\ActionFilter\Csrf', $actions['testEmail']['prefilters'][3]::class);
 };
 
 $tests['Bitrix default options expose the L-01..L-07 values'] = static function (): void {

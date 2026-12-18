@@ -166,11 +166,11 @@ function runBookingUnissueUnitTests(): int
             assertSame([AdminController::class, 'unissue'], $route->controller);
 
             $filters = (new AdminController())->configureActions()['unissue']['prefilters'];
-            assertSame(3, count($filters));
-            assertTrue($filters[0] instanceof Authentication);
-            assertTrue($filters[1] instanceof HttpMethod);
-            assertSame(['POST'], $filters[1]->methods);
-            assertTrue($filters[2] instanceof Csrf);
+            assertSame(4, count($filters));
+            assertTrue($filters[1] instanceof Authentication);
+            assertTrue($filters[2] instanceof HttpMethod);
+            assertSame(['POST'], $filters[2]->methods);
+            assertTrue($filters[3] instanceof Csrf);
         },
     ];
 

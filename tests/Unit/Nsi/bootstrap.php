@@ -255,6 +255,10 @@ namespace Bitrix\Main {
     {
     }
 
+    class Event
+    {
+    }
+
     class HttpResponse
     {
         public ?int $status = null;
@@ -350,6 +354,10 @@ namespace Bitrix\Main\Engine {
 }
 
 namespace Bitrix\Main\Engine\ActionFilter {
+    abstract class Base
+    {
+    }
+
     class Authentication
     {
     }
@@ -597,8 +605,12 @@ namespace {
     require $root . '/local/modules/enplus.booking/lib/access/accesspolicyinterface.php';
     require $root . '/local/modules/enplus.booking/lib/access/bookingaccesspolicy.php';
     require $root . '/local/modules/enplus.booking/lib/access/rule/bookingaccessrule.php';
+    require $root . '/local/modules/enplus.booking/lib/access/bookingaccesscontroller.php';
     require $root . '/local/modules/enplus.booking/lib/access/nsiaccesscontroller.php';
     require $root . '/local/modules/enplus.booking/lib/access/rule/nsieditrule.php';
+    require $root . '/local/modules/enplus.booking/lib/access/rule/nsiviewrule.php';
+    require $root . '/local/modules/enplus.booking/lib/controller/base.php';
+    require $root . '/local/modules/enplus.booking/lib/controller/filter/access.php';
     require $root . '/local/modules/enplus.booking/lib/controller/nsi.php';
     require $root . '/local/modules/enplus.booking/lib/controller/availability.php';
     require $root . '/local/modules/enplus.booking/lib/controller/booking.php';
