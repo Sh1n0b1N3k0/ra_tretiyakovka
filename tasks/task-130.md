@@ -27,6 +27,7 @@
 - `vk_emails` через существующие nsi.settings get/update: JSON string или array input, trim, lowercase dedup, FILTER_VALIDATE_EMAIL, атомарный INVALID_VK_EMAILS без частичного update. Секреты/SMTP-настройки не добавляются.
 - NSI textarea editor без v-html и специального action: pending/saved/error, client trim/dedup/validation, серверная канонизация. NsiController 22, editor JS 3/3.
 - Отдельные PHP regressions: NsiController 22, AccessPolicy 8, AdminBoard 3, NsiPanel 3, BookingForm 6, EventLog 3, BookingMy 3 — 48/48; объединённый JS 115/115. PHP lint и `git diff --check` без ошибок.
+- После интеграции свежего develop task-143 (`4e53afc`) полный набор повторён: 203 группы, PHP 48/48, JS 117/117 с мобильным BookingMy.
 - Специальный `vkemail.update`, детальный add/remove UI task-131 и escalation не реализовывались. HANDOFF.md/docs/test-cases и статусы task-126/127 не изменялись.
 - Ограничение: реальные Bitrix Event queue/SMTP и браузерный демостенд не запускались; проверены mail transport test doubles, MySQL и Node/Vue template tests. Отправка означает принятие события Bitrix, не фактическую SMTP-доставку.
 
