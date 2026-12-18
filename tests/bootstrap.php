@@ -85,6 +85,10 @@ namespace Bitrix\Main {
     {
     }
 
+    class Event
+    {
+    }
+
     class HttpResponse
     {
         public ?int $status = null;
@@ -523,6 +527,10 @@ namespace Bitrix\Main\Engine {
 }
 
 namespace Bitrix\Main\Engine\ActionFilter {
+    abstract class Base
+    {
+    }
+
     class Authentication
     {
     }
