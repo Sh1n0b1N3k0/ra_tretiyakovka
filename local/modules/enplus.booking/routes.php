@@ -18,6 +18,8 @@ $routes->prefix('booking/api/v1')->group(static function (RoutingConfigurator $r
         ->name('enplus.booking.booking.calc-deadline');
     $routes->post('/booking/reset', [BookingController::class, 'reset'])
         ->name('enplus.booking.booking.reset');
+    $routes->get('/booking/my', [BookingController::class, 'myList'])
+        ->name('enplus.booking.booking.my');
     $routes->put('/booking/{id}', [BookingController::class, 'update'])
         ->where('id', '\d+')
         ->name('enplus.booking.booking.update');
