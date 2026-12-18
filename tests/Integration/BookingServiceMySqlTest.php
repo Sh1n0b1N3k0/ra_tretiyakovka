@@ -139,6 +139,7 @@ function runConcurrentCreates(\PDO $pdo): void
     assertSame(25, (int)$stock['RESERVED']);
     assertSame(0, (int)$stock['AVAILABLE']);
     assertSame(25, (int)$pdo->query('SELECT COUNT(*) FROM b_enplus_booking')->fetchColumn());
+    assertSame(25, (int)$pdo->query('SELECT COUNT(*) FROM b_enplus_event_log')->fetchColumn());
     assertSame(
         0,
         (int)$pdo->query(

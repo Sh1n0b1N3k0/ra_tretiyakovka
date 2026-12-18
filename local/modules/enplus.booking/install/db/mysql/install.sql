@@ -67,10 +67,10 @@ CREATE TABLE IF NOT EXISTS b_enplus_access_log (
 -- Phase 2: event log (insert-only)
 CREATE TABLE IF NOT EXISTS b_enplus_event_log (
     ID          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    LOG_TIME    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'MSK time',
+    TIMESTAMP   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'MSK time',
     ACTOR_ID    INT UNSIGNED    NOT NULL,
     ACTOR_ROLE  ENUM('R1','R2','system') NOT NULL,
-    ENTITY_TYPE ENUM('booking','stock','closed_date') NOT NULL,
+    ENTITY_TYPE ENUM('booking','stock') NOT NULL,
     ENTITY_ID   INT UNSIGNED    NOT NULL,
     OPERATION   VARCHAR(32)     NOT NULL,
     OLD_DATA    JSON            NULL,
@@ -78,6 +78,6 @@ CREATE TABLE IF NOT EXISTS b_enplus_event_log (
     PRIMARY KEY (ID),
     INDEX idx_entity  (ENTITY_TYPE, ENTITY_ID),
     INDEX idx_actor   (ACTOR_ID),
-    INDEX idx_time    (LOG_TIME),
+    INDEX idx_time    (TIMESTAMP),
     INDEX idx_op      (OPERATION)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Audit event log (insert-only)';

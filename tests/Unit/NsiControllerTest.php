@@ -184,7 +184,7 @@ $tests['PUT by date creates a missing stock row with zero reserve'] = static fun
     assertSameValue($result, $loaded);
 };
 
-$tests['TC-1403: allowed TOTAL decrease sends no notifications or change events'] = static function (): void {
+$tests['TC-1403: allowed TOTAL decrease sends no notifications and writes one stock event'] = static function (): void {
     resetEnvironment();
     seedStock();
 
@@ -193,7 +193,15 @@ $tests['TC-1403: allowed TOTAL decrease sends no notifications or change events'
     assertSameValue(5, $result['total']);
     assertSameValue(1, $result['available']);
     assertSameValue([], NotificationService::$calls);
-    assertSameValue([], EventLogTable::all());
+    $events = EventLogTable::all();
+    assertSameValue(1, count($events));
+    assertSameValue('stock_edit', $events[0]['OPERATION']);
+    assertSameValue('stock', $events[0]['ENTITY_TYPE']);
+    assertSameValue(100, $events[0]['ACTOR_ID']);
+    assertSameValue('R2', $events[0]['ACTOR_ROLE']);
+    assertSameValue(10, json_decode($events[0]['OLD_DATA'], true, 512, JSON_THROW_ON_ERROR)['TOTAL']);
+    assertSameValue(5, json_decode($events[0]['NEW_DATA'], true, 512, JSON_THROW_ON_ERROR)['TOTAL']);
+    assertSameValue('+03:00', $events[0]['TIMESTAMP']->format('P'));
     assertSameValue([], AccessLogTable::all());
 };
 

@@ -277,6 +277,23 @@ namespace Bitrix\Main\ORM\Data {
             );
         }
 
+        public static function getRow(array $parameters): ?array
+        {
+            $row = static::getList($parameters)->fetch();
+
+            return is_array($row) ? $row : null;
+        }
+
+        public static function delete(mixed $primary): DeleteResult
+        {
+            Application::getConnection()->query(
+                sprintf('DELETE FROM %s WHERE ID = ?', static::getTableName()),
+                [$primary]
+            );
+
+            return new DeleteResult();
+        }
+
         public static function getCount(array $filter = []): int
         {
             $where = [];
@@ -382,6 +399,19 @@ namespace Bitrix\Main\ORM\Data {
     }
 
     class UpdateResult
+    {
+        public function isSuccess(): bool
+        {
+            return true;
+        }
+
+        public function getErrorMessages(): array
+        {
+            return [];
+        }
+    }
+
+    class DeleteResult
     {
         public function isSuccess(): bool
         {
@@ -795,6 +825,17 @@ namespace Enplus\Tests {
             LOG_TIME TEXT NOT NULL,
             IP TEXT NULL,
             USER_AGENT TEXT NULL
+        )');
+        $pdo->exec('CREATE TABLE b_enplus_event_log (
+            ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            TIMESTAMP TEXT NOT NULL,
+            ACTOR_ID INTEGER NOT NULL,
+            ACTOR_ROLE TEXT NOT NULL,
+            ENTITY_TYPE TEXT NOT NULL,
+            ENTITY_ID INTEGER NOT NULL,
+            OPERATION TEXT NOT NULL,
+            OLD_DATA TEXT NULL,
+            NEW_DATA TEXT NULL
         )');
         $pdo->exec('CREATE TABLE b_enplus_test_user (
             ID INTEGER PRIMARY KEY AUTOINCREMENT,

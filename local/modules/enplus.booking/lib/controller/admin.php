@@ -64,7 +64,7 @@ final class AdminController extends Controller
     public function issueAction(int $id): array
     {
         $this->requireR2(ActionDictionary::ACTION_BOOKING_ISSUE);
-        $this->getBookingService()->issue($id);
+        $this->getBookingService()->issue($id, $this->actorId());
 
         return [
             'bookingId' => $id,
@@ -75,7 +75,7 @@ final class AdminController extends Controller
     public function closeAction(int $id): array
     {
         $this->requireR2(ActionDictionary::ACTION_BOOKING_CLOSE, 'admin.close');
-        $this->getBookingService()->close($id);
+        $this->getBookingService()->close($id, $this->actorId());
 
         return [
             'bookingId' => $id,
@@ -86,7 +86,7 @@ final class AdminController extends Controller
     public function uncloseAction(int $id): array
     {
         $this->requireR2(ActionDictionary::ACTION_BOOKING_UNCLOSE, 'admin.unclose');
-        $this->getBookingService()->unclose($id);
+        $this->getBookingService()->unclose($id, $this->actorId());
 
         return [
             'bookingId' => $id,
@@ -97,7 +97,7 @@ final class AdminController extends Controller
     public function unissueAction(int $id): array
     {
         $this->requireR2(ActionDictionary::ACTION_BOOKING_UNISSUE, 'admin.unissue');
-        $this->getBookingService()->unissue($id);
+        $this->getBookingService()->unissue($id, $this->actorId());
 
         return [
             'bookingId' => $id,
@@ -108,12 +108,17 @@ final class AdminController extends Controller
     public function restoreAction(int $id): array
     {
         $this->requireR2(ActionDictionary::ACTION_BOOKING_RESTORE, 'admin.restore');
-        $this->getBookingService()->restore($id);
+        $this->getBookingService()->restore($id, $this->actorId());
 
         return [
             'bookingId' => $id,
             'status' => BookingStatus::New->value,
         ];
+    }
+
+    private function actorId(): int
+    {
+        return (int)$this->getCurrentUser()->getId();
     }
 
     private function getBookingService(): BookingService

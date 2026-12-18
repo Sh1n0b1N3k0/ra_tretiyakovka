@@ -73,6 +73,7 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Access\Rule\CanIssueRule'     => 'lib/access/rule/canissuerule.php',
         'Beta\Enplus\Booking\Access\Rule\CanViewNsiRule'   => 'lib/access/rule/canviewnsirule.php',
         'Beta\Enplus\Booking\Access\Rule\CanViewLogRule'   => 'lib/access/rule/canviewlogrule.php',
+        'Beta\Enplus\Booking\Access\Rule\EventlogViewRule' => 'lib/access/rule/eventlogviewrule.php',
 
         // Agents
         'Beta\Enplus\Booking\Agent\NotificationAgent'      => 'lib/agent/notificationagent.php',

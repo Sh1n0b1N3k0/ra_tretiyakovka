@@ -110,7 +110,7 @@ final class BookingController extends Controller
             $this->requireAccess(ActionDictionary::ACTION_BOOKING_CANCEL, 'booking.cancel');
         }
 
-        $this->getBookingService()->cancel($id);
+        $this->getBookingService()->cancel($id, $userId);
 
         return [
             'bookingId' => $id,
@@ -142,7 +142,7 @@ final class BookingController extends Controller
             ownerId: (int)$booking['OWNER_ID']
         );
 
-        return $this->getBookingService()->update($id, $dto);
+        return $this->getBookingService()->update($id, $dto, $userId);
     }
 
     private function getBookingService(): BookingService

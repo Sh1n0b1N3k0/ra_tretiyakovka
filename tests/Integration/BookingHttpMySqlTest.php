@@ -603,6 +603,7 @@ function runBookingHttpIntegrationTests(): int
                 assertSame(403, $deniedStatus);
                 assertSame('ACCESS_DENIED', $denied['error']);
                 assertSame($before, restoreState($pdo, $bookingId));
+                assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM b_enplus_event_log')->fetchColumn());
                 assertSame(1, (int)$pdo->query(
                     "SELECT COUNT(*) FROM b_enplus_access_log WHERE ENDPOINT = 'admin.restore'"
                 )->fetchColumn());
@@ -612,6 +613,10 @@ function runBookingHttpIntegrationTests(): int
                 assertSame(['bookingId' => $bookingId, 'status' => 'new'], $response['data']);
                 $after = restoreState($pdo, $bookingId);
                 assertOnlyRestoreStatusChanged($before, $after, true);
+                $event = $pdo->query('SELECT * FROM b_enplus_event_log')->fetch();
+                assertSame('restore', $event['OPERATION']);
+                assertSame(100, (int)$event['ACTOR_ID']);
+                assertSame('R2', $event['ACTOR_ROLE']);
                 assertSame(0, (int)$pdo->query(
                     'SELECT COUNT(*) FROM b_enplus_card_stock WHERE AVAILABLE <> TOTAL - RESERVED OR AVAILABLE < 0'
                 )->fetchColumn());
@@ -620,6 +625,7 @@ function runBookingHttpIntegrationTests(): int
                 assertSame(422, $repeatStatus);
                 assertSame('WRONG_STATUS', $repeat['error']);
                 assertSame($after, restoreState($pdo, $bookingId));
+                assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM b_enplus_event_log')->fetchColumn());
                 assertSame(1, (int)$pdo->query(
                     "SELECT COUNT(*) FROM b_enplus_access_log WHERE ENDPOINT = 'admin.restore'"
                 )->fetchColumn());
@@ -767,6 +773,7 @@ function runBookingHttpIntegrationTests(): int
                 assertSame(25, $successful);
                 assertSame(75, $validationFailures + $raceFailures);
                 assertSame(25, (int)$pdo->query('SELECT COUNT(*) FROM b_enplus_booking')->fetchColumn());
+                assertSame(25, (int)$pdo->query('SELECT COUNT(*) FROM b_enplus_event_log')->fetchColumn());
                 $stock = $pdo->query('SELECT * FROM b_enplus_card_stock WHERE STOCK_DATE = ' .
                     $pdo->quote($date))->fetch();
                 assertSame(25, (int)$stock['RESERVED']);

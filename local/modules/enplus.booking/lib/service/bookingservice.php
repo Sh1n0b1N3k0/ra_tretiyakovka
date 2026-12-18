@@ -75,6 +75,7 @@ class BookingService
             $bookingId = (int)$addResult->getId();
             $this->reservationService()->reserveInActiveTransaction($bookingId, $dates, $quantity);
             $this->recalcStock($dateFrom, $dateTo);
+            $this->logBookingEvent('create', $bookingId, $userId, null);
 
             return [
                 'bookingId' => $bookingId,
@@ -138,16 +139,19 @@ class BookingService
             $bookingId = (int)$result->getId();
             $this->reservationService()->reserveInActiveTransaction($bookingId, $dates, $quantity);
             $this->recalcStock($dateFrom, $dateTo);
+            $this->logBookingEvent('create', $bookingId, $userId, null);
 
             return $bookingId;
         });
     }
 
-    public function update(int $bookingId, BookingDto $dto): array
+    public function update(int $bookingId, BookingDto $dto, ?int $actorId = null): array
     {
         date_default_timezone_set('Europe/Moscow');
 
-        return $this->runInTransaction(function () use ($bookingId, $dto): array {
+        $actorId ??= (int)$dto->userId;
+
+        return $this->runInTransaction(function () use ($bookingId, $dto, $actorId): array {
             $booking = $this->reservationService()->lockBooking($bookingId);
             $this->assertStatus($booking, BookingStatus::New);
 
@@ -189,6 +193,7 @@ class BookingService
 
             $allDates = array_merge($oldDates, $newDates);
             $this->recalcStock(min($allDates), max($allDates));
+            $this->logBookingEvent('update', $bookingId, $actorId, $booking);
 
             return [
                 'bookingId' => $bookingId,
@@ -204,11 +209,11 @@ class BookingService
         });
     }
 
-    public function cancel(int $bookingId): void
+    public function cancel(int $bookingId, ?int $actorId = null): void
     {
         date_default_timezone_set('Europe/Moscow');
 
-        $this->runInTransaction(function () use ($bookingId): void {
+        $this->runInTransaction(function () use ($bookingId, $actorId): void {
             $booking = $this->reservationService()->lockBooking($bookingId);
             $this->assertStatus($booking, BookingStatus::New);
             $dates = $this->decodeReservedDates($booking['RESERVED_DATES']);
@@ -216,15 +221,16 @@ class BookingService
             $this->reservationService()->release($dates, (int)$booking['CARD_QTY']);
             $this->updateBooking($bookingId, ['STATUS' => BookingStatus::Cancelled->value]);
             $this->recalcStock($dates[0], $dates[count($dates) - 1]);
+            $this->logBookingEvent('cancel', $bookingId, $actorId ?? 0, $booking);
         });
         BookingAgent::remove($bookingId);
     }
 
-    public function issue(int $bookingId): void
+    public function issue(int $bookingId, ?int $actorId = null): void
     {
         date_default_timezone_set('Europe/Moscow');
 
-        $this->runInTransaction(function () use ($bookingId): void {
+        $this->runInTransaction(function () use ($bookingId, $actorId): void {
             $booking = $this->reservationService()->lockBooking($bookingId);
             $this->assertStatus($booking, BookingStatus::New);
 
@@ -233,15 +239,16 @@ class BookingService
                 'ISSUED_AT' => new DateTime(),
             ]);
             $this->recalcStock($booking['DATE_FROM'], $booking['DATE_TO']);
+            $this->logBookingEvent('issue', $bookingId, $actorId ?? 0, $booking);
         });
         BookingAgent::remove($bookingId);
     }
 
-    public function unissue(int $bookingId): void
+    public function unissue(int $bookingId, ?int $actorId = null): void
     {
         date_default_timezone_set('Europe/Moscow');
 
-        $this->runInTransaction(function () use ($bookingId): void {
+        $this->runInTransaction(function () use ($bookingId, $actorId): void {
             $booking = $this->reservationService()->lockBooking($bookingId);
             $this->assertStatus($booking, BookingStatus::Issued);
 
@@ -249,14 +256,15 @@ class BookingService
                 'STATUS' => BookingStatus::New->value,
                 'ISSUED_AT' => null,
             ]);
+            $this->logBookingEvent('unissue', $bookingId, $actorId ?? 0, $booking);
         });
     }
 
-    public function close(int $bookingId): void
+    public function close(int $bookingId, ?int $actorId = null): void
     {
         date_default_timezone_set('Europe/Moscow');
 
-        $this->runInTransaction(function () use ($bookingId): void {
+        $this->runInTransaction(function () use ($bookingId, $actorId): void {
             $booking = $this->reservationService()->lockBooking($bookingId);
             $this->assertStatus($booking, BookingStatus::Issued);
             $dates = $this->decodeReservedDates($booking['RESERVED_DATES']);
@@ -267,14 +275,15 @@ class BookingService
                 'RETURNED_AT' => new DateTime(),
             ]);
             $this->recalcStock($dates[0], $dates[count($dates) - 1]);
+            $this->logBookingEvent('close', $bookingId, $actorId ?? 0, $booking);
         });
     }
 
-    public function unclose(int $bookingId): void
+    public function unclose(int $bookingId, ?int $actorId = null): void
     {
         date_default_timezone_set('Europe/Moscow');
 
-        $this->runInTransaction(function () use ($bookingId): void {
+        $this->runInTransaction(function () use ($bookingId, $actorId): void {
             $booking = $this->reservationService()->lockBooking($bookingId);
             if (BookingStatus::from((string)$booking['STATUS']) === BookingStatus::Cancelled) {
                 throw new \DomainException('OPERATION_NOT_ALLOWED');
@@ -289,15 +298,16 @@ class BookingService
                 'RETURNED_AT' => null,
             ]);
             $this->recalcStock($dates[0], $dates[count($dates) - 1]);
+            $this->logBookingEvent('unclose', $bookingId, $actorId ?? 0, $booking);
         });
     }
 
-    public function archive(int $bookingId): void
+    public function archive(int $bookingId, ?int $actorId = null): void
     {
         date_default_timezone_set('Europe/Moscow');
 
         $archivedBooking = null;
-        $this->runInTransaction(function () use ($bookingId, &$archivedBooking): void {
+        $this->runInTransaction(function () use ($bookingId, $actorId, &$archivedBooking): void {
             $booking = $this->reservationService()->lockBooking($bookingId);
             $this->assertStatus($booking, BookingStatus::New);
             $dates = $this->decodeReservedDates($booking['RESERVED_DATES']);
@@ -305,6 +315,7 @@ class BookingService
             $this->reservationService()->release($dates, (int)$booking['CARD_QTY']);
             $this->updateBooking($bookingId, ['STATUS' => BookingStatus::Archived->value]);
             $this->recalcStock($dates[0], $dates[count($dates) - 1]);
+            $this->logBookingEvent('archive', $bookingId, $actorId ?? 0, $booking);
             $archivedBooking = $booking;
         });
         BookingAgent::remove($bookingId);
@@ -315,15 +326,16 @@ class BookingService
     {
     }
 
-    public function restore(int $bookingId): void
+    public function restore(int $bookingId, ?int $actorId = null): void
     {
         date_default_timezone_set('Europe/Moscow');
 
         $restoredBooking = null;
-        $this->runInTransaction(function () use ($bookingId, &$restoredBooking): void {
+        $this->runInTransaction(function () use ($bookingId, $actorId, &$restoredBooking): void {
             $booking = $this->reservationService()->lockBooking($bookingId);
             $this->assertStatus($booking, BookingStatus::Archived);
             $this->updateBooking($bookingId, ['STATUS' => BookingStatus::New->value]);
+            $this->logBookingEvent('restore', $bookingId, $actorId ?? 0, $booking);
             $restoredBooking = $booking;
         });
         $this->onRestored($bookingId, $restoredBooking);
@@ -423,6 +435,26 @@ class BookingService
     private function validationService(): ValidationService
     {
         return ServiceLocator::getInstance()->get(ValidationService::class);
+    }
+
+    private function eventLogService(): EventLogService
+    {
+        $service = ServiceLocator::getInstance()->get(EventLogService::class);
+        if (!$service instanceof EventLogService) {
+            throw new RuntimeException('EventLogService is not registered');
+        }
+
+        return $service;
+    }
+
+    private function logBookingEvent(string $operation, int $bookingId, int $actorId, ?array $old): void
+    {
+        $new = BookingTable::getById($bookingId)->fetch();
+        if (!is_array($new)) {
+            throw new RuntimeException("BOOKING_NOT_FOUND_AFTER_UPDATE: {$bookingId}");
+        }
+
+        $this->eventLogService()->log($operation, 'booking', $bookingId, $actorId, $old, $new);
     }
 
     private function updateBooking(int $bookingId, array $fields): void
