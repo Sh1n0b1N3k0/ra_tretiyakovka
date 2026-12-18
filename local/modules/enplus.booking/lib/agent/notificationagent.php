@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Beta\Enplus\Booking\Agent;
 
 use Beta\Enplus\Booking\Model\BookingTable;
+use Beta\Enplus\Booking\Service\NsiService;
 use Beta\Enplus\Booking\Service\ReservationService;
 use Bitrix\Main\Application;
 use Bitrix\Main\Config\Option;
@@ -116,7 +117,7 @@ final class NotificationAgent
             if (!is_array($owner)) {
                 throw new RuntimeException('Notification recipient not found');
             }
-            self::send($eventName, $booking, $owner);
+            $sentFields = self::send($eventName, $booking, $owner);
 
             $result = BookingTable::update($bookingId, [$marker => $today]);
             if (!$result->isSuccess()) {
@@ -124,6 +125,7 @@ final class NotificationAgent
             }
             $connection->commitTransaction();
             $transactionActive = false;
+            self::sendCopies($eventName, $sentFields);
         } catch (Throwable $exception) {
             if ($transactionActive) {
                 $connection->rollbackTransaction();
@@ -166,7 +168,7 @@ final class NotificationAgent
         };
     }
 
-    private static function send(string $eventName, array $booking, array $owner): void
+    private static function send(string $eventName, array $booking, array $owner): array
     {
         date_default_timezone_set('Europe/Moscow');
 
@@ -195,34 +197,89 @@ final class NotificationAgent
         $overdueDate = $eventName === 'ENPLUS_T03' && !empty($booking['NOTIF_T03_SCHEDULED_DATE'])
             ? $booking['NOTIF_T03_SCHEDULED_DATE']
             : $booking['RETURN_DATE'];
+        $fields = [
+            'EMAIL' => $email,
+            'USER_EMAIL' => $email,
+            'USER_NAME' => $ownerName,
+            'BOOKING_ID' => (int)$booking['ID'],
+            'DATE_FROM' => self::formatTemplateDate($booking['DATE_FROM']),
+            'DATE_TO' => self::formatTemplateDate($booking['DATE_TO']),
+            'RETURN_DATE' => self::formatTemplateDate($booking['RETURN_DATE']),
+            'OVERDUE_DATE' => self::formatTemplateDate($overdueDate),
+            'CARD_QTY' => (int)$booking['CARD_QTY'],
+            'ISSUE_LOCATION' => $issueLocation !== '' ? $issueLocation : $notConfigured,
+            'RETURN_LOCATION' => $returnLocation !== '' ? $returnLocation : $notConfigured,
+            'ISSUE_WINDOW' => $issueWindowStart . '–' . $issueWindowEnd,
+            'RETURN_DEADLINE' => sprintf('до %02d:00', $returnDeadlineHour),
+            'CONTACT_NAME' => $contactName !== '' ? $contactName : $notConfigured,
+            'CONTACT_EMAIL' => $contactEmail,
+            'BACKUP_EMAIL' => $backupEmail,
+            'ADMIN_EMAIL' => $backupEmail,
+        ];
         $result = Event::send([
             'EVENT_NAME' => $eventName,
             'LID' => defined('SITE_ID') ? SITE_ID : 's1',
-            'C_FIELDS' => [
-                'EMAIL' => $email,
-                'USER_EMAIL' => $email,
-                'USER_NAME' => $ownerName,
-                'BOOKING_ID' => (int)$booking['ID'],
-                'DATE_FROM' => self::formatTemplateDate($booking['DATE_FROM']),
-                'DATE_TO' => self::formatTemplateDate($booking['DATE_TO']),
-                'RETURN_DATE' => self::formatTemplateDate($booking['RETURN_DATE']),
-                'OVERDUE_DATE' => self::formatTemplateDate($overdueDate),
-                'CARD_QTY' => (int)$booking['CARD_QTY'],
-                'ISSUE_LOCATION' => $issueLocation !== '' ? $issueLocation : $notConfigured,
-                'RETURN_LOCATION' => $returnLocation !== '' ? $returnLocation : $notConfigured,
-                'ISSUE_WINDOW' => $issueWindowStart . '–' . $issueWindowEnd,
-                'RETURN_DEADLINE' => sprintf('до %02d:00', $returnDeadlineHour),
-                'CONTACT_NAME' => $contactName !== '' ? $contactName : $notConfigured,
-                'CONTACT_EMAIL' => $contactEmail,
-                'BACKUP_EMAIL' => $backupEmail,
-                'ADMIN_EMAIL' => $backupEmail,
-            ],
+            'C_FIELDS' => $fields,
         ]);
 
         if ($result === false
             || (is_object($result) && method_exists($result, 'isSuccess') && !$result->isSuccess())
         ) {
             throw new RuntimeException('Notification event was not accepted');
+        }
+
+        return $fields;
+    }
+
+    private static function sendCopies(string $eventName, array $fields): void
+    {
+        try {
+            $nsiService = ServiceLocator::getInstance()->get(NsiService::class);
+            if (!$nsiService instanceof NsiService) {
+                throw new RuntimeException('NsiService is not registered');
+            }
+            $emails = $nsiService->getVkEmails();
+        } catch (Throwable $exception) {
+            Debug::log(
+                sprintf(
+                    'Notification copies %s failed for booking #%d: %s',
+                    $eventName,
+                    (int)($fields['BOOKING_ID'] ?? 0),
+                    $exception->getMessage()
+                ),
+                self::LOG_CHANNEL
+            );
+
+            return;
+        }
+
+        foreach ($emails as $email) {
+            try {
+                $copyFields = $fields;
+                $copyFields['EMAIL'] = $email;
+                $copyFields['USER_EMAIL'] = $email;
+                $result = Event::send([
+                    'EVENT_NAME' => $eventName,
+                    'LID' => defined('SITE_ID') ? SITE_ID : 's1',
+                    'C_FIELDS' => $copyFields,
+                ]);
+                if ($result === false
+                    || (is_object($result) && method_exists($result, 'isSuccess') && !$result->isSuccess())
+                ) {
+                    throw new RuntimeException('Notification copy was not accepted');
+                }
+            } catch (Throwable $exception) {
+                Debug::log(
+                    sprintf(
+                        'Notification copy %s failed for booking #%d to %s: %s',
+                        $eventName,
+                        (int)($fields['BOOKING_ID'] ?? 0),
+                        $email,
+                        $exception->getMessage()
+                    ),
+                    self::LOG_CHANNEL
+                );
+            }
         }
     }
 

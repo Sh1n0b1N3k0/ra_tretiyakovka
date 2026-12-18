@@ -77,6 +77,7 @@ function defaultLimits(): array
         'backup_email' => '',
         'issue_location' => '',
         'return_location' => '',
+        'vk_emails' => '[]',
         'archive_days' => 7,
     ];
 }
@@ -476,6 +477,34 @@ $tests['Notification locations and contacts are configurable without invented OQ
     );
     assertSameValue('INVALID_CONTACT_EMAIL', $exception->getMessage());
     assertSameValue('responsible@example.test', Option::get(MODULE_ID, 'contact_email'));
+};
+
+$tests['VK email JSON is trimmed, deduplicated and validated through existing settings API'] = static function (): void {
+    resetEnvironment();
+    $controller = controllerFor(100);
+    assertSameValue('[]', $controller->settingsGetAction()['vk_emails']);
+
+    $updated = $controller->settingsUpdateAction([
+        'vk_emails' => [' First@Example.Test ', 'second@example.test', 'FIRST@example.test', ''],
+    ]);
+    assertSameValue('["first@example.test","second@example.test"]', $updated['vk_emails']);
+    assertSameValue(
+        ['first@example.test', 'second@example.test'],
+        ServiceLocator::getInstance()->get(NsiService::class)->getVkEmails()
+    );
+
+    $updated = $controller->settingsUpdateAction([
+        'vk_emails' => '["third@example.test"," third@example.test "]',
+    ]);
+    assertSameValue('["third@example.test"]', $updated['vk_emails']);
+    foreach (['not-json', '["invalid"]', '{"email":"secret@example.test"}', '[["nested@example.test"]]'] as $invalid) {
+        $exception = expectException(
+            InvalidArgumentException::class,
+            static fn(): array => $controller->settingsUpdateAction(['vk_emails' => $invalid])
+        );
+        assertSameValue('INVALID_VK_EMAILS', $exception->getMessage());
+    }
+    assertSameValue('["third@example.test"]', Option::get(MODULE_ID, 'vk_emails'));
 };
 
 $tests['R2 test email uses Bitrix Event transport and returns queued state'] = static function (): void {

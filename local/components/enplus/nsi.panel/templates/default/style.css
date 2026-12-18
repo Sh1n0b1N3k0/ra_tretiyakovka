@@ -298,3 +298,27 @@
 .nsi-panel__backup-email-status[data-state="success"] {
     color: #18794e;
 }
+
+.nsi-panel__vk-emails {
+    margin-top: 24px;
+}
+
+.nsi-panel__vk-emails-input {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    box-sizing: border-box;
+    display: block;
+    margin: 8px 0;
+    max-width: 560px;
+    padding: 8px 9px;
+    resize: vertical;
+    width: 100%;
+}
+
+.nsi-panel__vk-emails-status[data-state="error"] {
+    color: #b42318;
+}
+
+.nsi-panel__vk-emails-status[data-state="saved"] {
+    color: #18794e;
+}
