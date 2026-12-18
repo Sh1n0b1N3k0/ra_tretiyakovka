@@ -391,6 +391,7 @@ POST /bitrix/services/main/ajax.php?action=enplus:auth.role
 ## 6. Контроллер `eventlog` — Журнал событий (Phase 2)
 
 ```
+GET /booking/api/v1/events
 POST /bitrix/services/main/ajax.php?action=enplus:eventlog.list
 Права: R2
 ```
@@ -399,13 +400,20 @@ POST /bitrix/services/main/ajax.php?action=enplus:eventlog.list
 
 | Поле | Тип | Описание |
 |------|-----|---------|
-| `operation` | string | Фильтр по операции |
+| `operation` | string | `create`, `update`, `cancel`, `issue`, `close`, `unissue`, `unclose`, `archive`, `restore`, `stock_edit` |
 | `entity_type` | string | `booking` / `stock` |
-| `entity_id` | int | ID объекта |
-| `date_from` | string | Диапазон дат |
-| `date_to` | string | Диапазон дат |
-| `page` | int | Страница (default: 1) |
-| `limit` | int | Записей на страницу (default: 50) |
+| `entity_id` | int | ID объекта, положительное число |
+| `actor_id` | int | ID инициатора; `0` выбирает system |
+| `date_from` | string | Дата `Y-m-d`, включительно с `00:00:00` МСК |
+| `date_to` | string | Дата `Y-m-d`, включительно по `23:59:59` МСК |
+| `page` | int | Страница, начиная с 1 (default: 1) |
+| `limit` | int | Записей на страницу, 1–100 (default: 50) |
+
+Сортировка: `TIMESTAMP DESC, ID DESC`. Ответ содержит `items`, `total`, `page`, `limit`. В каждом элементе возвращаются `id`, `timestamp` в ISO 8601 с `+03:00`, `operation`, `entity_type`, `entity_id`, `actor_id`, `actor_role` и декодированные JSON `old_data`, `new_data`; маскирование `[redacted]` сохраняется.
+
+Некорректные фильтры, страница или лимит отклоняются. R1 получает HTTP 403 и запись AccessLog с `ENDPOINT=eventlog.list`.
+
+OQ-3 (экспорт CSV/XLS) остаётся отдельным отложенным вопросом и не блокирует list; endpoint экспорта не реализован.
 
 ---
 

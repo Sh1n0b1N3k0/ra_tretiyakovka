@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use Beta\Enplus\Booking\Controller\AdminController;
 use Beta\Enplus\Booking\Controller\BookingController;
+use Beta\Enplus\Booking\Controller\EventLogController;
 use Beta\Enplus\Booking\Controller\UserController;
 use Beta\Enplus\Booking\Exception\BookingValidationException;
 use Beta\Enplus\Booking\Exception\InsufficientCardsException;
@@ -27,6 +28,7 @@ if ($path === '/health') {
 }
 $isCreate = $path === '/booking/api/v1/booking';
 $isUserSearch = $path === '/booking/api/v1/users/search';
+$isEvents = $path === '/booking/api/v1/events';
 $updateId = null;
 if (preg_match('#^/booking/api/v1/booking/(\d+)$#', $path, $updateMatches) === 1) {
     $updateId = (int)$updateMatches[1];
@@ -50,7 +52,7 @@ if (preg_match('#^/booking/api/v1/booking/(\d+)/cancel$#', $path, $matches) === 
 } elseif (preg_match('#^/booking/api/v1/booking/(\d+)/restore$#', $path, $matches) === 1) {
     $restoreId = (int)$matches[1];
 }
-if (!$isCreate && !$isUserSearch && $updateId === null && $cancelId === null && $issueId === null && $closeId === null
+if (!$isCreate && !$isUserSearch && !$isEvents && $updateId === null && $cancelId === null && $issueId === null && $closeId === null
     && $uncloseId === null && $unissueId === null && $restoreId === null
 ) {
     httpResponse(404, ['status' => 'error', 'error' => 'NOT_FOUND']);
@@ -58,7 +60,9 @@ if (!$isCreate && !$isUserSearch && $updateId === null && $cancelId === null && 
     return;
 }
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$methodAllowed = $isUserSearch ? $method === 'GET' : ($updateId !== null ? $method === 'PUT' : $method === 'POST');
+$methodAllowed = ($isUserSearch || $isEvents)
+    ? $method === 'GET'
+    : ($updateId !== null ? $method === 'PUT' : $method === 'POST');
 if (!$methodAllowed) {
     httpResponse(405, ['status' => 'error', 'error' => 'METHOD_NOT_ALLOWED']);
 
@@ -82,6 +86,19 @@ try {
         $controller = new UserController();
         $controller->setCurrentUser(new CurrentUser($userId));
         $result = $controller->searchAction((string)($_GET['q'] ?? ''));
+    } elseif ($isEvents) {
+        $controller = new EventLogController();
+        $controller->setCurrentUser(new CurrentUser($userId));
+        $result = $controller->listAction(
+            operation: $_GET['operation'] ?? null,
+            entity_type: $_GET['entity_type'] ?? null,
+            entity_id: $_GET['entity_id'] ?? null,
+            actor_id: $_GET['actor_id'] ?? null,
+            date_from: $_GET['date_from'] ?? null,
+            date_to: $_GET['date_to'] ?? null,
+            page: $_GET['page'] ?? 1,
+            limit: $_GET['limit'] ?? 50
+        );
     } elseif ($issueId !== null || $closeId !== null || $uncloseId !== null || $unissueId !== null || $restoreId !== null) {
         $controller = new AdminController();
         $controller->setCurrentUser(new CurrentUser($userId));

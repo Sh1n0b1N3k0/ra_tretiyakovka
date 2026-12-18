@@ -4,6 +4,7 @@ declare(strict_types=1);
 use Beta\Enplus\Booking\Controller\AdminController;
 use Beta\Enplus\Booking\Controller\AvailabilityController;
 use Beta\Enplus\Booking\Controller\BookingController;
+use Beta\Enplus\Booking\Controller\EventLogController;
 use Beta\Enplus\Booking\Controller\NsiController;
 use Beta\Enplus\Booking\Controller\UserController;
 use Bitrix\Main\Routing\RoutingConfigurator;
@@ -36,6 +37,8 @@ $routes->prefix('booking/api/v1')->group(static function (RoutingConfigurator $r
         ->name('enplus.booking.booking.restore');
     $routes->get('/availability', [AvailabilityController::class, 'get'])
         ->name('enplus.booking.availability.get');
+    $routes->get('/events', [EventLogController::class, 'list'])
+        ->name('enplus.booking.eventlog.list');
     $routes->get('/nsi/stock', [NsiController::class, 'stockList'])
         ->name('enplus.booking.nsi.stock.list');
     $routes->get('/nsi/stock/{date}', [NsiController::class, 'stockGet'])

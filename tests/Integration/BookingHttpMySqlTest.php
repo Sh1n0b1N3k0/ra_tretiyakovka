@@ -16,6 +16,7 @@ use function Enplus\Tests\Unit\assertOnlyRestoreStatusChanged;
 use function Enplus\Tests\Unit\restoreBookingFixture;
 use function Enplus\Tests\Unit\restoreState;
 use function Enplus\Tests\Unit\seedRestoreStock;
+use function Enplus\Tests\Unit\seedEventLogListFixtures;
 
 function startBookingHttpServer(): array
 {
@@ -108,6 +109,31 @@ function getUserSearch(string $base, int $userId, string $query, bool $admin = f
     $error = curl_error($handle);
     curl_close($handle);
     assertTrue(is_string($body), "User search request failed: {$error}");
+
+    return [$status, json_decode($body, true, 512, JSON_THROW_ON_ERROR)];
+}
+
+function getEventLog(string $base, int $userId, array $query = [], bool $admin = false): array
+{
+    $url = $base . '/booking/api/v1/events';
+    if ($query !== []) {
+        $url .= '?' . http_build_query($query);
+    }
+    $headers = ['X-Test-User-Id: ' . $userId];
+    if ($admin) {
+        $headers[] = 'X-Test-Admin: 1';
+    }
+    $handle = curl_init($url);
+    curl_setopt_array($handle, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 30,
+        CURLOPT_HTTPHEADER => $headers,
+    ]);
+    $body = curl_exec($handle);
+    $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+    $error = curl_error($handle);
+    curl_close($handle);
+    assertTrue(is_string($body), "Event log request failed: {$error}");
 
     return [$status, json_decode($body, true, 512, JSON_THROW_ON_ERROR)];
 }
@@ -628,6 +654,74 @@ function runBookingHttpIntegrationTests(): int
                 assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM b_enplus_event_log')->fetchColumn());
                 assertSame(1, (int)$pdo->query(
                     "SELECT COUNT(*) FROM b_enplus_access_log WHERE ENDPOINT = 'admin.restore'"
+                )->fetchColumn());
+            },
+            'real HTTP events enforces R2, deterministic pages, filters, JSON and validation' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                $ids = seedEventLogListFixtures();
+
+                [$deniedStatus, $denied] = getEventLog($base, 200);
+                assertSame(403, $deniedStatus);
+                assertSame('ACCESS_DENIED', $denied['error']);
+                assertSame(1, (int)$pdo->query(
+                    "SELECT COUNT(*) FROM b_enplus_access_log WHERE ENDPOINT = 'eventlog.list'"
+                )->fetchColumn());
+
+                [$firstStatus, $first] = getEventLog($base, 100, ['page' => 1, 'limit' => 3], true);
+                assertSame(200, $firstStatus);
+                assertSame('success', $first['status']);
+                assertSame([
+                    $ids['restore'], $ids['archive'], $ids['close'],
+                ], array_column($first['data']['items'], 'id'));
+                assertSame(7, $first['data']['total']);
+                assertSame(1, $first['data']['page']);
+                assertSame(3, $first['data']['limit']);
+
+                [$secondStatus, $second] = getEventLog($base, 100, ['page' => 2, 'limit' => 3], true);
+                assertSame(200, $secondStatus);
+                assertSame([
+                    $ids['stock'], $ids['update'], $ids['issue'],
+                ], array_column($second['data']['items'], 'id'));
+                [$outsideStatus, $outside] = getEventLog($base, 100, ['page' => 4, 'limit' => 3], true);
+                assertSame(200, $outsideStatus);
+                assertSame([], $outside['data']['items']);
+                assertSame(7, $outside['data']['total']);
+
+                [$filteredStatus, $filtered] = getEventLog($base, 100, [
+                    'operation' => 'issue',
+                    'entity_type' => 'booking',
+                    'entity_id' => 10,
+                    'actor_id' => 100,
+                    'date_from' => '2026-12-16',
+                    'date_to' => '2026-12-16',
+                ], true);
+                assertSame(200, $filteredStatus);
+                assertSame([$ids['issue']], array_column($filtered['data']['items'], 'id'));
+                assertSame('2026-12-16T00:00:00+03:00', $filtered['data']['items'][0]['timestamp']);
+                assertSame(100, $filtered['data']['items'][0]['actor_id']);
+                assertSame('R2', $filtered['data']['items'][0]['actor_role']);
+                assertSame('booking', $filtered['data']['items'][0]['entity_type']);
+                assertSame(10, $filtered['data']['items'][0]['entity_id']);
+                assertSame('issued', $filtered['data']['items'][0]['new_data']['STATUS']);
+
+                [$createdStatus, $created] = getEventLog($base, 100, ['operation' => 'create'], true);
+                assertSame(200, $createdStatus);
+                assertSame('[redacted]', $created['data']['items'][0]['new_data']['password']);
+                assertSame('[redacted]', $created['data']['items'][0]['new_data']['nested']['api_token']);
+
+                [$limitStatus, $limitError] = getEventLog($base, 100, ['limit' => 101], true);
+                assertSame(400, $limitStatus);
+                assertSame('INVALID_LIMIT', $limitError['error']);
+                [$rangeStatus, $rangeError] = getEventLog($base, 100, [
+                    'date_from' => '2026-12-17', 'date_to' => '2026-12-16',
+                ], true);
+                assertSame(400, $rangeStatus);
+                assertSame('INVALID_DATE_RANGE', $rangeError['error']);
+                assertSame(1, (int)$pdo->query(
+                    "SELECT COUNT(*) FROM b_enplus_access_log WHERE ENDPOINT = 'eventlog.list'"
                 )->fetchColumn());
             },
             'real HTTP user.search is fast and owner differs from initiator end to end' => static function () use (
