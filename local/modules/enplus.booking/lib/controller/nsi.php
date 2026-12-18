@@ -71,7 +71,7 @@ final class NsiController extends Controller
     {
         $this->requireR2('nsi.stock.update');
 
-        return $this->getNsiService()->updateStock($date, $total);
+        return $this->getNsiService()->updateStock($date, $total, (int)$this->getCurrentUser()->getId());
     }
 
     public function closeddateAddAction(string $date): array

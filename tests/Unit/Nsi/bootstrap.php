@@ -583,6 +583,7 @@ namespace {
     require $root . '/local/modules/enplus.booking/lib/model/cardstock.php';
     require $root . '/local/modules/enplus.booking/lib/model/closeddate.php';
     require $root . '/local/modules/enplus.booking/lib/model/accesslog.php';
+    require $root . '/local/modules/enplus.booking/lib/service/eventlogservice.php';
     require $root . '/local/modules/enplus.booking/lib/service/nsiservice.php';
     require $root . '/local/modules/enplus.booking/lib/import/calendarparserinterface.php';
     require $root . '/local/modules/enplus.booking/lib/import/unsupportedcalendarformatexception.php';

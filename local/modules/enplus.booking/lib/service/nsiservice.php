@@ -7,6 +7,7 @@ use Beta\Enplus\Booking\Model\CardStockTable;
 use Beta\Enplus\Booking\Model\ClosedDateTable;
 use Bitrix\Main\Application;
 use Bitrix\Main\Config\Option;
+use Bitrix\Main\DI\ServiceLocator;
 use Bitrix\Main\Mail\Event;
 use Bitrix\Main\Type\DateTime;
 use DateTimeImmutable;
@@ -71,7 +72,7 @@ final class NsiService
         return $items[0];
     }
 
-    public function updateStock(string $date, int $total): array
+    public function updateStock(string $date, int $total, ?int $actorId = null): array
     {
         date_default_timezone_set('Europe/Moscow');
 
@@ -111,6 +112,21 @@ final class NsiService
             }
 
             $this->assertSuccess($result);
+            $stored = CardStockTable::getRow([
+                'select' => ['ID', 'STOCK_DATE', 'TOTAL', 'RESERVED', 'AVAILABLE', 'UPDATED_AT'],
+                'filter' => ['=STOCK_DATE' => $date],
+            ]);
+            if ($stored === null) {
+                throw new RuntimeException('STOCK_NOT_FOUND_AFTER_UPDATE');
+            }
+            $this->eventLogService()->log(
+                'stock_edit',
+                'stock',
+                (int)$stored['ID'],
+                $actorId ?? 0,
+                $row,
+                $stored
+            );
             $connection->commitTransaction();
         } catch (Throwable $exception) {
             $connection->rollbackTransaction();
@@ -347,6 +363,16 @@ final class NsiService
         }
 
         return $normalized;
+    }
+
+    private function eventLogService(): EventLogService
+    {
+        $service = ServiceLocator::getInstance()->get(EventLogService::class);
+        if (!$service instanceof EventLogService) {
+            throw new RuntimeException('EventLogService is not registered');
+        }
+
+        return $service;
     }
 
     private function assertSuccess(object $result): void

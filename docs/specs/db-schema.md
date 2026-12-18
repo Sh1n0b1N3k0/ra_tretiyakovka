@@ -182,23 +182,23 @@ class ClosedDateTable extends DataManager
 ```sql
 CREATE TABLE b_enplus_event_log (
     ID          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    LOG_TIME    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Время МСК',
-    ACTOR_ID    INT UNSIGNED    NOT NULL COMMENT 'ID инициатора',
+    TIMESTAMP   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Время МСК',
+    ACTOR_ID    INT UNSIGNED    NOT NULL COMMENT 'ID инициатора; 0 для system',
     ACTOR_ROLE  ENUM('R1','R2','system') NOT NULL,
-    ENTITY_TYPE ENUM('booking','stock','closed_date') NOT NULL,
+    ENTITY_TYPE ENUM('booking','stock') NOT NULL,
     ENTITY_ID   INT UNSIGNED    NOT NULL,
-    OPERATION   VARCHAR(32)     NOT NULL COMMENT 'create|cancel|issue|close|unissue|unclose|archive|restore|stock_edit',
+    OPERATION   VARCHAR(32)     NOT NULL COMMENT 'create|update|cancel|issue|close|unissue|unclose|archive|restore|stock_edit',
     OLD_DATA    JSON            NULL COMMENT 'Состояние до операции',
     NEW_DATA    JSON            NULL COMMENT 'Состояние после операции',
     PRIMARY KEY (ID),
     INDEX idx_entity  (ENTITY_TYPE, ENTITY_ID),
     INDEX idx_actor   (ACTOR_ID),
-    INDEX idx_time    (LOG_TIME),
+    INDEX idx_time    (TIMESTAMP),
     INDEX idx_op      (OPERATION)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Журнал аудита операций insert-only (enplus.booking)';
 ```
 
-**Ограничение:** INSERT ONLY — методы `update()` и `delete()` переопределены и бросают исключение.
+**Ограничение:** INSERT ONLY — методы `update()` и `delete()` переопределены и бросают `Exception('Read-only table')`.
 
 ### ORM-класс D7
 
@@ -207,33 +207,34 @@ class EventLogTable extends DataManager
 {
     public static function getTableName(): string { return 'b_enplus_event_log'; }
 
-    // Insert-only: запрет обновления и удаления
-    public static function update($primary, array $data): \Bitrix\Main\ORM\Data\UpdateResult
+    public static function update(mixed $primary, array $fields): \Bitrix\Main\ORM\Data\UpdateResult
     {
-        throw new \LogicException('EventLog is insert-only. Updates are not allowed.');
+        throw new \Exception('Read-only table');
     }
 
-    public static function delete($primary): \Bitrix\Main\ORM\Data\DeleteResult
+    public static function delete(mixed $primary): \Bitrix\Main\ORM\Data\DeleteResult
     {
-        throw new \LogicException('EventLog is insert-only. Deletes are not allowed.');
+        throw new \Exception('Read-only table');
     }
 
     public static function getMap(): array
     {
         return [
             new IntegerField('ID',          ['primary' => true, 'autocomplete' => true]),
-            new DatetimeField('LOG_TIME',   ['default_value' => new \Bitrix\Main\Type\DateTime()]),
+            new DatetimeField('TIMESTAMP',  ['required' => true]),
             new IntegerField('ACTOR_ID',    ['required' => true]),
-            new EnumerationField('ACTOR_ROLE', ['values' => [['ID'=>'R1'],['ID'=>'R2'],['ID'=>'system']]]),
-            new EnumerationField('ENTITY_TYPE', ['values' => [['ID'=>'booking'],['ID'=>'stock'],['ID'=>'closed_date']]]),
+            new EnumerationField('ACTOR_ROLE', ['values' => ['R1', 'R2', 'system'], 'required' => true]),
+            new EnumerationField('ENTITY_TYPE', ['values' => ['booking', 'stock'], 'required' => true]),
             new IntegerField('ENTITY_ID',   ['required' => true]),
-            new StringField('OPERATION',    ['size' => 32]),
+            new StringField('OPERATION',    ['required' => true, 'size' => 32]),
             new TextField('OLD_DATA'),
             new TextField('NEW_DATA'),
         ];
     }
 }
 ```
+
+`EventLogService` получается через ServiceLocator и вызывается внутри транзакции операции. Секретные поля JSON рекурсивно маскируются. Чтение журнала будет использовать существующее R2-only право `eventlog_view`; viewer и фильтры реализуются в tasks 137/138.
 
 ---
 
