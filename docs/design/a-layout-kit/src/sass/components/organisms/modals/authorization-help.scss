@@ -1,0 +1,126 @@
+.authorization-help {
+  &__title {
+    margin: 0 0 32px 0;
+    @extend .h4 !optional;
+
+    @include mobile {
+      margin: 0 0 24x 0;
+      max-width: 90%;
+    }
+  }
+
+  &__title span {
+    color: $colors-accent;
+  }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    row-gap: 32px;
+    counter-reset: a;
+
+    @include mobile {
+      row-gap: 24px;
+    }
+  }
+
+  &__item {
+    padding-left: 32px;
+    position: relative;
+  }
+
+  &__item::before {
+    width: 16px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    content: "" counter(a);
+    counter-increment: a;
+    color: $colors-accent;
+    position: absolute;
+    top: 0;
+    left: 0;
+    @extend .h5 !optional;
+
+    @include laptop {
+      height: 28px;
+    }
+
+    @include mobile {
+      height: 20px;
+    }
+  }
+
+  &__item::after {
+    content: '';
+    display: block;
+    width: 2px;
+    height: calc(100% - 48px);
+    background-color: $colors-text-10;
+    border-radius: 10px;
+    position: absolute;
+    top: 48px;
+    left: 7px;
+
+    @include laptop {
+      height: calc(100% - 44px);
+      top: 44px;
+    }
+
+    @include mobile {
+      height: calc(100% - 36px);
+      top: 36px;
+    }
+  }
+
+  &__item:last-child::after {
+    display: none;
+  }
+
+  &__item-title {
+    margin: 0 0 8px 0; 
+    @extend .h5 !optional;
+  }
+
+  &__item-text {
+    margin: 0;
+    @extend .p2-light !optional;
+  }
+
+  &__item-text p {
+    margin: 0 0 10px 0;
+  }
+
+  &__item-text p:last-child {
+    margin: 0 0 0 0;
+  }
+
+  &__item-button {
+    margin-top: 16px;
+  }
+
+  &__post-text {
+    margin: 32px 0 0 0;
+    @extend .p2-regular !optional;
+
+    @include mobile {
+      margin: 24px 0 0 0;
+    }
+  }
+
+  &__post-text span {
+    color: $colors-accent;
+  }
+
+  &__accept-button {
+    margin: 32px 0 0 0;
+
+    @include mobile {
+      margin: 24px 0 0 0;
+    }
+  }
+}

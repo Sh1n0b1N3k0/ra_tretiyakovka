@@ -1,0 +1,29 @@
+.a-input-number {
+    width: 100%;
+    $root: &;
+
+    --color-text: #{$colors-text};
+
+    &__label{
+        @extend .p2-regular;
+
+        color: var(--color-text);
+        margin-bottom: 8px;
+        display: block;
+
+        @include transition(color);
+    }
+
+    &__text{
+        @extend .p2-regular;
+        min-width: 24px;
+        text-align: center;
+    }
+
+    &__wrapper{
+        display: flex;
+        align-items: center;
+        column-gap: 4px;
+    }
+
+}

@@ -1,0 +1,156 @@
+.a-calendar-event-tag{
+    --text-color: #{$colors-text};
+    --cursor: pointer;
+    --icon-color: #{$colors-accent};
+    --bg-color: transparent;
+
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    gap: var(--gap);
+    padding: var(--padding);
+    cursor: var(--cursor);
+    display: flex;
+    border-radius: 8px;
+    @include transition(all);
+
+    &--clear{
+        --border-color: transparent;
+
+        &:not([disabled]):not(.a-calendar-event-tag--past) {
+            &:hover{
+                --text-color: #{$colors-accent-hover};
+                --icon-color: #{$colors-accent-hover};
+            }
+        
+            &:focus{
+                --text-color: #{$colors-accent-hover};
+                --icon-color: #{$colors-accent-hover};
+                outline: none;
+            }
+        
+            &:active{
+                --text-color: #{$colors-accent};
+                --icon-color: #{$colors-accent};
+            }
+        }
+
+        &:not([disabled]).a-calendar-event-tag--past {
+            --text-color: #{$colors-text-40};
+            --icon-color: #{$colors-text-40};
+            &:hover{
+                --text-color: #{$colors-text-60};
+                --icon-color: #{$colors-text-60};
+            }
+        
+            &:focus{
+                --text-color: #{$colors-text};
+                --icon-color: #{$colors-text-60};
+                outline: none;
+            }
+        
+            &:active{
+                --text-color: #{$colors-text};
+                --icon-color: #{$colors-text-60};
+            }
+        }
+    }
+
+    &--stroke{
+        --border-color: #{$colors-accent};
+
+        &:not([disabled]):not(.a-calendar-event-tag--past) {
+            &:hover{
+                --text-color: #{$colors-bg};
+                --bg-color: #{$colors-accent};
+                --icon-color: #{$colors-bg};
+            }
+        
+            &:focus{
+                --text-color: #{$colors-bg};
+                --bg-color: #{$colors-accent-hover};
+                --border-color: #{$colors-accent-hover};
+                --icon-color: #{$colors-bg};
+                outline: none;
+            }
+        
+            &:active{
+                --text-color: #{$colors-accent};
+                --border-color: #{$colors-accent};
+                --bg-color: transparent;
+                --icon-color: #{$colors-accent};
+            }
+        }
+
+        &:not([disabled]).a-calendar-event-tag--past {
+            --text-color: #{$colors-text-40};
+            --icon-color: #{$colors-text-40};
+            --border-color: #{$colors-text-10};
+            &:hover{
+                --text-color: #{$colors-text-60};
+                --icon-color: #{$colors-text-60};
+                --border-color: #{$colors-text-60};
+            }
+        
+            &:focus{
+                --text-color: #{$colors-text};
+                --icon-color: #{$colors-text-60};
+                --border-color: #{$colors-text};
+                outline: none;
+            }
+        
+            &:active{
+                --text-color: #{$colors-text};
+                --icon-color: #{$colors-text-60};
+                --border-color: #{$colors-text};
+            }
+        }
+    }
+    
+    &--small{
+        --gap: 4px;
+        --padding: 2px 4px;
+        --line-clamp: 2;
+        --word-break: break-word;
+        @extend .tag-small;
+
+        &.a-calendar-event-tag--clear{
+            --padding: 0;
+        }
+    }
+
+    &--big{
+        --gap: 8px;
+        --padding: 8px;
+        @extend .tag;
+
+        &.a-calendar-event-tag--clear{
+            --padding: 0;
+        }
+    }
+
+    &[disabled]{
+        --text-color: #{$colors-text-40};
+        --icon-color: #{$colors-text-40};
+        &:not(.a-calendar-event-tag--clear) {
+            --border-color: #{$colors-text-10};
+        }
+    }
+
+    
+
+    &__icon{
+        width: 12px;
+        height: 12px;
+        min-width: 12px;
+        fill: var(--icon-color);
+    }
+
+    &__text{
+        -webkit-line-clamp: var(--line-clamp);
+        word-break: var(--word-break);
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+}

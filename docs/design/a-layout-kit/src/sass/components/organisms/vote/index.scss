@@ -1,0 +1,26 @@
+.vote {
+  &__inner {
+    margin-top: 24px;
+  }
+
+  &__title {
+    margin: 0 0 12px 0;
+    color: $colors-text;
+    @extend .h7;
+  }
+
+  &__text {
+    margin: 0 0 12px 0;
+    color: $colors-text;
+    opacity: 0.9;
+    @extend .p3-regular;
+  }
+
+  &__submit {
+    margin-top: 24px;
+  }
+
+  &__textarea textarea {
+    height: 84px;
+  }
+}

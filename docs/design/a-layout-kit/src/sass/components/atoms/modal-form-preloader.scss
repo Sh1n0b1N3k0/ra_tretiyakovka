@@ -1,0 +1,41 @@
+@keyframes a-modal-form-preloader-animation {
+    0% {
+        transform: rotate(0);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.a-modal-form-preloader {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    background: rgba($colors-pop-up-bg, 0.7);
+    backdrop-filter: blur(14px);
+    border-radius: inherit;
+    z-index: 1;
+
+    @include transition(opacity);
+
+    &--opened &__icon {
+        animation: a-modal-form-preloader-animation 1.2s linear 0s infinite;
+    }
+
+    &:not(&--opened) {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    &__icon {
+        width: 96px;
+        height: 96px;
+        fill: $colors-accent;
+    }
+}

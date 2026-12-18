@@ -1,0 +1,348 @@
+.a-competitions-list-page-aside-nav {
+    display: flex;
+    flex-direction: column;
+    row-gap: 16px;
+    margin-bottom: 48px;
+
+    &__title {
+        @extend .h6;
+    }
+}
+
+.a-competitions-list-page-aside-filter {
+    display: flex;
+    flex-direction: column;
+    row-gap: 16px;
+
+    &__title {
+        @extend .h7;
+    }
+}
+
+.a-competitions-list-page-edit-card {
+    display: flex;
+    flex-direction: column;
+
+    &__title {
+        @extend .h4;
+
+        margin-bottom: 32px;
+
+        @include mobile {
+            margin-bottom: 16px;
+        }
+    }
+
+    &__fields {
+        display: flex;
+        flex-direction: column;
+        row-gap: 16px;
+        margin-bottom: 32px;
+
+        @include mobile {
+            margin-bottom: 24px;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        column-gap: 16px;
+
+        > * {
+            width: 100%;
+        }
+    }
+}
+
+.a-competitions-list-page-success-card {
+    display: flex;
+    flex-direction: column;
+    row-gap: 16px;
+
+    &__title {
+        @extend .h4;
+    }
+
+    &__subtitle {
+        @extend .p3-regular;
+    }
+}
+
+.a-competitions-list-page-cancel-card {
+    display: flex;
+    flex-direction: column;
+    row-gap: 16px;
+
+    &__title {
+        @extend .h4;
+    }
+
+    &__subtitle {
+        @extend .p3-regular;
+    }
+
+    &__actions {
+        display: flex;
+        column-gap: 16px;
+
+        > * {
+            width: 100%;
+        }
+    }
+}
+
+.a-competitions-list-page-mobile-controls {
+    &__add {
+        width: 100%;
+        margin-right: 16px;
+    }
+
+    &__filter {
+        &--regular {
+            display: flex;
+
+            @include mobile {
+                display: none;
+            }
+        }
+
+        &--mobile {
+            display: none;
+
+            @include mobile {
+                display: flex;
+            }
+        }
+    }
+}
+
+.a-competitions-list-page-mobile-fixed-filters {
+    position: fixed;
+    left: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    max-width: 100%;
+    height: 100vh;
+    background-color: $colors-bg;
+    padding: 32px;
+    z-index: 200;
+
+    @include transition(opacity);
+
+    @include mobile {
+        padding: 16px;
+        z-index: 9999;
+    }
+
+    &--invisible {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    &__title-wrapper {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+    }
+
+    &__title {
+        @extend .h7;
+    }
+
+    &__content {
+        flex-grow: 1;
+    }
+}
+
+.a-competitions-list-page-pagination {
+    justify-content: center;
+    margin-top: 32px;
+}
+
+.a-competitions-list-page-breadcrumbs {
+    display: none;
+    margin-bottom: 24px;
+
+    @include tablet {
+        display: flex;
+    }
+}
+
+.a-competitions-list-page-empty {
+    display: flex;
+    flex-direction: column;
+    row-gap: 96px;
+    padding: 0 48px;
+
+    &__title {
+        @extend .h2;
+
+        text-align: center;
+    }
+
+    &__icon {
+        align-self: center;
+        width: 96px;
+        height: 96px;
+        fill: $colors-text-10;
+    }
+}
+
+.a-user-layout__content {
+    --contest-padding: 24px;
+    --contest-card-gap: 20px;
+    --contest-title: 24px;
+    --contest-image-max-height: 293px;
+    --contest-text-gap: 16px;
+    --contest-panel-padding: 18px;
+    --contest-dates-gap: 10px;
+
+    @include desktop-xl {
+        --contest-padding: 40px;
+        --contest-card-gap: 32px;
+        --contest-title: 30px;
+        --contest-image-max-height: 450px;
+        --contest-text-gap: 24px;
+        --contest-panel-padding: 24px;
+        --contest-dates-gap: 14px;
+    }
+    @include desktop-lg {
+        --contest-padding: 32px;
+        --contest-card-gap: 24px;
+        --contest-title: 24px;
+        --contest-image-max-height: 360px;
+        --contest-text-gap: 20px;
+        --contest-panel-padding: 18px;
+        --contest-dates-gap: 14px;
+    }
+    @include desktop {
+        --contest-padding: 24px;
+        --contest-card-gap: 18px;
+        --contest-title: 22px;
+        --contest-image-max-height: 320px;
+        --contest-text-gap: 16px;
+        --contest-panel-padding: 16px;
+        --contest-dates-gap: 10px;
+    }
+    @include laptop {
+    }
+    @include mobile {
+        --contest-padding: 16px;
+        --contest-card-gap: 24px;
+        --contest-title: 24px;
+        --contest-image-max-height: 264px;
+        --contest-text-gap: 16px;
+        --contest-panel-padding: 18px;
+        --contest-dates-gap: 14px;
+    }
+}
+
+.a-competitions-list-text-wrapper { 
+    margin-bottom: var(--contest-padding);
+
+    &__text {
+        max-width: 100%;
+        display: flex;
+        flex-direction: column;
+        row-gap: var(--contest-text-gap);
+    }
+
+    &__text p {
+        margin: 0;
+    }
+
+    &__text a {
+        width: max-content;
+    }
+}
+
+.a-competitions-list__contest {
+    position: relative;
+    background-color: #000000;
+    overflow: hidden;
+
+    &-image {
+        width: 100%;
+        max-height: var(--contest-image-max-height);
+        object-fit: cover;
+        opacity: 0.8;
+    }
+
+    &-title {
+        position: absolute;
+        bottom: var(--contest-padding);
+        left: var(--contest-padding);
+        right: var(--contest-padding);
+        margin: 0;
+        padding: 0;
+        color: #fff;
+        font-size: var(--contest-title);
+        line-height: 1.3em;
+    }
+
+    &-content {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        gap: var(--contest-card-gap);
+        padding: var(--contest-padding);
+
+        @media (max-width: 749px) {
+            flex-direction: column;
+        }
+
+        @media (min-width: 1024px) and (max-width: 1280px) {
+            flex-direction: column;
+        }
+    }
+
+    &-panel {
+        width: 340px;
+        max-width: 100%;
+        background-color: #F2F2F2;
+        padding: var(--contest-panel-padding);
+
+        @media (min-width: 840px) and (max-width: 1024px) {
+            width: 400px;
+        }
+
+        @media (min-width: 1025px) and (max-width: 1280px) {
+            width: 300px;
+        }
+
+        @media (min-width: 1400px) {
+            width: 400px;
+        }
+    }
+
+
+    &-dates {
+        display: flex;
+        flex-direction: column;
+        row-gap: var(--contest-dates-gap);
+    }
+
+    &-date {
+        &-title {
+            @extend .p2-light;
+            margin: 0;
+        }
+        
+        &-value {
+            @extend .h6;
+            margin: 0;
+        }
+    }
+
+    &-button {
+        background-color: #FFFFFF;
+        color: #00504e;
+        border-color: #FFFFFF;
+        width: 100%;
+        margin-top: var(--contest-card-gap);
+        border-radius: 8px;
+    }
+}

@@ -1,0 +1,297 @@
+.a-volunteering-events-detail-layout{
+  padding: 48px 0;
+  border-radius: 12px;
+
+  @include desktop{
+    padding: 32px 0;
+  }
+
+  @include laptop{
+    padding: 24px 0;
+  }
+
+  @include mobile{
+    padding: 16px 0;
+    margin-top: 24px;
+  }
+
+
+  &__status{
+    display: inline-block;
+    margin-bottom: 16px;
+  }
+
+  &__title{
+    @extend .h1;
+    margin-bottom: 32px;
+
+    @include mobile{
+      margin-bottom: 24px;
+    }
+  }
+
+  &__preview{
+    width: 100%;
+    height: 395px;
+    margin-bottom: 48px;
+
+    @include desktop{
+      height: 312px;
+    }
+
+    @include laptop{
+      height: 228px;
+      margin-bottom: 32px;
+    }
+
+    @include tablet{
+      height: 334px;
+    }
+
+    @include mobile{
+      height: 148px;
+    }
+
+    img{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__content{
+    max-width: 768px;
+  }
+
+  &__info{
+    display: flex;
+    column-gap: 32px;
+    margin-bottom: 48px;
+
+    @include laptop{
+      margin-bottom: 32px;
+    }
+
+    @include mobile{
+      flex-direction: column;
+      row-gap: 16px;
+      margin-bottom: 24px;
+    }
+  }
+
+  &__date{
+    min-width: 164px;
+
+    @include mobile{
+      min-width: unset;
+    }
+  }
+
+  &__date-title{
+    @extend .p2-regular;
+    margin-bottom: 12px;
+  }
+
+  &__date-text{
+    @extend .p2-light;
+    display: flex;
+    column-gap: 8px;
+    
+    svg{
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      fill: $colors-accent;
+
+      @include mobile{
+        width: 20px;
+        height: 20px;
+        min-width: 20px;
+      }
+    }
+
+    &--disabled{
+      svg{
+        fill: $colors-text-40;
+      }
+    }
+  }
+
+  &__place{
+    
+  }
+
+  &__place-title{
+    @extend .p2-regular;
+    margin-bottom: 12px;
+  }
+
+  &__place-text{
+    @extend .p2-light;
+    display: flex;
+    column-gap: 8px;
+    
+    svg{
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      fill: $colors-accent;
+
+      @include mobile{
+        width: 20px;
+        height: 20px;
+        min-width: 20px;
+      }
+    }
+
+    &--disabled{
+      svg{
+        fill: $colors-text-40;
+      }
+    }
+  }
+
+  &__points {
+
+  }
+
+  &__points-title {
+    margin: 0 0 12px 0;
+    @extend .p2-regular;
+  }
+
+  &__points-count {
+    display: flex;
+    align-items: center;
+    column-gap: 8px;
+  }
+
+  &__points-count svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+    fill: $colors-accent;
+  }
+
+  &__points-count span {
+    @extend .p2-light;
+  }
+
+
+
+  &__description{
+    @extend .h5;
+    margin-bottom: 48px;
+
+    @include laptop{
+      margin-bottom: 32px;
+    }
+
+    @include mobile{
+      margin-bottom: 24px;
+    }
+  }
+
+  &__result{
+    
+  }
+
+  &__result-title{
+    @extend .h4;
+    margin-bottom: 24px;
+  }
+
+  &__result-text{
+    display: flex;
+    flex-direction: column;
+    row-gap: 20px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    
+    li{
+      @extend .p1-light;
+      padding-left: 32px;
+      position: relative;
+
+      &:last-child{
+        margin-bottom: 0;
+      }
+
+      &::before{
+        position: absolute;
+        content: '—';
+        height: 100%;
+        left: 0;
+        top: 0;
+        color: $colors-accent;
+        @extend .p1-regular;
+      }
+    }
+
+    p{
+      @extend .p1-regular;
+    }
+  }
+
+  &__additional-text{
+    @extend .p1-regular;
+    margin-top: 48px;
+
+    @include laptop{
+      margin-top: 32px;
+    }
+
+    @include mobile{
+      margin-top: 24px;
+    }
+  }
+
+  &__gallery{
+    margin-top: 48px;
+
+    @include laptop{
+      margin-top: 32px;
+    }
+
+    @include mobile{
+      margin-top: 24px;
+    }
+  }
+
+  &__gallery-title{
+    @extend .h4;
+    margin-bottom: 24px;
+  }
+
+  &__gallery-card{
+    max-width: 244px;
+    height: 156px;
+  }
+
+  &__button-wrapper{
+    margin-top: 48px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+
+    @include laptop{
+      margin-top: 32px;
+    }
+
+    @include mobile{
+      margin-top: 24px;
+    }
+  }
+
+  &__button{
+
+    &--register{
+      
+    }
+
+    &--add{
+
+    }
+  }
+}

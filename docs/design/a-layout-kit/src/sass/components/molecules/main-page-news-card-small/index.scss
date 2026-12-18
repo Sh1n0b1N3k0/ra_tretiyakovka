@@ -1,0 +1,82 @@
+.news-card-small {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 16px;
+
+  &__img {
+    width: 84px;
+    height: 84px;
+    flex-shrink: 0;
+
+    @include mobile {
+      width: 76px;
+      height: 76px;
+    }
+  }
+
+  &__img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  &__info {
+    flex-grow: 1;
+    min-height: 84px;
+
+    @include mobile {
+      min-height: 76px;
+    }
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__date {
+    @extend .tag;
+    margin: 0 0 4px 0;
+    color: $colors-text-40;
+  }
+
+  &__link {
+    @extend .p3-regular;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    margin: 0 0 8px 0;
+    color: $colors-text;
+    overflow: hidden;
+    @include withTransition(color, 0.2s, ease-in-out);
+  }
+
+  &__link:hover {
+    color: $colors-accent;
+    @include withTransition(color, 0.2s, ease-in-out);
+  }
+
+  &__link:focus {
+    color: $colors-accent-hover;
+    border: none;
+    outline: none;
+    @include withTransition(color, 0.2s, ease-in-out);
+  }
+
+  &__tags {
+    @extend .tag;
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__tags span {
+    color: $colors-text-40;
+  }
+}

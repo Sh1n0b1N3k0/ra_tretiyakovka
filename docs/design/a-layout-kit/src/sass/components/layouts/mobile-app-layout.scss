@@ -1,0 +1,11 @@
+.a-mobile-app-layout {
+    &__aside {
+        display: flex;
+        flex-direction: column;
+        row-gap: 16px;
+    }
+
+    &__aside-title {
+        @extend .h6;
+    }
+}

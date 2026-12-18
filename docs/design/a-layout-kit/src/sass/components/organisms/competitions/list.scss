@@ -1,0 +1,52 @@
+.a-competitions-list {
+    @mixin columns($columns) {
+        > * {
+            max-width: calc((100% - var(--gap) * #{$columns - 1}) / #{$columns});
+        }
+    }
+
+    @mixin one-column {
+        > * {
+            max-width: 100%;
+        }
+    }
+
+    @mixin two-columns {
+        @include columns(2);
+    }
+
+    @mixin three-columns {
+        @include columns(3);
+    }
+
+    --gap: 32px;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap);
+    width: 100%;
+
+    > * {
+        width: 100%;
+    }
+
+    @include three-columns;
+
+    @include desktop-lg {
+        @include two-columns;
+    }
+
+    @include laptop {
+        @include one-column;
+    }
+
+    @include tablet {
+        @include two-columns;
+
+        --gap: 24px;
+    }
+
+    @include mobile {
+        @include one-column;
+    }
+}

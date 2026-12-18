@@ -1,0 +1,92 @@
+@import "rating-row";
+@import "rating-col";
+
+.volunteering-rating-row {
+
+  &--not-rating {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid $colors-alt-bg;
+  }
+
+  &__title {
+    margin: 0 0 4px 0;
+    color: $colors-accent;
+    @extend .tag;
+  }
+
+  &__main {
+    background-color: $colors-bg;
+    border-radius: 32px;
+
+    &--user {
+      background-color: $colors-accent-20;
+    }
+  }
+
+  &__position {
+    @extend .p2-regular;
+    color: $colors-accent;
+  }
+
+  &__user {
+    display: flex;
+    align-items: center;
+    column-gap: 8px;
+  }
+
+  &__user img {
+    flex-shrink: 0;
+    display: block;
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+
+  &__user-plug {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    background-color: $colors-alt-bg;
+    border-radius: 50%;
+  }
+
+  &__user-plug svg {
+    width: 20px;
+    height: 20px;
+    fill: $colors-text;
+  }
+
+  &__user-name {
+    @extend .p3-regular;
+    color: $colors-text;
+  }
+
+  &__organization {
+    @extend .tag;
+    color: $colors-text-40;
+  }
+
+  &__mark {
+    display: flex;
+    align-items: center;
+    column-gap: 4px;
+  } 
+
+  &__ico {
+    width: 20px;
+    height: 20px;
+    fill: $colors-accent;
+  }
+
+  &__num {
+    @extend .p3-regular;
+    color: $colors-text;
+  }
+
+
+}

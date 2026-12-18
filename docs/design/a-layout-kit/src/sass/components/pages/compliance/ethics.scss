@@ -1,0 +1,247 @@
+.a-compliance-ethics {
+  &__goals {
+    margin-bottom: 48px;
+
+    @include desktop {
+      margin-bottom: 32px;
+    }
+
+    @include laptop {
+      margin-bottom: 48px;
+    };
+
+    @include tablet {
+      margin-bottom: 32px;
+    }
+    
+    @include mobile {
+      margin-bottom: 56px;
+    }
+  }
+
+  &__goals-title {
+    @extend .p1-light;
+  }
+
+  &__goals-inner {
+    margin: 24px 0 0 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 48px;
+
+    @include laptop {
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    @include tablet {
+      flex-direction: row;
+      gap: 48px;
+    }
+
+    @include mobile {
+      flex-direction: column;
+      gap: 24px;
+    }
+  }
+
+  &__goals-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    row-gap: 16px;
+    @extend .p1-light;
+  }
+
+  &__goals-img {
+    width: 324px;
+    height: 324px;
+    flex-shrink: 0;
+
+    @include laptop {
+      width: 448px;
+      height: 400px;
+    }
+
+    @include tablet {
+      width: 304px;
+      height: 304px;
+    }
+
+    @include mobile {
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  &__goals-img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__collective {
+    display: flex;
+    align-items: center;
+    gap: 48px;
+    margin-bottom: 94px;
+
+    @include desktop {
+      margin-bottom: 60px;
+    }
+
+    @include laptop {
+      flex-direction: column-reverse;
+      gap: 24px;
+    }
+
+    @include tablet {
+      flex-direction: row;
+      gap: 48px;
+    }
+
+    @include mobile {
+      flex-direction: column-reverse;
+      gap: 24px;
+      margin-bottom: 46px;
+    }
+  }
+
+  &__collective-img {
+    width: 324px;
+    height: 324px;
+    flex-shrink: 0;
+
+    @include laptop {
+      width: 448px;
+      height: 402px;
+    }
+
+    @include tablet {
+      width: 304px;
+      height: 304px;
+    }
+
+    @include mobile {
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  &__collective-img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__collective-text {
+    @extend .p1-light;
+  }
+
+  &__commissioner {
+    margin-top: 96px;
+    display: flex;
+    flex-direction: column;
+    row-gap: 24px;
+
+
+    @include desktop {
+      margin-top: 64px;
+    }
+
+    @include mobile {
+      margin-top: 48px;
+    }
+  }
+
+  &__commissioner-title {
+    @extend .h4;
+  }
+
+  &__commissioner-accent {
+    color: $colors-accent;
+  }
+
+  &__commissioner-description {
+    @extend .p1-light;
+  }
+
+  &__commissioner-questions {
+    display: flex;
+    align-items: flex-start;
+    gap: 48px;
+
+    @include laptop {
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    @include tablet {
+      flex-direction: row;
+      gap: 48px;
+    }
+
+    @include mobile {
+      flex-direction: column;
+      gap: 24px;
+    }
+  }
+
+  &__commissioner-img {
+    width: 324px;
+    height: 324px;
+    flex-shrink: 0;
+
+    @include laptop {
+      width: 448px;
+      height: 400px;
+    }
+
+    @include tablet {
+      width: 304px;
+      height: 304px;
+    }
+
+    @include mobile {
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  &__commissioner-img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__commissioner-question-title {
+    margin-bottom: 16px;
+    @extend .p1-light;
+  }
+
+  &__commissioner-question-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    @extend .p1-light;
+  }
+
+  &__commissioner-questions-post-text {
+    @extend .p1-light;
+  }
+
+  &__commissioner-link {
+    @extend .p1-regular;
+  }
+
+
+
+}

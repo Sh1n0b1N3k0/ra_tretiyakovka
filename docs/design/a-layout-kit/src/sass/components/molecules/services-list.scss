@@ -1,0 +1,20 @@
+.a-services-list {
+    display: flex;
+    flex-direction: column;
+    row-gap: 16px;
+
+    &__title {
+        @extend .h6;
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        row-gap: 8px;
+    }
+
+    &__link-icon {
+        fill: none;
+        stroke: var(--color-icon);
+    }
+}

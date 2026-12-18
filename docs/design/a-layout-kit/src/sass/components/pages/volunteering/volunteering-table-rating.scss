@@ -1,0 +1,197 @@
+.volunteering-table-rating {
+  padding: 48px;
+
+  @include desktop {
+    padding: 32px;
+  }
+
+  @include laptop {
+    padding: 24px 0;
+  }
+
+  @include mobile {
+    padding: 16px 0;
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    column-gap: 32px;
+    margin: 0 0 48px 0;
+
+    @include laptop {
+      margin: 0 24px 32px 24px;
+    }
+
+    @include mobile {
+      margin: 0 16px 24px 16px;
+    }
+  }
+
+  &__header-btns {
+    display: none;
+    align-items: center;
+    column-gap: 8px;
+
+    @include laptop {
+      display: flex;
+    }
+
+    @include tablet {
+      display: none;
+    }
+
+    @include mobile {
+      display: flex;
+    }
+  }
+
+  &__title {
+    @extend .h1;
+  }
+
+  &__legend {
+    @extend .tag-uppercase;
+    color: $colors-text-40;
+    text-align: left;
+    background-color: $colors-alt-bg;
+    border-radius: 16px;
+  }
+
+  &__wrapper {
+    position: relative;
+
+    &--scrollable-right::after {
+      content: '';
+      display: block;
+      width: 68px;
+      height: 100%;
+      background: linear-gradient(270deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
+      position: absolute;
+      top: 0;
+      right: 0;
+    }
+
+    &--scrollable-left::before {
+      content: '';
+      display: block;
+      width: 68px;
+      height: 100%;
+      background: linear-gradient(270deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
+      transform: rotate(180deg);
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+  }
+
+  &__inner {
+    width: 100%;
+
+    @include laptop {
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        width: 0;
+      }
+    }
+  }
+
+  &__table {
+    display: flex;
+    flex-direction: column;
+    row-gap: 16px;
+
+    @include laptop {
+      margin: 0 24px;
+      min-width: fit-content;
+    }
+
+    @include mobile {
+      margin: 0 16px;
+    }
+  }
+
+  &__footer {
+    margin-top: 16px;
+    padding-top: 48px;
+    border-top: 1px solid $colors-alt-bg;
+
+    @include desktop-lg {
+      margin-top: 48px;
+    }
+
+    @include laptop {
+      margin-top: 32px;
+      padding: 32px 24px 24px;
+      border-top: none;
+      position: relative;
+
+      &::after {
+        content: '';
+        display: block;
+        width: calc(100% - 48px);
+        margin-left: 24px;
+        height: 1px;
+        background-color: $colors-alt-bg;
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+    }
+
+    @include mobile {
+      margin-top: 24px;
+      padding: 24px 16px 0 16px;
+
+      &::after {
+        width: calc(100% - 32px);
+        margin-left: 16px;
+      }
+    }
+  }
+
+  &__footer-title {
+    max-width: 520px;
+    margin: 0 0 32px 0;
+    @extend .h5;
+  }
+
+  &__footer-title span {
+    color: $colors-accent;
+  }
+
+  &__page-empty {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+
+    @include laptop {
+      padding: 0 24px;
+    }
+
+    @include mobile {
+      padding: 0 16px;
+    }
+  }
+
+  &__page-empty-title {
+    text-align: center;
+    margin-bottom: 4px;
+    @extend .h5;
+  }
+
+  &__page-empty-subtitle {
+    margin-bottom: 32px;
+    text-align: center;
+    @extend .p1-light;
+  }
+
+  &__page-empty-icon {
+    width: 196px;
+    height: 196px;
+    fill: $colors-text-10;
+  }
+}

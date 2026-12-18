@@ -1,0 +1,58 @@
+.a-user {
+    --color-name: #{$colors-text};
+    --color-department: #{$colors-text-40};
+    --color-outline: transparent;
+
+    display: flex;
+    align-items: center;
+    column-gap: 8px;
+
+    &[data-disabled] {
+        --color-name: #{$colors-text-40};
+        --color-department: var(--color-name);
+    }
+
+    &--interactive:not(&[data-disabled]) {
+        &:hover {
+            --color-name: #{$colors-accent};
+            --color-department: var(--color-name);
+            --color-outline: #{$colors-accent-20};
+
+            cursor: pointer;
+        }
+
+        &:active {
+            --color-name: #{$colors-accent-hover};
+            --color-department: var(--color-name);
+
+            cursor: pointer;
+        }
+    }
+
+    &--interactive &__avatar {
+        outline: 2px solid var(--color-outline);
+
+        @include transition(outline-color);
+    }
+
+    &__info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__name {
+        @extend .p3-regular;
+
+        color: var(--color-name);
+
+        @include transition(color);
+    }
+
+    &__department {
+        @extend .tag;
+
+        color: var(--color-department);
+
+        @include transition(color);
+    }
+}

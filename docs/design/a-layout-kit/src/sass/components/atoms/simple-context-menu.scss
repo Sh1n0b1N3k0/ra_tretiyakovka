@@ -1,0 +1,28 @@
+.a-context-menu {
+    --x: none;
+    --y: none;
+    --gap: 0;
+
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+
+    @include transition(opacity);
+
+    &:not(&--visible) {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    &--left {
+        transform: translateX(calc(-100% - #{var(--gap)}));
+    }
+
+    &--right {
+        transform: translateX(var(--gap));
+    }
+
+    &--bottom {
+        transform: translateY(var(--gap));
+    }
+}

@@ -1,0 +1,89 @@
+.a-radio {
+  --color-mark: transparent;
+  --color-text: #{$colors-text};
+  --color-border: #{$colors-text-40};
+
+  display: inline-block;
+  padding-left: 28px;
+  position: relative;
+  color: var(--color-text);
+  @extend .p3-regular;
+  cursor: pointer;
+
+  @include transition(color);
+
+  @include tablet {
+    padding-left: 24px;
+  }
+
+  &:not(&--disable) {
+    &:hover {
+      --color-mark: #{$colors-accent-20};
+    }
+
+    &:focus-within {
+      --color-mark: #{$colors-accent-20};
+    }
+  }
+
+  &--disable {
+    --color-text: #{$colors-text-40};
+    cursor: not-allowed;
+  }
+
+  &--error {
+    --color-border: #{$colors-error};
+  }
+
+  &__input {
+    appearance: none;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    z-index: -999;
+  }
+
+  &__input:checked ~ &__mark::after {
+    --color-mark: #{$colors-accent};
+  }
+
+  &__input:checked:disabled ~ &__mark::after {
+    --color-mark: #{$colors-text-40};
+  }
+
+  &__mark {
+    display: block;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    @include tablet {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  &__mark::after {
+    content: "";
+    display: block;
+    width: 12px;
+    height: 12px;
+    border-radius: 16px;
+    background-color: var(--color-mark);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    @include transition(background-color);
+
+    @include tablet {
+      width: 8px;
+      height: 8px;
+    }
+  }
+}

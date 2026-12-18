@@ -1,0 +1,252 @@
+.registration-on-event {  
+  &__title {
+    margin: 0 0 16px 0;
+    color: $colors-text;
+    @extend .h4;
+  }
+
+  &__subtitle {
+    color: $colors-text;
+    
+    @extend .p3-regular;
+
+    & span {
+      color: $colors-accent;
+    }
+
+    &--success {
+      margin: 0;
+    }
+  }
+
+  &__tag {
+    margin-top: 24px;
+    margin-bottom: 24px;
+  }
+
+  &__sign {
+    margin: 8px 0 0;
+    color: $colors-text-40;
+    @extend .tag;
+  }
+
+  &__fields {
+    margin: 32px 0;
+
+    @include mobile {
+      margin: 32px 0 24px 0;
+    }
+  }
+
+  &__field {
+    margin-bottom: 16px;
+  }
+
+  &__field:last-child {
+    margin-bottom: 0;
+  }
+
+  &__360 {
+    // display: flex;
+    // flex-direction: column;
+    // row-gap: 8px;
+  }
+
+  &__360-info {
+    margin-top: 8px;
+    display: flex;
+    align-items: flex-start;
+    column-gap: 6px;
+
+    & p {
+      margin: 0;
+      color: $colors-text-40;
+
+      @extend .tag;
+    }
+  }
+
+  &__360-places {
+    margin-top: 16px;
+    color: $colors-text-40;
+    
+    @extend .tag;
+
+    & span {
+      color: $colors-accent;
+    }
+  }
+
+  &__360-progress {
+    margin-top: 6px;
+    width: 100%;
+    height: 2px;
+    border-radius: 4px;
+    background-color: $colors-text-10;
+    position: relative;
+  }
+
+  &__360-progress-active {
+    display: block;
+    height: 4px;
+    background-color: $colors-accent;
+    border-radius: 4px;
+    position: absolute;
+    top: -50%;
+    left: 0;
+    
+  }
+
+  &__360-svg {
+    flex-shrink: 0;
+    display: block;
+    width: 24px;
+    height: 24px;
+    fill: $colors-text-40;
+    opacity: 0.4;
+  }
+
+  &__360-empty {
+    display: flex;
+    align-items: flex-start;
+    column-gap: 6px;
+
+    & svg {
+      display: block;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      fill: $colors-accent;
+    }
+
+    p {
+      margin: 0;
+      color: $colors-accent;
+
+      @extend .tag;
+    }
+  }
+
+  &__360-success-redirect {
+    & svg {
+      display: block;
+      margin: 0 auto 32px;
+      width: 120px;
+      height: 120px;
+    }
+
+    & img {
+      display: block;
+      margin: 0 auto 32px;
+      width: 120px;
+      height: 120px;
+    }
+
+    & h4 {
+      margin: 0 0 16px 0;
+
+      @extend .h4
+    }
+
+    & p {
+      margin: 0;
+      @extend .p3-regular;
+    }
+
+    & span {
+      color: $colors-accent;
+    }
+
+    & a {
+      color: $colors-accent;
+      text-decoration: none;
+      border-bottom: 1px solid $colors-accent;
+    }
+  }
+
+  &__360-success-timer {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid $colors-text-10;
+  }
+
+  &__field-participant {
+    margin-bottom: 8px;
+    color: $colors-text;
+    @extend .p2-regular;
+  }
+
+  &__cols {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+
+    @include mobile {
+      flex-direction: column;
+    }
+  }
+
+  &__cols-item {
+    width: 48%;
+    flex-shrink: 0;
+
+    @include mobile {
+      width: 100%;
+    }
+  }
+
+  &__food {
+    margin-bottom: 32px;
+  }
+
+  &__food-title {
+    margin: 0 0 12px 0;
+    color: $colors-text;
+    @extend .p2-regular;
+  }
+
+  &__food-item {
+    margin-bottom: 12px;
+  }
+
+  &__food-item:last-child {
+    margin-bottom: 0;
+  }
+
+  &__accept {
+    margin-bottom: 32px;
+  }
+
+  &__accept-item {
+    margin-bottom: 12px;
+  }
+
+  &__accept-item:last-child {
+    margin-bottom: 0;
+  }
+
+  &__buttons {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+
+    &--responce {
+      margin-top: 32px;
+
+      @include mobile {
+        margin-top: 24px;
+        flex-dirsuccessection: column;
+        align-items: stretch;
+      }
+    }
+  }
+
+  &__button {
+    width: 180px;
+
+    @include mobile {
+      width: 100%;
+    }
+  }
+}

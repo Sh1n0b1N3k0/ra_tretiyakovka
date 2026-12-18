@@ -1,0 +1,57 @@
+.a-calendar-events {
+    overflow: visible;
+    padding: 32px;
+
+    @include laptop {
+        padding: 24px;
+    }
+
+    &__title {
+        @extend .h5;
+
+        margin-bottom: 32px;
+    }
+
+    &__filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px 24px;
+        margin-bottom: 24px;
+
+        & > * {
+            width: 180px;
+        }
+    }
+
+    &__list {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 32px 16px;
+
+        @include desktop-lg{
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        @include laptop {
+            padding-bottom: 25px;
+            display: flex;
+            align-items: stretch;
+            overflow-x: scroll;
+        }
+    }
+
+    &__list-item {
+        @include laptop {
+            width: 256px;
+            flex-shrink: 0;
+        }
+
+        @include mobile {
+            width: 216px;
+        }
+    }
+
+    &__more {
+        margin-top: 48px;
+    }
+}

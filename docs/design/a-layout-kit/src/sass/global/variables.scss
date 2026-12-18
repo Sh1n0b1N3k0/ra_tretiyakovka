@@ -1,0 +1,78 @@
+// Colors
+// $colors-accent: #FF941A;
+// $colors-accent-10: rgba($colors-accent, 0.1);
+// $colors-accent-20: rgba($colors-accent, 0.2);
+// $colors-accent-hover: #EA5E20;
+
+$colors-accent: #F04923;
+$colors-accent-10: rgba($colors-accent, 0.1);
+$colors-accent-20: rgba($colors-accent, 0.2);
+$colors-accent-60: rgba($colors-accent, 0.6);
+$color-neon-carrot:#F04923;
+$colors-accent-hover: #F87759;
+
+$colors-error: #D00000;
+$colors-error-20: rgba($colors-error, 0.2);
+$color-white-smoke:               #f5f5f5;
+$color-grey-smoke:               #414042;
+
+$colors-bg: #FFFFFF;
+$colors-bg-green: #00504E;
+$colors-bg-green-plain: #F0F4F5;
+$colors-alt-bg: #F5F5F5;
+$colors-bg-disabled: rgba(#393330, 0.4);
+$colors-bg-40: rgba($colors-bg, 0.4);
+$colors-bg-20: rgba($colors-bg, 0.2);
+$colors-bg-8: rgba(255, 255, 255, 0.08);
+$redesign-modal-bg: #32333480;
+
+$color-default-white: #fff;
+$color-white-03:                    rgba($color-default-white, 0.3);
+
+$colors-text: #393330;
+$colors-text-hover: #0A504E;
+$colors-text-10: rgba($colors-text, 0.1);
+$colors-text-40: rgba($colors-text, 0.4);
+$colors-text-60: rgba($colors-text, 0.6);
+
+$colors-pop-up-bg: #08112E;
+$colors-translucent-popup-bg: rgba(8, 17, 46, 0.7);
+
+$extra-card-tint: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%);
+
+$gradient-tint-horizontal: linear-gradient(225deg, #FFFFFF 0%, rgba(255, 255, 255, 0) 100%);
+$gradient-tint-vertical: linear-gradient(180deg, #FFFFFF 0%, rgba(255, 255, 255, 0) 100%);
+
+$colors-transparent: rgba(255, 255, 255, 0);
+
+// Shadows
+$shadows-form: 0px 40px 128px rgba(0, 0, 0, 0.32);
+$shadows-notification: 0px 20px 64px rgba(57, 51, 48, 0.24);
+
+// Typography
+$font-family-geologica: "Geologica", "Arial", sans-serif;
+
+// Breakpoints
+$breakpoints-desktop-xl: 1920px;
+$breakpoints-desktop-lg: 1440px;
+$breakpoints-desktop: 1280px;
+$breakpoints-laptop: 1024px;
+$breakpoints-tablet: 768px;
+$breakpoints-mobile: 360px;
+$breakpoints-mobile-1: 480px;
+
+$breakpoints-max-width: $breakpoints-desktop-xl;
+
+// Gradients
+$extra-card-tint: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000000 100%);
+$extra-stories-main: linear-gradient(180deg, rgba(255,255,255,0) 55%, rgba(0,0,0,0.9612045501794468) 91%);
+$extra-card-tint-top: linear-gradient(0deg, rgba(0, 0, 0, 0) 0%, #000000 100%);
+$extra-stories-main-top: linear-gradient(0deg, rgba(255,255,255,0) 55%, rgba(0,0,0,0.9612045501794468) 91%);
+$slider-tint: linear-gradient(270deg, #FFFFFF 0%, rgba(255, 255, 255, 0) 100%);
+
+// Animation
+//---------------------------------
+
+$default-transition-settings:       0.3s ease;
+$search-transition-settings:        0.4s ease;
+$modal-transition-settings:         0.6s cubic-bezier(0.55, 0, 0.1, 1);

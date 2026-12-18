@@ -1,0 +1,352 @@
+@import "@/../templates/bitrix24/src/sass/variables.scss";
+@import "@/../templates/bitrix24/src/sass/mixins.scss";
+
+.a-corporate-university {
+
+  &__loop {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: $color-carrot-orange-02;
+  }
+
+  &__main {
+    padding: 48px 0;
+    border-radius: 12px;
+    overflow: hidden;
+
+    @include viewport--sm-2 {
+      padding: 12px 0;
+    }
+  }
+
+  &__section {
+    margin-bottom: 72px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__h1 {
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 48px;
+    margin-bottom: 3rem;
+
+    @include viewport--sm-2 {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 28px;
+      margin-bottom: 1rem;
+    }
+  }
+
+  &__h2 {
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 48px;
+
+    @include viewport--sm-2 {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 28px;
+    }
+  }
+
+  &__img {
+    aspect-ratio: 18/10;
+    height: 476px;
+    margin-bottom: 3rem;
+    object-fit: cover;
+
+    @include viewport--sm-2 {
+      width: 100%;
+      max-width: 296px;
+      height: 206px;
+      left: auto;
+    }
+  }
+
+  &__text {
+    width: 100%;
+    max-width: 768px;
+    font-size: 18px;
+    font-weight: 300;
+    line-height: 27.72px;
+    color: $color-kilamanjaro;
+
+    @include viewport--sm-2 {
+      max-width: 296px;
+      font-size: 16px;
+      font-weight: 300;
+      line-height: 24.32px;
+    }
+
+    &.mb-big {
+      margin-bottom: 36px;
+
+    }
+
+    & .bold {
+      font-weight: 500;
+    }
+
+    .br-helper-desk {
+      display: inline-block;
+
+      @include viewport--sm-2 {
+        display: none;
+      }
+    }
+
+    .br-helper-mobile {
+      display: none;
+
+      @include viewport--sm-2 {
+        display: inline-block;
+      }
+    }
+  }
+
+  &__link {
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 27.72px;
+    color: $color-pumpkin;
+    border-bottom: 1px solid $color-pumpkin;
+
+    @include viewport--sm-2 {
+      line-height: 24.32px;
+      font-size: 16px;
+    }
+
+    &-simple {
+      font-weight: 300;
+      color: $color-pumpkin;
+      text-decoration: underline;
+    }
+
+    &-contact {
+      font-weight: 400;
+      border-bottom: 0;
+      color: $color-pumpkin;
+    }
+  }
+  
+  &__contacts {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 28px;
+
+    &-link {
+      position: relative;
+
+      .number-circle {
+        position: absolute;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: #FF8E75;
+        border-radius: 50%;
+        width: 13px;
+        height: 13px;
+        top: -1px;
+        right: 1px;
+        font-size: 10px;
+        line-height: normal;
+        color: $colors-bg;
+      }
+
+      .number {
+        position: absolute;
+        font-size: 10px;
+        font-weight: 600;
+        color: #fff;
+        top: -6px;
+        right: 4.4px;
+      }
+    }
+  }
+
+  &__numbers {
+    display: grid;
+    grid-template-columns: repeat(2, 336px);
+    gap: 40px;
+
+    @include viewport--lg {
+      grid-template-columns: auto;
+      gap: 0;
+    }
+
+    &-block {
+      width: 100%;
+      max-width: 313px;
+
+      &--number {
+        font-weight: 400;
+        font-size: 70px;
+        line-height: 107.8px;
+        color: $color-pumpkin;
+
+        @include viewport--sm-2 {
+          font-weight: 400;
+          font-size: 50px;
+          line-height: 77px;
+        }
+
+        sup {
+          font-size: 75%;
+          line-height: 0;
+          position: relative;
+          vertical-align: baseline;
+          top: -0.5em;
+        }
+      }
+
+      &--desc {
+        font-size: 16px;
+        line-height: 21px;
+      }
+    }
+  }
+
+  &__round_imgs {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 768px;
+    margin-bottom: 20px;
+
+    @include viewport--sm-2 {
+      max-width: 296px;
+    }
+
+    &-img {
+      width: 100%;
+      max-width: 374px;
+      height: 250px;
+      border-radius: 10px;
+
+      @include viewport--sm-2 {
+        max-width: 296px;
+        height: 198px;
+      }
+    }
+  }
+
+  &__list {
+    padding-inline-start: 27px;
+
+    &-item {
+      position: relative;
+      list-style: none;
+
+      &:before {
+        content: "·";
+        position: absolute;
+        top: -2px;
+        left: -32px;
+        font-size: 4.6rem;
+        color: $color-pumpkin;
+      }
+    }
+  }
+
+  &__img_text {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    column-gap: 60px;
+    row-gap: 16px;
+
+    @include viewport--lg {
+      flex-direction: column;
+      align-items: start;
+    }
+
+    &--text .orange {
+      color: $color-pumpkin;
+    }
+
+    &--img {
+      width: 100%;
+      max-width: 344px;
+      height: 250px;
+      border-radius: 10px;
+
+      @include viewport--lg {
+        max-width: 296px;
+        height: 198px;
+      }
+    }
+
+    &--text {
+      .main {
+        width: 100%;
+        max-width: 277px;
+        font-size: 28px;
+        font-weight: 500;
+        line-height: 37px;
+        color: $color-kilamanjaro;
+
+        @include viewport--lg {
+          font-size: 20px;
+          font-weight: 500;
+          line-height: 26.4px;
+        }
+      }
+    }
+
+    &.left {
+      @include viewport--lg {
+        flex-direction: column-reverse;
+      }
+    }
+  }
+
+  &__cards {
+    display: flex;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+    gap: 16px;
+
+    &-card {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 374px;
+      padding: 24px;
+      border: 1px solid rgba(57, 51, 48, 0.1);
+      border-radius: 16px;
+
+      &--img {
+        margin-bottom: 16px;
+        display: block;
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+      }
+
+      &--title {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 12px 0;
+        color: $color-kilamanjaro;
+      }
+
+      &--text {
+        font-size: 16px;
+        font-weight: 300;
+        margin: 0 0 70px 0;
+        color: $color-kilamanjaro;
+      }
+    }
+  }
+}

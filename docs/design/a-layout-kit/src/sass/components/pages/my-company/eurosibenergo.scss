@@ -1,0 +1,581 @@
+.eurosibenergo {
+	display: flex;
+	flex-direction: column;
+	row-gap: 32px;
+
+	@include laptop {
+		row-gap: 24px;
+	}
+
+	&__title {
+		color: $colors-accent;
+
+		@extend .h1;
+	}
+
+	&__secondary-title {
+		@extend .h4;
+	}
+
+	&__card {
+		padding: 32px 48px;
+
+		@include desktop {
+			padding: 32px;
+		}
+
+		@include laptop {
+			padding: 24px;
+		}
+
+		@include mobile {
+			padding: 16px;
+		}
+	}
+
+	&__link {
+		@include mobile {
+			width: 100%;
+		}
+	}
+}
+
+.eurosibenergo-info {
+	padding: 48px 0;
+	display: flex;
+	flex-direction: column;
+	row-gap: 96px;
+
+	@include laptop {
+		padding: 24px 0;
+	}
+
+	@include mobile {
+		padding: 16px 0; 
+	}
+
+	&__intro {
+		display: flex;
+		flex-direction: column;
+		row-gap: 48px;
+
+		@include laptop {
+			row-gap: 24px;
+		}
+	}
+
+	&__title {
+		@extend .h2;
+	}
+
+	&__img {
+		display: block;
+		width: 100%;
+		height: 676px;
+		object-fit: cover;
+		margin: 0 auto;
+
+		@include desktop-lg {
+			height: 476px;
+		}
+
+		@include laptop {
+			height: 312px;
+		}
+
+		@include mobile {
+			height: auto;
+		}
+	}
+
+	&__inner {
+		display: flex;
+		flex-direction: column;
+		row-gap: 96px;
+
+		@include desktop {
+			row-gap: 64px;
+		}
+
+		@include laptop {
+			row-gap: 48px;
+		}
+	}
+
+	&__text {
+		display: flex;
+		flex-direction: column;
+		row-gap: 32px;
+
+		@include tablet {
+			row-gap: 24px;
+		}
+	}
+
+	&__text p {
+		margin: 0;
+	}
+
+	&__lead-text {
+		@extend .h5;
+	}
+
+	&__accent-text {
+		padding: 48px;
+		background-color: $colors-alt-bg;
+		position: relative;
+		overflow: hidden;
+		z-index: 1;
+
+		@extend .h6;
+
+		@include laptop {
+			padding: 32px;
+		}
+
+		@include mobile {
+			padding: 16px;
+		}
+
+		&::after {
+			content: '';
+			display: block;
+			width: 210px;
+			height: 216px;
+			background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='209' height='216' viewBox='0 0 209 216' fill='none'%3E%3Cpath d='M45.2387 76.8641C76.3891 76.8641 76.0092 76.8641 82.8471 46.2545C84.7465 37.5629 86.2661 28.8713 88.9252 20.5576C94.2436 5.44174 109.819 -2.87197 124.634 0.906988C141.349 5.06385 151.226 19.4239 148.947 36.0513C147.427 48.144 137.55 62.1262 144.388 72.3294C151.986 83.6662 167.941 75.7304 180.097 77.242C197.192 79.1315 208.208 90.0905 208.968 106.718C209.728 121.078 196.812 135.816 180.857 137.327C169.46 138.461 158.064 138.083 146.667 137.705C132.232 136.95 124.254 141.484 122.735 156.978C121.595 168.693 118.556 180.408 115.517 192.122C110.958 209.506 96.143 218.953 80.1879 215.174C62.7133 211.017 53.2162 195.901 56.2553 178.518C56.6352 176.629 57.395 175.117 57.7749 173.228C64.2329 141.106 64.2328 141.106 32.3227 138.083C11.809 136.194 -0.727079 123.345 0.0326865 105.584C1.17233 87.8231 12.5688 77.9978 33.4623 77.6199C37.641 76.4862 41.4399 76.8641 45.2387 76.8641Z' fill='white'/%3E%3C/svg%3E");
+			background-repeat: no-repeat;
+			background-size: cover;
+			background-position: center;
+			position: absolute;
+			top: 24px;
+			right: 24px;
+			z-index: -1;
+
+			@include tablet {
+				width: 151px;
+				height: 156px;
+				top: 8px;
+				right: 40px;
+			}
+
+			@include mobile {
+				width: 210px;
+				height: 216px;
+				top: 40px;
+				right: 12px;
+			}
+		}
+	}
+
+	&__accent-text span {
+		color: $colors-accent;
+	}
+
+	&__text {
+		@extend .p1-light;
+	}
+}
+
+.eurosibenergo-company {
+	display: flex;
+	flex-direction: column;
+	row-gap: 32px;
+
+	@include laptop {
+		row-gap: 16px;
+	}
+
+	&__list {
+		list-style: none;
+		margin: 0;
+		padding: 48px;
+		background-color: $colors-alt-bg;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		column-gap: 48px;
+		row-gap: 48px;
+
+		@include desktop {
+			padding: 32px;
+			column-gap: 16px;
+		}
+
+		@include laptop {
+			grid-template-columns: repeat(2, 1fr);
+			row-gap: 32px;
+		}
+
+		@include mobile {
+			row-gap: 16px;
+			padding: 16px;
+		}
+	}
+
+	&__item {
+		grid-column: auto / span 1;
+		display: flex;
+		flex-direction: column;
+		row-gap: 4px;
+	}
+
+	&__item-title {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		column-gap: 12px;
+		color: $colors-accent;
+
+		@extend .h1;
+	}
+
+	&__item-ico {
+		display: block;
+		width: 40px;
+		height: 40px;
+		fill: $colors-accent;
+		flex-shrink: 0;
+
+		@include laptop {
+			width: 36px;
+			height: 36px;
+		}
+	}
+
+	&__item-text {
+		margin: 0;
+
+		@extend .p2-regular;
+	}
+}
+
+.eurosibenergo-geography {
+	display: flex;
+	flex-direction: column;
+	row-gap: 32px;
+
+	@include laptop {
+		row-gap: 16px;
+	}
+
+	&__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		columns: 3;
+
+		@include laptop {
+			columns: 2;
+		}
+
+		@include mobile {
+			columns: 1;
+		}
+	}
+
+	&__list-item {
+		position: relative;
+		padding-left: 34px;
+		margin-bottom: 16px;
+
+		@extend .p1-light;
+
+		@include mobile {
+			margin-bottom: 12px;
+			padding-left: 32px;
+		}
+
+		&::after {
+			content: '—';
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 18px;
+			height: 28px;
+			color: $colors-accent;
+			position: absolute;
+			top: 0;
+			left: 0;
+
+			@extend .p1-light;
+
+			@include mobile {
+				width: 16px;
+				height: 24px;
+			}
+		}
+	}
+
+	&__list-item:last-child {
+		margin-bottom: 0;
+	}
+}
+
+.eurosibenergo-news {
+	&__inner {
+		display: flex;
+		flex-direction: column;
+		row-gap: 24px;
+
+		@include laptop {
+			row-gap: 16px;
+		}
+
+		@include tablet {
+			row-gap: 24px;
+		}
+	}
+
+	&__header {
+		display: flex;
+		align-items: center;
+		column-gap: 8px;
+	}
+
+	&__title {
+		margin-right: auto;
+	}
+
+	&__slider {
+		width: 100%;
+		height: auto;
+	}
+
+	&__item {
+		&:nth-child(2) {
+			margin-top: 24px;
+			padding-top: 24px;
+			border-top: 1px solid $colors-text-10;
+
+			@include laptop {
+				margin-top: 16px;
+				padding-top: 16px;
+			}
+		}
+	}
+
+	&__links {
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 24px;
+		row-gap: 14px;
+
+		@include laptop {
+			column-gap: 16px;
+		}
+
+		@include mobile {
+			flex-direction: column;
+			row-gap: 16px;
+		}
+	}
+}
+
+.eurosibenergo-faq {
+	&__inner {
+		display: flex;
+		flex-direction: column;
+		row-gap: 24px;
+
+		@include laptop {
+			row-gap: 16px;
+		}
+	}
+
+	&__list {
+		display: flex;
+		flex-direction: column;
+		row-gap: 32px;
+
+		@include laptop {
+			row-gap: 16px;
+		}
+
+		@include mobile {
+			row-gap: 8px;
+		}
+	}
+
+	&__list-item {
+		position: relative;
+
+		&::after {
+			content: '';
+			display: block;
+			width: 100%;
+			height: 1px;
+			background-color: $colors-text-10;
+			position: absolute;
+			bottom: -16px;
+			left: 0;
+			z-index: 1;
+
+			@include laptop {
+				bottom: -8px;
+			}
+
+			@include mobile {
+				bottom: -4px;
+			}
+		}
+
+		&:last-child {
+			&::after {
+				display: none;
+			}
+		}
+	}
+
+	&__show-btn {
+		width: max-content;
+
+		@include mobile {
+			width: 100%;
+		}
+	}
+}
+
+.eurosibenergo-mediagallery {
+	&__inner {
+		display: flex;
+		flex-direction: column;
+		row-gap: 24px;
+	}
+
+	&__title {
+		margin-right: auto;
+	}
+
+	&__slider {
+		position: relative;
+	}
+
+	&__slider-inner {
+		width: 100%;
+		height: 172px;
+	}
+
+	&__slider-btn {
+		position: absolute;
+		top: calc(50% - 16px);
+		z-index: 1;
+
+		&--left {
+			left: -16px;
+		}
+
+		&--right {
+			right: -16px;
+		}
+	}
+}
+
+.eurosibenergo-young {
+	&__inner {
+		display: flex;
+		flex-direction: column;
+		row-gap: 24px;
+	}
+
+	&__text {
+		display: flex;
+		flex-direction: column;
+		row-gap: 16px;
+		margin: 0;
+
+		@extend .p2-light;
+
+		p {
+			margin: 0;
+			@extend .p2-light;
+		}
+
+		a {
+			color: $colors-accent;
+			text-decoration: underline;
+		}
+
+		b {
+			@extend .p2-regular;
+		}
+	}
+
+	&__slider {
+		display: block;
+		position: relative;
+	}
+
+	&__slider-inner {
+		width: 100%;
+		height: auto;
+	}
+
+	&__slider-btn {
+		position: absolute;
+		top: calc(50% - 16px);
+		z-index: 1;
+
+		&--left {
+			left: -16px;
+		}
+
+		&--right {
+			right: -16px;
+		}
+	}
+
+	&__slider-buttons {
+		margin-bottom: 12px;
+		display: flex;
+		align-items: center;
+		column-gap: 8px;
+		justify-content: flex-end;
+	}
+}
+
+.eurosibenergo-polls {
+	&__inner {
+		display: flex;
+		flex-direction: column;
+		row-gap: 24px;
+
+		@include mobile {
+			row-gap: 16px;
+		}
+	}
+
+	&__title {
+		margin-right: auto;
+	}
+
+	&__text {
+		margin: 0;
+
+		@extend .p2-light;
+	}
+
+	&__slider {
+		position: relative;
+	}
+
+	&__slider-inner {
+		width: 100%;
+	}
+
+	&__slider-btn {
+		position: absolute;
+		top: calc(50% - 16px);
+		z-index: 1;
+
+		&--left {
+			left: -16px;
+		}
+
+		&--right {
+			right: -16px;
+		}
+	}
+
+	&__slide.swiper-slide {
+		height: auto;
+	}
+}

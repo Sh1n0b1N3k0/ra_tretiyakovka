@@ -1,0 +1,47 @@
+.polls {
+    display: block;
+
+    &__filter {
+        margin-top: 32px;
+    }
+
+    &__filter-title {
+        margin: 0;
+        
+        @extend .h7;
+    }
+
+    &__filter-list {
+        margin: 16px 0 0 0;
+        display: flex;
+        flex-direction: column;
+        row-gap: 24px;
+    }
+
+    &__content {
+        display: flex;
+        flex-direction: column;
+        row-gap: 32px;
+    }
+
+    &__content-inner {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        column-gap: 24px;
+        row-gap: 24px;
+
+        @include desktop-lg {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        @include mobile {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__mobile-controls {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+    }
+}

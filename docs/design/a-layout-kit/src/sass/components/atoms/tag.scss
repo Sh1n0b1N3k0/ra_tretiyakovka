@@ -1,0 +1,94 @@
+.a-tag {
+    --border-width: 1px;
+    --display-label: auto;
+    --icon-size: 16px;
+
+    @extend .tag-uppercase;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    column-gap: 4px;
+    text-align: center;
+    padding: #{fixed-padding(8px, var(--border-width))} #{fixed-padding(12px, var(--border-width))};
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: 30px;
+
+    &--disabled {
+        --color-text: #{$colors-text-40};
+        --color-bg: #{$colors-alt-bg};
+        --color-border: #{$colors-alt-bg};
+        --color-icon: #{$colors-text-40};
+    }
+
+    &--stroke-accent {
+        --color-text: #{$colors-text};
+        --color-bg: transparent;
+        --color-border: #{$colors-accent};
+        --color-icon: #{$colors-accent};
+    }
+
+    &--accent {
+        --color-text: #{$colors-bg};
+        --color-bg: #{$colors-accent};
+        --color-border: #{$colors-accent};
+        --color-icon: #{$colors-bg};
+    }
+
+    &--failure {
+        --color-text: #{$colors-text};
+        --color-bg: transparent;
+        --color-border: #{$colors-accent-hover};
+        --color-icon: #{$colors-accent-hover};
+    }
+
+    &--main-bg {
+        --color-text: #{$colors-text};
+        --color-bg: #{$colors-bg};
+        --color-border: transparent;
+        --color-icon: #{$colors-accent};
+    }
+
+    &--stroke-disabled {
+        --color-text: #{$colors-text-40};
+        --color-bg: #{$colors-bg};
+        --color-border: #{$colors-text-40};
+        --color-icon: #{$colors-text-40};
+    }
+
+    &--stroke-default {
+        --color-text: #{$colors-text};
+        --color-bg: #{$colors-bg};
+        --color-border: #{$colors-text-40};
+        --color-icon: #{$colors-text-40};
+    }
+
+    &--max-content {
+        width: max-content;
+    }
+  
+    &--min-content {
+        width: min-content;
+    }
+
+    &--mini {
+        @extend .tag-small-uppercase;
+        padding: #{fixed-padding(4px, var(--border-width))} #{fixed-padding(8px, var(--border-width))};
+    }
+  
+    &__label {
+        display: var(--display-label);
+    }
+  
+    &__icon {
+        @include transition(fill);
+  
+        min-width: var(--icon-size);
+        min-height: var(--icon-size);
+        max-width: var(--icon-size);
+        max-height: var(--icon-size);
+        fill: var(--color-icon);
+    }
+}

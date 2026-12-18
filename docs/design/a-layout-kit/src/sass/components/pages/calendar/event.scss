@@ -1,0 +1,163 @@
+// TODO to global component
+.a-calendar-event {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-color: $colors-bg;
+    border-radius: 16px;
+    border: 1px solid $colors-text-10;
+    overflow: hidden;
+
+    &__preview {
+        position: relative;
+        width: 100%;
+        height: 316px;
+
+        & > img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    &__tint {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: $extra-card-tint;
+    }
+
+    &__tags {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        row-gap: 8px;
+    }
+
+    &__bottom {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        flex-grow: 1;
+        row-gap: 24px;
+        padding: 16px;
+    }
+
+    &__content {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+
+    &__status {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        column-gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    &__status-ico {
+        width: 24px;
+        height: 24px;
+        background-color: $colors-accent;
+
+        &--disabled {
+            background-color: $colors-text-40;
+        }
+    }
+
+    &__status-text {
+        @extend .p2-regular;
+
+        color: $colors-text-40;
+    }
+
+    &__title {
+        @extend .h6;
+        word-break: break-word;
+
+        margin-bottom: 16px;
+        color: $colors-text;
+        text-decoration: none;
+        
+        @include withTransition(color);
+
+        &--disabled {
+            color: $colors-text-40;
+            cursor: auto;
+            pointer-events: none;
+        }
+
+        &:not(&--disabled):hover {
+            color: $colors-accent;
+
+            @include withTransition(color);
+        }
+
+        &:not(&--disabled):focus {
+            color: $colors-accent-hover;
+
+            @include withTransition(color);
+        }
+    }
+
+    &__time-address {
+        display: flex;
+        flex-direction: column;
+        row-gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    &__time {
+        @extend .p3-semibold-uppercase;
+        display: flex;
+        align-items: center;
+        column-gap: 12px;
+
+        &--disabled {
+            color: $colors-text-40;
+        }
+    }
+
+    &__time-ico {
+        width: 16px;
+        height: 16px;
+        fill: $colors-text;    
+    }
+
+    &__address {
+        @extend .p3-regular;
+
+        &--disabled {
+            color: $colors-text-40;
+        }
+    }
+
+    &__description {
+        @extend .p3-light;
+
+        margin-bottom: 24px;
+
+        &--disabled {
+            color: $colors-text-40;
+        }
+
+        & p {
+            margin: 0 0 10px 0;
+        }
+
+        & p:last-child {
+            margin: 0;
+        }
+    }
+
+    &__action {
+        margin-top: auto;
+    }
+}

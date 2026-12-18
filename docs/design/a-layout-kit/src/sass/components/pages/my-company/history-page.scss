@@ -1,0 +1,88 @@
+.history-page {
+
+  background: $colors-bg;
+  border-radius: 12px;
+  padding: 48px 0;
+  overflow: hidden;
+
+  @include desktop {
+    padding: 32px 0;
+  }
+
+  @include laptop {
+    padding: 24px 0;
+  }
+
+  &__title {
+    @extend .h1;
+  }
+
+  &__description {
+    @extend .lead;
+    margin: 16px 0 0;
+  }
+
+  &__main-swiper {
+    margin-top: 48px;
+
+    @include laptop {
+      margin-top: 32px;
+    }
+  }
+
+  &__info {
+    margin-top: 48px;
+
+    @include laptop {
+      margin-top: 32px;
+    }
+
+    * {
+      color: $colors-text !important;
+    }
+  }
+
+  &__info-wrapper {
+    max-width: 592px;
+
+    @include desktop {
+      max-width: 464px;
+    }
+
+    @include tablet {
+      max-width: none;
+    }
+  }
+
+  &__info-text {
+    @extend .p1-light;
+    margin-bottom: 24px;
+  }
+
+  &__info-titled {
+    @extend .h2;
+    margin-bottom: 4px;
+    display: block;
+
+    span {
+      @extend .p3;
+      display: inline-block;
+      margin-bottom: 6px;
+      margin-left: 4px;
+
+      @include laptop {
+        margin-bottom: 3px;
+      }
+    }
+
+    span.prefix {
+      margin-left: 0;
+      margin-right: 4px;
+    }
+  }
+
+  &__info-titled-text {
+    @extend .p2-light;
+  }
+
+}

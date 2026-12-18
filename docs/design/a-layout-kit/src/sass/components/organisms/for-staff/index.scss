@@ -1,0 +1,70 @@
+.for-staff {
+  margin-top: 32px;
+
+  &__main-title {
+    @extend .h5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__slider {
+    margin-top: 24px;
+    height: 272px;
+
+    @include mobile {
+      height: 244px;
+    }
+  }
+
+  &__inner {
+    position: relative;
+  }
+
+  &__slide {
+    @include laptop {
+      max-width: 256px;
+    }
+
+    @include mobile {
+      max-width: 224px;
+    }
+  }
+
+  &__slider-next,
+  &__slider-prev {
+    padding: 6px;
+    transform: translateY(-50%);
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+
+    @include laptop {
+      display: none;
+    }
+  }
+
+  &__slider-prev.swiper-button-disabled,
+  &__slider-next.swiper-button-disabled {
+    display: none;
+  }
+
+  &__slider-prev {
+    left: -16px;
+    transform: translateY(-50%);
+  }
+
+  &__slider-next {
+    transform: translateY(-50%);
+    right: -16px;
+  }
+
+  &__scrollbar {
+    display: none;
+    margin-top: 22px;
+
+    @include laptop {
+      display: block;
+    }
+  }
+}

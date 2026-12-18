@@ -1,0 +1,174 @@
+.a-event-card-slider {
+    --color-text: #{$colors-bg};
+
+    height: 100%;
+
+    &__slide {
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+
+        &--link {
+            &:hover {
+                --color-text: #{$colors-accent};
+
+                cursor: pointer;
+            }
+
+            &:active {
+                --color-text: #{$colors-accent-hover};
+            }
+        }
+    }
+
+    &__img {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 0;
+    }
+
+    &__img img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &__img::after {
+        content: '';
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 16px;
+        background: $extra-card-tint;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 0;
+    }
+
+    &__inner {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        padding: 24px 24px 58px 24px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 1;
+
+        @include mobile {
+            padding: 16px 16px 50px 16px;
+        }
+    }
+
+    &__inner--empty {
+        padding: 24px;
+
+        @include mobile {
+            padding: 16px;
+        }
+    }
+
+    &__content {
+        margin-top: auto;
+    }
+
+    &__event-tag {
+        width: max-content;
+    }
+
+    &__date {
+        width: max-content;
+    }
+
+    &__title {
+        @extend .h4;
+
+        margin: 16px 0 8px;
+        color: var(--color-text);
+
+        @include transition(color);
+    }
+
+    &__subtitle {
+        @extend .p2-regular;
+
+        color: $colors-bg;
+    }
+
+    &__action-wrapper{
+        width: 100%;
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        margin-top: 32px;
+    }
+
+    &__action {
+
+        &--register{
+            
+        }
+
+        &--add{
+
+        }
+    }
+
+    // TODO partial copied from LEGACY
+    // TODO partial from DS
+    &__pagination {
+        left: 16px !important;
+        bottom: 16px !important;
+        display: flex;
+        column-gap: 8px;
+
+        .swiper-pagination-bullet {
+            position: relative;
+            width: 24px;
+            height: 2px;
+            border-radius: 4px;
+            background-color: $colors-bg-20;
+            opacity: 1;
+
+            @include transition(background-color);
+
+            &::before {
+                content: '';
+                position: absolute;
+                top: -10px;
+                bottom: -10px;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                padding: 10px 0;
+                background-color: transparent;
+                z-index: 0;
+            }
+
+            &::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 0;
+                height: 100%;
+                background-color: $colors-accent;
+                z-index: 1;
+            }
+
+            &:hover, &:focus {
+                background-color: $colors-accent-hover;
+            }
+        }
+
+        .swiper-pagination-bullet-active:after {
+            animation: 5s linear 0s move;
+        }
+    }
+}

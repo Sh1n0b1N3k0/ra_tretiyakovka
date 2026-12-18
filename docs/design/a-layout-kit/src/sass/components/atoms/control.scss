@@ -1,0 +1,114 @@
+.a-control--hover, .a-control--focus {
+    --color-border: var(--color-border-hover);
+}
+
+.a-control--active, .a-control--focus {
+    --color-outline: var(--color-outline-hover);
+}
+
+.a-control {
+    $root: &;
+
+    --color-border-disabled: #{$colors-text-10};
+    --color-placeholder: #{$colors-text-40};
+    --color-text: #{$colors-text};
+    --color-icon: #{$colors-accent};
+    --color-outline: transparent;
+    --color-error: #{$colors-error};
+    --border-width: 1px;
+    --cursor: auto;
+
+    display: flex;
+    flex-direction: column;
+    cursor: var(--cursor);
+
+    @include control-interactive {
+        & #{$root}__inner-wrapper:hover {
+            @extend .a-control--hover;
+        }
+
+        &:active {
+            @extend .a-control--active;
+        }
+    }
+
+    @include control-disabled {
+        --color-border: var(--color-border-disabled);
+        --color-text: #{$colors-text-40};
+        --color-icon: var(--color-text);
+        --color-error: var(--color-text);
+        --cursor: not-allowed;
+    }
+
+    &--default {
+        --color-border: #{$colors-text-10};
+        --color-border-hover: #{$colors-accent};
+        --color-outline-hover: #{$colors-accent-20};
+    }
+
+    &--error {
+        --color-border: #{$colors-error};
+        --color-border-hover: #{$colors-error};
+        --color-outline-hover: transparent;
+    }
+
+    &__label {
+        @extend .p2-regular;
+
+        color: var(--color-text);
+        margin-bottom: 8px;
+
+        @include transition(color);
+    }
+
+    &__inner-wrapper {
+        display: flex;
+        align-items: center;
+        column-gap: 8px;
+        width: 100%;
+        padding: #{fixed-padding(12px, var(--border-width))} #{fixed-padding(16px, var(--border-width))};
+        font-family: inherit;
+        background: none;
+        color: var(--color-text);
+        border: var(--border-width) solid var(--color-border);
+        border-radius: 8px;
+        outline: 4px solid var(--color-outline);
+
+        @include transition(border-color, outline-color);
+    }
+
+    &__title {
+        @extend .p3-regular;
+
+        width: 100%;
+        color: var(--color-text);
+    }
+
+    &__icon {
+        min-width: 20px;
+        min-height: 20px;
+        max-width: 20px;
+        max-height: 20px;
+        fill: var(--color-icon);
+
+        @include mobile {
+            min-width: 16px;
+            min-height: 16px;
+            max-width: 16px;
+            max-height: 16px;
+        }
+
+        &--interactive:hover {
+            cursor: pointer;
+        }
+    }
+
+    &__error {
+        @extend .tag;
+
+        color: var(--color-error);
+        margin-top: 4px;
+
+        @include transition(color);
+    }
+}

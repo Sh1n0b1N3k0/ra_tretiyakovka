@@ -1,0 +1,43 @@
+.a-user-card-big {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  column-gap: 8px;
+
+  &__avatar {
+    flex-shrink: 0
+  }
+
+  &__name {
+    @extend .p2-regular;
+  }
+
+  &__job-title {
+    @extend .p3-regular;
+    color: $colors-text-40;
+  }
+
+  &__list {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 0 0;
+    display: flex;
+    flex-direction: column;
+    row-gap: 8px;
+  }
+
+  &__list-item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;column-gap: 12px;
+    @extend .p3-regular;
+  }
+
+  &__list-svg {
+    flex-shrink: 0;
+    display: block;
+    width: 20px;
+    height: 20px;
+    fill: $colors-accent;
+  }
+}

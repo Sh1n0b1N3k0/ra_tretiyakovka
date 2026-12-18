@@ -1,0 +1,13 @@
+@import "toast";
+
+.a-toasts {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    row-gap: 32px;
+    pointer-events: none;
+
+    @include mobile {
+        row-gap: 24px;
+    }
+}

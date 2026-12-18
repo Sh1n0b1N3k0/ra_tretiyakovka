@@ -1,0 +1,30 @@
+.a-event-card-list{
+
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 24px;
+    column-gap: 24px;
+    
+    @include desktop-lg{
+        grid-template-columns: repeat(3, 1fr);
+        row-gap: 32px;
+    }
+    
+    @include desktop{
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    @include laptop{
+        
+    }
+    
+    @include tablet{
+        
+    }
+    
+    @include mobile{
+        grid-template-columns: repeat(1, 1fr);
+        row-gap: 24px;
+    }
+      
+}

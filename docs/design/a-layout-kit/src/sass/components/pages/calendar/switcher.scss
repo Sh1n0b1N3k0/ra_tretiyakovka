@@ -1,0 +1,22 @@
+.a-calendar-switcher {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: 24px;
+
+    @include mobile{
+        flex-wrap: wrap;
+    }
+
+    &__title {
+        @extend .h4;
+        text-transform: capitalize;
+
+        @include mobile{
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            order: -1;
+        }
+    }
+}

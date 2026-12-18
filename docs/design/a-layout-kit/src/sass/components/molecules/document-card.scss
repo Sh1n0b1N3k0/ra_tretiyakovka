@@ -1,0 +1,54 @@
+.a-document-card {
+    --triangle-size: 24px;
+    --color-name: #{$colors-text};
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    background-color: $colors-bg;
+    border: 1px solid $colors-text-10;
+    border-radius: 16px;
+    padding: calc(24px + var(--triangle-size)) 16px 24px 16px;
+    clip-path: polygon(0 0, calc(100% - #{var(--triangle-size)}) 0, 100% var(--triangle-size), 100% 100%, 0 100%);
+
+    &:hover {
+        --color-name: #{$colors-accent};
+    }
+
+    &:active {
+        --color-name: #{$colors-accent-hover};
+    }
+
+    &__triangle {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: var(--triangle-size);
+        height: var(--triangle-size);
+    }
+
+    &__name {
+        @extend .h6;
+
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        color: var(--color-name);
+        margin-bottom: 8px;
+        word-break: break-word;
+
+        @include transition(color);
+    }
+
+    &__type {
+        @extend .p2-light;
+
+        color: $colors-text;
+    }
+
+    &__action {
+        margin-top: auto;
+    }
+}

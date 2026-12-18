@@ -1,0 +1,59 @@
+.static-page__linktabs {
+    --sp-ln-gap: 40px;
+    --sp-ln-tab-w: calc(100% / 3);
+    --sp-ln-tab-p: 24px;
+    --sp-ln-lnk-gap: 32px;
+    
+    
+    @include withBreakpoint($breakpoints-desktop-lg) {
+        --sp-ln-gap: 32px;
+        --sp-ln-tab-p: 20px;
+        --sp-ln-lnk-gap: 20px;
+    }
+
+    @include withBreakpoint($breakpoints-desktop) {
+    }
+
+    @include withBreakpoint($breakpoints-tablet) {
+        --sp-ln-gap: 24px;
+        --sp-ln-tab-p: 16px;
+        --sp-ln-lnk-gap: 16px;
+    }
+
+    @include withBreakpoint($breakpoints-mobile-1) {
+        --sp-ln-tab-w: 100%;
+    }
+
+    &--list {
+        display: flex;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: var(--sp-ln-gap);
+    }
+
+    & .static-page__linktab {
+        max-width: 320px;
+        width: calc(var(--sp-ln-tab-w) - var(--sp-ln-gap));
+        background-color: #F2F2F2;
+        padding: var(--sp-ln-tab-p);
+        border-radius: 14px;
+
+        &-link {
+            display: flex;
+            flex-direction: column;
+            gap: var(--sp-ln-lnk-gap);
+            color: initial;
+            font-weight: 500;
+            border: unset;
+        }
+
+        &-icon img {
+            max-height: 36px;
+            max-width: 36px;
+        }
+
+        &-title {
+            word-break: break-word;
+        }
+    }
+}

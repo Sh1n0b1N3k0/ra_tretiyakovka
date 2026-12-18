@@ -1,0 +1,17 @@
+.a-audio-conference-aside {
+    display: flex;
+    flex-direction: column;
+    row-gap: 16px;
+
+    &__title {
+        @extend .h6;
+    }
+
+    &__info {
+        @extend .p3-regular;
+    }
+
+    &__highlighted {
+        color: $colors-accent;
+    }
+}

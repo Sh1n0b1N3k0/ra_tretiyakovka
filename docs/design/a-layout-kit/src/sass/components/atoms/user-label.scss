@@ -1,0 +1,38 @@
+//TODO disabled
+.a-user-label {
+    display: inline-flex;
+    align-items: center;
+    background-color: $colors-alt-bg;
+    border-radius: 50px;
+    padding: 8px 12px 8px 8px;
+
+    @include mobile {
+        padding: 4px 8px 4px 4px;
+    }
+
+    &__avatar {
+        margin-right: 12px;
+
+        @include mobile {
+            margin-right: 8px;
+        }
+    }
+
+    &__label {
+        @extend .p3-regular;
+    }
+
+    &__icon {
+        width: 16px;
+        height: 16px;
+        margin-left: 8px;
+        fill: $colors-accent;
+
+        @include transition(fill);
+
+        &:hover, &:focus {
+            fill: $colors-accent-hover;
+            cursor: pointer;
+        }
+    }
+}

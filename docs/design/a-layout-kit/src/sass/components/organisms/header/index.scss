@@ -1,0 +1,210 @@
+@import "search";
+@import "city";
+@import "user";
+@import "burger";
+
+.a-header {
+    display: flex;
+    align-items: center;
+    padding: 20px 0;
+    background-color: $colors-bg;
+
+    &__logo {
+        display: flex;
+        margin-right: 32px;
+
+        @include mobile {
+            margin-right: 16px;
+        }
+    }
+
+    &__logo-icon {
+        width: 68px;
+        height: 32px;
+        fill: $colors-accent;
+    }
+
+    &__search-links-group {
+        display: flex;
+        align-items: center;
+        position: relative;
+        flex-grow: 1;
+        padding-left: 68px;
+        margin-right: 32px;
+
+        @include mobile {
+            padding-left: 48px;
+            margin-right: 12px;
+        }
+    }
+
+    &__controls-group {
+        display: flex;
+        position: relative;
+        column-gap: 16px;
+
+        @include mobile {
+            column-gap: 12px;
+        }
+    }
+
+    &__city-user-group {
+        display: flex;
+        align-items: center;
+        column-gap: 48px;
+
+        @include laptop {
+            column-gap: 32px;
+        }
+
+        @include mobile {
+            position: absolute;
+            transform: translateX(calc(-100% - 12px));
+            column-gap: 12px;
+        }
+    }
+
+    &__profile-group {
+        display: flex;
+        gap: 14px;
+    }
+
+    &__search {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        max-width: 800px;
+        z-index: 1;
+    }
+
+    &__help {
+        margin-right: 32px;
+
+        @include transition(opacity);
+
+        @include tablet {
+            margin-right: 0;
+        }
+
+        &--hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+
+    &__links {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        column-gap: 24px;
+        height: 24px;
+
+        @include transition(opacity);
+
+        @include tablet {
+            display: none;
+        }
+
+        &--hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+
+    &__link {
+        @extend .p3-regular;
+
+        color: $colors-text;
+
+        @include transition(color);
+
+        &:hover {
+            cursor: pointer;
+            color: $colors-accent;
+        }
+
+        &--selected {
+            color: $colors-accent;
+        }
+    }
+
+    &__more-list-wrapper {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        border-radius: 8px;
+        margin-top: 16px;
+        background-color: $colors-bg;
+        padding: 0 16px;
+        box-shadow: $shadows-notification;
+
+        @include transition(opacity);
+
+        &:not(.js-nav-secondary-wrapper--expanded) {
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+
+    &__more-list {
+        display: flex;
+        flex-direction: column;
+        row-gap: 8px;
+        width: max-content;
+        min-width: 160px;
+        max-height: 150px;
+        margin: 16px 0;
+        padding-right: 16px;
+        overflow: auto;
+
+        @include scrollbar;
+    }
+    &__sublinks {
+        position: fixed;
+        top: 56px;
+        left: 0;
+        width: 100%;
+        background: #fff;
+        z-index: 10;
+        display: grid;
+        grid-template-rows: 0;
+        transition: .5s;
+        overflow: hidden;
+
+        &__item {
+            margin: 0 auto;
+            width: 100%;
+            max-width: 1920px;
+        }
+
+        &__link {
+            color: #393330;
+        }
+
+        &__link:visited {
+            color: #393330;
+        }
+
+        &__link:hover {
+            cursor: pointer;
+            color: $colors-accent;
+        }
+
+        &__title {
+            font-size: 1.5rem;
+            line-height: 3rem;
+        }
+
+        &__body {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        &.show {
+            padding: 45px 0;
+            grid-template-rows: 1fr
+        }
+    }
+}

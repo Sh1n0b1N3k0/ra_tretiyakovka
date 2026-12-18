@@ -1,0 +1,19 @@
+.tab-button {
+  @include transition(color, background);
+  @extend .p2-regular;
+  border: none;
+  background: none;
+  padding: 4px 12px;
+  color: $colors-text;
+  border-radius: 100px;
+  cursor: pointer;
+
+  &:not(.tab-button--active):hover {
+    color: $colors-accent;
+  }
+
+  &--active {
+    background: $colors-accent;
+    color: $colors-bg;
+  }
+}

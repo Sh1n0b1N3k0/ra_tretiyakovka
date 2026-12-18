@@ -1,0 +1,104 @@
+.discount-card {
+    display: flex;
+    flex-direction: column;
+	border-radius: 16px;
+	overflow: hidden;
+
+	&__preview {
+		position: relative;
+		width: 100%;
+		height: 316px;
+	}
+
+	&__tint {
+		width: 100%;
+		height: 100px;
+		background: linear-gradient(0deg, rgba(0, 0, 0, 0) 3.47%, #000 100%);
+		position: absolute;
+		top: 0;
+		left: 0;
+	}
+
+	&__img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	&__tags {
+		padding: 16px;
+		display: flex;
+		flex-direction: column;
+		row-gap: 8px;
+		position: absolute;
+		top: 0;
+		left: 0;
+	}
+
+	&__content {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        row-gap: 24px;
+		background-color: $colors-bg;
+		padding: 16px;
+	}
+
+	&__title {
+		margin: 0;
+		color: $colors-text;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+                line-clamp: 3;
+        -webkit-box-orient: vertical;
+
+		@extend .h6;
+		@include withTransition(color, 0.2s, ease-in-out);
+
+		&:hover {
+			color: $colors-accent;
+
+			@include withTransition(color, 0.2s, ease-in-out);
+		}
+	}
+
+	&__city {
+		margin: 4px 0 0 0;
+		color: $colors-text-40;
+
+		@extend .p3-regular;
+	}
+
+    &__description {
+        margin: 16px 0 0 0;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 4;
+                line-clamp: 4;
+        -webkit-box-orient: vertical;
+		color: $colors-text;
+
+        @extend .p3-regular;
+
+        & p {
+            margin: 0 0 12px 0;
+			color: $colors-text;
+
+            @extend .p3-regular;
+        }
+
+        & p:last-child {
+            margin: 0;
+        }
+    }
+
+    &__link {
+        margin: auto 0 0 0;
+    }
+}
+
+.discount-card.swiper-slide {
+    height: auto;
+}

@@ -1,0 +1,105 @@
+.polls-modal {
+	position: relative;
+
+	&__wrapper {
+		display: flex;
+		flex-direction: column;
+		row-gap: 32px;
+	}
+
+	&__back {
+		position: absolute;
+		top: 16px;
+		left: 48px;
+
+		@include mobile {
+			left: 16px;
+			z-index: 2;
+		}
+	}
+
+	&__item {
+		padding-top: 8px;
+		width: 100%;
+		flex-shrink: 0;
+		display: flex;
+		flex-direction: column;
+		row-gap: 32px;
+
+		@include mobile {
+			padding-right: 28px;
+			row-gap: 24px;
+			padding-top: 36px;
+		}
+	}
+
+	&__item-pretext {
+		margin: 0;
+
+		@extend .p2-regular;
+	}
+
+	&__item-input {
+		display: flex;
+		flex-direction: column;
+		row-gap: 8px;
+	}
+
+	&__item-content {
+		display: flex;
+		flex-direction: column;
+		row-gap: 12px;
+	}
+
+	&__start {
+		padding-right: 28px;
+	}
+
+	&__start-title {
+		margin: 0 0 0 0;
+
+		@extend .h4;
+	}
+
+	&__start-description {
+		margin: 16px 0 0 0;
+
+		@extend .p3-regular;
+
+		& p {
+			margin: 0 0 12px 0;
+
+			@extend .p3-regular;
+		}
+
+		& p:last-child {
+			margin: 0;
+		}
+	}
+
+	&__footer-next {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		column-gap: 48px;
+	}
+
+	&__footer-button {
+		@include mobile {
+			width: 100%;
+		}
+	}
+
+	&__footer-counter {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		column-gap: 4px;
+
+		@extend .p3-regular;
+
+		& span:first-child {
+			color: $colors-accent;
+		}
+	}
+}

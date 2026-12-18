@@ -1,0 +1,74 @@
+.a-photo-report-card {
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+
+  &:hover &__title {
+    color: $colors-accent;
+    @include withTransition(color, 0.3s, ease-in-out);    
+  }
+
+  &:focus &__title {
+    border: none;
+    outline: none;
+    color: $colors-accent-hover;
+    @include withTransition(color, 0.3s, ease-in-out);
+  }
+
+  &__img {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;  
+  }
+
+  &__img::after {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: $extra-card-tint;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: 8px;
+  }
+
+  &__img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  &__info {
+    width: 100%;
+    padding: 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  &__date {
+    margin: 0;
+    @extend .tag;
+    color: $colors-bg;
+  }
+
+  &__title {
+    margin: 0;
+    color: $colors-bg;
+    @extend .p2-regular;
+    @include withTransition(color, 0.3s, ease-in-out);
+  }
+
+  &__total {
+    margin: 8px 0 0 0;
+    color: $colors-alt-bg;
+    opacity: 0.4;
+    @extend .p3-light;
+  }
+}

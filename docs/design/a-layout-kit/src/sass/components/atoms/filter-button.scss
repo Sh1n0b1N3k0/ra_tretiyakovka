@@ -1,0 +1,40 @@
+.a-filter-button {
+  display: inline-block;
+  padding: 5px 12px;
+  @extend .p3-regular;
+  font-family: "Geologica", "Arial", sans-serif;
+  color: $colors-text-60;
+  text-align: center;
+  background: none;
+  border: 1px solid $colors-text-10;
+  outline: none;
+  border-radius: 60px;
+  cursor: pointer;
+  @include transitionSlow(color, border);
+
+  &:hover {
+    border: 1px solid $colors-text-60;
+    color: $colors-text-40;
+    @include transitionSlow(color, border);
+  }
+
+  &:focus-visible {
+    border: 1px solid $colors-text-60;
+    color: $colors-text-40;
+    @include transitionSlow(color, border);
+  }
+
+  &--active {
+    color: $colors-text;
+    border: 1px solid $colors-text;
+    @include transitionSlow(color, border);
+  }
+
+  :disabled, &[disabled] {
+    cursor: not-allowed;
+    pointer-events: none;
+    color: $colors-text-40;
+    border: 1px solid $colors-text-10;
+    @include transitionSlow(color, border);
+  }
+}

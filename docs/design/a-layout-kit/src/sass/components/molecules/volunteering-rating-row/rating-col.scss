@@ -1,0 +1,24 @@
+.rating-col {
+  text-align: left;
+
+  &--position {
+    grid-column: 1 / 2;
+    text-align: center;
+  }
+
+  &--name {
+    grid-column: 2 / 3;
+  }
+
+  &--organization {
+    grid-column: 3 / 4;
+  }
+
+  &--events {
+    grid-column: 4 / 5;
+  }
+
+  &--points {
+    grid-column: 5 / 6;
+  }
+}

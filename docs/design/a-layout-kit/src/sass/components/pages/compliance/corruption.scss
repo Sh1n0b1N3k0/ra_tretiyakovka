@@ -1,0 +1,147 @@
+.a-compliance-corruption {
+    &__sections {
+        display: flex;
+        flex-direction: column;
+        row-gap: 96px;
+
+        @include desktop {
+            row-gap: 64px;
+        }
+
+        @include mobile {
+            row-gap: 48px;
+        }
+    }
+
+    &__text {
+        @extend .p1-light;
+    }
+
+    &__politics {
+        display: flex;
+        flex-direction: column;
+        row-gap: 24px;
+    }
+
+    &__politics-inner {
+        display: flex;
+        flex-direction: column;
+        row-gap: 24px;
+        background-color: $colors-alt-bg;
+        padding: 48px;
+
+        @include desktop {
+            padding: 32px;
+        }
+
+        @include mobile {
+            padding: 16px;
+            row-gap: 16px;
+        }
+    }
+
+    &__politics-title {
+        @extend .h4;
+    }
+
+    &__requirements {
+        display: flex;
+        flex-direction: column;
+        row-gap: 24px;
+    }
+
+    &__requirements-title {
+        @extend .h4;
+    }
+
+    &__requirements-list {
+        display: flex;
+        flex-direction: column;
+        row-gap: 20px;
+        margin: 0;
+        padding: 0;
+        @extend .p1-light;
+    }
+
+    &__conflict {
+        display: flex;
+        flex-direction: column;
+        row-gap: 24px;
+    }
+
+    &__conflict-title {
+        @extend .h4;
+    }
+
+    &__conflict-img-wrapper {
+        display: flex;
+        align-items: center;
+        column-gap: 48px;
+
+        @include desktop {
+            align-items: flex-start;
+        }
+
+        @include laptop {
+            flex-direction: column;
+            row-gap: 24px;
+        }
+
+        @include tablet {
+            flex-direction: row;
+            align-items: flex-start;
+        }
+
+        @include mobile {
+            flex-direction: column;
+            row-gap: 24px;
+        }
+    }
+
+    &__conflict-img {
+        width: 324px;
+        height: 324px;
+        object-fit: cover;
+
+        @include laptop {
+            width: 100%;
+            height: 400px;
+        }
+
+        @include tablet {
+            width: 304px;
+            height: 304px;
+        }
+
+        @include mobile {
+            width: 296px;
+            height: 296px;
+        }
+    }
+
+    &__documents {
+        display: flex;
+        flex-direction: column;
+        row-gap: 24px;
+    }
+
+    &__documents-title {
+        @extend .h4;
+    }
+
+    &__documents-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+
+        & > * {
+            width: 244px;
+            height: 292px;
+
+            @include mobile {
+                width: 216px;
+                height: 288px;
+            }
+        }
+    }
+}

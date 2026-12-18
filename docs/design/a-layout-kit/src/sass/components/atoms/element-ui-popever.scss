@@ -1,0 +1,59 @@
+.el-popover {
+  padding: 1rem;
+  background-color: $colors-bg;
+  box-shadow: 0 4px 40px rgba(0, 0, 0, 0.2);
+  border-radius: 16px;
+  color: #161616;
+
+  &--menu.el-popover {
+    .wrapper {
+      .list-items {
+        @include typography-font(size(18px), 300);
+      }
+    }
+
+  }
+
+  &[x-placement^="bottom"] {
+    margin-top: 7px;
+  }
+
+  .wrapper {
+    min-height: fit-content;
+
+    @include scrollbar;
+
+
+    .list-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: size(14px);
+      font-weight: 300;
+
+      &:not(.without--scroll) {
+        max-height: 150px;
+      }
+
+      .item {
+        cursor: pointer;
+
+        a {
+          color: #414042;
+
+          &:visited {
+            color: #414042;
+          }
+        }
+
+        &:hover {
+          color: $colors-text-hover;
+
+          a {
+            color: $colors-text-hover;
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,208 @@
+.a-button {
+    --color-outline: transparent;
+    --padding: var(--padding-default);
+    --border-width: 1px;
+    --border-radius: 60px;
+    --display-label: auto;
+    --cursor: default;
+
+    display: flex;
+    justify-content: var(--justify-content);
+    align-items: center;
+    column-gap: 8px;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    border: var(--border-width) solid var(--color-border);
+    outline: 4px solid var(--color-outline);
+    padding: var(--padding);
+    border-radius: var(--border-radius);
+    font-family: "Geologica", "Arial", sans-serif;
+    text-align: var(--text-align);
+    cursor: var(--cursor);
+
+    @include transition(background-color, color, border-color, outline-color);
+
+    &:not(:disabled):not([disabled]):not([readonly]) {
+        &:hover {
+            --color-bg: var(--color-bg-hover);
+            --color-text: var(--color-text-hover);
+            --color-icon: var(--color-icon-hover);
+            --color-border: var(--color-border-hover);
+            --cursor: pointer;
+        }
+
+        &:active, &:focus-visible {
+            --color-bg: var(--color-bg-active);
+            --color-text: var(--color-text-active);
+            --color-icon: var(--color-icon-active);
+            --color-border: var(--color-border-active);
+            --color-outline: var(--color-outline-active);
+        }
+    }
+
+    &:disabled, &[disabled] {
+        --color-bg: var(--color-bg-disabled);
+        --color-text: var(--color-text-disabled);
+        --color-icon: var(--color-icon-disabled);
+        --color-border: var(--color-border-disabled);
+        --cursor: not-allowed;
+    }
+
+    &--accent {
+        --color-bg: #{$colors-accent};
+        --color-bg-hover: #{$colors-accent-hover};
+        --color-bg-active: #{$colors-accent-hover};
+        --color-bg-disabled: #{$colors-text-40};
+        --color-text: #{$colors-bg};
+        --color-text-hover: #{$colors-bg};
+        --color-text-active: #{$colors-bg};
+        --color-text-disabled: #{$colors-bg};
+        --color-icon: var(--color-text);
+        --color-icon-hover: var(--color-text-hover);
+        --color-icon-active: var(--color-text-active);
+        --color-icon-disabled: var(--color-text-disabled);
+        --color-border: var(--color-bg);
+        --color-border-hover: var(--color-bg-hover);
+        --color-border-active: var(--color-bg-active);
+        --color-border-disabled: var(--color-bg-disabled);
+        --color-outline-active: #{$colors-accent-20};
+    }
+
+    &--stroke {
+        --color-bg: #{$colors-bg};
+        --color-bg-hover: #{$colors-bg};
+        --color-bg-active: #{$colors-bg};
+        --color-bg-disabled: #{$colors-bg};
+        --color-text: #{$colors-text};
+        --color-text-hover: #{$colors-text};
+        --color-text-active: #{$colors-text};
+        --color-text-disabled: #{$colors-text-40};
+        --color-icon: #{$colors-accent};
+        --color-icon-hover: #{$colors-accent};
+        --color-icon-active: #{$colors-accent};
+        --color-icon-disabled: var(--color-text-disabled);
+        --color-border: #{$colors-text-10};
+        --color-border-hover: #{$colors-text-40};
+        --color-border-active: #{$colors-text-60};
+        --color-border-disabled: #{$colors-text-10};
+        --color-outline-active: transparent;
+    }
+
+    &--stroke-accent {
+        --color-bg: transparent;
+        --color-bg-hover: #{$colors-accent};
+        --color-bg-active: #{$colors-accent-hover};
+        --color-bg-disabled: transparent;
+        --color-text: #{$colors-text};
+        --color-text-hover: #{$colors-bg};
+        --color-text-active: #{$colors-bg};
+        --color-text-disabled: #{$colors-text-40};
+        --color-icon: #{$colors-accent};
+        --color-icon-hover: var(--color-text-hover);
+        --color-icon-active: var(--color-text-active);
+        --color-icon-disabled: var(--color-text-disabled);
+        --color-border: #{$colors-accent};
+        --color-border-hover: var(--color-bg-hover);
+        --color-border-active: var(--color-bg-active);
+        --color-border-disabled: #{$colors-text-10};
+        --color-outline-active: transparent;
+    }
+
+    &:not(&--clear) {
+        --padding-default-big: #{fixed-padding(12px, var(--border-width))} #{fixed-padding(20px, var(--border-width))};
+        --padding-default-medium: #{fixed-padding(6px, var(--border-width))} #{fixed-padding(12px, var(--border-width))};
+    }
+
+    &--clear {
+        --color-bg: transparent;
+        --color-bg-hover: transparent;
+        --color-bg-active: transparent;
+        --color-bg-disabled: transparent;
+        --color-text: #{$colors-text};
+        --color-text-hover: #{$colors-accent-hover};
+        --color-text-active: #{$colors-accent-hover};
+        --color-text-disabled: #{$colors-text-40};
+        --color-icon: #{$colors-accent};
+        --color-icon-hover: var(--color-text-hover);
+        --color-icon-active: var(--color-text-active);
+        --color-icon-disabled: var(--color-text-disabled);
+        --color-border: transparent;
+        --color-border-hover: transparent;
+        --color-border-active: transparent;
+        --color-border-disabled: transparent;
+        --color-outline-active: transparent;
+        --padding-default-big: #{fixed-padding(12px, var(--border-width))} 0;
+        --padding-default-medium: #{fixed-padding(6px, var(--border-width))} 0;
+    }
+
+    &--big {
+        @extend .p2-regular;
+
+        --padding-default: var(--padding-default-big);
+        --padding-only-icon: #{fixed-padding(12px, var(--border-width))};
+        --icon-size: 24px;
+
+        @include mobile {
+            --icon-size: 20px;
+        }
+    }
+
+    &--medium {
+        @extend .p3-regular;
+
+        --padding-default: var(--padding-default-medium);
+        --padding-only-icon: #{fixed-padding(6px, var(--border-width))};
+        --icon-size: 20px;
+
+        @include mobile {
+            --icon-size: 16px;
+        }
+    }
+
+    &--icon-only {
+        --border-radius: 50%;
+        --padding: var(--padding-only-icon);
+        --display-label: none;
+    }
+
+    &--align-left {
+        --justify-content: flex-start;
+        --text-align: left;
+    }
+
+    &--align-center {
+        --justify-content: center;
+        --text-align: center;
+    }
+
+    &--align-right {
+        --justify-content: flex-end;
+        --text-align: right;
+    }
+
+    &--max-content {
+        width: max-content;
+    }
+
+    &--min-content {
+        width: min-content;
+    }
+
+    &--nowrap {
+        white-space: nowrap;
+    }
+
+    &__label {
+        display: var(--display-label);
+    }
+
+    &__icon {
+        @include transition(fill);
+
+        min-width: var(--icon-size);
+        min-height: var(--icon-size);
+        max-width: var(--icon-size);
+        max-height: var(--icon-size);
+        fill: var(--color-icon);
+    }
+}

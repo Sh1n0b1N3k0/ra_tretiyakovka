@@ -1,0 +1,28 @@
+.a-volunteering-event-page-pagination {
+    justify-content: center;
+    margin-top: 32px;
+}
+
+.a-volunteering-event-page-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    &__title {
+        @extend .h5;
+
+        margin-bottom: 4px;
+    }
+
+    &__subtitle {
+        @extend .p1-light;
+
+        margin-bottom: 32px;
+    }
+
+    &__icon {
+        width: 96px;
+        height: 96px;
+        fill: $colors-text-10;
+    }
+}

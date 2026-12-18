@@ -1,0 +1,48 @@
+.static-page__texts {
+    --text-r-width: 20%;
+
+    @include withBreakpoint($breakpoints-desktop) {
+        --text-r-width: 30%;
+    }
+
+    .static-page__text {
+        flex: 1 1 auto;
+
+        &-list {
+            display: flex;
+            justify-content: space-between;
+            gap: 26px;
+            align-items: flex-start;
+            flex-wrap: nowrap;
+            flex-direction: row;
+        }
+
+        &:nth-child(even) {
+            min-width: var(--text-r-width);
+            flex-basis: var(--text-r-width);
+        }
+
+        & > *:first-child {
+            margin-top: 0;
+        }
+
+        & > *:last-child {
+            margin-bottom: 0;
+        }
+
+        @include withBreakpoint($breakpoints-tablet) {
+            &-list {
+                flex-direction: column;
+            }
+
+            &:nth-child(even) {
+                min-width: 100%;
+                flex-basis: auto;
+            }
+
+            & .static-page__button {
+                width: 100%;
+            }
+        }
+    }
+}

@@ -1,0 +1,10 @@
+.a-audio-conference-mobile-controls {
+    @extend .p3-regular;
+
+    display: flex;
+    flex-direction: column;
+
+    &__highlighted {
+        color: $colors-accent;
+    }
+}

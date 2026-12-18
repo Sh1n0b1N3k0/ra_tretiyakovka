@@ -1,0 +1,99 @@
+.a-header-city {
+    position: relative;
+
+    @include mobile {
+        background-color: $colors-alt-bg;
+        border-radius: 50%;
+        padding: 8px;
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        column-gap: 4px;
+
+        &:hover {
+            cursor: pointer;
+        }
+    }
+
+    &__icon {
+        width: 20px;
+        height: 20px;
+        fill: $colors-accent;
+
+        @include mobile {
+            width: 16px;
+            height: 16px;
+            fill: $colors-text;
+        }
+    }
+
+    &__label {
+        @extend .p3-regular;
+
+        white-space: nowrap;
+
+        @include mobile {
+            display: none;
+        }
+    }
+
+    &__list-wrapper {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        border-radius: 8px;
+        margin-top: 16px;
+        background-color: $colors-bg;
+        padding: 0 16px;
+        box-shadow: $shadows-notification;
+
+        @include transition(opacity);
+
+        &:not(&--expanded) {
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        row-gap: 8px;
+        width: max-content;
+        min-width: 160px;
+        max-height: 150px;
+        margin: 16px 0;
+        padding-right: 16px;
+        overflow: auto;
+
+        @include scrollbar;
+    }
+
+    &__city {
+        font-family: inherit;
+        font-size: inherit;
+        font-weight: inherit;
+        line-height: inherit;
+        letter-spacing: inherit;
+        background: none;
+        border: none;
+        padding: 0;
+        text-align: left;
+
+        @include transition(color);
+
+        &:not(&--selected):hover {
+            cursor: pointer;
+        }
+
+        &:not(&--selected):hover, &--selected {
+            color: $colors-accent;
+        }
+
+        &--selected {
+            pointer-events: none;
+        }
+    }
+}

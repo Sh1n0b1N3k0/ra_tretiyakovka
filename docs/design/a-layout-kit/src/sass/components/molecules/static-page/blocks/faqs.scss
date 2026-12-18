@@ -1,0 +1,7 @@
+.static-page__faqs {
+    @extend .sp-p1-medium;
+
+    & .ui-details-item__header {
+        @extend .sp-p1-bold;
+    }
+}

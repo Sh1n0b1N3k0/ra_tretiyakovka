@@ -1,0 +1,60 @@
+.a-competitions {
+
+    &__title {
+        @extend .h6;
+    }
+
+    &__list {
+        --columns: 3;
+        display: grid;
+        grid-template-columns: repeat(var(--columns), 1fr);
+        gap: 32px;
+
+        @include desktop-lg {
+            --columns: 2
+        }
+
+        @include laptop {
+            --columns: 1;
+        }
+
+        @include tablet {
+            --columns: 2;
+        }
+
+        @include mobile {
+            --columns: 1;
+        }
+    }
+
+    &__pagination {
+        margin-top: 32px;
+    }
+
+    &__empty {
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        &-title {
+            @extend .h5;
+    
+            margin-bottom: 4px;
+        }
+    
+        &-subtitle {
+            @extend .p1-light;
+    
+            margin-bottom: 32px;
+        }
+    
+        &-icon {
+            width: 96px;
+            height: 96px;
+            fill: $colors-text-10;
+        }
+
+    }
+
+}

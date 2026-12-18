@@ -1,0 +1,14 @@
+.upcoming-events {
+  margin-top: 32px;
+
+  &__main-title {
+    @extend .h5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__tabs {
+    margin-top: 24px;
+  }
+}

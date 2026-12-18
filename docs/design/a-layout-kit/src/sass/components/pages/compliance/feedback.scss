@@ -1,0 +1,88 @@
+.a-compliance-feedback {
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    row-gap: 96px;
+
+    @include desktop {
+      row-gap: 64px;
+    }
+
+    @include mobile {
+      row-gap: 48px;
+    }
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 48px;
+    row-gap: 32px;
+
+    @include desktop-lg {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include laptop {
+      grid-template-columns: 1fr;
+      row-gap: 24px;
+    }
+  }
+
+  &__item {
+    grid-column: auto / span 1;
+  }
+
+  &__title-block {
+    margin: 0 0 32px 0;
+    @extend .h4;
+
+    @include laptop {
+      margin: 0 0 24px 0;
+    }
+  }
+
+  &__commissioners-more {
+    margin-top: 32px;
+
+    @include laptop {
+      margin-top: 24px;
+    }
+  }
+
+  &__report-title {
+    margin: 0 0 32px 0;
+    @extend .h7;
+  }
+
+  &__report-title-big {
+    margin: 0 0 32px 0;
+    @extend .h4;
+  }
+
+  &__contacts-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__contacts-item {
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    column-gap: 12px;
+    @extend .p1-regular;
+  }
+
+  &__contacts-item:last-child {
+    margin-bottom: 0;
+  }
+
+  &__contacts-ico {
+    display: block;
+    width: 28px;
+    height: 28px;
+    fill: $colors-accent;
+  }
+}

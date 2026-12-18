@@ -1,0 +1,74 @@
+.a-next-event-card {
+	min-height: 164px;
+	display: flex;
+	flex-direction: column;
+	padding: 14px 16px 26px 16px;
+	background-color: $colors-bg;
+	border: 1px solid $colors-text-10;
+	border-radius: 16px;
+
+	@include laptop {
+		padding: 16px;
+		max-width: 352px;
+		width: 100%;
+		min-height: 152px;
+	}
+
+	@include mobile {
+		max-width: 216px;
+	}
+
+	&__tags {
+		margin-bottom: 12px;
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	&__link {
+		margin: 0 0 auto 0;
+		color: $colors-text;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		@extend .h7;
+		@include withTransition(color, 0.3s);
+
+		&:hover {
+			color: $colors-accent;
+			@include withTransition(color, 0.3s);
+		}
+
+		&:focus {
+			color: $colors-accent-hover;
+			@include withTransition(color, 0.3s);
+			outline: none;
+			border: none;
+		}
+
+		@include mobile {
+			-webkit-line-clamp: 4;
+		}
+
+		&--without {
+			&:hover {
+				color: $colors-text;
+			}
+
+			&:focus {
+				color: $colors-text;
+				outline: none;
+				border: none;
+			}
+		}
+	}
+
+	&__city {
+		margin: 12px 0 0;
+		color: $colors-text-40;
+		@extend .tag;
+	}
+}

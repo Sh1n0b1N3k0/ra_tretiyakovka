@@ -1,0 +1,126 @@
+.a-popup-event-card {
+  padding: 16px;
+  background-color: $colors-bg;
+  box-shadow: $shadows-notification;
+  border-radius: 8px;
+  position: relative;
+  pointer-events: all;
+
+  &__type {
+    margin-bottom: 4px;
+    color: $colors-text-40;
+    @extend .p2-regular;
+  }
+
+  &__img {
+    margin-bottom: 12px;
+    width: 100%;
+    height: 96px;
+
+    & img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+  }
+
+  &__info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 12px;
+
+    &--event {
+      align-items: flex-start;
+    }
+  }
+
+  &__time {
+    display: flex;
+    align-items: center;
+    column-gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  &__time-icon {
+    display: block;
+    width: 16px;
+    height: 16px;
+    fill: $colors-text-40;
+  }
+
+  &__time {
+    color: $colors-text-40;
+    @extend .p3-semibold-uppercase;
+  }
+
+  &__date {
+    margin: 0;
+    @extend .tag;
+    color: $colors-text-40;
+  }
+
+  &__label {
+    flex-shrink: 0;
+  }
+
+  &__place {
+    margin: 0;
+    color: $colors-text-40;
+    @extend .tag;
+  }
+
+  &__title {
+    display: inline-block;
+    margin-top: 8px;
+    color: $colors-text;
+    word-break: break-word;
+    @extend .h7;
+    @include transition(color);
+
+    &--hoverable{
+      &:hover {
+        color: $colors-accent;
+        cursor: pointer;
+        @include transition(color);
+      }
+    }
+
+    &:focus {
+      color: $colors-accent-hover;
+      border: none;
+      outline: none;
+      @include transition(color);
+    }
+  }
+
+  &__description {
+    padding-right: 13px;
+    max-height: 180px;
+    margin: 12px 0;
+    color: $colors-text;
+    overflow-y: scroll;
+    word-break: break-word;
+    
+    @extend .p3-regular;
+    @include scrollbar;
+
+    & p {
+      margin: 0 0 10px 0;
+    }
+
+    & p:last-child {
+      margin: 0;
+    }
+  }
+
+  &__close {
+    display: block;
+    width: 32px;
+    height: 32px;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+  }
+}

@@ -1,0 +1,12 @@
+.a-dynamic-banner {
+    margin-bottom: 20px;
+}
+.a-dynamic-banner__body {
+    position: relative;
+    min-width: 208px;
+    min-height: 140px;
+}
+.a-dynamic-banner__image {
+    object-fit: contain;
+    user-select: none;
+}
