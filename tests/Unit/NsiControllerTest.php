@@ -293,6 +293,7 @@ $tests['R1 receives HTTP 403 and every denied action is logged with MSK time'] =
         static fn(NsiController $controller) => $controller->closeddateDeleteAction('2026-12-23'),
         static fn(NsiController $controller) => $controller->settingsGetAction(),
         static fn(NsiController $controller) => $controller->settingsUpdateAction(['limit_max_cards' => 8]),
+        static fn(NsiController $controller) => $controller->vkemailUpdateAction(['r1@example.test']),
     ];
 
     foreach ($actions as $action) {
@@ -304,13 +305,14 @@ $tests['R1 receives HTTP 403 and every denied action is logged with MSK time'] =
     }
 
     $logs = AccessLogTable::all();
-    assertSameValue(7, count($logs));
+    assertSameValue(8, count($logs));
     assertSameValue(403, Context::getCurrent()->getResponse()->status);
     assertSameValue(200, $logs[0]['USER_ID']);
     assertSameValue('nsi.stock.list', $logs[0]['ENDPOINT']);
     assertSameValue('nsi.closeddate.add', $logs[3]['ENDPOINT']);
     assertSameValue('nsi.closeddate.delete', $logs[4]['ENDPOINT']);
     assertSameValue('nsi.settings.update', $logs[6]['ENDPOINT']);
+    assertSameValue('nsi.vkemail.update', $logs[7]['ENDPOINT']);
     assertSameValue('192.0.2.10', $logs[0]['IP']);
     assertSameValue('NsiModuleTest/1.0', $logs[0]['USER_AGENT']);
     assertSameValue('+03:00', $logs[0]['LOG_TIME']->format('P'));
@@ -507,6 +509,37 @@ $tests['VK email JSON is trimmed, deduplicated and validated through existing se
     assertSameValue('["third@example.test"]', Option::get(MODULE_ID, 'vk_emails'));
 };
 
+$tests['Dedicated VK email action canonicalizes full replacement and rejects partial updates atomically'] = static function (): void {
+    resetEnvironment();
+    $controller = controllerFor(100);
+    $before = Option::$values[MODULE_ID];
+
+    $updated = $controller->vkemailUpdateAction([
+        ' First@Example.Test ', 'second@example.test', 'FIRST@example.test', '',
+    ]);
+    assertSameValue(['first@example.test', 'second@example.test'], $updated['emails']);
+    assertSameValue('["first@example.test","second@example.test"]', $updated['vk_emails']);
+    assertSameValue('["first@example.test","second@example.test"]', Option::get(MODULE_ID, 'vk_emails'));
+
+    $snapshot = Option::$values[MODULE_ID];
+    foreach ([['valid@example.test', 'invalid'], 'not-json', [['nested@example.test']], null] as $invalid) {
+        $exception = expectException(
+            InvalidArgumentException::class,
+            static fn(): array => $controller->vkemailUpdateAction($invalid)
+        );
+        assertSameValue('INVALID_VK_EMAILS', $exception->getMessage());
+        assertSameValue($snapshot, Option::$values[MODULE_ID]);
+    }
+
+    $removed = $controller->vkemailUpdateAction(['second@example.test']);
+    assertSameValue(['second@example.test'], $removed['emails']);
+    $empty = $controller->vkemailUpdateAction([]);
+    assertSameValue([], $empty['emails']);
+    assertSameValue('[]', Option::get(MODULE_ID, 'vk_emails'));
+    assertSameValue($before['limit_max_cards'], Option::get(MODULE_ID, 'limit_max_cards'));
+    assertSameValue($before['archive_days'], Option::get(MODULE_ID, 'archive_days'));
+};
+
 $tests['R2 test email uses Bitrix Event transport and returns queued state'] = static function (): void {
     resetEnvironment();
     Option::set(MODULE_ID, 'backup_email', 'backup@example.com');
@@ -608,6 +641,7 @@ $tests['REST and AJAX actions are registered with the required routes and filter
             'closeddateDelete',
             'settingsGet',
             'settingsUpdate',
+            'vkemailUpdate',
             'testEmail',
             'calendarUpload',
         ],

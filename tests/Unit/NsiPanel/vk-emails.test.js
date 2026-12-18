@@ -2,7 +2,14 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const component = require('../../../local/components/enplus/nsi.panel/templates/default/script.js').component;
+const fs = require('node:fs');
+const path = require('node:path');
+
+const scriptPath = path.resolve(
+    __dirname,
+    '../../../local/components/enplus/nsi.panel/templates/default/script.js'
+);
+const component = require(scriptPath).component;
 
 function createVm(settings) {
     const vm = {
@@ -27,61 +34,99 @@ function deferred() {
     return {promise, resolve, reject};
 }
 
-test('VK email editor trims and deduplicates through existing settings update with pending and saved states', async function () {
+test('add validates, trims and lowercases; duplicates are rejected and remove edits only the draft list', function () {
+    const vm = createVm({vk_emails: '["old@example.test"]'});
+    assert.deepEqual(vm.vkEmails, ['old@example.test']);
+    assert.deepEqual(vm.savedVkEmails, ['old@example.test']);
+
+    vm.newVkEmail = ' First@Example.Test ';
+    vm.addVkEmail();
+    assert.deepEqual(vm.vkEmails, ['old@example.test', 'first@example.test']);
+    assert.equal(vm.newVkEmail, '');
+    assert.deepEqual(vm.savedVkEmails, ['old@example.test']);
+
+    vm.newVkEmail = 'FIRST@example.test';
+    vm.addVkEmail();
+    assert.equal(vm.vkEmails.length, 2);
+    assert.match(vm.vkEmailMessage, /уже/);
+
+    vm.newVkEmail = 'not-an-email';
+    vm.addVkEmail();
+    assert.equal(vm.vkEmails.length, 2);
+    assert.equal(vm.vkEmailState, 'error');
+    assert.match(vm.vkEmailMessage, /корректный/);
+
+    vm.removeVkEmail('old@example.test');
+    assert.deepEqual(vm.vkEmails, ['first@example.test']);
+    assert.deepEqual(vm.savedVkEmails, ['old@example.test']);
+});
+
+test('save uses production vkemail.update with pending, canonical success and anti-double', async function () {
     const request = deferred();
     const calls = [];
     global.BX = {ajax: {runAction: function (action, options) {
         calls.push({action, options});
         return request.promise;
     }}};
-    const vm = createVm({vk_emails: '["old@example.test"]'});
-    assert.equal(vm.vkEmails, 'old@example.test');
-    vm.vkEmails = ' First@Example.Test \nsecond@example.test;FIRST@example.test';
+    const vm = createVm({vk_emails: ['old@example.test']});
+    vm.newVkEmail = 'Second@Example.Test';
+    vm.addVkEmail();
+    vm.removeVkEmail('old@example.test');
+    vm.newVkEmail = 'first@example.test';
+    vm.addVkEmail();
 
     const pending = vm.saveVkEmails();
     assert.equal(vm.vkEmailState, 'saving');
     assert.equal(vm.vkEmailBusy, true);
-    assert.equal(calls[0].action, 'enplus:nsi.settings.update');
-    assert.deepEqual(calls[0].options.data.settings, {
-        vk_emails: ['first@example.test', 'second@example.test']
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].action, 'enplus:nsi.vkemail.update');
+    assert.deepEqual(calls[0].options.data, {
+        emails: ['second@example.test', 'first@example.test']
     });
+    assert.equal(vm.saveVkEmails(), undefined);
+    assert.equal(calls.length, 1);
 
-    request.resolve({data: {vk_emails: '["first@example.test","second@example.test"]'}});
+    request.resolve({data: {emails: ['second@example.test', 'first@example.test']}});
     await pending;
     assert.equal(vm.vkEmailState, 'saved');
     assert.equal(vm.vkEmailBusy, false);
-    assert.equal(vm.savedVkEmails, 'first@example.test\nsecond@example.test');
+    assert.deepEqual(vm.vkEmails, ['second@example.test', 'first@example.test']);
+    assert.deepEqual(vm.savedVkEmails, ['second@example.test', 'first@example.test']);
     assert.match(vm.vkEmailMessage, /сохранён/i);
 });
 
-test('invalid VK emails are rejected locally and server errors remain editable and readable', async function () {
-    let calls = 0;
+test('server errors keep the attempted list editable and preserve the last saved snapshot for retry', async function () {
     global.BX = {ajax: {runAction: function () {
-        calls++;
         return Promise.reject({errors: [{message: 'INVALID_VK_EMAILS'}]});
     }}};
-    const vm = createVm();
-    vm.vkEmails = 'not-an-email';
-    await vm.saveVkEmails();
-    assert.equal(calls, 0);
-    assert.equal(vm.vkEmailState, 'error');
-    assert.match(vm.vkEmailMessage, /корректные/i);
+    const vm = createVm({vk_emails: ['old@example.test']});
+    vm.newVkEmail = 'new@example.test';
+    vm.addVkEmail();
 
-    vm.vkEmails = 'valid@example.test';
     await vm.saveVkEmails();
-    assert.equal(calls, 1);
     assert.equal(vm.vkEmailState, 'error');
     assert.equal(vm.vkEmailMessage, 'INVALID_VK_EMAILS');
     assert.equal(vm.vkEmailBusy, false);
-    assert.equal(vm.vkEmails, 'valid@example.test');
+    assert.deepEqual(vm.vkEmails, ['old@example.test', 'new@example.test']);
+    assert.deepEqual(vm.savedVkEmails, ['old@example.test']);
+
+    global.BX = {ajax: {runAction: function (action, options) {
+        assert.equal(action, 'enplus:nsi.vkemail.update');
+        return Promise.resolve({data: {emails: options.data.emails}});
+    }}};
+    await vm.saveVkEmails();
+    assert.equal(vm.vkEmailState, 'saved');
+    assert.deepEqual(vm.savedVkEmails, ['old@example.test', 'new@example.test']);
 });
 
-test('template exposes a simple safe textarea editor without task-131 special action or v-html', function () {
+test('template exposes accessible add/remove list and empty state without textarea duplication or v-html', function () {
     assert.match(component.template, /Группа уведомлений/);
-    assert.match(component.template, /textarea/);
-    assert.match(component.template, /v-model="vkEmails"/);
-    assert.match(component.template, /saveVkEmails/);
+    assert.match(component.template, /v-for="email in vkEmails"/);
+    assert.match(component.template, /removeVkEmail\(email\)/);
+    assert.match(component.template, /addVkEmail/);
+    assert.match(component.template, /Адреса не добавлены/);
     assert.match(component.template, /vkEmailMessage/);
+    assert.doesNotMatch(component.template, /textarea/);
     assert.doesNotMatch(component.template, /v-html/);
-    assert.doesNotMatch(component.template, /vkemail\.update/);
+    assert.ok(fs.readFileSync(scriptPath, 'utf8').includes('enplus:nsi.vkemail.update'));
 });

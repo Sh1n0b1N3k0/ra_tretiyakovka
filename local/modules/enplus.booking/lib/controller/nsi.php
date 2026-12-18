@@ -68,6 +68,11 @@ final class NsiController extends BaseController
                 'endpoint' => 'nsi.settings.update',
                 'prefilters' => $writeFilters,
             ],
+            'vkemailUpdate' => [
+                'permission' => ActionDictionary::ACTION_NSI_EDIT,
+                'endpoint' => 'nsi.vkemail.update',
+                'prefilters' => $writeFilters,
+            ],
             'testEmail' => [
                 'permission' => ActionDictionary::ACTION_NSI_EDIT,
                 'endpoint' => 'nsi.testEmail',
@@ -130,6 +135,13 @@ final class NsiController extends BaseController
         $this->authorizeAction('settingsUpdate');
 
         return $this->getNsiService()->updateLimits($settings);
+    }
+
+    public function vkemailUpdateAction(mixed $emails): array
+    {
+        $this->authorizeAction('vkemailUpdate');
+
+        return $this->getNsiService()->updateVkEmails($emails);
     }
 
     public function testEmailAction(): array
