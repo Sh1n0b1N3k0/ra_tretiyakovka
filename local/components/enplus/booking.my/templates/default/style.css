@@ -1,12 +1,18 @@
 .booking-my {
-    max-width: 100%;
+    box-sizing: border-box;
     margin-bottom: 20px;
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .booking-my__card {
     border: 1px solid #d9e0e8;
     border-radius: 6px;
+    box-sizing: border-box;
     margin: 8px 0;
+    max-width: 100%;
+    min-width: 0;
     padding: 12px;
 }
 
@@ -57,15 +63,64 @@
 }
 
 .booking-my__empty {
-    color: #64748b;
+    background: #f8fafc;
+    border: 1px solid #d9e0e8;
+    border-radius: 6px;
+    color: #475569;
+    display: grid;
+    gap: 6px;
+    padding: 16px;
+}
+
+.booking-my__empty strong {
+    color: #1e293b;
+    font-size: 16px;
+}
+
+.booking-my button:focus-visible {
+    outline: 3px solid rgba(23, 105, 170, 0.35);
+    outline-offset: 2px;
 }
 
 @media (max-width: 767px) {
-    .booking-my__card {
-        font-size: 15px;
+    .booking-my {
+        width: 100%;
     }
 
-    .booking-my button {
+    .booking-my__card {
+        display: flex;
+        flex-direction: column;
+        font-size: 15px;
+        gap: 8px;
+        padding: 14px;
+        width: 100%;
+    }
+
+    .booking-my__card p {
+        margin: 0;
+    }
+
+    .booking-my__head {
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .booking-my__status {
+        flex-shrink: 0;
+    }
+
+    .booking-my__confirm {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .booking-my button,
+    .booking-my__cancel {
+        font-size: 16px;
+        min-height: 44px;
+        touch-action: manipulation;
         width: 100%;
     }
 }

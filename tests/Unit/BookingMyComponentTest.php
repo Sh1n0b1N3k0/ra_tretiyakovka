@@ -56,7 +56,8 @@ $tests['server template exposes initial JSON and visible empty state'] = static 
     require dirname(__DIR__, 2) . '/local/components/enplus/booking.my/templates/default/template.php';
     $output = ob_get_clean();
     assertSame(true, str_contains($output, 'Мои активные брони'));
-    assertSame(true, str_contains($output, 'Активных броней нет.'));
+    assertSame(true, str_contains($output, 'Нет активных броней'));
+    assertSame(true, str_contains($output, 'Выберите даты и количество карт'));
     assertSame(true, str_contains($output, 'data-booking-my-items'));
 };
 

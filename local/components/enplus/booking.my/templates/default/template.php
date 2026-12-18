@@ -18,7 +18,10 @@ $items = $arResult['ITEMS'] ?? $arResult['items'];
     <h2>Мои активные брони</h2>
     <div data-booking-my-fallback>
         <?php if ($items === []): ?>
-            <p class="booking-my__empty">Активных броней нет.</p>
+            <div class="booking-my__empty" role="status">
+                <strong>Нет активных броней</strong>
+                <span>Выберите даты и количество карт в форме ниже, чтобы создать бронь.</span>
+            </div>
         <?php endif; ?>
         <?php foreach ($items as $item): ?>
             <article class="booking-my__card" data-booking-id="<?= (int)$item['id'] ?>">
