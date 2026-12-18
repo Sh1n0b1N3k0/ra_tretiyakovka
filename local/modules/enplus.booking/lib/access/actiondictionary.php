@@ -16,6 +16,7 @@ final class ActionDictionary
     public const ACTION_BOOKING_UNISSUE = 'booking_unissue';
     public const ACTION_BOOKING_CLOSE = 'booking_close';
     public const ACTION_BOOKING_UNCLOSE = 'booking_unclose';
+    public const ACTION_BOOKING_RESTORE = 'booking_restore';
     public const ACTION_BOOKING_CANCEL = 'booking_cancel';
     public const ACTION_BOOKING_CREATE_FOR_OTHER = 'booking_create_for_other';
     public const ACTION_NSI_VIEW = 'nsi_view';

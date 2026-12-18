@@ -51,6 +51,13 @@ final class AdminController extends Controller
                     new Csrf(),
                 ],
             ],
+            'restore' => [
+                'prefilters' => [
+                    new Authentication(),
+                    new HttpMethod(['POST']),
+                    new Csrf(),
+                ],
+            ],
         ];
     }
 
@@ -91,6 +98,17 @@ final class AdminController extends Controller
     {
         $this->requireR2(ActionDictionary::ACTION_BOOKING_UNISSUE, 'admin.unissue');
         $this->getBookingService()->unissue($id);
+
+        return [
+            'bookingId' => $id,
+            'status' => BookingStatus::New->value,
+        ];
+    }
+
+    public function restoreAction(int $id): array
+    {
+        $this->requireR2(ActionDictionary::ACTION_BOOKING_RESTORE, 'admin.restore');
+        $this->getBookingService()->restore($id);
 
         return [
             'bookingId' => $id,
