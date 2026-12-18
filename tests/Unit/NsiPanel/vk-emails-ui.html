@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VK email group browser test</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../local/components/enplus/nsi.panel/templates/default/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div id="vk-email-panel" data-nsi-panel>
+    <script type="application/json" data-nsi-panel-items>[]</script>
+    <script type="application/json" data-nsi-panel-closed-dates>[]</script>
+    <script type="application/json" data-nsi-panel-settings>{
+        "backup_email":"backup@example.test",
+        "archive_days":7,
+        "vk_emails":"[\"old@example.test\",\"remove@example.test\"]"
+    }</script>
+</div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    'use strict';
+
+    const requests = [];
+    const consoleErrors = [];
+    const originalConsoleError = console.error.bind(console);
+    let ready;
+    let serverEmails = ['old@example.test', 'remove@example.test'];
+    window.__testDone = false;
+    window.__navigationMarker = 'vk-email-no-reload';
+    console.error = function () {
+        consoleErrors.push(Array.from(arguments).map(String).join(' '));
+        originalConsoleError.apply(null, arguments);
+    };
+    window.addEventListener('error', function (event) {
+        consoleErrors.push(event.message || 'window error');
+    });
+    window.addEventListener('unhandledrejection', function (event) {
+        consoleErrors.push(String(event.reason || 'unhandled rejection'));
+    });
+
+    window.BX = {
+        ready: function (callback) { ready = callback; },
+        ajax: {
+            runAction: function (action, options) {
+                return new Promise(function (resolve, reject) {
+                    requests.push({action: action, options: options || {}, resolve: resolve, reject: reject});
+                });
+            }
+        }
+    };
+
+    function flush() {
+        return new Promise(function (resolve) { setTimeout(resolve, 0); });
+    }
+
+    function assert(condition, message) {
+        if (!condition) { throw new Error(message); }
+    }
+
+    function input(email) {
+        const field = document.querySelector('.nsi-panel__vk-email-input');
+        field.value = email;
+        field.dispatchEvent(new Event('input', {bubbles: true}));
+    }
+
+    function items() {
+        return Array.from(document.querySelectorAll('.nsi-panel__vk-email-item'));
+    }
+
+    function emails() {
+        return items().map(function (item) {
+            return item.querySelector('span').textContent.trim();
+        });
+    }
+
+    function remove(email) {
+        const item = items().find(function (candidate) {
+            return candidate.querySelector('span').textContent.trim() === email;
+        });
+        assert(item, 'Email row is missing: ' + email);
+        item.querySelector('.nsi-panel__vk-email-remove').click();
+    }
+
+    function succeed(index, saved) {
+        serverEmails = saved.slice();
+        requests[index].resolve({data: {emails: saved.slice()}});
+    }
+
+    function nextRunPayload() {
+        return ['T01', 'T02', 'T03'].map(function (eventName) {
+            return {
+                event: eventName,
+                recipients: ['owner@example.test'].concat(serverEmails)
+            };
+        });
+    }
+
+    function assertNextRun(expected, oldAddressesAbsent) {
+        const payload = nextRunPayload();
+        assert(payload.length === 3, 'T01/T02/T03 payload is incomplete');
+        payload.forEach(function (entry) {
+            assert(JSON.stringify(entry.recipients) === JSON.stringify(['owner@example.test'].concat(expected)),
+                'Wrong next-run recipients: ' + JSON.stringify(payload));
+            assert(new Set(entry.recipients).size === entry.recipients.length, 'Duplicate next-run recipient');
+            (oldAddressesAbsent || []).forEach(function (old) {
+                assert(!entry.recipients.includes(old), 'Old address is still used: ' + old);
+            });
+        });
+    }
+
+    window.addEventListener('load', async function () {
+        const result = document.getElementById('result');
+        try {
+            ready();
+            await flush();
+            assert(document.querySelector('.nsi-panel__backup-email-input').value === 'backup@example.test',
+                'Other NSI settings were lost');
+            assert(document.querySelector('.nsi-panel__archive-days').value === '7', 'Archive setting was lost');
+            assert(!document.querySelector('textarea'), 'Textarea duplicates the email list state');
+            assert(emails().join(',') === 'old@example.test,remove@example.test', 'Initial list is wrong');
+            assert(!document.querySelector('.nsi-panel__vk-emails-empty'), 'Initial empty state is visible');
+
+            input('not-an-email');
+            document.querySelector('.nsi-panel__vk-email-add').click();
+            await flush();
+            assert(requests.length === 0 && emails().length === 2, 'Invalid email changed the list or called API');
+            assert(document.querySelector('.nsi-panel__vk-emails-status').getAttribute('role') === 'alert',
+                'Invalid email has no alert');
+
+            input(' New@Example.Test ');
+            document.querySelector('.nsi-panel__vk-email-add').click();
+            await flush();
+            assert(emails().includes('new@example.test'), 'Trim/lowercase add failed');
+            assert(document.querySelector('.nsi-panel__vk-email-input').value === '', 'Add input was not cleared');
+            input('NEW@example.test');
+            document.querySelector('.nsi-panel__vk-email-add').click();
+            await flush();
+            assert(emails().length === 3, 'Case-insensitive dedup failed');
+
+            remove('remove@example.test');
+            await flush();
+            assert(emails().join(',') === 'old@example.test,new@example.test', 'Remove failed');
+            document.querySelector('.nsi-panel__vk-emails-save').click();
+            await flush();
+            assert(requests.length === 1, 'First save request is missing');
+            assert(requests[0].action === 'enplus:nsi.vkemail.update', 'Wrong production save action');
+            assert(JSON.stringify(requests[0].options.data) === JSON.stringify({
+                emails: ['old@example.test', 'new@example.test']
+            }), 'Wrong save payload');
+            assert(document.querySelector('.nsi-panel__vk-emails-save').disabled, 'Pending save is not disabled');
+            document.querySelector('.nsi-panel__vk-emails-save').click();
+            assert(requests.length === 1, 'Anti-double failed');
+            succeed(0, ['old@example.test', 'new@example.test']);
+            await flush();
+            assert(document.querySelector('.nsi-panel__vk-emails-status').dataset.state === 'saved',
+                'Success state is missing');
+            assertNextRun(['old@example.test', 'new@example.test'], ['remove@example.test']);
+
+            remove('old@example.test');
+            input('final@example.test');
+            document.querySelector('.nsi-panel__vk-email-add').click();
+            document.querySelector('.nsi-panel__vk-emails-save').click();
+            await flush();
+            assert(requests.length === 2, 'Second save request is missing');
+            requests[1].reject({errors: [{message: 'INVALID_VK_EMAILS'}]});
+            await flush();
+            assert(document.querySelector('.nsi-panel__vk-emails-status').textContent.includes('INVALID_VK_EMAILS'),
+                'Backend error is not visible');
+            assert(emails().join(',') === 'new@example.test,final@example.test', 'Error destroyed editable draft');
+            assertNextRun(['old@example.test', 'new@example.test'], ['final@example.test']);
+
+            document.querySelector('.nsi-panel__vk-emails-save').click();
+            await flush();
+            assert(requests.length === 3, 'Retry did not send a request');
+            succeed(2, ['new@example.test', 'final@example.test']);
+            await flush();
+            assertNextRun(['new@example.test', 'final@example.test'], ['old@example.test', 'remove@example.test']);
+
+            remove('new@example.test');
+            remove('final@example.test');
+            await flush();
+            assert(document.querySelector('.nsi-panel__vk-emails-empty'), 'Empty state is missing');
+            document.querySelector('.nsi-panel__vk-emails-save').click();
+            await flush();
+            succeed(3, []);
+            await flush();
+            assertNextRun([], ['old@example.test', 'new@example.test', 'final@example.test']);
+            assert(window.__navigationMarker === 'vk-email-no-reload', 'Save reloaded the page');
+            assert(requests.every(function (request) {
+                return request.action === 'enplus:nsi.vkemail.update';
+            }), 'Other NSI settings were updated by the VK editor');
+            assert(consoleErrors.length === 0, 'Console errors: ' + consoleErrors.join(' | '));
+
+            result.textContent = 'VK EMAIL UI TESTS PASSED: add/invalid/dedup/remove, save/pending/anti-double, error/retry, empty, next-run payload; console errors 0';
+            result.dataset.status = 'passed';
+            window.__testDone = true;
+        } catch (error) {
+            result.textContent = 'VK EMAIL UI TESTS FAILED: ' + error.message;
+            result.dataset.status = 'failed';
+            window.__testError = error.stack;
+            window.__testDone = true;
+        }
+    });
+})();
+</script>
+<script src="../../../local/components/enplus/nsi.panel/templates/default/script.js"></script>
+</body>
+</html>

@@ -4,8 +4,11 @@ declare(strict_types=1);
 namespace Enplus\Tests\Unit;
 
 use Beta\Enplus\Booking\Agent\NotificationAgent;
+use Beta\Enplus\Booking\Controller\NsiController;
 use Beta\Enplus\Booking\Model\BookingTable;
 use Bitrix\Main\Config\Option;
+use Bitrix\Main\Access\Model\UserModel;
+use Bitrix\Main\Engine\CurrentUser;
 use Bitrix\Main\Diag\Debug;
 use Bitrix\Main\Mail\Event;
 use PDO;
@@ -44,7 +47,10 @@ function exerciseNotificationCopiesLifecycle(PDO $pdo): void
     NotificationAgent::run(notificationRunNow('2026-12-20 01:00:00'));
     assertSame([], Event::$sent);
 
-    Option::set('enplus.booking', 'vk_emails', '["new-vk@example.test"]');
+    UserModel::$administrators = [100 => true];
+    $controller = new NsiController();
+    $controller->setCurrentUser(new CurrentUser(100));
+    $controller->vkemailUpdateAction([' New-VK@example.test ', 'new-vk@example.test']);
     BookingTable::update(801, [
         'DATE_FROM' => '2026-12-21',
         'DATE_TO' => '2026-12-21',

@@ -259,6 +259,17 @@ final class NsiService
         return json_decode($json, true, 512, JSON_THROW_ON_ERROR);
     }
 
+    public function updateVkEmails(mixed $emails): array
+    {
+        $normalized = $this->normalizeVkEmails($emails);
+        Option::set(self::MODULE_ID, 'vk_emails', $normalized);
+
+        return [
+            'emails' => json_decode($normalized, true, 512, JSON_THROW_ON_ERROR),
+            'vk_emails' => $normalized,
+        ];
+    }
+
     public function sendTestEmail(): array
     {
         $email = trim((string)Option::get(self::MODULE_ID, 'backup_email'));

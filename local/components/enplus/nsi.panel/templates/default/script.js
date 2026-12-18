@@ -16,8 +16,19 @@
         }
     }
 
-    function vkEmailsToText(value) {
-        return parseVkEmails(value).join('\n');
+    function normalizeVkEmails(value) {
+        const emails = [];
+        parseVkEmails(value).forEach(function (item) {
+            if (typeof item !== 'string') {
+                return;
+            }
+            const email = item.trim().toLowerCase();
+            if (email !== '' && emails.indexOf(email) === -1) {
+                emails.push(email);
+            }
+        });
+
+        return emails;
     }
 
     const component = {
@@ -43,6 +54,7 @@
             }
         },
         data: function () {
+            const initialVkEmails = normalizeVkEmails((this.initialSettings || {}).vk_emails);
             return {
                 items: this.initialItems.map(this.createItem),
                 closedDates: (this.initialClosedDates || []).map(this.createClosedDate.bind(this)),
@@ -67,8 +79,9 @@
                 archiveState: 'idle',
                 archiveMessage: '',
                 archiveBusy: false,
-                vkEmails: vkEmailsToText((this.initialSettings || {}).vk_emails),
-                savedVkEmails: vkEmailsToText((this.initialSettings || {}).vk_emails),
+                vkEmails: initialVkEmails,
+                savedVkEmails: initialVkEmails.slice(),
+                newVkEmail: '',
                 vkEmailState: 'idle',
                 vkEmailMessage: '',
                 vkEmailBusy: false
@@ -554,33 +567,63 @@
                 this.vkEmailState = 'idle';
                 this.vkEmailMessage = '';
             },
-            saveVkEmails: function () {
-                const emails = [];
-                String(this.vkEmails || '').split(/[\n,;]+/).forEach(function (value) {
-                    const email = value.trim().toLowerCase();
-                    if (email !== '' && emails.indexOf(email) === -1) {
-                        emails.push(email);
-                    }
-                });
-                if (emails.some(function (email) {
-                    return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-                })) {
-                    this.vkEmailState = 'error';
-                    this.vkEmailMessage = 'Введите корректные email получателей копий';
-                    return;
-                }
+            addVkEmail: function () {
                 if (this.vkEmailBusy) {
                     return;
                 }
 
+                const email = String(this.newVkEmail || '').trim().toLowerCase();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    this.vkEmailState = 'error';
+                    this.vkEmailMessage = 'Введите корректный email';
+                    return;
+                }
+                if (this.vkEmails.indexOf(email) !== -1) {
+                    this.vkEmailState = 'error';
+                    this.vkEmailMessage = 'Этот адрес уже есть в списке';
+                    return;
+                }
+
+                this.vkEmails.push(email);
+                this.newVkEmail = '';
+                this.vkEmailState = 'idle';
+                this.vkEmailMessage = '';
+            },
+            removeVkEmail: function (email) {
+                if (this.vkEmailBusy) {
+                    return;
+                }
+
+                this.vkEmails = this.vkEmails.filter(function (item) {
+                    return item !== email;
+                });
+                this.vkEmailState = 'idle';
+                this.vkEmailMessage = '';
+            },
+            saveVkEmails: function () {
+                if (this.vkEmailBusy) {
+                    return;
+                }
+
+                const emails = normalizeVkEmails(this.vkEmails);
+                if (emails.some(function (email) {
+                    return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+                })) {
+                    this.vkEmailState = 'error';
+                    this.vkEmailMessage = 'Список содержит некорректный email';
+                    return;
+                }
+
+                this.vkEmails = emails.slice();
                 this.vkEmailBusy = true;
                 this.vkEmailState = 'saving';
                 this.vkEmailMessage = '';
-                return global.BX.ajax.runAction('enplus:nsi.settings.update', {
-                    data: {settings: {vk_emails: emails}}
+                return global.BX.ajax.runAction('enplus:nsi.vkemail.update', {
+                    data: {emails: emails}
                 }).then(function (response) {
-                    this.vkEmails = vkEmailsToText(response.data.vk_emails);
-                    this.savedVkEmails = this.vkEmails;
+                    const saved = normalizeVkEmails(response.data.emails || response.data.vk_emails);
+                    this.vkEmails = saved.slice();
+                    this.savedVkEmails = saved.slice();
                     this.vkEmailBusy = false;
                     this.vkEmailState = 'saved';
                     this.vkEmailMessage = 'Список получателей копий сохранён';
@@ -982,18 +1025,41 @@
 
                 <section class="nsi-panel__vk-emails" aria-labelledby="nsi-vk-emails-title">
                     <h3 id="nsi-vk-emails-title">Группа уведомлений</h3>
-                    <label for="nsi-vk-emails-input">Email получателей копий, по одному на строку</label>
-                    <textarea
-                        id="nsi-vk-emails-input"
-                        class="nsi-panel__vk-emails-input"
-                        rows="4"
-                        autocomplete="off"
-                        spellcheck="false"
-                        placeholder="communications@example.com"
-                        v-model="vkEmails"
-                        :disabled="vkEmailBusy"
-                        @input="onVkEmailsInput"
-                    ></textarea>
+                    <p>Адреса получателей копий уведомлений T-01, T-02 и T-03.</p>
+                    <ul class="nsi-panel__vk-emails-list" v-if="vkEmails.length">
+                        <li v-for="email in vkEmails" :key="email" class="nsi-panel__vk-email-item">
+                            <span>{{ email }}</span>
+                            <button
+                                type="button"
+                                class="nsi-panel__button nsi-panel__vk-email-remove"
+                                :aria-label="'Удалить ' + email"
+                                :disabled="vkEmailBusy"
+                                @click="removeVkEmail(email)"
+                            >Удалить</button>
+                        </li>
+                    </ul>
+                    <p class="nsi-panel__vk-emails-empty" v-else>Адреса не добавлены</p>
+                    <div class="nsi-panel__vk-email-add-form">
+                        <label for="nsi-vk-email-input">Новый email</label>
+                        <input
+                            id="nsi-vk-email-input"
+                            class="nsi-panel__vk-email-input"
+                            type="email"
+                            autocomplete="email"
+                            spellcheck="false"
+                            placeholder="communications@example.com"
+                            v-model="newVkEmail"
+                            :disabled="vkEmailBusy"
+                            @input="onVkEmailsInput"
+                            @keyup.enter="addVkEmail"
+                        >
+                        <button
+                            type="button"
+                            class="nsi-panel__button nsi-panel__vk-email-add"
+                            :disabled="vkEmailBusy"
+                            @click="addVkEmail"
+                        >Добавить</button>
+                    </div>
                     <button
                         type="button"
                         class="nsi-panel__button nsi-panel__vk-emails-save"
@@ -1002,7 +1068,7 @@
                     >{{ vkEmailState === 'saving' ? 'Сохранение…' : 'Сохранить список' }}</button>
                     <p
                         class="nsi-panel__vk-emails-status"
-                        role="status"
+                        :role="vkEmailState === 'error' ? 'alert' : 'status'"
                         aria-live="polite"
                         :data-state="vkEmailState"
                     >{{ vkEmailMessage }}</p>

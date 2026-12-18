@@ -301,18 +301,49 @@
 
 .nsi-panel__vk-emails {
     margin-top: 24px;
+    max-width: 640px;
 }
 
-.nsi-panel__vk-emails-input {
+.nsi-panel__vk-emails-list {
+    list-style: none;
+    margin: 12px 0;
+    padding: 0;
+}
+
+.nsi-panel__vk-email-item {
+    align-items: center;
+    border-bottom: 1px solid #dbe2ea;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 8px 0;
+}
+
+.nsi-panel__vk-email-add-form {
+    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.nsi-panel__vk-email-add-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nsi-panel__vk-email-input {
     border: 1px solid #cbd5e1;
     border-radius: 4px;
     box-sizing: border-box;
-    display: block;
-    margin: 8px 0;
-    max-width: 560px;
-    padding: 8px 9px;
-    resize: vertical;
-    width: 100%;
+    min-height: 38px;
+    min-width: 260px;
+    padding: 7px 9px;
+}
+
+.nsi-panel__vk-emails-empty {
+    color: #64748b;
 }
 
 .nsi-panel__vk-emails-status[data-state="error"] {

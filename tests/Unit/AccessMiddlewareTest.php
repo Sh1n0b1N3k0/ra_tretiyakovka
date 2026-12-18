@@ -129,6 +129,7 @@ function accessMiddlewareMatrix(): array
         'closeddateDelete' => ['endpoint' => 'nsi.closeddate.delete', 'csrf' => true],
         'settingsGet' => ['endpoint' => 'nsi.settings.get'],
         'settingsUpdate' => ['endpoint' => 'nsi.settings.update', 'csrf' => true],
+        'vkemailUpdate' => ['endpoint' => 'nsi.vkemail.update', 'csrf' => true],
         'testEmail' => ['endpoint' => 'nsi.testEmail', 'csrf' => true],
         'calendarUpload' => ['endpoint' => 'nsi.calendar.upload', 'csrf' => true],
     ]);
@@ -197,9 +198,9 @@ function assertAccessDenied(BaseController $controller, string $action, int $use
 function runAccessMiddlewareUnitTests(): int
 {
     $tests = [
-        'all 24 actions have exactly one leading access filter and preserve Authentication HTTP and CSRF' => static function (): void {
+        'all 25 actions have exactly one leading access filter and preserve Authentication HTTP and CSRF' => static function (): void {
             $matrix = accessMiddlewareMatrix();
-            assertSame(24, count($matrix));
+            assertSame(25, count($matrix));
             foreach ($matrix as $case) {
                 $controller = accessMiddlewareController($case['controller'], 100);
                 $config = $controller->configureActions()[$case['action']];
