@@ -315,6 +315,24 @@ class BookingService
     {
     }
 
+    public function restore(int $bookingId): void
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $restoredBooking = null;
+        $this->runInTransaction(function () use ($bookingId, &$restoredBooking): void {
+            $booking = $this->reservationService()->lockBooking($bookingId);
+            $this->assertStatus($booking, BookingStatus::Archived);
+            $this->updateBooking($bookingId, ['STATUS' => BookingStatus::New->value]);
+            $restoredBooking = $booking;
+        });
+        $this->onRestored($bookingId, $restoredBooking);
+    }
+
+    protected function onRestored(int $bookingId, array $booking): void
+    {
+    }
+
     public function recalcStock(mixed $dateFrom, mixed $dateTo): void
     {
         date_default_timezone_set('Europe/Moscow');

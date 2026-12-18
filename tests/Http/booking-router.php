@@ -36,6 +36,7 @@ $issueId = null;
 $closeId = null;
 $uncloseId = null;
 $unissueId = null;
+$restoreId = null;
 if (preg_match('#^/booking/api/v1/booking/(\d+)/cancel$#', $path, $matches) === 1) {
     $cancelId = (int)$matches[1];
 } elseif (preg_match('#^/booking/api/v1/booking/(\d+)/issue$#', $path, $matches) === 1) {
@@ -46,9 +47,11 @@ if (preg_match('#^/booking/api/v1/booking/(\d+)/cancel$#', $path, $matches) === 
     $uncloseId = (int)$matches[1];
 } elseif (preg_match('#^/booking/api/v1/booking/(\d+)/unissue$#', $path, $matches) === 1) {
     $unissueId = (int)$matches[1];
+} elseif (preg_match('#^/booking/api/v1/booking/(\d+)/restore$#', $path, $matches) === 1) {
+    $restoreId = (int)$matches[1];
 }
 if (!$isCreate && !$isUserSearch && $updateId === null && $cancelId === null && $issueId === null && $closeId === null
-    && $uncloseId === null && $unissueId === null
+    && $uncloseId === null && $unissueId === null && $restoreId === null
 ) {
     httpResponse(404, ['status' => 'error', 'error' => 'NOT_FOUND']);
 
@@ -79,14 +82,15 @@ try {
         $controller = new UserController();
         $controller->setCurrentUser(new CurrentUser($userId));
         $result = $controller->searchAction((string)($_GET['q'] ?? ''));
-    } elseif ($issueId !== null || $closeId !== null || $uncloseId !== null || $unissueId !== null) {
+    } elseif ($issueId !== null || $closeId !== null || $uncloseId !== null || $unissueId !== null || $restoreId !== null) {
         $controller = new AdminController();
         $controller->setCurrentUser(new CurrentUser($userId));
         $result = match (true) {
             $issueId !== null => $controller->issueAction($issueId),
             $closeId !== null => $controller->closeAction($closeId),
             $uncloseId !== null => $controller->uncloseAction($uncloseId),
-            default => $controller->unissueAction($unissueId),
+            $unissueId !== null => $controller->unissueAction($unissueId),
+            default => $controller->restoreAction($restoreId),
         };
     } else {
         $controller = new BookingController();

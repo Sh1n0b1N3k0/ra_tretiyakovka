@@ -12,6 +12,10 @@ use function Enplus\Tests\Unit\nextBookingDate;
 use function Enplus\Tests\Unit\updateDatePair;
 use function Enplus\Tests\Unit\seedIssuedCloseFixture;
 use function Enplus\Tests\Unit\addEmployee;
+use function Enplus\Tests\Unit\assertOnlyRestoreStatusChanged;
+use function Enplus\Tests\Unit\restoreBookingFixture;
+use function Enplus\Tests\Unit\restoreState;
+use function Enplus\Tests\Unit\seedRestoreStock;
 
 function startBookingHttpServer(): array
 {
@@ -177,6 +181,11 @@ function postClose(string $base, int $userId, int $bookingId, bool $admin = fals
 function postUnclose(string $base, int $userId, int $bookingId, bool $admin = false): array
 {
     return postBookingAction($base, $userId, $bookingId, 'unclose', $admin);
+}
+
+function postRestore(string $base, int $userId, int $bookingId, bool $admin = false): array
+{
+    return postBookingAction($base, $userId, $bookingId, 'restore', $admin);
 }
 
 function postConcurrentBookings(string $base, string $date): array
@@ -579,6 +588,41 @@ function runBookingHttpIntegrationTests(): int
                 assertSame('INSUFFICIENT_CARDS', $response['error']);
                 assertSame($beforeBooking, $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch());
                 assertSame($beforeStock, $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll());
+            },
+            'real HTTP restore enforces R2, changes only status and rejects repeat without stock writes' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                $dates = ['2026-12-01', '2026-12-02'];
+                seedRestoreStock($pdo, $dates);
+                $bookingId = restoreBookingFixture($pdo);
+                $before = restoreState($pdo, $bookingId);
+
+                [$deniedStatus, $denied] = postRestore($base, 200, $bookingId);
+                assertSame(403, $deniedStatus);
+                assertSame('ACCESS_DENIED', $denied['error']);
+                assertSame($before, restoreState($pdo, $bookingId));
+                assertSame(1, (int)$pdo->query(
+                    "SELECT COUNT(*) FROM b_enplus_access_log WHERE ENDPOINT = 'admin.restore'"
+                )->fetchColumn());
+
+                [$status, $response] = postRestore($base, 100, $bookingId, true);
+                assertSame(200, $status);
+                assertSame(['bookingId' => $bookingId, 'status' => 'new'], $response['data']);
+                $after = restoreState($pdo, $bookingId);
+                assertOnlyRestoreStatusChanged($before, $after, true);
+                assertSame(0, (int)$pdo->query(
+                    'SELECT COUNT(*) FROM b_enplus_card_stock WHERE AVAILABLE <> TOTAL - RESERVED OR AVAILABLE < 0'
+                )->fetchColumn());
+
+                [$repeatStatus, $repeat] = postRestore($base, 100, $bookingId, true);
+                assertSame(422, $repeatStatus);
+                assertSame('WRONG_STATUS', $repeat['error']);
+                assertSame($after, restoreState($pdo, $bookingId));
+                assertSame(1, (int)$pdo->query(
+                    "SELECT COUNT(*) FROM b_enplus_access_log WHERE ENDPOINT = 'admin.restore'"
+                )->fetchColumn());
             },
             'real HTTP user.search is fast and owner differs from initiator end to end' => static function () use (
                 $pdo,
