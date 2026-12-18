@@ -6,6 +6,7 @@ require_once __DIR__ . '/BookingForm/bootstrap.php';
 use Beta\Enplus\Booking\Model\AccessLogTable;
 use Bitrix\Main\AccessDeniedException;
 use Bitrix\Main\Context;
+use Bitrix\Main\Config\Option;
 use Bitrix\Main\UI\Extension;
 use function Enplus\Tests\assertSame;
 use function Enplus\Tests\assertTrue;
@@ -169,6 +170,23 @@ $tests['Edit booking prepopulates quantity and exposes immutable identity to the
     assertSame(99, $component->arResult['EDIT_BOOKING']['userId']);
     assertSame(10, $component->arResult['EDIT_BOOKING']['ownerId']);
     assertSame(['2026-12-21', '2026-12-22'], $component->arResult['EDIT_BOOKING']['reservedDates']);
+};
+
+$tests['Form config exposes Option timeout, isolated form key, active limit and horizon'] = static function (): void {
+    $pdo = resetBookingFormEnvironment(200);
+    seedBookingFormStock($pdo);
+    Option::set('enplus.booking', 'limit_form_timeout', 900);
+    $pdo->exec("INSERT INTO b_enplus_booking (USER_ID, OWNER_ID, DATE_FROM, DATE_TO, RETURN_DATE, CARD_QTY, STATUS, RESERVED_DATES) VALUES (200, 200, '2026-12-21', '2026-12-21', '2026-12-22', 1, 'new', '[\"2026-12-21\"]')");
+    $component = new EnplusBookingFormComponent();
+    $component->arParams = ['DATE_FROM' => '2026-12-21', 'FORM_KEY' => 'user-form'];
+
+    $component->executeComponent();
+
+    assertSame(900, $component->arResult['FORM_TIMEOUT']);
+    assertSame('user-form', $component->arResult['FORM_KEY']);
+    assertSame(200, $component->arResult['USER_ID']);
+    assertSame(true, $component->arResult['HAS_ACTIVE_BOOKING']);
+    assertTrue(preg_match('/^\d{4}-\d{2}-\d{2}$/', $component->arResult['MAX_DATE']) === 1);
 };
 
 $failures = 0;

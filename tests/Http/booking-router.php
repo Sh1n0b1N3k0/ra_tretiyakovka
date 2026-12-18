@@ -27,6 +27,8 @@ if ($path === '/health') {
     return;
 }
 $isCreate = $path === '/booking/api/v1/booking';
+$isCalcDeadline = $path === '/booking/api/v1/booking/calc-deadline';
+$isReset = $path === '/booking/api/v1/booking/reset';
 $isUserSearch = $path === '/booking/api/v1/users/search';
 $isEvents = $path === '/booking/api/v1/events';
 $updateId = null;
@@ -52,7 +54,7 @@ if (preg_match('#^/booking/api/v1/booking/(\d+)/cancel$#', $path, $matches) === 
 } elseif (preg_match('#^/booking/api/v1/booking/(\d+)/restore$#', $path, $matches) === 1) {
     $restoreId = (int)$matches[1];
 }
-if (!$isCreate && !$isUserSearch && !$isEvents && $updateId === null && $cancelId === null && $issueId === null && $closeId === null
+if (!$isCreate && !$isCalcDeadline && !$isReset && !$isUserSearch && !$isEvents && $updateId === null && $cancelId === null && $issueId === null && $closeId === null
     && $uncloseId === null && $unissueId === null && $restoreId === null
 ) {
     httpResponse(404, ['status' => 'error', 'error' => 'NOT_FOUND']);
@@ -82,7 +84,13 @@ try {
         : json_decode($payloadText, true, 512, JSON_THROW_ON_ERROR);
     $userId = (int)($_SERVER['HTTP_X_TEST_USER_ID'] ?? 0);
     UserModel::$administrators = [$userId => ($_SERVER['HTTP_X_TEST_ADMIN'] ?? '') === '1'];
-    if ($isUserSearch) {
+    if ($isCalcDeadline || $isReset) {
+        $controller = new BookingController();
+        $controller->setCurrentUser(new CurrentUser($userId));
+        $result = $isCalcDeadline
+            ? $controller->calcDeadlineAction((string)$payload['date_from'], (string)$payload['date_to'])
+            : $controller->resetAction((string)($payload['form_key'] ?? ''));
+    } elseif ($isUserSearch) {
         $controller = new UserController();
         $controller->setCurrentUser(new CurrentUser($userId));
         $result = $controller->searchAction((string)($_GET['q'] ?? ''));

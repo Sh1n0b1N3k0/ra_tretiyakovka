@@ -8,6 +8,7 @@ use Beta\Enplus\Booking\Service\AdminBoardService;
 use function Enplus\Tests\assertSame;
 use function Enplus\Tests\assertTrue;
 use function Enplus\Tests\insertStock;
+use function Enplus\Tests\insertClosedDate;
 use function Enplus\Tests\Unit\nextBookingDate;
 use function Enplus\Tests\Unit\updateDatePair;
 use function Enplus\Tests\Unit\seedIssuedCloseFixture;
@@ -134,6 +135,23 @@ function getEventLog(string $base, int $userId, array $query = [], bool $admin =
     $error = curl_error($handle);
     curl_close($handle);
     assertTrue(is_string($body), "Event log request failed: {$error}");
+
+    return [$status, json_decode($body, true, 512, JSON_THROW_ON_ERROR)];
+}
+
+function postFormEndpoint(string $base, int $userId, string $path, array $payload): array
+{
+    $handle = curl_init($base . $path);
+    curl_setopt_array($handle, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'X-Test-User-Id: ' . $userId],
+        CURLOPT_POSTFIELDS => json_encode($payload, JSON_THROW_ON_ERROR),
+    ]);
+    $body = curl_exec($handle);
+    $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+    curl_close($handle);
+    assertTrue(is_string($body));
 
     return [$status, json_decode($body, true, 512, JSON_THROW_ON_ERROR)];
 }
@@ -836,6 +854,27 @@ function runBookingHttpIntegrationTests(): int
                 assertSame('VALIDATION_V03', $response['error']);
                 assertSame($before, $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch());
                 assertSame(2, (int)$pdo->query('SELECT RESERVED FROM b_enplus_card_stock WHERE STOCK_DATE = ' . $pdo->quote($oldDate))->fetchColumn());
+            },
+            'real HTTP calcDeadline and reset preserve confirmed and foreign bookings' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                insertClosedDate($pdo, '2026-12-21');
+                [$deadlineStatus, $deadline] = postFormEndpoint($base, 10, '/booking/api/v1/booking/calc-deadline', [
+                    'date_from' => '2026-12-18', 'date_to' => '2026-12-18',
+                ]);
+                assertSame(200, $deadlineStatus);
+                assertSame('2026-12-22', $deadline['data']['return_date']);
+
+                $date = nextBookingDate();
+                insertStock($pdo, $date, 10, 0, 10);
+                [, $created] = postBooking($base, 10, ['date_from' => $date, 'date_to' => $date, 'card_qty' => 2]);
+                $before = $pdo->query('SELECT * FROM b_enplus_booking ORDER BY ID')->fetchAll();
+                [$resetStatus] = postFormEndpoint($base, 10, '/booking/api/v1/booking/reset', ['form_key' => 'form-A']);
+                assertSame(200, $resetStatus);
+                assertSame($before, $pdo->query('SELECT * FROM b_enplus_booking ORDER BY ID')->fetchAll());
+                assertSame('new', $created['data']['status']);
             },
             '100 simultaneous real HTTP POSTs yield floor(25/1) successes and no oversell' => static function () use (
                 $pdo,

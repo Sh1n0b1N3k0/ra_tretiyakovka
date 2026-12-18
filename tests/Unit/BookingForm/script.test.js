@@ -260,19 +260,22 @@ test('mousedown, mouseover and mouseup select a valid drag range and suppress it
     assert.equal(context.suppressClick, false);
 });
 
-test('a drag containing an unavailable date is rejected without changing the previous selection', () => {
+test('a drag allows closed internal dates but still rejects insufficient dates', () => {
     const context = createContext({dateFrom: '2026-12-24', dateTo: '2026-12-24'});
     context.qty = 2;
     context.recalculateLocal();
 
     context.startDrag(context.dates[0]);
     context.enterDrag(context.dates[4]);
-    assert.equal(context.previewRange, null);
+    assert.deepEqual(context.previewRange, ['2026-12-21', '2026-12-25']);
     context.finishDrag();
+    assert.equal(context.dateFrom, '2026-12-21');
+    assert.equal(context.dateTo, '2026-12-25');
+    assert.equal(context.closedDatesInRange().length, 1);
 
-    assert.equal(context.dateFrom, '2026-12-24');
-    assert.equal(context.dateTo, '2026-12-24');
-    assert.match(context.selectionError, /недоступные даты/);
+    context.qty = 6;
+    context.recalculateLocal();
+    assert.equal(context.isRangeAvailable('2026-12-21', '2026-12-25'), false);
 });
 
 test('selection is cleared when a quantity update makes any selected date unavailable', () => {
@@ -501,4 +504,109 @@ test('edit template exposes old/new values and an accessible save control', () =
     assert.match(component.template, /data-new-from/);
     assert.match(component.template, /data-booking-save/);
     assert.match(component.template, /@click="saveUpdate"/);
+});
+
+test('production calcDeadline runs before confirmation and V04 closed internal dates do not block submit', async () => {
+    const request = deferred();
+    let call;
+    global.BX = {ajax: {runAction: (action, options) => {
+        call = {action, options};
+        return request.promise;
+    }}};
+    const context = createContext({qty: 2, draftQty: '2'});
+    context.recalculateLocal();
+
+    assert.equal(context.commitRange('2026-12-21', '2026-12-25'), true);
+    assert.equal(call.action, 'enplus:booking.calcDeadline');
+    assert.deepEqual(call.options, {data: {date_from: '2026-12-21', date_to: '2026-12-25'}});
+    assert.equal(context.closedDatesInRange().length, 1);
+    assert.equal(context.submitDisabled(), false);
+
+    request.resolve({data: {return_date: '2026-12-28'}});
+    await wait(0);
+    assert.equal(context.returnDatePreview, '2026-12-28');
+});
+
+test('closed boundaries and insufficient internal dates remain blocking', () => {
+    const context = createContext({qty: 2, draftQty: '2'});
+    context.recalculateLocal();
+    assert.equal(context.isRangeAvailable('2026-12-23', '2026-12-25'), false);
+    assert.equal(context.isRangeAvailable('2026-12-21', '2026-12-25'), true);
+    context.qty = 6;
+    context.draftQty = '6';
+    context.recalculateLocal();
+    assert.equal(context.isRangeAvailable('2026-12-21', '2026-12-25'), false);
+    context.dateFrom = '2026-12-21';
+    context.dateTo = '2026-12-25';
+    assert.equal(context.submitDisabled(), true);
+});
+
+test('active booking, invalid qty and T+7 disable create without changing server API', () => {
+    const context = createContext({
+        qty: 2, draftQty: '2', dateFrom: '2026-12-21', dateTo: '2026-12-22', maxDate: '2026-12-25'
+    });
+    context.recalculateLocal();
+    assert.equal(context.submitDisabled(), false);
+    context.hasActiveBooking = true;
+    assert.equal(context.submitDisabled(), true);
+    context.hasActiveBooking = false;
+    context.draftQty = '7';
+    assert.equal(context.submitDisabled(), true);
+    context.draftQty = '2';
+    context.dateTo = '2026-12-28';
+    assert.equal(context.submitDisabled(), true);
+});
+
+test('countdown uses configured timeout, isolated localStorage and production reset without booking id', async () => {
+    const values = {};
+    const storage = {
+        getItem: (key) => values[key] || null,
+        setItem: (key, value) => { values[key] = value; },
+        removeItem: (key) => { delete values[key]; }
+    };
+    Object.defineProperty(globalThis, 'localStorage', {value: storage, configurable: true});
+    const realNow = Date.now;
+    let now = 1000000;
+    Date.now = () => now;
+    const calls = [];
+    global.BX = {ajax: {runAction: (action, options) => {
+        calls.push({action, options});
+        return Promise.resolve({data: {reset: true}});
+    }}};
+    const context = createContext({formTimeout: 2, remainingSeconds: 2, userId: 42, formKey: 'form-A'});
+
+    context.startCountdown();
+    assert.equal(context.countdownText(), '00:02');
+    assert.equal(Object.keys(values)[0], 'enplus.booking.form.42.form-A');
+    now += 2000;
+    context.updateCountdown();
+    await wait(0);
+
+    assert.equal(calls[0].action, 'enplus:booking.reset');
+    assert.deepEqual(calls[0].options, {data: {form_key: 'form-A'}});
+    assert.equal('id' in calls[0].options.data, false);
+    assert.equal(context.dateFrom, '');
+    assert.equal(context.expired, true);
+    assert.equal(values[context.storageKey()], undefined);
+    clearInterval(context.countdownTimer);
+    Date.now = realNow;
+});
+
+test('create action is sent only for a valid form and active limit disables subsequent submits', async () => {
+    const request = deferred();
+    let call;
+    global.BX = {ajax: {runAction: (action, options) => {
+        call = {action, options};
+        return request.promise;
+    }}};
+    const context = createContext({dateFrom: '2026-12-21', dateTo: '2026-12-22', qty: 2, draftQty: '2'});
+    context.recalculateLocal();
+
+    const saving = context.submitBooking();
+    assert.equal(call.action, 'enplus:booking.create');
+    request.resolve({data: {bookingId: 900}});
+    await saving;
+    assert.equal(context.hasActiveBooking, true);
+    assert.match(context.createSuccess, /900/);
+    assert.equal(context.submitDisabled(), true);
 });
