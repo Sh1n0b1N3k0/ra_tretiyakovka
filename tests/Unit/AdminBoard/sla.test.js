@@ -88,7 +88,7 @@ test('SLA template and CSS expose accessible text, clock and exact orange border
 
     const css = fs.readFileSync(path.resolve(
         __dirname,
-        '../../../local/components/enplus/admin.board/templates/default/style.css'
+        '../../../local/components/enplus/admin.board/templates/default/layout.css'
     ), 'utf8');
-    assert.match(css, /\.board-card\.sla-overdue\s*\{\s*border: 2px solid var\(--enplus-accent-hover\);/);
+    assert.match(css, /\.board-card\.sla-overdue\s*\{\s*border: 1px solid var\(--enplus-sla\);/);
 });

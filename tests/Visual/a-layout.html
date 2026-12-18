@@ -7,14 +7,15 @@
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/.artifacts/a-layout/a-layout.css">
     <link rel="stylesheet" href="/local/modules/enplus.booking/assets/domain-status.css">
-    <link rel="stylesheet" href="/local/components/enplus/booking.form/templates/default/style.css">
-    <link rel="stylesheet" href="/local/components/enplus/booking.my/templates/default/style.css">
-    <link rel="stylesheet" href="/local/components/enplus/admin.board/templates/default/style.css">
-    <link rel="stylesheet" href="/local/components/enplus/nsi.panel/templates/default/style.css">
-    <link rel="stylesheet" href="/local/components/enplus/eventlog/templates/default/style.css">
+    <link rel="stylesheet" href="/local/components/enplus/booking.form/templates/default/layout.css">
+    <link rel="stylesheet" href="/local/components/enplus/booking.my/templates/default/layout.css">
+    <link rel="stylesheet" href="/local/components/enplus/admin.board/templates/default/layout.css">
+    <link rel="stylesheet" href="/local/components/enplus/nsi.panel/templates/default/layout.css">
+    <link rel="stylesheet" href="/local/components/enplus/eventlog/templates/default/layout.css">
     <style>
         .visual-section { margin: 16px; max-width: calc(100% - 32px); }
         #result { margin: 16px; max-width: calc(100% - 32px); overflow-wrap: anywhere; white-space: pre-wrap; }
+        #prototype-ref { border: 1px solid var(--enplus-line); display: block; height: 1100px; width: 100%; }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
 </head>
@@ -35,18 +36,25 @@
     <div data-booking-form>
         <script type="application/json" data-booking-form-config>{
             "qty":1,"maxQuantity":6,"dates":[
+                {"date":"2026-12-16","displayDate":"16.12.2026","weekday":"Ср","available":0,"status":"closed"},
+                {"date":"2026-12-17","displayDate":"17.12.2026","weekday":"Чт","available":5,"status":"available"},
                 {"date":"2026-12-18","displayDate":"18.12.2026","weekday":"Пт","available":5,"status":"available"},
-                {"date":"2026-12-19","displayDate":"19.12.2026","weekday":"Сб","available":0,"status":"insufficient"}
-            ],"returnDatePreview":"2026-12-21","debounceDelay":300,"editBooking":null,
-            "formTimeout":0,"formKey":"visual","userId":100,"hasActiveBooking":false,
-            "today":"2026-12-18","maxDate":"2026-12-25","uiAccess":{"role":"R2","permissions":{}}
+                {"date":"2026-12-19","displayDate":"19.12.2026","weekday":"Сб","available":0,"status":"closed"},
+                {"date":"2026-12-20","displayDate":"20.12.2026","weekday":"Вс","available":0,"status":"closed"},
+                {"date":"2026-12-21","displayDate":"21.12.2026","weekday":"Пн","available":5,"status":"available"},
+                {"date":"2026-12-22","displayDate":"22.12.2026","weekday":"Вт","available":5,"status":"available"},
+                {"date":"2026-12-23","displayDate":"23.12.2026","weekday":"Ср","available":0,"status":"disabled"}
+            ],"returnDatePreview":"2026-12-22","debounceDelay":300,"editBooking":null,
+            "formTimeout":1799,"formKey":"visual","userId":100,"hasActiveBooking":true,
+            "today":"2026-12-16","maxDate":"2026-12-23","uiAccess":{"role":"R2","permissions":{}}
         }</script>
     </div>
 </section>
 <section class="visual-section">
     <div data-booking-my><script type="application/json" data-booking-my-items>[
         {"id":707,"status":"new","status_title":"Новая","can_cancel":true,"is_overdue":false,"date_from":"2026-12-18","date_to":"2026-12-18","return_date":"2026-12-21","card_qty":2},
-        {"id":708,"status":"issued","status_title":"Выдано","can_cancel":false,"is_overdue":true,"date_from":"2026-12-17","date_to":"2026-12-17","return_date":"2026-12-18","card_qty":1}
+        {"id":708,"status":"issued","status_title":"Выдано","can_cancel":false,"is_overdue":true,"date_from":"2026-12-17","date_to":"2026-12-17","return_date":"2026-12-18","card_qty":1},
+        {"id":709,"status":"issued","status_title":"Выдано","can_cancel":false,"is_overdue":false,"date_from":"2026-12-18","date_to":"2026-12-18","return_date":"2026-12-21","card_qty":1}
     ]</script></div>
 </section>
 <section class="visual-section">
@@ -63,6 +71,10 @@
 </section>
 <section class="visual-section"><div data-eventlog></div></section>
 <pre id="result">RUNNING</pre>
+<section class="visual-section enplus-ui" aria-label="Prototype v2.18 reference">
+    <h2>Нормативный прототип v2.18</h2>
+    <iframe id="prototype-ref" title="Прототип v2.18" src="/docs/design/prototype/%D0%9F%D1%80%D0%BE%D1%82%D0%BE%D1%82%D0%B8%D0%BF_v2.18.html"></iframe>
+</section>
 <script>
 (function () {
     const errors = [];
@@ -83,7 +95,7 @@
                     const card = (id, status) => ({
                         id, status, owner_id:10, owner_name:'Owner '+id, initiator_id:10,
                         date_from:'2026-12-18', date_to:'2026-12-18', return_date:'2026-12-18',
-                        card_qty:1, created_at:'2026-12-18T09:00:00+03:00', updated_at:'2026-12-18T10:00:00+03:00',
+                        card_qty:1, created_at: status === 'new' ? '2026-12-17T09:00:00+03:00' : '2026-12-18T09:00:00+03:00', updated_at:'2026-12-18T10:00:00+03:00',
                         is_overdue: status === 'issued'
                     });
                     return Promise.resolve({data:{new:[card(101,'new')],issued:[card(201,'issued')],done:[card(301,'closed')],server_time:'2026-12-18T12:00:00+03:00'}});
@@ -121,6 +133,36 @@
         });
         return expected;
     }
+    function readStyles(doc, selector, properties) {
+        const element = doc.querySelector(selector);
+        assert(element, 'Missing prototype element: ' + selector);
+        const computed = doc.defaultView.getComputedStyle(element);
+        return properties.reduce(function (values, property) {
+            values[property] = computed[property];
+            return values;
+        }, {});
+    }
+    function samePrototype(selector, reference) {
+        Object.entries(reference).forEach(function (entry) {
+            const property = entry[0];
+            if (property === 'referenceName') { return; }
+            const expected = entry[1];
+            const actual = style(selector, property);
+            assert(actual === expected, selector + ' vs ' + reference.referenceName + ' ' + property + ': ' + actual + ' != ' + expected);
+        });
+    }
+    function prototypeStyles(selector, properties, name) {
+        const doc = document.getElementById('prototype-ref').contentDocument;
+        const values = readStyles(doc, selector, properties);
+        values.referenceName = name;
+        return values;
+    }
+    function clickPrototypeTab(text) {
+        const doc = document.getElementById('prototype-ref').contentDocument;
+        const tab = Array.from(doc.querySelectorAll('.tabs button')).find(button => button.textContent.trim() === text);
+        assert(tab, 'Missing prototype tab: ' + text);
+        tab.click();
+    }
     function flush() {
         return new Promise(resolve => setTimeout(resolve, 100));
     }
@@ -130,6 +172,88 @@
             await document.fonts.ready;
             await flush();
             document.querySelector('.admin-board__employee-tab').click();
+            await flush();
+
+            const frame = document.getElementById('prototype-ref');
+            const prototypeWindow = frame.contentWindow;
+            const prototypeDocument = frame.contentDocument;
+            assert(prototypeDocument && prototypeDocument.querySelector('.block-booking'), 'Prototype v2.18 did not render');
+            const formRootVm = document.querySelector('.booking-form').__vue__;
+            const formVm = formRootVm.initialConfig ? formRootVm : formRootVm.$children[0];
+            formVm.dateFrom = '2026-12-17';
+            formVm.dateTo = '2026-12-21';
+            formVm.previewRange = ['2026-12-18', '2026-12-20'];
+            await formVm.$nextTick();
+
+            const boxProperties = ['backgroundColor', 'borderColor', 'borderRadius', 'padding'];
+            samePrototype('.booking-form__active-booking', prototypeStyles('.block-booking', boxProperties.concat('margin'), 'active booking'));
+            samePrototype('.booking-form__active-booking', prototypeStyles('.block-booking p', ['color', 'fontSize'], 'active booking text'));
+            samePrototype('.booking-form__active-booking strong', prototypeStyles('.block-booking h4', ['color', 'fontSize', 'fontWeight'], 'active booking title'));
+
+            prototypeDocument.getElementById('demoHasBooking').click();
+            prototypeWindow.pickDate('2026-12-17');
+            prototypeWindow.pickDate('2026-12-21');
+            await flush();
+
+            samePrototype('.booking-form__countdown', prototypeStyles('.timer-box', boxProperties.concat(['fontSize', 'gap', 'margin']), 'timer'));
+            samePrototype('.booking-form__countdown strong', prototypeStyles('.timer-val', ['color', 'fontSize', 'fontWeight', 'letterSpacing'], 'timer value'));
+            samePrototype('.booking-form__warning[data-booking-v04]', prototypeStyles('.warn', ['backgroundColor', 'borderLeftColor', 'borderLeftWidth', 'borderRadius', 'color', 'fontSize', 'margin', 'padding'], 'closed-date warning'));
+
+            const cellProperties = ['backgroundColor', 'borderColor', 'borderRadius', 'minHeight', 'padding'];
+            if (window.innerWidth <= 767) {
+                cellProperties.splice(cellProperties.indexOf('minHeight'), 1);
+                assert(style('.booking-form__cell', 'minHeight') === '64px', 'Mobile cell height differs from the responsive contract');
+            }
+            samePrototype('.booking-form__cell.available:not(.selected):not(.selecting)', prototypeStyles('.cell.ok:not(.sel):not(.sel-mid)', cellProperties, 'available cell'));
+            samePrototype('.booking-form__cell.closed:not(.selected):not(.selecting)', prototypeStyles('.cell.closed:not(.sel):not(.sel-mid)', cellProperties.concat(['backgroundImage', 'color']), 'closed cell'));
+            samePrototype('.booking-form__cell.disabled', prototypeStyles('.cell.disabled', cellProperties.concat(['color', 'opacity']), 'disabled cell'));
+            samePrototype('[data-date="2026-12-17"].booking-form__cell', prototypeStyles('.cell.sel', cellProperties.concat(['color', 'outlineColor', 'outlineOffset', 'outlineWidth']), 'selected cell'));
+            samePrototype('[data-date="2026-12-18"].booking-form__cell', prototypeStyles('.cell.sel-mid', cellProperties.concat(['color', 'outlineColor', 'outlineOffset', 'outlineWidth']), 'selecting cell'));
+
+            prototypeDocument.querySelector('[data-role="R2"]').click();
+            const returnReference = prototypeStyles('.kcard.red', ['backgroundColor', 'borderColor'], 'return-today card');
+            prototypeWindow.openA6('А-1025');
+            const pillProperties = ['backgroundColor', 'borderColor', 'borderRadius', 'color', 'fontSize', 'padding'];
+            const newPillReference = prototypeStyles('.pill.New', pillProperties, 'New pill');
+            clickPrototypeTab('Панель администратора');
+            const simDate = prototypeDocument.getElementById('simDate');
+            simDate.value = '2026-12-17';
+            simDate.dispatchEvent(new prototypeWindow.Event('change'));
+            const lateReference = prototypeStyles('.kcard.late', ['borderColor', 'boxShadow'], 'SLA card');
+
+            prototypeWindow.issue('А-1025');
+            const cardReference = prototypeStyles('.kcard:not(.red):not(.late)', ['backgroundColor', 'borderColor', 'borderRadius', 'fontSize', 'padding'], 'kanban card');
+            const columnHeaderReference = prototypeStyles('.kb .col-h', ['backgroundColor', 'borderColor', 'borderRadius', 'color', 'fontSize', 'fontWeight', 'padding', 'textTransform'], 'kanban header');
+            const columnBodyReference = prototypeStyles('.kb .col-b', ['backgroundColor', 'borderColor', 'padding'], 'kanban body');
+            if (window.innerWidth <= 767) {
+                delete columnBodyReference.padding;
+                assert(style('.board-col', 'padding') === '10px', 'Mobile kanban padding differs from the responsive contract');
+            }
+            prototypeWindow.openA6('А-1025');
+            const issuedPillReference = prototypeStyles('.pill.Issued', pillProperties, 'Issued pill');
+            prototypeWindow.openA6('А-1042');
+            const donePillReference = prototypeStyles('.pill.Done', pillProperties, 'Done pill');
+            prototypeWindow.openA6('А-1031');
+            const overPillReference = prototypeStyles('.pill.Over', pillProperties, 'Over pill');
+
+            samePrototype('.booking-my__status.new', newPillReference);
+            samePrototype('.booking-my__status.issued', issuedPillReference);
+            samePrototype('.admin-board .enplus-status--closed', donePillReference);
+            samePrototype('.overdue-badge', overPillReference);
+            samePrototype('.board-card.sla-overdue', lateReference);
+            samePrototype('.board-card.return-today', returnReference);
+            samePrototype('.board-card:not(.return-today):not(.sla-overdue)', cardReference);
+            samePrototype('.admin-board__column-header', columnHeaderReference);
+            samePrototype('.board-col', columnBodyReference);
+            samePrototype('.booking-my__card', prototypeStyles('.card', ['backgroundColor', 'borderColor', 'borderRadius', 'margin'], 'booking card'));
+            samePrototype('.booking-my__card', prototypeStyles('.card .bd', ['padding'], 'booking card body'));
+
+            clickPrototypeTab('Ведение НСИ');
+            samePrototype('.nsi-panel__calendar-import', prototypeStyles('.import-block', ['backgroundColor', 'borderColor', 'borderRadius', 'marginTop', 'padding'], 'calendar import'));
+            samePrototype('.nsi-panel__table th', prototypeStyles('table.t th', ['backgroundColor', 'borderColor', 'color', 'fontWeight', 'padding'], 'NSI table header'));
+            samePrototype('.eventlog__table thead th', prototypeStyles('table.t th', ['backgroundColor', 'borderColor', 'color', 'fontWeight'], 'event table header'));
+
+            prototypeDocument.querySelector('[data-role="R1"]').click();
             await flush();
 
             assert(document.fonts.check('16px Geologica'), 'Geologica was not loaded');
@@ -155,13 +279,13 @@
                     selector + ' control padding differs');
             });
 
-            same(['.booking-my__status', '.overdue-badge', '.nsi-panel__status', '.eventlog__table .a-tag'], 'borderRadius', '#ref-tag');
+            same(['.booking-form__legend .a-tag'], 'borderRadius', '#ref-tag');
             assert(style('.booking-form__save', 'backgroundColor') === 'rgba(57, 51, 48, 0.4)', 'Disabled token differs');
             assert(style('.booking-form__save', 'backgroundColor') === style('#ref-disabled', 'backgroundColor'), 'Disabled atom differs');
             assert(style('.booking-my__card', 'borderRadius') === style('#ref-card-main', 'borderRadius'), 'Booking card radius differs');
-            assert(style('.eventlog__table-wrap', 'borderRadius') === style('#ref-card', 'borderRadius'), 'Eventlog card radius differs');
-            assert(style('.booking-my__status.new', 'color') === 'rgb(240, 73, 35)', 'Domain new status is not source accent');
-            assert(style('.overdue-badge', 'color') === 'rgb(208, 0, 0)', 'Domain overdue status is not source error');
+            assert(style('.eventlog__table-wrap', 'borderRadius') === style('#ref-card-main', 'borderRadius'), 'Eventlog card radius differs');
+            assert(style('.booking-my__status.new', 'color') === 'rgb(34, 68, 85)', 'Domain New pill differs from prototype');
+            assert(style('.overdue-badge', 'color') === 'rgb(170, 34, 51)', 'Domain Over pill differs from prototype');
 
             const atomRoots = ['.booking-form', '.booking-my', '.admin-board', '.nsi-panel', '.eventlog'];
             atomRoots.forEach(function (selector) {
@@ -192,6 +316,8 @@
                 viewport: window.innerWidth,
                 bodyScrollWidth: document.body.scrollWidth,
                 geologica: true,
+                prototypeReference: 'v2.18',
+                prototypeContract: 'computed styles matched',
                 referenceButtonBg: style('#ref-button', 'backgroundColor'),
                 moduleButtonBg: style('.admin-board__issue', 'backgroundColor'),
                 controlRadius: style('#ref-control', 'borderRadius'),

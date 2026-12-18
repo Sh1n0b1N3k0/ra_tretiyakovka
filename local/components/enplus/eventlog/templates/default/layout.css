@@ -17,8 +17,13 @@
 }
 
 .eventlog__error {
-    border: 1px solid var(--enplus-error);
+    background: var(--enplus-error-bg);
+    border: 1px solid var(--enplus-error-border);
+    border-left: 4px solid var(--enplus-error-border);
+    border-radius: 6px;
+    color: var(--enplus-error-text);
     margin: 12px 0;
+    padding: 8px 10px;
 }
 
 .eventlog__error p {
@@ -26,12 +31,16 @@
 }
 
 .eventlog__empty {
-    background: var(--enplus-surface-alt);
+    background: var(--enplus-panel-header);
+    border: 1px solid var(--enplus-line-2);
+    border-radius: 12px;
+    padding: 14px;
     text-align: center;
 }
 
 .eventlog__table-wrap {
-    border: 1px solid var(--enplus-text-10);
+    border: 1px solid var(--enplus-line);
+    border-radius: 12px;
     max-width: 100%;
     overflow-x: auto;
 }
@@ -49,15 +58,16 @@
 
 .eventlog__table th,
 .eventlog__table td {
-    border-bottom: 1px solid var(--enplus-text-10);
-    padding: 10px 12px;
+    border: 1px solid var(--enplus-line-2);
+    padding: 6px 8px;
     text-align: left;
     vertical-align: top;
 }
 
 .eventlog__table thead th {
-    background: var(--enplus-surface-alt);
+    background: var(--enplus-panel-header);
     color: var(--enplus-text-60);
+    font-weight: 600;
     white-space: nowrap;
 }
 

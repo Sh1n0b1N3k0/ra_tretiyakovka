@@ -6,7 +6,7 @@
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/.artifacts/a-layout/a-layout.css">
     <link rel="stylesheet" href="../../../local/modules/enplus.booking/assets/domain-status.css">
-    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/style.css">
+    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/layout.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
 </head>
 <body>
@@ -121,8 +121,8 @@
             assert(marked().join(',') === '910210', 'Initial SLA boundary is wrong: ' + marked().join(','));
             assert(card(910210).querySelectorAll('.sla-icon').length === 1, 'SLA clock is missing');
             assert(card(910210).textContent.includes('>24 ч'), 'SLA text is missing');
-            assert(getComputedStyle(card(910210)).borderTopWidth === '2px', 'SLA border width is wrong');
-            assert(getComputedStyle(card(910210)).borderTopColor === 'rgb(248, 119, 89)', 'SLA border color is wrong');
+            assert(getComputedStyle(card(910210)).borderTopWidth === '1px', 'SLA border width is wrong: ' + getComputedStyle(card(910210)).borderTopWidth);
+            assert(getComputedStyle(card(910210)).borderTopColor === 'rgb(215, 154, 60)', 'SLA border color is wrong');
             assert(!card(910211).classList.contains('sla-overdue'), 'Exactly 24h was marked');
             assert(!card(910212).classList.contains('sla-overdue'));
             assert(!card(910213).classList.contains('sla-overdue'));

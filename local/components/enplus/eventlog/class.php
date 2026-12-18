@@ -40,7 +40,7 @@ final class EnplusEventlogComponent extends CBitrixComponent
         if (!$service instanceof LayoutAssetService) {
             throw new RuntimeException('LayoutAssetService is not registered');
         }
-        $service->register();
+        $service->register('/local/components/enplus/eventlog/templates/default/layout.css');
     }
 
     private function denyAccess(int $userId): void

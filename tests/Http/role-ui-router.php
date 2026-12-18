@@ -29,8 +29,8 @@ if ($role === 'R2') {
     $adminTemplate = ob_get_clean();
 }
 $root = dirname(__DIR__, 2);
-$bookingCss = file_get_contents($root . '/local/components/enplus/booking.form/templates/default/style.css');
-$adminCss = file_get_contents($root . '/local/components/enplus/admin.board/templates/default/style.css');
+$bookingCss = file_get_contents($root . '/local/components/enplus/booking.form/templates/default/layout.css');
+$adminCss = file_get_contents($root . '/local/components/enplus/admin.board/templates/default/layout.css');
 $adminScript = $role === 'R2'
     ? file_get_contents($root . '/local/components/enplus/admin.board/templates/default/script.js')
     : '';

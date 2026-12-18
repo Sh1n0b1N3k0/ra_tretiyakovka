@@ -851,7 +851,7 @@
                         <td class="nsi-panel__reserved">{{ item.reserved }}</td>
                         <td>
                             <span
-                                class="a-tag a-tag--mini nsi-panel__status"
+                                class="a-tag a-tag--mini enplus-pill nsi-panel__status"
                                 :class="'enplus-status--' + (item.status === 'error' ? 'error' : (item.status === 'saved' ? 'success' : (item.dirty ? 'warning' : 'muted')))"
                                 role="status"
                                 aria-live="polite"
@@ -906,7 +906,7 @@
                             class="nsi-panel__closed-date-item"
                             :data-date="item.date"
                         >
-                            <time class="a-tag a-tag--mini enplus-status--muted" :datetime="item.date"><span class="a-tag__label">{{ item.displayDate }}</span></time>
+                            <time class="a-tag a-tag--mini enplus-pill enplus-status--muted" :datetime="item.date"><span class="a-tag__label">{{ item.displayDate }}</span></time>
                             <button
                                 type="button"
                                 class="a-button a-button--stroke-accent a-button--medium nsi-panel__button nsi-panel__button--danger"
@@ -980,7 +980,7 @@
                                 :data-date="row.date"
                             >
                                 <td><time :datetime="row.date">{{ row.displayDate }}</time></td>
-                                <td><span class="a-tag a-tag--mini" :class="row.isNew ? 'enplus-status--success' : 'enplus-status--muted'"><span class="a-tag__label">{{ row.isNew ? 'Новая' : 'Уже в системе' }}</span></span></td>
+                                <td><span class="a-tag a-tag--mini enplus-pill" :class="row.isNew ? 'enplus-status--success' : 'enplus-status--muted'"><span class="a-tag__label">{{ row.isNew ? 'Новая' : 'Уже в системе' }}</span></span></td>
                             </tr>
                             </tbody>
                         </table>
@@ -1044,7 +1044,7 @@
                     <p>Адреса получателей копий уведомлений T-01, T-02 и T-03.</p>
                     <ul class="nsi-panel__vk-emails-list" v-if="vkEmails.length">
                         <li v-for="email in vkEmails" :key="email" class="nsi-panel__vk-email-item">
-                            <span class="a-tag a-tag--main-bg"><span class="a-tag__label">{{ email }}</span></span>
+                            <span class="a-tag a-tag--main-bg enplus-pill"><span class="a-tag__label">{{ email }}</span></span>
                             <button
                                 type="button"
                                 class="a-button a-button--stroke a-button--medium nsi-panel__button nsi-panel__vk-email-remove"

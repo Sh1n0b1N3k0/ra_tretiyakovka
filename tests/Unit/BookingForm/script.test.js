@@ -304,7 +304,7 @@ test('template exposes mouse, click, disabled and accessible status bindings', (
 test('CSS defines all required colors and not-allowed unavailable cursors', () => {
     const css = fs.readFileSync(path.resolve(
         __dirname,
-        '../../../local/components/enplus/booking.form/templates/default/style.css'
+        '../../../local/components/enplus/booking.form/templates/default/layout.css'
     ), 'utf8');
 
     for (const className of ['available', 'insufficient', 'closed', 'selected']) {
@@ -400,7 +400,7 @@ test('template binds touch tap, cancel, numeric input and accessible native butt
 test('mobile CSS provides a vertical form and matrix with 44px minimum targets at 767px', () => {
     const css = fs.readFileSync(path.resolve(
         __dirname,
-        '../../../local/components/enplus/booking.form/templates/default/style.css'
+        '../../../local/components/enplus/booking.form/templates/default/layout.css'
     ), 'utf8');
 
     assert.match(css, /@media \(max-width: 767px\)/);

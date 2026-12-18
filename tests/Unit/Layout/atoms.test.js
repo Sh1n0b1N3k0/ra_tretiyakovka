@@ -62,7 +62,7 @@ test('local component CSS contains no legacy base hex palette; source values liv
             root,
             'local/components/enplus',
             component,
-            'templates/default/style.css'
+            'templates/default/layout.css'
         ), 'utf8');
         assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}/, component + ' has local hex colors');
         assert.ok(css.includes('--enplus-'), component + ' does not consume source tokens');

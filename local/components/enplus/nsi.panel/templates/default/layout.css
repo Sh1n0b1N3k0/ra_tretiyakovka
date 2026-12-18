@@ -3,26 +3,28 @@
 }
 
 .nsi-panel__stock-table {
-    border: 1px solid var(--enplus-text-10);
+    border: 1px solid var(--enplus-line-2);
     max-width: 100%;
     overflow-x: auto;
 }
 
 .nsi-panel__table {
     border-collapse: collapse;
+    font-size: 13px;
     width: 100%;
 }
 
 .nsi-panel__table th,
 .nsi-panel__table td {
-    border-bottom: 1px solid var(--enplus-text-10);
-    padding: 10px 12px;
+    border: 1px solid var(--enplus-line-2);
+    padding: 6px 8px;
     text-align: left;
 }
 
 .nsi-panel__table th {
-    background: var(--enplus-surface-alt);
+    background: var(--enplus-panel-header);
     color: var(--enplus-text-60);
+    font-weight: 600;
 }
 
 .nsi-panel__total {
@@ -47,7 +49,7 @@
 }
 
 .nsi-panel__empty {
-    background: var(--enplus-surface-alt);
+    background: var(--enplus-panel-header);
 }
 
 .nsi-panel__closed-dates,
@@ -55,8 +57,10 @@
 .nsi-panel__backup-email,
 .nsi-panel__vk-emails,
 .nsi-panel__archive-settings {
-    border: 1px solid var(--enplus-text-10);
+    border: 1px solid var(--enplus-line);
+    border-radius: 12px;
     margin-top: 24px;
+    padding: 14px;
 }
 
 .nsi-panel__closed-date-form {
@@ -79,17 +83,25 @@
 
 .nsi-panel__closed-date-item {
     align-items: center;
-    border-bottom: 1px solid var(--enplus-text-10);
+    border-bottom: 1px solid var(--enplus-line-2);
     display: flex;
     gap: 12px;
     justify-content: space-between;
     padding: 8px 0;
 }
 
+.nsi-panel__calendar-import {
+    background: var(--enplus-import-bg);
+    border: 1px solid var(--enplus-line-2);
+    border-radius: 8px;
+    margin-top: 14px;
+    padding: 12px 14px;
+}
+
 .nsi-panel__calendar-dropzone {
     align-items: center;
-    background: var(--enplus-surface-alt);
-    border: 2px dashed var(--enplus-text-40);
+    background: var(--enplus-board-body);
+    border: 2px dashed var(--enplus-line);
     cursor: pointer;
     display: flex;
     flex-direction: column;
@@ -120,7 +132,7 @@
 }
 
 .nsi-panel__calendar-progress {
-    background: var(--enplus-text-10);
+    background: var(--enplus-line-2);
     border-radius: 4px;
     height: 22px;
     margin-top: 12px;
@@ -143,17 +155,17 @@
 }
 
 .nsi-panel__calendar-preview {
-    border: 1px solid var(--enplus-text-10);
+    border: 1px solid var(--enplus-line-2);
     margin-top: 12px;
 }
 
 .nsi-panel__calendar-preview .calendar-date-new {
-    background: var(--enplus-surface);
-    color: var(--enplus-text-hover);
+    background: var(--enplus-ok);
+    color: var(--enplus-ok-text);
 }
 
 .nsi-panel__calendar-preview .calendar-date-existing {
-    background: var(--enplus-surface-alt);
+    background: var(--enplus-panel-header);
     color: var(--enplus-text-60);
 }
 
@@ -200,7 +212,7 @@
 
 .nsi-panel__vk-email-item {
     align-items: center;
-    border-bottom: 1px solid var(--enplus-text-10);
+    border-bottom: 1px solid var(--enplus-line-2);
     display: flex;
     gap: 12px;
     justify-content: space-between;
