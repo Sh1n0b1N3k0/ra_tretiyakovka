@@ -27,6 +27,10 @@ if ($path === '/health') {
 }
 $isCreate = $path === '/booking/api/v1/booking';
 $isUserSearch = $path === '/booking/api/v1/users/search';
+$updateId = null;
+if (preg_match('#^/booking/api/v1/booking/(\d+)$#', $path, $updateMatches) === 1) {
+    $updateId = (int)$updateMatches[1];
+}
 $cancelId = null;
 $issueId = null;
 $closeId = null;
@@ -43,7 +47,7 @@ if (preg_match('#^/booking/api/v1/booking/(\d+)/cancel$#', $path, $matches) === 
 } elseif (preg_match('#^/booking/api/v1/booking/(\d+)/unissue$#', $path, $matches) === 1) {
     $unissueId = (int)$matches[1];
 }
-if (!$isCreate && !$isUserSearch && $cancelId === null && $issueId === null && $closeId === null
+if (!$isCreate && !$isUserSearch && $updateId === null && $cancelId === null && $issueId === null && $closeId === null
     && $uncloseId === null && $unissueId === null
 ) {
     httpResponse(404, ['status' => 'error', 'error' => 'NOT_FOUND']);
@@ -51,7 +55,8 @@ if (!$isCreate && !$isUserSearch && $cancelId === null && $issueId === null && $
     return;
 }
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-if (($isUserSearch && $method !== 'GET') || (!$isUserSearch && $method !== 'POST')) {
+$methodAllowed = $isUserSearch ? $method === 'GET' : ($updateId !== null ? $method === 'PUT' : $method === 'POST');
+if (!$methodAllowed) {
     httpResponse(405, ['status' => 'error', 'error' => 'METHOD_NOT_ALLOWED']);
 
     return;
@@ -86,7 +91,14 @@ try {
     } else {
         $controller = new BookingController();
         $controller->setCurrentUser(new CurrentUser($userId));
-        if ($cancelId !== null) {
+        if ($updateId !== null) {
+            $result = $controller->updateAction(
+                $updateId,
+                (string)($payload['date_from'] ?? ''),
+                (string)($payload['date_to'] ?? ''),
+                (int)($payload['card_qty'] ?? 0)
+            );
+        } elseif ($cancelId !== null) {
             $result = $controller->cancelAction($cancelId);
         } else {
             $result = $controller->createAction(

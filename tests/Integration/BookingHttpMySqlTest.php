@@ -9,6 +9,7 @@ use function Enplus\Tests\assertSame;
 use function Enplus\Tests\assertTrue;
 use function Enplus\Tests\insertStock;
 use function Enplus\Tests\Unit\nextBookingDate;
+use function Enplus\Tests\Unit\updateDatePair;
 use function Enplus\Tests\Unit\seedIssuedCloseFixture;
 use function Enplus\Tests\Unit\addEmployee;
 
@@ -103,6 +104,29 @@ function getUserSearch(string $base, int $userId, string $query, bool $admin = f
     $error = curl_error($handle);
     curl_close($handle);
     assertTrue(is_string($body), "User search request failed: {$error}");
+
+    return [$status, json_decode($body, true, 512, JSON_THROW_ON_ERROR)];
+}
+
+function putBookingUpdate(string $base, int $userId, int $bookingId, array $payload, bool $admin = false): array
+{
+    $handle = curl_init($base . "/booking/api/v1/booking/{$bookingId}");
+    $headers = ['Content-Type: application/json', 'X-Test-User-Id: ' . $userId];
+    if ($admin) {
+        $headers[] = 'X-Test-Admin: 1';
+    }
+    curl_setopt_array($handle, [
+        CURLOPT_CUSTOMREQUEST => 'PUT',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 30,
+        CURLOPT_HTTPHEADER => $headers,
+        CURLOPT_POSTFIELDS => json_encode($payload, JSON_THROW_ON_ERROR),
+    ]);
+    $body = curl_exec($handle);
+    $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+    $error = curl_error($handle);
+    curl_close($handle);
+    assertTrue(is_string($body), "HTTP update failed: {$error}");
 
     return [$status, json_decode($body, true, 512, JSON_THROW_ON_ERROR)];
 }
@@ -607,6 +631,67 @@ function runBookingHttpIntegrationTests(): int
                 assertSame('Admin User', $card['initiator_name']);
                 assertSame('owner@example.com', $card['owner_email']);
                 assertSame('admin@example.com', $card['initiator_email']);
+            },
+            'real HTTP update enforces owner/R2 rights and keeps the same booking identity' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                [$oldDate, $newDate] = updateDatePair();
+                insertStock($pdo, $oldDate, 10, 0, 10);
+                insertStock($pdo, $newDate, 10, 0, 10);
+                [, $created] = postBooking($base, 10, [
+                    'date_from' => $oldDate, 'date_to' => $oldDate, 'card_qty' => 2,
+                ]);
+                $bookingId = (int)$created['data']['bookingId'];
+
+                [$deniedStatus] = putBookingUpdate($base, 200, $bookingId, [
+                    'date_from' => $newDate, 'date_to' => $newDate, 'card_qty' => 3,
+                ]);
+                assertSame(403, $deniedStatus);
+                assertSame('booking.update', $pdo->query('SELECT ENDPOINT FROM b_enplus_access_log')->fetchColumn());
+
+                [$status, $response] = putBookingUpdate($base, 10, $bookingId, [
+                    'date_from' => $newDate, 'date_to' => $newDate, 'card_qty' => 4,
+                ]);
+                assertSame(200, $status);
+                assertSame($bookingId, $response['data']['bookingId']);
+                $booking = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
+                assertSame(10, (int)$booking['USER_ID']);
+                assertSame(10, (int)$booking['OWNER_ID']);
+                assertSame($newDate, $booking['DATE_FROM']);
+                assertSame(4, (int)$booking['CARD_QTY']);
+                assertTrue($booking['RETURN_DATE'] > $newDate);
+                assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM b_enplus_booking')->fetchColumn());
+
+                [$r2Status] = putBookingUpdate($base, 100, $bookingId, [
+                    'date_from' => $oldDate, 'date_to' => $oldDate, 'card_qty' => 3,
+                ], true);
+                assertSame(200, $r2Status);
+            },
+            'HTTP update partial shortage rolls back old reservation and all booking fields' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                [$oldDate, $newDate] = updateDatePair();
+                insertStock($pdo, $oldDate, 10, 0, 10);
+                insertStock($pdo, $newDate, 10, 0, 10);
+                [, $created] = postBooking($base, 10, [
+                    'date_from' => $oldDate, 'date_to' => $oldDate, 'card_qty' => 2,
+                ]);
+                $bookingId = (int)$created['data']['bookingId'];
+                $pdo->exec('UPDATE b_enplus_card_stock SET RESERVED = 9, AVAILABLE = 1 WHERE STOCK_DATE = ' . $pdo->quote($newDate));
+                $before = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
+
+                [$status, $response] = putBookingUpdate($base, 10, $bookingId, [
+                    'date_from' => $oldDate, 'date_to' => $newDate, 'card_qty' => 2,
+                ]);
+
+                assertSame(422, $status);
+                assertSame('VALIDATION_V03', $response['error']);
+                assertSame($before, $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch());
+                assertSame(2, (int)$pdo->query('SELECT RESERVED FROM b_enplus_card_stock WHERE STOCK_DATE = ' . $pdo->quote($oldDate))->fetchColumn());
             },
             '100 simultaneous real HTTP POSTs yield floor(25/1) successes and no oversell' => static function () use (
                 $pdo,

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BookingForm edit browser test</title>
+    <link rel="stylesheet" href="../../../local/components/enplus/booking.form/templates/default/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div id="booking-edit" data-booking-form>
+    <script type="application/json" data-booking-form-config>
+        {"qty":2,"maxQuantity":6,"returnDatePreview":"2026-12-23","debounceDelay":300,"editBooking":{"id":707,"dateFrom":"2026-12-21","dateTo":"2026-12-21","cardQty":2,"returnDate":"2026-12-22","reservedDates":["2026-12-21"],"userId":99,"ownerId":10},"dates":[
+            {"date":"2026-12-21","weekday":"Пн","available":8,"status":"available"},
+            {"date":"2026-12-22","weekday":"Вт","available":8,"status":"available"},
+            {"date":"2026-12-23","weekday":"Ср","available":0,"status":"closed"}
+        ]}
+    </script>
+</div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    const requests = [];
+    let ready;
+    window.BX = {
+        ready: function (callback) { ready = callback; },
+        ajax: {runAction: function (action, options) {
+            return new Promise(function (resolve, reject) {
+                requests.push({action: action, options: options, resolve: resolve, reject: reject});
+            });
+        }}
+    };
+    function assert(condition, message) { if (!condition) { throw new Error(message); } }
+    function cell(date) { return document.querySelector('[data-date="' + date + '"]'); }
+    async function click(date) { cell(date).click(); await Vue.nextTick(); }
+
+    window.addEventListener('load', function () {
+        (async function () {
+            ready();
+            await Vue.nextTick();
+            assert(document.querySelector('[name="date_from"]').value === '2026-12-21', 'Current start not prepopulated');
+            assert(document.querySelector('[data-booking-qty]').value === '2', 'Current qty not prepopulated');
+            assert(document.querySelector('[data-old-from]').textContent === '2026-12-21', 'Old start missing');
+
+            const qty = document.querySelector('[data-booking-qty]');
+            qty.value = '4';
+            qty.dispatchEvent(new Event('input', {bubbles: true}));
+            await Vue.nextTick();
+            await click('2026-12-22');
+            await click('2026-12-22');
+            assert(document.querySelector('[data-old-from]').textContent === '2026-12-21', 'Old value changed before save');
+            assert(document.querySelector('[data-new-from]').textContent === '2026-12-22', 'New start missing');
+            assert(document.querySelector('[data-new-qty]').textContent.trim() === '4', 'New qty missing');
+
+            document.querySelector('[data-booking-save]').click();
+            await Vue.nextTick();
+            const update = requests.find(function (request) { return request.action === 'enplus:booking.update'; });
+            assert(update, 'Update action not called');
+            assert(update.options.data.id === 707, 'Update created another booking identity');
+            assert(!('owner_id' in update.options.data) && !('user_id' in update.options.data), 'Identity fields leaked into payload');
+            update.resolve({data: {bookingId: 707, dateFrom: '2026-12-22', dateTo: '2026-12-22', cardQty: 4, returnDate: '2026-12-23', reservedDates: ['2026-12-22']}});
+            await new Promise(function (resolve) { setTimeout(resolve, 0); });
+            await Vue.nextTick();
+            assert(document.querySelector('[data-booking-update-success]').textContent.includes('Изменения сохранены'), 'Success not shown');
+            assert(document.querySelector('[data-old-from]').textContent === '2026-12-22', 'Saved values not applied');
+
+            const result = document.getElementById('result');
+            result.dataset.status = 'passed';
+            result.textContent = 'EDIT UI TESTS PASSED: prepopulated, old/new confirmation, same-id update, immutable identity, success';
+        })().catch(function (error) {
+            const result = document.getElementById('result');
+            result.dataset.status = 'failed';
+            result.textContent = 'EDIT UI TESTS FAILED: ' + error.message;
+        });
+    });
+})();
+</script>
+<script src="../../../local/components/enplus/booking.form/templates/default/script.js"></script>
+</body>
+</html>

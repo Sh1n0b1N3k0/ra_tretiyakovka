@@ -35,7 +35,9 @@ final class EnplusBookingFormComponent extends CBitrixComponent
         }
 
         $maxQuantity = (int)Option::get(self::MODULE_ID, 'limit_max_cards', 6);
-        $quantity = (int)($this->arParams['QTY'] ?? 1);
+        $editBooking = $this->arParams['BOOKING'] ?? null;
+        $editBooking = is_array($editBooking) ? $editBooking : null;
+        $quantity = (int)($editBooking['CARD_QTY'] ?? $this->arParams['QTY'] ?? 1);
         if ($quantity < 1 || $quantity > $maxQuantity) {
             $quantity = 1;
         }
@@ -50,9 +52,29 @@ final class EnplusBookingFormComponent extends CBitrixComponent
             'MAX_QTY' => $maxQuantity,
             'DATES' => array_map([$this, 'prepareDate'], $service->getMatrix($quantity, $dateFrom)),
             'RETURN_DATE_PREVIEW' => $service->getReturnDatePreview($dateFrom),
+            'EDIT_BOOKING' => $editBooking === null ? null : $this->prepareEditBooking($editBooking),
         ];
 
         $this->includeComponentTemplate();
+    }
+
+    private function prepareEditBooking(array $booking): array
+    {
+        $reservedDates = $booking['RESERVED_DATES'] ?? [];
+        if (!is_array($reservedDates)) {
+            $reservedDates = json_decode((string)$reservedDates, true, 512, JSON_THROW_ON_ERROR);
+        }
+
+        return [
+            'id' => (int)$booking['ID'],
+            'dateFrom' => (string)$booking['DATE_FROM'],
+            'dateTo' => (string)$booking['DATE_TO'],
+            'cardQty' => (int)$booking['CARD_QTY'],
+            'returnDate' => (string)$booking['RETURN_DATE'],
+            'reservedDates' => $reservedDates,
+            'userId' => (int)$booking['USER_ID'],
+            'ownerId' => (int)$booking['OWNER_ID'],
+        ];
     }
 
     private function prepareDate(array $entry): array

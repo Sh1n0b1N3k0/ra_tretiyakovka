@@ -35,62 +35,7 @@ class ReservationService
         $booking = $this->lockBooking($bookingId);
         $this->assertBookingMatches($booking, $dates, $quantity);
         $rows = $this->lockStockDates($dates);
-        $rowsByDate = [];
-
-        foreach ($rows as $row) {
-            $rowsByDate[$this->formatDate($row['STOCK_DATE'])] = $row;
-        }
-
-        $updates = [];
-        foreach ($dates as $date) {
-            if (!isset($rowsByDate[$date])) {
-                throw new RuntimeException("STOCK_NOT_FOUND: {$date}");
-            }
-
-            $row = $rowsByDate[$date];
-            $total = (int)$row['TOTAL'];
-            $reserved = (int)$row['RESERVED'];
-            $available = (int)$row['AVAILABLE'];
-            if ($available !== $total - $reserved) {
-                throw new RuntimeException("STOCK_INVARIANT_VIOLATION: {$date}");
-            }
-            if ($available < $quantity) {
-                throw new InsufficientCardsException($date, $available, $quantity);
-            }
-
-            $updates[] = [
-                'id' => (int)$row['ID'],
-                'date' => $date,
-                'available' => $available - $quantity,
-                'reserved' => $reserved + $quantity,
-                'total' => $total,
-            ];
-        }
-
-        foreach ($updates as $update) {
-            $result = CardStockTable::update($update['id'], [
-                'AVAILABLE' => $update['available'],
-                'RESERVED' => $update['reserved'],
-            ]);
-            if (!$result->isSuccess()) {
-                throw new RuntimeException(implode('; ', $result->getErrorMessages()));
-            }
-
-            $stored = CardStockTable::getById($update['id'])->fetch();
-            if (!is_array($stored)) {
-                throw new RuntimeException("STOCK_NOT_FOUND_AFTER_UPDATE: {$update['id']}");
-            }
-
-            $storedAvailable = (int)$stored['AVAILABLE'];
-            $storedReserved = (int)$stored['RESERVED'];
-            if ($storedAvailable < 0
-                || $storedAvailable !== $update['available']
-                || $storedReserved !== $update['reserved']
-                || $storedAvailable !== (int)$stored['TOTAL'] - $storedReserved
-            ) {
-                throw new RuntimeException("STOCK_INVARIANT_VIOLATION_AFTER_UPDATE: {$update['date']}");
-            }
-        }
+        $this->reserveLockedRows($rows, $dates, $quantity);
     }
 
     public function release(array $dates, int $quantity): void
@@ -154,10 +99,37 @@ class ReservationService
         }
     }
 
+    public function replaceInActiveTransaction(
+        array $oldDates,
+        int $oldQuantity,
+        array $newDates,
+        int $newQuantity,
+        callable $validate
+    ): mixed {
+        date_default_timezone_set('Europe/Moscow');
+
+        $oldDates = $this->normalizeDates($oldDates);
+        $newDates = $this->normalizeDates($newDates);
+        $this->assertQuantity($oldQuantity);
+        $this->assertQuantity($newQuantity);
+
+        $allDates = array_values(array_unique(array_merge($oldDates, $newDates)));
+        sort($allDates);
+        $this->lockStockDates($allDates);
+
+        $this->release($oldDates, $oldQuantity);
+        $validation = $validate();
+
+        $rows = $this->lockStockDates($newDates);
+        $this->reserveLockedRows($rows, $newDates, $newQuantity);
+
+        return $validation;
+    }
+
     public function lockBooking(int $bookingId): array
     {
         $result = Application::getConnection()->query(
-            'SELECT ID, USER_ID, OWNER_ID, DATE_FROM, DATE_TO, CARD_QTY, STATUS, RESERVED_DATES
+            'SELECT ID, USER_ID, OWNER_ID, DATE_FROM, DATE_TO, RETURN_DATE, CARD_QTY, STATUS, RESERVED_DATES
              FROM b_enplus_booking
              WHERE ID = ?
              FOR UPDATE',
@@ -193,6 +165,7 @@ class ReservationService
 
     private function lockStockDates(array $dates): array
     {
+        sort($dates);
         $placeholders = implode(', ', array_fill(0, count($dates), '?'));
         $result = Application::getConnection()->query(
             "SELECT ID, STOCK_DATE, TOTAL, RESERVED, AVAILABLE
@@ -209,6 +182,61 @@ class ReservationService
         }
 
         return $rows;
+    }
+
+    private function reserveLockedRows(array $rows, array $dates, int $quantity): void
+    {
+        $rowsByDate = [];
+        foreach ($rows as $row) {
+            $rowsByDate[$this->formatDate($row['STOCK_DATE'])] = $row;
+        }
+
+        $updates = [];
+        foreach ($dates as $date) {
+            if (!isset($rowsByDate[$date])) {
+                throw new RuntimeException("STOCK_NOT_FOUND: {$date}");
+            }
+
+            $row = $rowsByDate[$date];
+            $total = (int)$row['TOTAL'];
+            $reserved = (int)$row['RESERVED'];
+            $available = (int)$row['AVAILABLE'];
+            if ($available !== $total - $reserved) {
+                throw new RuntimeException("STOCK_INVARIANT_VIOLATION: {$date}");
+            }
+            if ($available < $quantity) {
+                throw new InsufficientCardsException($date, $available, $quantity);
+            }
+
+            $updates[] = [
+                'id' => (int)$row['ID'],
+                'date' => $date,
+                'available' => $available - $quantity,
+                'reserved' => $reserved + $quantity,
+            ];
+        }
+
+        foreach ($updates as $update) {
+            $result = CardStockTable::update($update['id'], [
+                'AVAILABLE' => $update['available'],
+                'RESERVED' => $update['reserved'],
+            ]);
+            if (!$result->isSuccess()) {
+                throw new RuntimeException(implode('; ', $result->getErrorMessages()));
+            }
+
+            $stored = CardStockTable::getById($update['id'])->fetch();
+            if (!is_array($stored)) {
+                throw new RuntimeException("STOCK_NOT_FOUND_AFTER_UPDATE: {$update['id']}");
+            }
+
+            if ((int)$stored['AVAILABLE'] !== $update['available']
+                || (int)$stored['RESERVED'] !== $update['reserved']
+                || (int)$stored['AVAILABLE'] !== (int)$stored['TOTAL'] - (int)$stored['RESERVED']
+            ) {
+                throw new RuntimeException("STOCK_INVARIANT_VIOLATION_AFTER_UPDATE: {$update['date']}");
+            }
+        }
     }
 
     private function runInTransaction(callable $operation): void

@@ -9,6 +9,8 @@ final class ActionDictionary
     public const ACTION_BOOKING_CREATE = 'booking_create';
     public const ACTION_BOOKING_VIEW_OWN = 'booking_view_own';
     public const ACTION_BOOKING_CANCEL_OWN = 'booking_cancel_own';
+    public const ACTION_BOOKING_UPDATE_OWN = 'booking_update_own';
+    public const ACTION_BOOKING_UPDATE = 'booking_update';
     public const ACTION_ADMIN_WORKSPACE = 'admin_workspace';
     public const ACTION_BOOKING_ISSUE = 'booking_issue';
     public const ACTION_BOOKING_UNISSUE = 'booking_unissue';
