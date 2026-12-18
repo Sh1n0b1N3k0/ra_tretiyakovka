@@ -23,6 +23,7 @@ final class BookingAccessPolicy implements AccessPolicyInterface
         ActionDictionary::ACTION_BOOKING_CREATE,
         ActionDictionary::ACTION_BOOKING_VIEW_OWN,
         ActionDictionary::ACTION_BOOKING_CANCEL_OWN,
+        ActionDictionary::ACTION_BOOKING_UPDATE_OWN,
     ];
 
     private const R2_PERMISSIONS = [
@@ -32,6 +33,7 @@ final class BookingAccessPolicy implements AccessPolicyInterface
         ActionDictionary::ACTION_BOOKING_CLOSE,
         ActionDictionary::ACTION_BOOKING_UNCLOSE,
         ActionDictionary::ACTION_BOOKING_CANCEL,
+        ActionDictionary::ACTION_BOOKING_UPDATE,
         ActionDictionary::ACTION_BOOKING_CREATE_FOR_OTHER,
         ActionDictionary::ACTION_NSI_VIEW,
         ActionDictionary::ACTION_NSI_EDIT,

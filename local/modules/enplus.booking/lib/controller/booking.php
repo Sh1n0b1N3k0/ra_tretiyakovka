@@ -40,6 +40,13 @@ final class BookingController extends Controller
                     new Csrf(),
                 ],
             ],
+            'update' => [
+                'prefilters' => [
+                    new Authentication(),
+                    new HttpMethod(['POST']),
+                    new Csrf(),
+                ],
+            ],
             'adminList' => [
                 'prefilters' => [
                     new Authentication(),
@@ -109,6 +116,33 @@ final class BookingController extends Controller
             'bookingId' => $id,
             'status' => BookingStatus::Cancelled->value,
         ];
+    }
+
+    public function updateAction(int $id, string $date_from, string $date_to, int $card_qty): array
+    {
+        if ($id < 1) {
+            throw new \InvalidArgumentException('BOOKING_ID_REQUIRED');
+        }
+
+        $userId = (int)$this->getCurrentUser()->getId();
+        $this->requireAccess(ActionDictionary::ACTION_BOOKING_UPDATE_OWN, 'booking.update');
+        $booking = BookingTable::getById($id)->fetch();
+        if (!is_array($booking)) {
+            throw new RuntimeException("BOOKING_NOT_FOUND: {$id}");
+        }
+        if ((int)$booking['OWNER_ID'] !== $userId) {
+            $this->requireAccess(ActionDictionary::ACTION_BOOKING_UPDATE, 'booking.update');
+        }
+
+        $dto = new BookingDto(
+            dateFrom: $date_from,
+            dateTo: $date_to,
+            cardQty: $card_qty,
+            userId: (int)$booking['USER_ID'],
+            ownerId: (int)$booking['OWNER_ID']
+        );
+
+        return $this->getBookingService()->update($id, $dto);
     }
 
     private function getBookingService(): BookingService

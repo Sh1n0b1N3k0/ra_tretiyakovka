@@ -260,3 +260,41 @@
         cursor: default;
     }
 }
+
+.booking-form__comparison {
+    margin: 16px 0;
+    max-width: 100%;
+}
+
+.booking-form__comparison table {
+    border-collapse: collapse;
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.booking-form__comparison th,
+.booking-form__comparison td {
+    border-bottom: 1px solid var(--booking-border);
+    padding: 8px 12px 8px 0;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.booking-form__save {
+    background: var(--booking-selected);
+    border: 0;
+    border-radius: 4px;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    margin-top: 12px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 16px;
+}
+
+.booking-form__save:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}

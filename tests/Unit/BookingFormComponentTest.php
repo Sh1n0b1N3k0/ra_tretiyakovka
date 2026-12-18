@@ -144,6 +144,33 @@ $tests['Template renders initial cells, zero closed stock, safe JSON and Vue int
     assertSame(['ui.vue'], Extension::$loaded);
 };
 
+$tests['Edit booking prepopulates quantity and exposes immutable identity to the Vue config'] = static function (): void {
+    $pdo = resetBookingFormEnvironment(200);
+    seedBookingFormStock($pdo);
+    $component = new EnplusBookingFormComponent();
+    $component->arParams = [
+        'DATE_FROM' => '2026-12-21',
+        'BOOKING' => [
+            'ID' => 707,
+            'USER_ID' => 99,
+            'OWNER_ID' => 10,
+            'DATE_FROM' => '2026-12-21',
+            'DATE_TO' => '2026-12-22',
+            'RETURN_DATE' => '2026-12-23',
+            'CARD_QTY' => 2,
+            'RESERVED_DATES' => '["2026-12-21","2026-12-22"]',
+        ],
+    ];
+
+    $component->executeComponent();
+
+    assertSame(2, $component->arResult['QTY']);
+    assertSame(707, $component->arResult['EDIT_BOOKING']['id']);
+    assertSame(99, $component->arResult['EDIT_BOOKING']['userId']);
+    assertSame(10, $component->arResult['EDIT_BOOKING']['ownerId']);
+    assertSame(['2026-12-21', '2026-12-22'], $component->arResult['EDIT_BOOKING']['reservedDates']);
+};
+
 $failures = 0;
 
 foreach ($tests as $name => $test) {

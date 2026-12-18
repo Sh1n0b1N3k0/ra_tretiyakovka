@@ -143,6 +143,67 @@ class BookingService
         });
     }
 
+    public function update(int $bookingId, BookingDto $dto): array
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        return $this->runInTransaction(function () use ($bookingId, $dto): array {
+            $booking = $this->reservationService()->lockBooking($bookingId);
+            $this->assertStatus($booking, BookingStatus::New);
+
+            $oldDates = $this->decodeReservedDates($booking['RESERVED_DATES']);
+            $newDates = $this->createDateRange(
+                $dto->dateFrom->format('Y-m-d'),
+                $dto->dateTo->format('Y-m-d')
+            );
+            $old = [
+                'dateFrom' => $this->normalizeDate($booking['DATE_FROM'], 'DATE_FROM'),
+                'dateTo' => $this->normalizeDate($booking['DATE_TO'], 'DATE_TO'),
+                'cardQty' => (int)$booking['CARD_QTY'],
+                'returnDate' => $this->normalizeDate($booking['RETURN_DATE'], 'RETURN_DATE'),
+            ];
+
+            $validation = $this->reservationService()->replaceInActiveTransaction(
+                $oldDates,
+                (int)$booking['CARD_QTY'],
+                $newDates,
+                $dto->cardQty,
+                function () use ($dto) {
+                    $result = $this->validationService()->validate($dto);
+                    if (!$result->isValid()) {
+                        throw new BookingValidationException($result);
+                    }
+
+                    return $result;
+                }
+            );
+
+            $returnDate = $validation->returnDate->format('Y-m-d');
+            $this->updateBooking($bookingId, [
+                'DATE_FROM' => $newDates[0],
+                'DATE_TO' => $newDates[count($newDates) - 1],
+                'RETURN_DATE' => $returnDate,
+                'CARD_QTY' => $dto->cardQty,
+                'RESERVED_DATES' => json_encode($newDates, JSON_THROW_ON_ERROR),
+            ]);
+
+            $allDates = array_merge($oldDates, $newDates);
+            $this->recalcStock(min($allDates), max($allDates));
+
+            return [
+                'bookingId' => $bookingId,
+                'status' => BookingStatus::New->value,
+                'dateFrom' => $newDates[0],
+                'dateTo' => $newDates[count($newDates) - 1],
+                'cardQty' => $dto->cardQty,
+                'returnDate' => $returnDate,
+                'reservedDates' => $newDates,
+                'old' => $old,
+                'warnings' => $validation->warnings,
+            ];
+        });
+    }
+
     public function cancel(int $bookingId): void
     {
         date_default_timezone_set('Europe/Moscow');

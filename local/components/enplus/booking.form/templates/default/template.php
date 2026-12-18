@@ -17,6 +17,7 @@ $configJson = Json::encode([
     'dates' => $arResult['DATES'],
     'returnDatePreview' => $arResult['RETURN_DATE_PREVIEW'],
     'debounceDelay' => 300,
+    'editBooking' => $arResult['EDIT_BOOKING'] ?? null,
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 ?>
 <div id="<?= $containerId ?>" class="booking-form" data-booking-form>

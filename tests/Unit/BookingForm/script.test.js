@@ -407,3 +407,98 @@ test('mobile CSS provides a vertical form and matrix with 44px minimum targets a
     assert.match(css, /cursor: default/);
     assert.match(css, /max-width: 100%/);
 });
+
+function createEditContext() {
+    const editBooking = {
+        id: 707,
+        dateFrom: '2026-12-21',
+        dateTo: '2026-12-21',
+        cardQty: 2,
+        returnDate: '2026-12-22',
+        reservedDates: ['2026-12-21'],
+        userId: 10,
+        ownerId: 11
+    };
+    const context = {
+        initialConfig: config({qty: 2, editBooking: editBooking}),
+        ...component.methods
+    };
+    Object.assign(context, component.data.call(context));
+
+    return context;
+}
+
+test('edit mode prepopulates current values and accounts for its own old reservation', () => {
+    const context = createEditContext();
+
+    assert.equal(context.dateFrom, '2026-12-21');
+    assert.equal(context.dateTo, '2026-12-21');
+    assert.equal(context.qty, 2);
+    assert.equal(context.dates[0].available, 8);
+    assert.equal(context.editBooking.userId, 10);
+    assert.equal(context.editBooking.ownerId, 11);
+});
+
+test('old/new confirmation saves the same booking without USER_ID or OWNER_ID payload', async () => {
+    const request = deferred();
+    let call;
+    global.BX = {ajax: {runAction: (action, options) => {
+        call = {action, options};
+        return request.promise;
+    }}};
+    const context = createEditContext();
+    context.dateFrom = '2026-12-22';
+    context.dateTo = '2026-12-22';
+    context.qty = 4;
+    context.draftQty = '4';
+
+    const saving = context.saveUpdate();
+    assert.equal(call.action, 'enplus:booking.update');
+    assert.deepEqual(call.options, {data: {
+        id: 707,
+        date_from: '2026-12-22',
+        date_to: '2026-12-22',
+        card_qty: 4
+    }});
+    assert.equal('user_id' in call.options.data, false);
+    assert.equal('owner_id' in call.options.data, false);
+
+    request.resolve({data: {
+        bookingId: 707,
+        dateFrom: '2026-12-22',
+        dateTo: '2026-12-22',
+        cardQty: 4,
+        returnDate: '2026-12-23',
+        reservedDates: ['2026-12-22']
+    }});
+    await saving;
+
+    assert.equal(context.saving, false);
+    assert.equal(context.editBooking.id, 707);
+    assert.equal(context.editBooking.dateFrom, '2026-12-22');
+    assert.equal(context.editBooking.cardQty, 4);
+    assert.equal(context.updateSuccess, 'Изменения сохранены');
+});
+
+test('update errors keep the draft and expose the server message', async () => {
+    const request = deferred();
+    global.BX = {ajax: {runAction: () => request.promise}};
+    const context = createEditContext();
+
+    const saving = context.saveUpdate();
+    request.reject({errors: [{message: 'VALIDATION_V03'}]});
+    await saving;
+
+    assert.equal(context.saving, false);
+    assert.equal(context.updateError, 'VALIDATION_V03');
+    assert.equal(context.editBooking.dateFrom, '2026-12-21');
+    assert.match(context.statusText(), /VALIDATION_V03/);
+});
+
+test('edit template exposes old/new values and an accessible save control', () => {
+    assert.match(component.template, /data-booking-old-new/);
+    assert.match(component.template, /data-old-from/);
+    assert.match(component.template, /data-new-from/);
+    assert.match(component.template, /data-booking-save/);
+    assert.match(component.template, /@click="saveUpdate"/);
+});

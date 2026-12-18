@@ -12,15 +12,18 @@
             }
         },
         data: function () {
+            const editBooking = this.initialConfig.editBooking || null;
+
             return {
-                dates: this.initialConfig.dates.map(this.createDate),
-                qty: Number(this.initialConfig.qty),
-                draftQty: String(this.initialConfig.qty),
+                editBooking: editBooking,
+                dates: this.initialConfig.dates.map((entry) => this.createDate(entry)),
+                qty: Number(editBooking ? editBooking.cardQty : this.initialConfig.qty),
+                draftQty: String(editBooking ? editBooking.cardQty : this.initialConfig.qty),
                 maxQuantity: Number(this.initialConfig.maxQuantity),
                 returnDatePreview: this.initialConfig.returnDatePreview || '',
                 debounceDelay: Number(this.initialConfig.debounceDelay || DEFAULT_DEBOUNCE_DELAY),
-                dateFrom: '',
-                dateTo: '',
+                dateFrom: editBooking ? editBooking.dateFrom : '',
+                dateTo: editBooking ? editBooking.dateTo : '',
                 previewRange: null,
                 drag: null,
                 suppressClick: false,
@@ -32,21 +35,31 @@
                 loading: false,
                 validationError: '',
                 requestError: '',
-                selectionError: ''
+                selectionError: '',
+                saving: false,
+                updateError: '',
+                updateSuccess: ''
             };
         },
         methods: {
             createDate: function (entry) {
                 const parts = String(entry.date).split('-');
-                const status = entry.status || 'insufficient';
+                let status = entry.status || 'insufficient';
+                let available = Number(entry.available);
+                const edit = this.editBooking || this.initialConfig.editBooking;
+                const baseStatus = status === 'closed' || status === 'blocked_v01' ? status : null;
+                if (edit && baseStatus === null && edit.reservedDates.indexOf(entry.date) !== -1) {
+                    available += Number(edit.cardQty);
+                    status = available >= Number(edit.cardQty) ? 'available' : 'insufficient';
+                }
 
                 return {
                     date: entry.date,
-                    available: Number(entry.available),
+                    available: available,
                     weekday: entry.weekday || '',
                     displayDate: entry.display_date || parts[2] + '.' + parts[1] + '.' + parts[0],
                     status: status,
-                    baseStatus: status === 'closed' || status === 'blocked_v01' ? status : null,
+                    baseStatus: baseStatus,
                     reason: entry.reason || ''
                 };
             },
@@ -109,7 +122,7 @@
                         return;
                     }
 
-                    this.dates = response.data.dates.map(this.createDate);
+                    this.dates = response.data.dates.map((entry) => this.createDate(entry));
                     this.returnDatePreview = response.data.return_date_preview || '';
                     this.loading = false;
                     this.requestError = '';
@@ -329,7 +342,51 @@
 
                 return 'Доступно: ' + date.available;
             },
+            saveUpdate: function () {
+                if (!this.editBooking || this.saving) {
+                    return;
+                }
+                if (!this.dateFrom || !this.dateTo || this.readQuantity(this.draftQty) === null) {
+                    this.updateError = 'Выберите доступный диапазон и укажите количество';
+                    return;
+                }
+
+                this.saving = true;
+                this.updateError = '';
+                this.updateSuccess = '';
+
+                return global.BX.ajax.runAction('enplus:booking.update', {
+                    data: {
+                        id: this.editBooking.id,
+                        date_from: this.dateFrom,
+                        date_to: this.dateTo,
+                        card_qty: this.qty
+                    }
+                }).then((response) => {
+                    const updated = response.data;
+                    this.editBooking = {
+                        id: updated.bookingId,
+                        dateFrom: updated.dateFrom,
+                        dateTo: updated.dateTo,
+                        cardQty: updated.cardQty,
+                        returnDate: updated.returnDate,
+                        reservedDates: updated.reservedDates,
+                        userId: this.editBooking.userId,
+                        ownerId: this.editBooking.ownerId
+                    };
+                    this.initialConfig.editBooking = this.editBooking;
+                    this.returnDatePreview = updated.returnDate;
+                    this.saving = false;
+                    this.updateSuccess = 'Изменения сохранены';
+                }).catch((error) => {
+                    this.saving = false;
+                    this.updateError = this.errorMessage(error);
+                });
+            },
             statusText: function () {
+                if (this.updateError) {
+                    return this.updateError;
+                }
                 if (this.validationError) {
                     return this.validationError;
                 }
@@ -389,6 +446,22 @@
                         <input class="booking-form__date-field" type="text" name="date_to" :value="dateTo" readonly>
                     </label>
                 </div>
+                <section class="booking-form__comparison" v-if="editBooking" data-booking-old-new aria-label="Подтверждение изменений">
+                    <h3>Проверьте изменения</h3>
+                    <table>
+                        <thead><tr><th scope="col">Параметр</th><th scope="col">Было</th><th scope="col">Станет</th></tr></thead>
+                        <tbody>
+                            <tr><th scope="row">Начало</th><td data-old-from>{{ editBooking.dateFrom }}</td><td data-new-from>{{ dateFrom }}</td></tr>
+                            <tr><th scope="row">Окончание</th><td data-old-to>{{ editBooking.dateTo }}</td><td data-new-to>{{ dateTo }}</td></tr>
+                            <tr><th scope="row">Количество</th><td data-old-qty>{{ editBooking.cardQty }}</td><td data-new-qty>{{ qty }}</td></tr>
+                            <tr><th scope="row">Возврат</th><td>{{ editBooking.returnDate }}</td><td>{{ returnDatePreview }}</td></tr>
+                        </tbody>
+                    </table>
+                    <button class="booking-form__save" type="button" :disabled="saving" @click="saveUpdate" data-booking-save>
+                        {{ saving ? 'Сохранение…' : 'Сохранить изменения' }}
+                    </button>
+                    <p role="status" data-booking-update-success>{{ updateSuccess }}</p>
+                </section>
                 <p class="booking-form__hint">Выберите начало и конец двумя кликами или тапами. На компьютере можно протянуть указатель по датам.</p>
                 <div class="booking-form__legend" aria-label="Легенда">
                     <span><i class="available"></i>Доступно</span>
