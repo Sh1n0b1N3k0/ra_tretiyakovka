@@ -72,7 +72,11 @@ function defaultLimits(): array
         'issue_window_start' => '14:00',
         'issue_window_end' => '18:00',
         'return_deadline_hour' => 12,
+        'contact_name' => '',
+        'contact_email' => '',
         'backup_email' => '',
+        'issue_location' => '',
+        'return_location' => '',
         'archive_days' => 7,
     ];
 }
@@ -444,6 +448,34 @@ $tests['Backup email is returned, trimmed and saved with atomic validation'] = s
     );
     assertSameValue('INVALID_BACKUP_EMAIL', $exception->getMessage());
     assertSameValue('Admin@Example.com', Option::get(MODULE_ID, 'backup_email'));
+};
+
+$tests['Notification locations and contacts are configurable without invented OQ-4 defaults'] = static function (): void {
+    resetEnvironment();
+    $controller = controllerFor(100);
+    $settings = $controller->settingsGetAction();
+    assertSameValue('', $settings['contact_name']);
+    assertSameValue('', $settings['contact_email']);
+    assertSameValue('', $settings['issue_location']);
+    assertSameValue('', $settings['return_location']);
+
+    $updated = $controller->settingsUpdateAction([
+        'contact_name' => ' Тестовый ответственный ',
+        'contact_email' => ' responsible@example.test ',
+        'issue_location' => ' Тестовое место выдачи ',
+        'return_location' => ' Тестовое место возврата ',
+    ]);
+    assertSameValue('Тестовый ответственный', $updated['contact_name']);
+    assertSameValue('responsible@example.test', $updated['contact_email']);
+    assertSameValue('Тестовое место выдачи', $updated['issue_location']);
+    assertSameValue('Тестовое место возврата', $updated['return_location']);
+
+    $exception = expectException(
+        InvalidArgumentException::class,
+        static fn(): array => $controller->settingsUpdateAction(['contact_email' => 'invalid'])
+    );
+    assertSameValue('INVALID_CONTACT_EMAIL', $exception->getMessage());
+    assertSameValue('responsible@example.test', Option::get(MODULE_ID, 'contact_email'));
 };
 
 $tests['R2 test email uses Bitrix Event transport and returns queued state'] = static function (): void {

@@ -753,6 +753,101 @@ namespace {
             self::$agents = [];
         }
     }
+
+    class MailEventResultDouble
+    {
+        public function __construct(private array $rows)
+        {
+        }
+
+        public function Fetch(): array|false
+        {
+            return array_shift($this->rows) ?? false;
+        }
+    }
+
+    class CEventType
+    {
+        public static array $types = [];
+
+        public function GetList(array $filter = []): MailEventResultDouble
+        {
+            $rows = array_values(array_filter(self::$types, static function (array $type) use ($filter): bool {
+                foreach ($filter as $field => $value) {
+                    if (($type[$field] ?? null) !== $value) {
+                        return false;
+                    }
+                }
+
+                return true;
+            }));
+
+            return new MailEventResultDouble($rows);
+        }
+
+        public function Add(array $fields): int
+        {
+            $fields['ID'] = count(self::$types) + 1;
+            self::$types[] = $fields;
+
+            return $fields['ID'];
+        }
+
+        public static function reset(): void
+        {
+            self::$types = [];
+        }
+    }
+
+    class CEventMessage
+    {
+        public static array $templates = [];
+
+        public function GetList(string $by, string $order, array $filter = []): MailEventResultDouble
+        {
+            $rows = array_values(array_filter(self::$templates, static function (array $template) use ($filter): bool {
+                foreach ($filter as $field => $value) {
+                    if ($field === 'SITE_ID') {
+                        if (!in_array($value, $template['LID'] ?? [], true)) {
+                            return false;
+                        }
+                    } elseif (($template[$field] ?? null) !== $value) {
+                        return false;
+                    }
+                }
+
+                return true;
+            }));
+
+            return new MailEventResultDouble($rows);
+        }
+
+        public function Add(array $fields): int
+        {
+            $fields['ID'] = count(self::$templates) + 1;
+            self::$templates[] = $fields;
+
+            return $fields['ID'];
+        }
+
+        public function Update(int $id, array $fields): bool
+        {
+            foreach (self::$templates as $index => $template) {
+                if ((int)$template['ID'] === $id) {
+                    self::$templates[$index] = array_merge($template, $fields, ['ID' => $id]);
+
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public static function reset(): void
+        {
+            self::$templates = [];
+        }
+    }
 }
 
 namespace Enplus\Tests {
@@ -793,6 +888,8 @@ namespace Enplus\Tests {
         Application::setConnection(new Connection($pdo));
         ServiceLocator::getInstance()->reset();
         \CAgent::reset();
+        \CEventType::reset();
+        \CEventMessage::reset();
         \Bitrix\Main\Mail\Event::reset();
         Debug::$records = [];
         Context::getCurrent()->resetResponse();
@@ -801,6 +898,14 @@ namespace Enplus\Tests {
             'limit_horizon_days' => 7,
             'limit_deadline_hour' => 16,
             'limit_form_timeout' => 1800,
+            'issue_window_start' => '14:00',
+            'issue_window_end' => '18:00',
+            'return_deadline_hour' => 12,
+            'contact_name' => '',
+            'contact_email' => '',
+            'backup_email' => '',
+            'issue_location' => '',
+            'return_location' => '',
             'archive_days' => 7,
         ]);
     }
