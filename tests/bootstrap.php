@@ -299,16 +299,27 @@ namespace Bitrix\Main\ORM\Data {
             $where = [];
             $values = [];
             foreach ($filter as $expression => $value) {
-                $column = ltrim($expression, '=!');
                 if (is_array($value)) {
+                    $column = ltrim($expression, '=!');
                     $placeholders = implode(', ', array_fill(0, count($value), '?'));
                     $operator = str_starts_with($expression, '!') ? 'NOT IN' : 'IN';
                     $where[] = "`{$column}` {$operator} ({$placeholders})";
                     $values = array_merge($values, array_values($value));
-                } else {
-                    $where[] = "`{$column}` = ?";
-                    $values[] = $value;
+                    continue;
                 }
+
+                $operator = substr($expression, 0, 2);
+                if (in_array($operator, ['>=', '<=', '!='], true)) {
+                    $column = substr($expression, 2);
+                } elseif (str_starts_with($expression, '<') || str_starts_with($expression, '>')) {
+                    $operator = substr($expression, 0, 1);
+                    $column = substr($expression, 1);
+                } else {
+                    $operator = '=';
+                    $column = ltrim($expression, '=');
+                }
+                $where[] = "`{$column}` {$operator} ?";
+                $values[] = $value;
             }
             $sql = 'SELECT COUNT(*) FROM ' . static::getTableName();
             if ($where !== []) {
@@ -360,6 +371,12 @@ namespace Bitrix\Main\ORM\Data {
             }
             if ($orderBy !== []) {
                 $sql .= ' ORDER BY ' . implode(', ', $orderBy);
+            }
+            if (isset($parameters['limit'])) {
+                $sql .= ' LIMIT ' . (int)$parameters['limit'];
+            }
+            if (isset($parameters['offset'])) {
+                $sql .= ' OFFSET ' . (int)$parameters['offset'];
             }
 
             return Application::getConnection()->query($sql, self::normalizeValues($values));
