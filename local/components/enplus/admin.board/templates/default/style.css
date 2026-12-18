@@ -3,6 +3,17 @@
     --board-muted: #64748b;
     --board-primary: #1769aa;
     color: #1e293b;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.admin-board,
+.admin-board * {
+    box-sizing: border-box;
+}
+
+.admin-board__tabs {
+    display: none;
 }
 
 .admin-board__columns {
@@ -40,6 +51,8 @@
     border: 1px solid var(--board-border);
     border-radius: 6px;
     margin-top: 12px;
+    min-width: 0;
+    overflow-wrap: anywhere;
     padding: 12px;
 }
 
@@ -61,6 +74,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    margin-top: 12px;
 }
 
 .admin-board__button {
@@ -68,7 +82,9 @@
     border: 1px solid var(--board-border);
     border-radius: 4px;
     cursor: pointer;
+    min-height: 44px;
     padding: 7px 12px;
+    touch-action: manipulation;
 }
 
 .admin-board__button--primary {
@@ -90,9 +106,97 @@
     color: #18794e;
 }
 
-@media (max-width: 960px) {
+@media (min-width: 768px) and (max-width: 960px) {
     .admin-board__columns {
-        grid-template-columns: 1fr;
+        gap: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+    .admin-board__tabs {
+        display: flex;
+        gap: 8px;
+        margin: 12px 0;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        padding: 2px;
+    }
+
+    .admin-board__tab {
+        flex: 1 0 auto;
+        white-space: normal;
+    }
+
+    .admin-board__tab--active {
+        background: var(--board-primary);
+        border-color: var(--board-primary);
+        color: #fff;
+    }
+
+    .admin-board__columns {
+        display: block;
+        max-width: 100%;
+        min-width: 0;
+        touch-action: pan-y;
+    }
+
+    .board-col {
+        display: none;
+        padding: 10px;
+    }
+
+    .board-col--active {
+        display: block;
+    }
+
+    .board-card {
+        padding: 12px 10px;
+    }
+
+    .admin-board__actions {
+        align-items: stretch;
+    }
+
+    .admin-board__actions .admin-board__button {
+        flex: 1 1 140px;
+        min-width: 0;
+        white-space: normal;
+    }
+
+    .admin-board__employee-form {
+        padding: 12px;
+    }
+
+    .admin-board__employee-search,
+    .admin-board__employee-results,
+    .admin-board__employee-fallback,
+    .admin-board__employee-booking {
+        max-width: 100%;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .admin-board__employee-search,
+    .admin-board__employee-results button,
+    .admin-board__employee-fallback input,
+    .admin-board__employee-booking input {
+        min-height: 44px;
+    }
+
+    .admin-board__employee-fallback,
+    .admin-board__employee-booking {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-board__employee-fallback label,
+    .admin-board__employee-booking input,
+    .admin-board__employee-create {
+        max-width: 100%;
+        width: 100%;
     }
 }
 
@@ -156,6 +260,7 @@
 .admin-board__employee-results button {
     background: #fff;
     border: 1px solid #dbe2ea;
+    min-height: 44px;
     padding: 8px;
     text-align: left;
     width: 100%;
