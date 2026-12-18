@@ -145,6 +145,50 @@ class BookingService
         });
     }
 
+    public function getMyList(int $userId): array
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $rows = BookingTable::getList([
+            'filter' => [
+                '=OWNER_ID' => $userId,
+                '=STATUS' => [BookingStatus::New->value, BookingStatus::Issued->value],
+            ],
+            'order' => ['DATE_FROM' => 'ASC', 'ID' => 'ASC'],
+        ])->fetchAll();
+
+        $items = array_map(static function (array $row): array {
+            $status = BookingStatus::from((string)$row['STATUS']);
+            $createdAt = null;
+            if (!empty($row['CREATED_AT'])) {
+                $createdAt = (new \DateTimeImmutable(
+                    (string)$row['CREATED_AT'],
+                    new \DateTimeZone('Europe/Moscow')
+                ))->format(DATE_ATOM);
+            }
+
+            return [
+                'id' => (int)$row['ID'],
+                'status' => $status->value,
+                'status_title' => $status === BookingStatus::New ? 'Новая' : 'Выдано',
+                'date_from' => (string)$row['DATE_FROM'],
+                'date_to' => (string)$row['DATE_TO'],
+                'return_date' => (string)$row['RETURN_DATE'],
+                'card_qty' => (int)$row['CARD_QTY'],
+                'can_cancel' => $status === BookingStatus::New,
+                'is_overdue' => ($row['IS_OVERDUE'] ?? 'N') === 'Y',
+                'created_at' => $createdAt,
+                'initiator_id' => (int)$row['USER_ID'],
+                'owner_id' => (int)$row['OWNER_ID'],
+            ];
+        }, $rows);
+
+        return [
+            'items' => $items,
+            'server_time' => (new \DateTimeImmutable('now'))->format(DATE_ATOM),
+        ];
+    }
+
     public function update(int $bookingId, BookingDto $dto, ?int $actorId = null): array
     {
         date_default_timezone_set('Europe/Moscow');

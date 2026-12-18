@@ -11,6 +11,7 @@ use function Enplus\Tests\insertStock;
 use function Enplus\Tests\insertClosedDate;
 use function Enplus\Tests\Unit\nextBookingDate;
 use function Enplus\Tests\Unit\updateDatePair;
+use function Enplus\Tests\Unit\addMyBooking;
 use function Enplus\Tests\Unit\seedIssuedCloseFixture;
 use function Enplus\Tests\Unit\addEmployee;
 use function Enplus\Tests\Unit\assertOnlyRestoreStatusChanged;
@@ -135,6 +136,21 @@ function getEventLog(string $base, int $userId, array $query = [], bool $admin =
     $error = curl_error($handle);
     curl_close($handle);
     assertTrue(is_string($body), "Event log request failed: {$error}");
+
+    return [$status, json_decode($body, true, 512, JSON_THROW_ON_ERROR)];
+}
+
+function getMyList(string $base, int $userId): array
+{
+    $handle = curl_init($base . '/booking/api/v1/booking/my');
+    curl_setopt_array($handle, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER => ['X-Test-User-Id: ' . $userId],
+    ]);
+    $body = curl_exec($handle);
+    $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+    curl_close($handle);
+    assertTrue(is_string($body));
 
     return [$status, json_decode($body, true, 512, JSON_THROW_ON_ERROR)];
 }
@@ -875,6 +891,28 @@ function runBookingHttpIntegrationTests(): int
                 assertSame(200, $resetStatus);
                 assertSame($before, $pdo->query('SELECT * FROM b_enplus_booking ORDER BY ID')->fetchAll());
                 assertSame('new', $created['data']['status']);
+            },
+            'real HTTP myList exposes only current owner new/issued with complete fields' => static function () use (
+                $pdo,
+                $base
+            ): void {
+                resetMysqlSchema($pdo);
+                $issued = addMyBooking(['USER_ID' => 100, 'STATUS' => 'issued', 'IS_OVERDUE' => 'Y']);
+                $new = addMyBooking(['DATE_FROM' => '2026-12-18', 'CARD_QTY' => 4]);
+                addMyBooking(['STATUS' => 'cancelled']);
+                addMyBooking(['STATUS' => 'closed']);
+                addMyBooking(['STATUS' => 'archived']);
+                addMyBooking(['USER_ID' => 11, 'OWNER_ID' => 11]);
+
+                [$status, $response] = getMyList($base, 10);
+                assertSame(200, $status);
+                assertSame([$issued, $new], array_column($response['data']['items'], 'id'));
+                assertSame(true, $response['data']['items'][0]['is_overdue']);
+                assertSame(100, $response['data']['items'][0]['initiator_id']);
+                assertSame(10, $response['data']['items'][0]['owner_id']);
+                assertSame(false, $response['data']['items'][0]['can_cancel']);
+                [, $initiator] = getMyList($base, 100);
+                assertSame([], $initiator['data']['items']);
             },
             '100 simultaneous real HTTP POSTs yield floor(25/1) successes and no oversell' => static function () use (
                 $pdo,

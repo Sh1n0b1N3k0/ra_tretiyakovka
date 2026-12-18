@@ -28,6 +28,7 @@ CREATE TABLE b_enplus_booking (
     NOTIF_T01_DATE DATE        NULL     COMMENT 'Дата последней отправки T-01',
     NOTIF_T02_DATE DATE        NULL     COMMENT 'Дата последней отправки T-02',
     NOTIF_T03_DATE DATE        NULL     COMMENT 'Дата последней отправки T-03',
+    NOTIF_T03_SCHEDULED_DATE DATE NULL  COMMENT 'Назначенная дата уведомления T-03',
     CREATED_AT    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UPDATED_AT    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (ID),
@@ -81,6 +82,7 @@ class BookingTable extends DataManager
             new DateField('NOTIF_T01_DATE'),
             new DateField('NOTIF_T02_DATE'),
             new DateField('NOTIF_T03_DATE'),
+            new DateField('NOTIF_T03_SCHEDULED_DATE'),
             new DatetimeField('CREATED_AT'),
             new DatetimeField('UPDATED_AT'),
         ];

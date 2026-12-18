@@ -46,7 +46,7 @@ final class OverdueAgent
 
         $today = $current->setTime(0, 0);
         $bookings = BookingTable::getList([
-            'select' => ['ID', 'RETURN_DATE', 'IS_OVERDUE', 'NOTIF_T03_DATE'],
+            'select' => ['ID', 'RETURN_DATE', 'IS_OVERDUE', 'NOTIF_T03_DATE', 'NOTIF_T03_SCHEDULED_DATE'],
             'filter' => [
                 '=STATUS' => 'issued',
                 '=IS_OVERDUE' => 'N',
@@ -58,7 +58,9 @@ final class OverdueAgent
         $nextWorkday = null;
         while (($booking = $bookings->fetch()) !== false) {
             $fields = ['IS_OVERDUE' => 'Y'];
-            if (!self::hasNotificationDate($booking['NOTIF_T03_DATE'] ?? null)) {
+            if (!self::hasNotificationDate($booking['NOTIF_T03_SCHEDULED_DATE'] ?? null)
+                && !self::hasNotificationDate($booking['NOTIF_T03_DATE'] ?? null)
+            ) {
                 if ($nextWorkday === null) {
                     $validationService = ServiceLocator::getInstance()->get(ValidationService::class);
                     if (!$validationService instanceof ValidationService) {
@@ -66,7 +68,7 @@ final class OverdueAgent
                     }
                     $nextWorkday = $validationService->calcReturnDate($today)->format('Y-m-d');
                 }
-                $fields['NOTIF_T03_DATE'] = $nextWorkday;
+                $fields['NOTIF_T03_SCHEDULED_DATE'] = $nextWorkday;
             }
 
             $result = BookingTable::update((int)$booking['ID'], $fields);
