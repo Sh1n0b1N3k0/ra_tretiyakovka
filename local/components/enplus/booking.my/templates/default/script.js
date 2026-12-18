@@ -62,7 +62,10 @@
         template: `
             <section class="booking-my" aria-label="Мои активные брони">
                 <h2>Мои активные брони</h2>
-                <p class="booking-my__empty" v-if="items.length === 0" data-booking-my-empty>Активных броней нет.</p>
+                <div class="booking-my__empty" v-if="items.length === 0" data-booking-my-empty role="status">
+                    <strong>Нет активных броней</strong>
+                    <span>Выберите даты и количество карт в форме ниже, чтобы создать бронь.</span>
+                </div>
                 <article v-for="item in items" :key="item.id" class="booking-my__card" :data-booking-id="item.id">
                     <div class="booking-my__head">
                         <strong>Бронь №{{ item.id }}</strong>
