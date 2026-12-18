@@ -1,0 +1,98 @@
+.enplus-ui {
+    --enplus-accent: #F04923;
+    --enplus-accent-hover: #F87759;
+    --enplus-text: #393330;
+    --enplus-text-hover: #0A504E;
+    --enplus-error: #D00000;
+    --enplus-surface: #F0F4F5;
+    --enplus-surface-alt: #F5F5F5;
+    --enplus-white: #FFFFFF;
+    --enplus-text-10: rgba(57, 51, 48, 0.1);
+    --enplus-text-40: rgba(57, 51, 48, 0.4);
+    --enplus-text-60: rgba(57, 51, 48, 0.6);
+    --enplus-accent-10: rgba(240, 73, 35, 0.1);
+    --enplus-accent-20: rgba(240, 73, 35, 0.2);
+    --enplus-error-10: rgba(208, 0, 0, 0.1);
+    color: var(--enplus-text);
+    font-family: "Geologica", "Arial", sans-serif;
+}
+
+.enplus-ui .enplus-status--new,
+.enplus-ui .enplus-status--selected {
+    --color-text: var(--enplus-accent);
+    --color-bg: var(--enplus-accent-10);
+    --color-border: var(--enplus-accent);
+}
+
+.enplus-ui .enplus-status--issued,
+.enplus-ui .enplus-status--success {
+    --color-text: var(--enplus-text-hover);
+    --color-bg: var(--enplus-surface);
+    --color-border: var(--enplus-text-hover);
+}
+
+.enplus-ui .enplus-status--overdue,
+.enplus-ui .enplus-status--error,
+.enplus-ui .enplus-status--cancelled {
+    --color-text: var(--enplus-error);
+    --color-bg: var(--enplus-error-10);
+    --color-border: var(--enplus-error);
+}
+
+.enplus-ui .enplus-status--warning,
+.enplus-ui .enplus-status--return-today {
+    --color-text: var(--enplus-accent-hover);
+    --color-bg: var(--enplus-accent-10);
+    --color-border: var(--enplus-accent-hover);
+}
+
+.enplus-ui .enplus-status--closed,
+.enplus-ui .enplus-status--archived,
+.enplus-ui .enplus-status--muted {
+    --color-text: var(--enplus-text-60);
+    --color-bg: var(--enplus-surface-alt);
+    --color-border: var(--enplus-text-40);
+}
+
+.enplus-ui .a-tag[class*="enplus-status--"] {
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    border-color: var(--color-border);
+}
+
+.enplus-ui .enplus-state--selected {
+    border-color: var(--enplus-accent);
+    background-color: var(--enplus-accent-10);
+}
+
+.enplus-ui .enplus-state--error {
+    border-color: var(--enplus-error);
+    color: var(--enplus-error);
+}
+
+.enplus-ui .enplus-state--warning,
+.enplus-ui .enplus-state--return-today {
+    border-color: var(--enplus-accent-hover);
+    background-color: var(--enplus-accent-10);
+}
+
+.enplus-ui .enplus-state--success {
+    color: var(--enplus-text-hover);
+}
+
+.enplus-ui .enplus-state--muted {
+    color: var(--enplus-text-60);
+}
+
+.enplus-ui .a-button,
+.enplus-ui .a-control__inner-wrapper,
+.enplus-ui .a-card,
+.enplus-ui .a-tag {
+    box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+    .enplus-ui .a-button {
+        min-height: 44px;
+    }
+}

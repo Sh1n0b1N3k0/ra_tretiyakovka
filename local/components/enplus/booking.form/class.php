@@ -7,6 +7,7 @@ use Beta\Enplus\Booking\Model\AccessLogTable;
 use Beta\Enplus\Booking\Model\BookingTable;
 use Beta\Enplus\Booking\Service\AvailabilityService;
 use Beta\Enplus\Booking\Service\UiAccessService;
+use Beta\Enplus\Booking\Service\LayoutAssetService;
 use Bitrix\Main\AccessDeniedException;
 use Bitrix\Main\Config\Option;
 use Bitrix\Main\Context;
@@ -63,6 +64,7 @@ final class EnplusBookingFormComponent extends CBitrixComponent
             ? (string)($this->arParams['FORM_KEY'] ?? 'booking-create')
             : 'booking-edit-' . (int)$editBooking['ID'];
 
+        $this->registerLayoutAssets();
         $this->arResult = [
             'CONTAINER_ID' => $containerId,
             'QTY' => $quantity,
@@ -80,6 +82,15 @@ final class EnplusBookingFormComponent extends CBitrixComponent
         ];
 
         $this->includeComponentTemplate();
+    }
+
+    private function registerLayoutAssets(): void
+    {
+        $service = ServiceLocator::getInstance()->get(LayoutAssetService::class);
+        if (!$service instanceof LayoutAssetService) {
+            throw new RuntimeException('LayoutAssetService is not registered');
+        }
+        $service->register();
     }
 
     private function getUiAccess(int $userId): array

@@ -4,8 +4,10 @@ declare(strict_types=1);
 use Beta\Enplus\Booking\Access\ActionDictionary;
 use Beta\Enplus\Booking\Access\AdminAccessController;
 use Beta\Enplus\Booking\Model\AccessLogTable;
+use Beta\Enplus\Booking\Service\LayoutAssetService;
 use Bitrix\Main\AccessDeniedException;
 use Bitrix\Main\Context;
+use Bitrix\Main\DI\ServiceLocator;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Type\DateTime;
 
@@ -24,11 +26,21 @@ final class EnplusEventlogComponent extends CBitrixComponent
             $this->denyAccess($userId);
         }
 
+        $this->registerLayoutAssets();
         $this->arResult = [
             'CONTAINER_ID' => 'enplus-eventlog-' . spl_object_id($this),
         ];
 
         $this->includeComponentTemplate();
+    }
+
+    private function registerLayoutAssets(): void
+    {
+        $service = ServiceLocator::getInstance()->get(LayoutAssetService::class);
+        if (!$service instanceof LayoutAssetService) {
+            throw new RuntimeException('LayoutAssetService is not registered');
+        }
+        $service->register();
     }
 
     private function denyAccess(int $userId): void

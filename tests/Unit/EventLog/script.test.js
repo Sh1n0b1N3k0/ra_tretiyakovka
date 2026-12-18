@@ -227,7 +227,7 @@ test('API errors clear stale rows, expose alert/retry and never show a misleadin
     assert.equal(value.loading, false);
     assert.deepEqual(value.items, []);
     assert.equal(value.total, 0);
-    assert.match(component.template, /class="eventlog__error" role="alert"/);
+    assert.match(component.template, /class="[^"]*eventlog__error[^"]*" role="alert"/);
     assert.match(component.template, /eventlog__retry/);
     assert.match(component.template, /!error && items.length === 0/);
 });

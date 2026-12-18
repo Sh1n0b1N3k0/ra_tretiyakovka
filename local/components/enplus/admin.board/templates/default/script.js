@@ -574,91 +574,111 @@
             }
         },
         template: `
-            <div class="admin-board" v-if="can('admin_workspace')">
+            <div class="admin-board enplus-ui" v-if="can('admin_workspace')">
                 <h2>Рабочее место администратора</h2>
                 <button
                     type="button"
-                    class="admin-board__button admin-board__employee-tab"
+                    class="a-button a-button--accent a-button--big admin-board__button admin-board__employee-tab"
                     data-role-required="R2"
                     v-if="can('booking_create_for_other')"
                     @click="employeeFormOpen = !employeeFormOpen"
-                >Забронировать за сотрудника</button>
-                <section class="admin-board__employee-form" v-if="can('booking_create_for_other') && employeeFormOpen">
+                ><span class="a-button__label">Забронировать за сотрудника</span></button>
+                <section class="a-card a-card--main-page admin-board__employee-form" v-if="can('booking_create_for_other') && employeeFormOpen">
                     <h3>Забронировать за сотрудника</h3>
-                    <label for="employee-search-input">Сотрудник</label>
-                    <input
-                        id="employee-search-input"
-                        class="admin-board__employee-search"
-                        type="search"
-                        autocomplete="off"
-                        placeholder="ФИО, email или подразделение"
-                        v-model="employeeQuery"
-                        @input="onEmployeeQueryInput"
-                    >
+                    <div class="a-control a-control--default admin-board__employee-control">
+                        <label class="a-control__label" for="employee-search-input">Сотрудник</label>
+                        <label class="a-control__inner-wrapper" for="employee-search-input">
+                            <input
+                                id="employee-search-input"
+                                class="a-input a-input__target admin-board__employee-search"
+                                type="search"
+                                autocomplete="off"
+                                placeholder="ФИО, email или подразделение"
+                                v-model="employeeQuery"
+                                @input="onEmployeeQueryInput"
+                            >
+                        </label>
+                    </div>
                     <p v-if="employeeSearchState === 'debounce' || employeeSearchState === 'loading'">
                         Поиск сотрудников…
                     </p>
                     <p v-if="employeeSearchState === 'empty'">Не найдено</p>
-                    <p class="admin-board__error" role="alert" v-if="employeeSearchError">
+                    <p class="admin-board__error enplus-state--error" role="alert" v-if="employeeSearchError">
                         {{ employeeSearchError }}
                     </p>
                     <ul class="admin-board__employee-results" v-if="employeeResults.length">
                         <li v-for="employee in employeeResults" :key="employee.id">
-                            <button type="button" @click="selectEmployee(employee)">
-                                {{ employee.label }}<span v-if="employee.department"> · {{ employee.department }}</span>
+                            <button type="button" class="a-button a-button--stroke a-button--medium admin-board__employee-option" @click="selectEmployee(employee)">
+                                <span class="a-button__label">{{ employee.label }}<span v-if="employee.department"> · {{ employee.department }}</span></span>
                             </button>
                         </li>
                     </ul>
                     <div class="admin-board__employee-fallback" v-if="employeeFallback">
                         <p>Поиск сотрудников недоступен. Введите данные вручную.</p>
-                        <label>
-                            ФИО
-                            <input
-                                class="admin-board__manual-name"
-                                type="text"
-                                required
-                                v-model="manualEmployeeName"
-                            >
-                        </label>
-                        <label>
-                            Email
-                            <input
-                                class="admin-board__manual-email"
-                                type="email"
-                                required
-                                v-model="manualEmployeeEmail"
-                            >
-                        </label>
+                        <div class="a-control a-control--default">
+                            <span class="a-control__label">ФИО</span>
+                            <label class="a-control__inner-wrapper">
+                                <input
+                                    class="a-input a-input__target admin-board__manual-name"
+                                    type="text"
+                                    required
+                                    v-model="manualEmployeeName"
+                                >
+                            </label>
+                        </div>
+                        <div class="a-control a-control--default">
+                            <span class="a-control__label">Email</span>
+                            <label class="a-control__inner-wrapper">
+                                <input
+                                    class="a-input a-input__target admin-board__manual-email"
+                                    type="email"
+                                    required
+                                    v-model="manualEmployeeEmail"
+                                >
+                            </label>
+                        </div>
                     </div>
                     <div class="admin-board__employee-booking" v-if="employeeSelected">
                         <p>Владелец: {{ employeeSelected.label }}</p>
-                        <input type="date" aria-label="Дата начала" v-model="employeeDateFrom">
-                        <input type="date" aria-label="Дата окончания" v-model="employeeDateTo">
-                        <input
-                            type="number"
-                            min="1"
-                            aria-label="Количество карт"
-                            v-model.number="employeeCardQty"
-                        >
+                        <div class="a-control a-control--default">
+                            <span class="a-control__label">Дата начала</span>
+                            <label class="a-control__inner-wrapper"><input class="a-input a-input__target" type="date" aria-label="Дата начала" v-model="employeeDateFrom"></label>
+                        </div>
+                        <div class="a-control a-control--default">
+                            <span class="a-control__label">Дата окончания</span>
+                            <label class="a-control__inner-wrapper"><input class="a-input a-input__target" type="date" aria-label="Дата окончания" v-model="employeeDateTo"></label>
+                        </div>
+                        <div class="a-control a-control--default">
+                            <span class="a-control__label">Количество карт</span>
+                            <label class="a-control__inner-wrapper">
+                                <input
+                                    class="a-input a-input__target"
+                                    type="number"
+                                    min="1"
+                                    aria-label="Количество карт"
+                                    v-model.number="employeeCardQty"
+                                >
+                            </label>
+                        </div>
                         <button
                             type="button"
-                            class="admin-board__button admin-board__button--primary admin-board__employee-create"
+                            class="a-button a-button--accent a-button--big admin-board__button admin-board__button--primary admin-board__employee-create"
                             :disabled="employeeCreateState === 'saving'"
                             @click="createForEmployee"
-                        >Создать бронь</button>
+                        ><span class="a-button__label">Создать бронь</span></button>
                     </div>
                     <p role="status" :data-state="employeeCreateState">{{ employeeCreateMessage }}</p>
                 </section>
                 <p v-if="loading && !loaded">Загрузка заявок…</p>
-                <p class="admin-board__error" role="alert" v-if="error">{{ error }}</p>
-                <p class="admin-board__success" role="status" v-if="success">{{ success }}</p>
+                <p class="admin-board__error enplus-state--error" role="alert" v-if="error">{{ error }}</p>
+                <p class="admin-board__success enplus-state--success" role="status" v-if="success">{{ success }}</p>
                 <div class="admin-board__tabs" role="tablist" aria-label="Колонки заявок">
                     <button
                         v-for="(column, index) in columnsConfig"
                         :key="column.status"
                         type="button"
-                        class="admin-board__button admin-board__tab"
-                        :class="{'admin-board__tab--active': activeColumn === column.status}"
+                        class="a-button a-button--medium admin-board__button admin-board__tab"
+                        :class="{'a-button--accent admin-board__tab--active': activeColumn === column.status, 'a-button--stroke': activeColumn !== column.status}"
                         :id="boardTabId(column.status)"
                         :data-board-tab="column.status"
                         role="tab"
@@ -667,13 +687,13 @@
                         :tabindex="activeColumn === column.status ? 0 : -1"
                         @click="selectColumn(column.status, false)"
                         @keydown="onBoardTabKeydown($event, index)"
-                    >{{ column.title }} ({{ columnItems(column.status).length }})</button>
+                    ><span class="a-button__label">{{ column.title }} ({{ columnItems(column.status).length }})</span></button>
                 </div>
                 <div class="admin-board__columns">
                     <section
                         v-for="column in columnsConfig"
                         :key="column.status"
-                        class="board-col"
+                        class="a-card board-col"
                         :class="{'board-col--active': activeColumn === column.status}"
                         :id="boardPanelId(column.status)"
                         :data-status="column.status"
@@ -683,100 +703,100 @@
                     >
                         <header class="admin-board__column-header">
                             <h3>{{ column.title }}</h3>
-                            <span>{{ columnItems(column.status).length }}</span>
+                            <span class="a-tag a-tag--mini enplus-status--muted"><span class="a-tag__label">{{ columnItems(column.status).length }}</span></span>
                         </header>
                         <article
                             v-for="item in columnItems(column.status)"
                             :key="item.id"
-                            class="board-card"
+                            class="a-card a-card--main-page board-card"
                             :class="{processing: operationId === item.id, 'sla-overdue': column.status === 'new' && isSlaOverdue(item), 'return-today': column.status === 'issued' && isReturnToday(item)}"
                             :data-booking-id="item.id"
                         >
                             <h4>Владелец: {{ item.owner_name || '#' + item.owner_id }}</h4>
                             <p
                                 v-if="column.status === 'new' && isSlaOverdue(item)"
-                                class="admin-board__sla"
+                                class="a-tag a-tag--mini enplus-status--warning admin-board__sla"
                                 role="note"
                                 aria-label="Заявка ожидает обработки больше 24 часов"
                             >
-                                <svg class="sla-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                                <svg class="a-tag__icon sla-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
                                     <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"></circle>
                                     <path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2"></path>
                                 </svg>
-                                <span>&gt;24 ч</span>
+                                <span class="a-tag__label">&gt;24 ч</span>
                             </p>
                             <p
                                 v-if="column.status === 'issued' && isReturnToday(item)"
-                                class="admin-board__return-today"
+                                class="a-tag a-tag--mini enplus-status--return-today admin-board__return-today"
                                 role="note"
-                            >Возврат сегодня</p>
+                            ><span class="a-tag__label">Возврат сегодня</span></p>
                             <p
                                 v-if="column.status === 'issued' && isOverdue(item)"
-                                class="overdue-badge"
+                                class="a-tag a-tag--mini enplus-status--overdue overdue-badge"
                                 role="note"
                                 :aria-label="'Просрочена, дата возврата ' + formatDate(item.return_date)"
-                            >Просрочена · {{ formatDate(item.return_date) }}</p>
-                            <p v-if="item.owner_email" class="admin-board__muted">{{ item.owner_email }}</p>
+                            ><span class="a-tag__label">Просрочена · {{ formatDate(item.return_date) }}</span></p>
+                            <p v-if="item.owner_email" class="admin-board__muted enplus-state--muted">{{ item.owner_email }}</p>
                             <p>
                                 {{ formatDate(item.date_from) }} — {{ formatDate(item.date_to) }}
                                 · {{ item.card_qty }} карт
                             </p>
                             <p>Возврат: {{ formatDate(item.return_date) }}</p>
-                            <p v-if="item.initiator_id !== item.owner_id" class="admin-board__muted">
+                            <p v-if="item.initiator_id !== item.owner_id" class="admin-board__muted enplus-state--muted">
                                 Инициатор: {{ item.initiator_name || '#' + item.initiator_id }}
                             </p>
-                            <p class="admin-board__muted">Создана: {{ formatDateTime(item.created_at) }}</p>
+                            <p class="admin-board__muted enplus-state--muted">Создана: {{ formatDateTime(item.created_at) }}</p>
                             <p v-if="item.issued_at">Выдана: {{ formatDateTime(item.issued_at) }}</p>
                             <p v-if="item.returned_at">Возвращена: {{ formatDateTime(item.returned_at) }}</p>
-                            <p v-if="column.status === 'done'">Статус: {{ statusTitle(item.status) }}</p>
+                            <p v-if="column.status === 'done'" class="a-tag a-tag--mini" :class="item.status === 'closed' ? 'enplus-status--closed' : 'enplus-status--cancelled'"><span class="a-tag__label">Статус: {{ statusTitle(item.status) }}</span></p>
                             <div class="admin-board__actions" v-if="column.status === 'done' && item.status === 'closed'">
                                 <button
                                     type="button"
-                                    class="admin-board__button admin-board__unclose"
+                                    class="a-button a-button--stroke a-button--big admin-board__button admin-board__unclose"
                                     data-role-required="R2"
                                     v-if="can('booking_unclose')"
                                     :disabled="loading || operationId !== null"
                                     @click="runOperation('unclose', item)"
-                                >{{ operationId === item.id && operationAction === 'unclose' ? 'Отмена…' : 'Отмена закрытия' }}</button>
+                                ><span class="a-button__label">{{ operationId === item.id && operationAction === 'unclose' ? 'Отмена…' : 'Отмена закрытия' }}</span></button>
                             </div>
                             <div class="admin-board__actions" v-if="column.status === 'new'">
                                 <button
                                     type="button"
-                                    class="admin-board__button admin-board__button--primary admin-board__issue"
+                                    class="a-button a-button--accent a-button--big admin-board__button admin-board__button--primary admin-board__issue"
                                     data-role-required="R2"
                                     v-if="can('booking_issue')"
                                     :disabled="loading || operationId !== null"
                                     @click="runOperation('issue', item)"
-                                >{{ operationId === item.id && operationAction === 'issue' ? 'Выдача…' : 'Выдать' }}</button>
+                                ><span class="a-button__label">{{ operationId === item.id && operationAction === 'issue' ? 'Выдача…' : 'Выдать' }}</span></button>
                                 <button
                                     type="button"
-                                    class="admin-board__button admin-board__cancel"
+                                    class="a-button a-button--stroke a-button--big admin-board__button admin-board__cancel"
                                     data-role-required="R2"
                                     v-if="can('booking_cancel')"
                                     :disabled="loading || operationId !== null"
                                     @click="runOperation('cancel', item)"
-                                >Отменить</button>
+                                ><span class="a-button__label">Отменить</span></button>
                             </div>
                             <div class="admin-board__actions" v-if="column.status === 'issued'">
                                 <button
                                     type="button"
-                                    class="admin-board__button admin-board__button--primary admin-board__close"
+                                    class="a-button a-button--accent a-button--big admin-board__button admin-board__button--primary admin-board__close"
                                     data-role-required="R2"
                                     v-if="can('booking_close')"
                                     :disabled="loading || operationId !== null"
                                     @click="runOperation('close', item)"
-                                >{{ operationId === item.id && operationAction === 'close' ? 'Закрытие…' : 'Закрытие брони' }}</button>
+                                ><span class="a-button__label">{{ operationId === item.id && operationAction === 'close' ? 'Закрытие…' : 'Закрытие брони' }}</span></button>
                                 <button
                                     type="button"
-                                    class="admin-board__button admin-board__unissue"
+                                    class="a-button a-button--stroke a-button--big admin-board__button admin-board__unissue"
                                     data-role-required="R2"
                                     v-if="can('booking_unissue')"
                                     :disabled="loading || operationId !== null"
                                     @click="runOperation('unissue', item)"
-                                >{{ operationId === item.id && operationAction === 'unissue' ? 'Отмена…' : 'Отмена выдачи' }}</button>
+                                ><span class="a-button__label">{{ operationId === item.id && operationAction === 'unissue' ? 'Отмена…' : 'Отмена выдачи' }}</span></button>
                             </div>
                         </article>
-                        <p class="admin-board__empty" v-if="columnItems(column.status).length === 0">
+                        <p class="admin-board__empty enplus-state--muted" v-if="columnItems(column.status).length === 0">
                             Нет заявок
                         </p>
                     </section>

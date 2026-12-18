@@ -7,13 +7,10 @@
 }
 
 .booking-my__card {
-    border: 1px solid #d9e0e8;
-    border-radius: 6px;
-    box-sizing: border-box;
+    border: 1px solid var(--enplus-text-10);
     margin: 8px 0;
     max-width: 100%;
     min-width: 0;
-    padding: 12px;
 }
 
 .booking-my__head {
@@ -24,62 +21,27 @@
     justify-content: space-between;
 }
 
-.booking-my__status {
-    border-radius: 4px;
-    padding: 4px 8px;
-}
-
-.booking-my__status.new {
-    background: #e7f1ff;
-    color: #175cd3;
-}
-
-.booking-my__status.issued {
-    background: #fff3cd;
-    color: #856404;
-}
-
-.booking-my__status.overdue {
-    background: #fee4e2;
-    color: #b42318;
-}
-
-.booking-my button {
-    font: inherit;
+.booking-my .a-button {
     min-height: 44px;
     min-width: 44px;
-    padding: 8px 12px;
 }
 
-.booking-my__cancel {
-    background: #fff0ee;
-    border: 1px solid #d92d20;
-    border-radius: 4px;
-    color: #b42318;
+.booking-my .a-button:focus-visible {
+    outline: 4px solid var(--enplus-accent-20);
+    outline-offset: 2px;
 }
 
-.booking-my__error {
-    color: #b42318;
-}
-
-.booking-my__empty {
-    background: #f8fafc;
-    border: 1px solid #d9e0e8;
-    border-radius: 6px;
-    color: #475569;
-    display: grid;
-    gap: 6px;
+.booking-my__confirm {
+    border: 1px solid var(--enplus-text-10);
+    margin-top: 12px;
     padding: 16px;
 }
 
-.booking-my__empty strong {
-    color: #1e293b;
-    font-size: 16px;
-}
-
-.booking-my button:focus-visible {
-    outline: 3px solid rgba(23, 105, 170, 0.35);
-    outline-offset: 2px;
+.booking-my__empty {
+    background: var(--enplus-surface-alt);
+    border: 1px solid var(--enplus-text-10);
+    display: grid;
+    gap: 6px;
 }
 
 @media (max-width: 767px) {
@@ -90,9 +52,7 @@
     .booking-my__card {
         display: flex;
         flex-direction: column;
-        font-size: 15px;
         gap: 8px;
-        padding: 14px;
         width: 100%;
     }
 
@@ -116,10 +76,8 @@
         width: 100%;
     }
 
-    .booking-my button,
-    .booking-my__cancel {
+    .booking-my .a-button {
         font-size: 16px;
-        min-height: 44px;
         touch-action: manipulation;
         width: 100%;
     }

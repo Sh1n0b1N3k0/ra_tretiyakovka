@@ -81,7 +81,7 @@ test('createdAt alias is accepted and invalid dates are never marked', () => {
 
 test('SLA template and CSS expose accessible text, clock and exact orange border', () => {
     assert.match(component.template, /sla-overdue/);
-    assert.match(component.template, /class="sla-icon"/);
+    assert.match(component.template, /class="a-tag__icon sla-icon"/);
     assert.match(component.template, /aria-label="Заявка ожидает обработки больше 24 часов"/);
     assert.match(component.template, /&gt;24 ч/);
     assert.match(component.template, /startSlaTimer|sla-overdue/);
@@ -90,5 +90,5 @@ test('SLA template and CSS expose accessible text, clock and exact orange border
         __dirname,
         '../../../local/components/enplus/admin.board/templates/default/style.css'
     ), 'utf8');
-    assert.match(css, /\.board-card\.sla-overdue\s*\{\s*border: 2px solid #f97316;/);
+    assert.match(css, /\.board-card\.sla-overdue\s*\{\s*border: 2px solid var\(--enplus-accent-hover\);/);
 });

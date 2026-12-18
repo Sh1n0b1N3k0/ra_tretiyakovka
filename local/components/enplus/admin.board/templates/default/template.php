@@ -15,7 +15,7 @@ $accessJson = Json::encode(
     JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
 );
 ?>
-<div id="<?= $containerId ?>" class="admin-board" data-admin-board>
+<div id="<?= $containerId ?>" class="admin-board enplus-ui" data-admin-board>
     <script type="application/json" data-admin-board-config><?= $accessJson ?></script>
     <noscript>Для работы с доской администратора включите JavaScript.</noscript>
 </div>

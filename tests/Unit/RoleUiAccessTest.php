@@ -144,7 +144,7 @@ function runRoleUiAccessUnitTests(): int
             $r2 = renderRoleBookingTemplate(100);
             assertTrue(str_contains($r2, 'data-booking-nsi-link'));
             assertTrue(str_contains($r2, 'data-booking-log-link'));
-            assertTrue(str_contains($r2, '>Рабочее место</a>'));
+            assertTrue(str_contains($r2, 'Рабочее место') && str_contains($r2, 'a-button__label'));
             assertTrue(str_contains($r2, 'data-booking-qty'));
 
             $anonymous = renderRoleBookingTemplate(0);

@@ -105,9 +105,14 @@ test('input and blur keep the changed state until the AJAX response', async () =
 
 test('Enter delegates to blur, which triggers the same save operation', () => {
     const item = createItem({dirty: true, draftTotal: '12'});
-    let blurred = false;
-    component.methods.onEnter(item, {target: {blur: () => { blurred = true; }}});
-    assert.equal(blurred, true);
+    let delegated = false;
+    const enterContext = {
+        onTotalBlur: (editedItem) => {
+            delegated = editedItem === item;
+        }
+    };
+    component.methods.onEnter.call(enterContext, item, {target: {textContent: '12'}});
+    assert.equal(delegated, true);
 
     let saved;
     const context = createContext();

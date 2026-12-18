@@ -5,6 +5,7 @@ use Beta\Enplus\Booking\Access\ActionDictionary;
 use Beta\Enplus\Booking\Access\NsiAccessController;
 use Beta\Enplus\Booking\Model\AccessLogTable;
 use Beta\Enplus\Booking\Service\NsiService;
+use Beta\Enplus\Booking\Service\LayoutAssetService;
 use Bitrix\Main\AccessDeniedException;
 use Bitrix\Main\Context;
 use Bitrix\Main\DI\ServiceLocator;
@@ -26,6 +27,7 @@ final class EnplusNsiPanelComponent extends CBitrixComponent
             $this->denyAccess($userId);
         }
 
+        $this->registerLayoutAssets();
         $service = ServiceLocator::getInstance()->get(NsiService::class);
 
         if (!$service instanceof NsiService) {
@@ -40,6 +42,15 @@ final class EnplusNsiPanelComponent extends CBitrixComponent
         ];
 
         $this->includeComponentTemplate();
+    }
+
+    private function registerLayoutAssets(): void
+    {
+        $service = ServiceLocator::getInstance()->get(LayoutAssetService::class);
+        if (!$service instanceof LayoutAssetService) {
+            throw new RuntimeException('LayoutAssetService is not registered');
+        }
+        $service->register();
     }
 
     private function prepareStock(array $stock): array

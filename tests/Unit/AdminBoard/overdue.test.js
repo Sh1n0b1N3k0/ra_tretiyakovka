@@ -93,16 +93,16 @@ test('close refresh moves an overdue card to done and removes the badge conditio
 });
 
 test('template exposes accessible red badge with return date and no duplicate state logic', () => {
-    assert.match(component.template, /class="overdue-badge"/);
+    assert.match(component.template, /class="[^"]*overdue-badge"/);
     assert.match(component.template, /Просрочена · \{\{ formatDate\(item.return_date\) \}\}/);
     assert.match(component.template, /aria-label/);
     assert.match(component.template, /column.status === 'issued' && isOverdue\(item\)/);
 
     const css = fs.readFileSync(path.resolve(
         __dirname,
-        '../../../local/components/enplus/admin.board/templates/default/style.css'
+        '../../../local/modules/enplus.booking/assets/domain-status.css'
     ), 'utf8');
-    assert.match(css, /\.overdue-badge\s*\{/);
-    assert.match(css, /background: #fee2e2/);
-    assert.match(css, /color: #991b1b/);
+    assert.match(css, /\.enplus-status--overdue/);
+    assert.match(css, /--enplus-error: #D00000/);
+    assert.match(css, /--enplus-error-10: rgba\(208, 0, 0, 0\.1\)/);
 });

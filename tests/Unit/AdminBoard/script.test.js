@@ -200,7 +200,7 @@ test('initial adminList failures expose an error and stop loading', async () => 
 
 test('template is custom three-column UI with locked actions and no out-of-scope controls', () => {
     const source = fs.readFileSync(scriptPath, 'utf8');
-    assert.match(component.template, /class="board-col"/);
+    assert.match(component.template, /class="a-card board-col"/);
     assert.match(component.template, /:data-status="column.status"/);
     assert.match(component.template, /runOperation\('issue', item\)/);
     assert.match(component.template, /runOperation\('close', item\)/);

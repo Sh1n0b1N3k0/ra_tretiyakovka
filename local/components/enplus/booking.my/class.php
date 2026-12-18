@@ -5,6 +5,7 @@ use Beta\Enplus\Booking\Access\ActionDictionary;
 use Beta\Enplus\Booking\Access\BookingAccessController;
 use Beta\Enplus\Booking\Model\AccessLogTable;
 use Beta\Enplus\Booking\Service\BookingService;
+use Beta\Enplus\Booking\Service\LayoutAssetService;
 use Bitrix\Main\AccessDeniedException;
 use Bitrix\Main\Context;
 use Bitrix\Main\DI\ServiceLocator;
@@ -25,6 +26,7 @@ final class EnplusBookingMyComponent extends CBitrixComponent
             $this->denyAccess($userId);
         }
 
+        $this->registerLayoutAssets();
         $service = ServiceLocator::getInstance()->get(BookingService::class);
         if (!$service instanceof BookingService) {
             throw new RuntimeException('BookingService is not registered');
@@ -33,6 +35,15 @@ final class EnplusBookingMyComponent extends CBitrixComponent
         $this->arResult = $service->getMyList($userId);
         $this->arResult['CONTAINER_ID'] = 'enplus-booking-my-' . spl_object_id($this);
         $this->includeComponentTemplate();
+    }
+
+    private function registerLayoutAssets(): void
+    {
+        $service = ServiceLocator::getInstance()->get(LayoutAssetService::class);
+        if (!$service instanceof LayoutAssetService) {
+            throw new RuntimeException('LayoutAssetService is not registered');
+        }
+        $service->register();
     }
 
     private function denyAccess(int $userId): void

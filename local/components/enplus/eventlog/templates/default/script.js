@@ -257,74 +257,84 @@
             }
         },
         template: `
-            <div class="eventlog" :aria-busy="loading ? 'true' : 'false'">
-                <h2>Журнал событий</h2>
+            <div class="eventlog enplus-ui" :aria-busy="loading ? 'true' : 'false'">
+                <h2 class="h3">Журнал событий</h2>
                 <form class="eventlog__filters" aria-label="Фильтры журнала" @submit.prevent="applyFilters">
-                    <label>
-                        Тип операции
-                        <select class="eventlog__operation" v-model="filters.operation">
-                            <option value="">Все операции</option>
-                            <option v-for="operation in operations" :key="operation.value" :value="operation.value">
-                                {{ operation.label }}
-                            </option>
-                        </select>
-                    </label>
-                    <label>
-                        Тип объекта
-                        <select class="eventlog__entity-type" v-model="filters.entity_type">
-                            <option value="">Все объекты</option>
-                            <option value="booking">Бронь</option>
-                            <option value="stock">Остаток</option>
-                        </select>
-                    </label>
-                    <label>
-                        ID объекта
-                        <input
-                            class="eventlog__entity-id"
-                            type="number"
-                            min="1"
-                            step="1"
-                            inputmode="numeric"
-                            v-model="filters.entity_id"
-                        >
-                    </label>
-                    <label>
-                        Дата с
-                        <input class="eventlog__date-from" type="date" v-model="filters.date_from">
-                    </label>
-                    <label>
-                        Дата по
-                        <input class="eventlog__date-to" type="date" v-model="filters.date_to">
-                    </label>
+                    <div class="a-control a-control--default">
+                        <span class="a-control__label">Тип операции</span>
+                        <label class="a-control__inner-wrapper">
+                            <select class="a-input a-input__target eventlog__operation" v-model="filters.operation">
+                                <option value="">Все операции</option>
+                                <option v-for="operation in operations" :key="operation.value" :value="operation.value">
+                                    {{ operation.label }}
+                                </option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="a-control a-control--default">
+                        <span class="a-control__label">Тип объекта</span>
+                        <label class="a-control__inner-wrapper">
+                            <select class="a-input a-input__target eventlog__entity-type" v-model="filters.entity_type">
+                                <option value="">Все объекты</option>
+                                <option value="booking">Бронь</option>
+                                <option value="stock">Остаток</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="a-control a-control--default">
+                        <span class="a-control__label">ID объекта</span>
+                        <label class="a-control__inner-wrapper">
+                            <input
+                                class="a-input a-input__target eventlog__entity-id"
+                                type="number"
+                                min="1"
+                                step="1"
+                                inputmode="numeric"
+                                v-model="filters.entity_id"
+                            >
+                        </label>
+                    </div>
+                    <div class="a-control a-control--default">
+                        <span class="a-control__label">Дата с</span>
+                        <label class="a-control__inner-wrapper">
+                            <input class="a-input a-input__target eventlog__date-from" type="date" v-model="filters.date_from">
+                        </label>
+                    </div>
+                    <div class="a-control a-control--default">
+                        <span class="a-control__label">Дата по</span>
+                        <label class="a-control__inner-wrapper">
+                            <input class="a-input a-input__target eventlog__date-to" type="date" v-model="filters.date_to">
+                        </label>
+                    </div>
                     <div class="eventlog__filter-actions">
                         <button
                             type="submit"
-                            class="eventlog__button eventlog__button--primary eventlog__apply"
+                            class="a-button a-button--accent a-button--big eventlog__button eventlog__button--primary eventlog__apply"
                             :disabled="loading"
-                        >Применить</button>
+                        ><span class="a-button__label">Применить</span></button>
                         <button
                             type="button"
-                            class="eventlog__button eventlog__reset"
+                            class="a-button a-button--stroke a-button--big eventlog__button eventlog__reset"
                             :disabled="loading"
                             @click="resetFilters"
-                        >Сбросить</button>
+                        ><span class="a-button__label">Сбросить</span></button>
                     </div>
                 </form>
-                <p class="eventlog__loading" role="status" v-if="loading">Загрузка событий…</p>
-                <div class="eventlog__error" role="alert" v-if="error">
+                <p class="eventlog__loading enplus-state--muted" role="status" v-if="loading">Загрузка событий…</p>
+                <div class="a-card a-card--main-page eventlog__error enplus-state--error" role="alert" v-if="error">
                     <p>{{ error }}</p>
-                    <button type="button" class="eventlog__button eventlog__retry" @click="loadEvents(page)">
-                        Повторить
+                    <button type="button" class="a-button a-button--stroke-accent a-button--big eventlog__button eventlog__retry" @click="loadEvents(page)">
+                        <span class="a-button__label">Повторить</span>
                     </button>
                 </div>
-                <p class="eventlog__total" aria-live="polite" v-if="loaded && !error">
+                <p class="eventlog__total enplus-state--muted" aria-live="polite" v-if="loaded && !error">
                     Всего событий: {{ total }}
                 </p>
-                <p class="eventlog__empty" role="status" v-if="loaded && !loading && !error && items.length === 0">
+                <p class="a-card a-card--main-page eventlog__empty enplus-state--muted" role="status" v-if="loaded && !loading && !error && items.length === 0">
                     События не найдены
                 </p>
                 <div
-                    class="eventlog__table-wrap"
+                    class="a-card eventlog__table-wrap"
                     role="region"
                     aria-label="Таблица журнала событий"
                     tabindex="0"
@@ -346,8 +356,12 @@
                         <tr v-for="item in items" :key="item.id" :data-event-id="item.id">
                             <th scope="row">{{ formatTimestamp(item.timestamp) }}</th>
                             <td>{{ actorLabel(item) }}</td>
-                            <td>{{ roleLabel(item.actor_role) }}</td>
-                            <td>{{ operationLabel(item.operation) }}</td>
+                            <td>
+                                <span class="a-tag a-tag--mini" :class="item.actor_role === 'R2' ? 'enplus-status--success' : (item.actor_role === 'system' ? 'enplus-status--warning' : 'enplus-status--muted')">
+                                    <span class="a-tag__label">{{ roleLabel(item.actor_role) }}</span>
+                                </span>
+                            </td>
+                            <td><span class="a-tag a-tag--mini enplus-status--muted"><span class="a-tag__label">{{ operationLabel(item.operation) }}</span></span></td>
                             <td>{{ entityLabel(item) }}</td>
                             <td>
                                 <div class="eventlog__change">
@@ -363,30 +377,30 @@
                 <nav class="eventlog__pagination" aria-label="Пагинация журнала" v-if="loaded && !error && total > 0">
                     <button
                         type="button"
-                        class="eventlog__button eventlog__prev"
+                        class="a-button a-button--stroke a-button--medium eventlog__button eventlog__prev"
                         aria-label="Предыдущая страница"
                         :disabled="loading || page <= 1"
                         @click="goToPage(page - 1)"
-                    >Назад</button>
+                    ><span class="a-button__label">Назад</span></button>
                     <button
                         v-for="pageNumber in paginationPages"
                         :key="pageNumber"
                         type="button"
-                        class="eventlog__button eventlog__page"
-                        :class="{'eventlog__page--current': pageNumber === page}"
+                        class="a-button a-button--medium eventlog__button eventlog__page"
+                        :class="{'a-button--accent eventlog__page--current': pageNumber === page, 'a-button--stroke': pageNumber !== page}"
                         :aria-label="'Страница ' + pageNumber"
                         :aria-current="pageNumber === page ? 'page' : null"
                         :disabled="loading"
                         @click="goToPage(pageNumber)"
-                    >{{ pageNumber }}</button>
+                    ><span class="a-button__label">{{ pageNumber }}</span></button>
                     <button
                         type="button"
-                        class="eventlog__button eventlog__next"
+                        class="a-button a-button--stroke a-button--medium eventlog__button eventlog__next"
                         aria-label="Следующая страница"
                         :disabled="loading || page >= pageCount"
                         @click="goToPage(page + 1)"
-                    >Вперёд</button>
-                    <span class="eventlog__page-status">Страница {{ page }} из {{ pageCount }}</span>
+                    ><span class="a-button__label">Вперёд</span></button>
+                    <span class="eventlog__page-status enplus-state--muted">Страница {{ page }} из {{ pageCount }}</span>
                 </nav>
             </div>
         `

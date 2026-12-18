@@ -858,6 +858,31 @@ namespace {
     }
 }
 
+namespace Bitrix\Main\Page {
+    class Asset
+    {
+        private static ?self $instance = null;
+        public array $css = [];
+
+        public static function getInstance(): self
+        {
+            return self::$instance ??= new self();
+        }
+
+        public function addCss(string $path, bool $unique = false): void
+        {
+            if (!$unique || !in_array($path, $this->css, true)) {
+                $this->css[] = $path;
+            }
+        }
+
+        public static function reset(): void
+        {
+            self::$instance = null;
+        }
+    }
+}
+
 namespace Enplus\Tests {
     use Bitrix\Main\Application;
     use Bitrix\Main\Config\Option;
@@ -901,6 +926,7 @@ namespace Enplus\Tests {
         \Bitrix\Main\Mail\Event::reset();
         Debug::$records = [];
         Context::getCurrent()->resetResponse();
+        \Bitrix\Main\Page\Asset::reset();
         Option::reset('enplus.booking', [
             'limit_max_cards' => 6,
             'limit_horizon_days' => 7,

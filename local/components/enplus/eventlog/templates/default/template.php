@@ -10,6 +10,6 @@ use Bitrix\Main\UI\Extension;
 Extension::load(['ui.vue']);
 $containerId = htmlspecialcharsbx($arResult['CONTAINER_ID']);
 ?>
-<div id="<?= $containerId ?>" class="eventlog" data-eventlog>
+<div id="<?= $containerId ?>" class="eventlog enplus-ui" data-eventlog>
     <noscript>Для просмотра и фильтрации журнала событий включите JavaScript.</noscript>
 </div>

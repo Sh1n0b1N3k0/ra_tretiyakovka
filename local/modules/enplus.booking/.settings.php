@@ -13,6 +13,7 @@ use Beta\Enplus\Booking\Service\AdminBoardService;
 use Beta\Enplus\Booking\Service\AvailabilityService;
 use Beta\Enplus\Booking\Service\NsiService;
 use Beta\Enplus\Booking\Service\UiAccessService;
+use Beta\Enplus\Booking\Service\LayoutAssetService;
 use Beta\Enplus\Booking\Service\ReservationService;
 use Beta\Enplus\Booking\Service\ValidationService;
 
@@ -45,6 +46,9 @@ return [
             ],
             UiAccessService::class => [
                 'className' => UiAccessService::class,
+            ],
+            LayoutAssetService::class => [
+                'className' => LayoutAssetService::class,
             ],
             ReservationService::class => [
                 'className' => ReservationService::class,

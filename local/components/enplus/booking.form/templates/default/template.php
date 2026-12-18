@@ -34,39 +34,41 @@ $configJson = Json::encode([
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 ?>
 <nav class="booking-navigation" aria-label="Бронирование" data-booking-navigation>
-    <a href="/booking/">Мои брони</a>
+    <a class="a-button a-button--clear a-button--big" href="/booking/"><span class="a-button__label">Мои брони</span></a>
     <?php if ($canAdminister): ?>
-        <a href="/booking/admin/" data-role-required="R2">Рабочее место</a>
+        <a class="a-button a-button--clear a-button--big" href="/booking/admin/" data-role-required="R2"><span class="a-button__label">Рабочее место</span></a>
     <?php endif; ?>
     <?php if ($canViewNsi): ?>
-        <a href="/booking/admin/?tab=nsi" data-role-required="R2" data-booking-nsi-link>НСИ</a>
+        <a class="a-button a-button--clear a-button--big" href="/booking/admin/?tab=nsi" data-role-required="R2" data-booking-nsi-link><span class="a-button__label">НСИ</span></a>
     <?php endif; ?>
     <?php if ($canViewLog): ?>
-        <a href="/booking/admin/?tab=log" data-role-required="R2" data-booking-log-link>Журнал событий</a>
+        <a class="a-button a-button--clear a-button--big" href="/booking/admin/?tab=log" data-role-required="R2" data-booking-log-link><span class="a-button__label">Журнал событий</span></a>
     <?php endif; ?>
 </nav>
-<div id="<?= $containerId ?>" class="booking-form" data-booking-form>
+<div id="<?= $containerId ?>" class="booking-form enplus-ui" data-booking-form>
     <script type="application/json" data-booking-form-config><?= $configJson ?></script>
     <div data-booking-form-fallback>
-        <label class="booking-form__label">
-            Количество карт
-            <input
-                class="booking-form__quantity"
-                type="number"
-                inputmode="numeric"
-                name="card_qty"
-                min="1"
-                max="<?= (int)$arResult['MAX_QTY'] ?>"
-                value="<?= (int)$arResult['QTY'] ?>"
-                data-booking-qty
-            >
-        </label>
+        <div class="a-control a-control--default booking-form__control">
+            <span class="a-control__label">Количество карт</span>
+            <label class="a-control__inner-wrapper">
+                <input
+                    class="a-input a-input__target booking-form__quantity"
+                    type="number"
+                    inputmode="numeric"
+                    name="card_qty"
+                    min="1"
+                    max="<?= (int)$arResult['MAX_QTY'] ?>"
+                    value="<?= (int)$arResult['QTY'] ?>"
+                    data-booking-qty
+                >
+            </label>
+        </div>
         <div class="booking-form__matrix" aria-label="Доступность карт по датам">
             <?php foreach ($arResult['DATES'] as $date): ?>
                 <?php $selectable = $date['status'] === 'available'; ?>
                 <button
                     type="button"
-                    class="booking-form__cell <?= htmlspecialcharsbx($date['status']) ?>"
+                    class="a-card a-card--main-page booking-form__cell <?= htmlspecialcharsbx($date['status']) ?>"
                     data-date="<?= htmlspecialcharsbx($date['date']) ?>"
                     <?= $selectable ? '' : 'disabled' ?>
                 >
