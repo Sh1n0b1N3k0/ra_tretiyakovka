@@ -4,12 +4,14 @@ declare(strict_types=1);
 namespace Enplus\Tests\Integration;
 
 use Beta\Enplus\Booking\Agent\NotificationAgent;
+use Bitrix\Main\Config\Option;
 use Bitrix\Main\Diag\Debug;
 use Bitrix\Main\Mail\Event;
 use function Enplus\Tests\assertSame;
 use function Enplus\Tests\Unit\addNotificationBooking;
 use function Enplus\Tests\Unit\addNotificationUser;
 use function Enplus\Tests\Unit\notificationToday;
+use function Enplus\Tests\Unit\notificationTemplateDate;
 
 function resetNotificationMysqlSchema(\PDO $pdo): void
 {
@@ -43,6 +45,11 @@ function runNotificationAgentIntegrationTests(): int
             addNotificationBooking(301, 11, 'new', $today, $tomorrow);
             addNotificationBooking(302, 12, 'issued', $tomorrow, $today);
             addNotificationBooking(303, 13, 'cancelled', $today, $today);
+            Option::set('enplus.booking', 'issue_location', 'MySQL тестовое место выдачи');
+            Option::set('enplus.booking', 'return_location', 'MySQL тестовое место возврата');
+            Option::set('enplus.booking', 'contact_name', 'MySQL ответственный');
+            Option::set('enplus.booking', 'contact_email', 'mysql-responsible@example.test');
+            Option::set('enplus.booking', 'backup_email', 'mysql-backup@example.test');
 
             NotificationAgent::run();
 
@@ -50,6 +57,12 @@ function runNotificationAgentIntegrationTests(): int
             assertSame(['ENPLUS_T01', 'ENPLUS_T02'], array_column(Event::$sent, 'EVENT_NAME'));
             assertSame('mysql11@example.test', Event::$sent[0]['C_FIELDS']['EMAIL']);
             assertSame('mysql12@example.test', Event::$sent[1]['C_FIELDS']['EMAIL']);
+            assertSame(notificationTemplateDate($today), Event::$sent[0]['C_FIELDS']['DATE_FROM']);
+            assertSame(notificationTemplateDate($today), Event::$sent[1]['C_FIELDS']['RETURN_DATE']);
+            assertSame('MySQL тестовое место выдачи', Event::$sent[0]['C_FIELDS']['ISSUE_LOCATION']);
+            assertSame('MySQL тестовое место возврата', Event::$sent[1]['C_FIELDS']['RETURN_LOCATION']);
+            assertSame('mysql-responsible@example.test', Event::$sent[0]['C_FIELDS']['CONTACT_EMAIL']);
+            assertSame('mysql-backup@example.test', Event::$sent[0]['C_FIELDS']['ADMIN_EMAIL']);
         },
         'MySQL transport exception is logged and does not block later bookings' => static function (): void {
             $pdo = createMysqlConnection();

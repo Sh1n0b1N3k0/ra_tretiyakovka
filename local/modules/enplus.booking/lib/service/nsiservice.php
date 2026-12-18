@@ -30,7 +30,11 @@ final class NsiService
         'issue_window_start' => 'time',
         'issue_window_end' => 'time',
         'return_deadline_hour' => 'int',
+        'contact_name' => 'string',
+        'contact_email' => 'email',
         'backup_email' => 'email',
+        'issue_location' => 'string',
+        'return_location' => 'string',
         'archive_days' => 'int',
     ];
 
@@ -198,7 +202,12 @@ final class NsiService
         foreach (self::LIMIT_TYPES as $name => $type) {
             $value = Option::get(self::MODULE_ID, $name);
 
-            if (($value === null || $value === false || $value === '') && $name !== 'backup_email') {
+            $allowsEmpty = in_array(
+                $name,
+                ['contact_name', 'contact_email', 'backup_email', 'issue_location', 'return_location'],
+                true
+            );
+            if (($value === null || $value === false || $value === '') && !$allowsEmpty) {
                 throw new RuntimeException('LIMIT_NOT_CONFIGURED: ' . $name);
             }
 
@@ -327,10 +336,15 @@ final class NsiService
         if ($type === 'email') {
             $email = trim((string)$value);
             if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-                throw new InvalidArgumentException('INVALID_BACKUP_EMAIL');
+                $error = $name === 'backup_email' ? 'INVALID_BACKUP_EMAIL' : 'INVALID_CONTACT_EMAIL';
+                throw new InvalidArgumentException($error);
             }
 
             return $email;
+        }
+
+        if ($type === 'string') {
+            return trim((string)$value);
         }
 
         if ($type === 'time') {

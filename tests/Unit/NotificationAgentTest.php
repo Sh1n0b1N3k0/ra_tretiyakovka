@@ -21,6 +21,26 @@ function notificationToday(): string
     return (new DateTimeImmutable('today', new DateTimeZone('Europe/Moscow')))->format('Y-m-d');
 }
 
+function notificationTemplateDate(string $date): string
+{
+    $value = new DateTimeImmutable($date, new DateTimeZone('Europe/Moscow'));
+    $months = [
+        1 => 'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+        'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+    ];
+    $days = [
+        1 => 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье',
+    ];
+
+    return sprintf(
+        '%d %s %s (%s)',
+        (int)$value->format('j'),
+        $months[(int)$value->format('n')],
+        $value->format('Y'),
+        $days[(int)$value->format('N')]
+    );
+}
+
 function addNotificationUser(int $id, string $email): void
 {
     UserTable::add([
@@ -78,8 +98,8 @@ function runNotificationAgentUnitTests(): int
             assertSame(102, Event::$sent[1]['C_FIELDS']['BOOKING_ID']);
             assertSame('owner1@example.test', Event::$sent[0]['C_FIELDS']['EMAIL']);
             assertSame('owner2@example.test', Event::$sent[1]['C_FIELDS']['EMAIL']);
-            assertSame($today, Event::$sent[0]['C_FIELDS']['DATE_FROM']);
-            assertSame($today, Event::$sent[1]['C_FIELDS']['RETURN_DATE']);
+            assertSame(notificationTemplateDate($today), Event::$sent[0]['C_FIELDS']['DATE_FROM']);
+            assertSame(notificationTemplateDate($today), Event::$sent[1]['C_FIELDS']['RETURN_DATE']);
             assertSame(2, Event::$sent[0]['C_FIELDS']['CARD_QTY']);
             assertSame([], Debug::$records);
         },

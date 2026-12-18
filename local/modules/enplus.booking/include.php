@@ -92,6 +92,9 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Import\XmlCalendarParser'     => 'lib/import/xmlcalendarparser.php',
         'Beta\Enplus\Booking\Import\JsonCalendarParser'    => 'lib/import/jsoncalendarparser.php',
         'Beta\Enplus\Booking\Import\IcalParser'            => 'lib/import/icalparser.php',
+
+        // Mail installation
+        'Beta\Enplus\Booking\Mail\MailTemplateInstaller'   => 'lib/mail/mailtemplateinstaller.php',
     ]
 );
 
