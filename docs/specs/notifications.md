@@ -17,22 +17,35 @@
 
 ---
 
-## 2. Регистрация типов событий
+## 2. Регистрация типов событий и шаблонов
+
+При установке `MailTemplateInstaller` использует актуальные API `CEventType::Add()` и `CEventMessage::Add()/Update()`. Типы создаются для языка `ru`, HTML-шаблоны — для сайта `s1`. Повторная установка обновляет шаблоны без создания дублей.
 
 ```php
-// lib/mail/event/t01event.php
-\Bitrix\Main\Mail\EventType::add([
-    'LID'          => SITE_ID,
+$type = new \CEventType();
+$type->Add([
+    'LID'          => 'ru',
     'EVENT_NAME'   => 'ENPLUS_T01',
     'NAME'         => 'Напоминание о выдаче промо-карт (T-01)',
     'DESCRIPTION'  => 'Отправляется в день начала бронирования',
     'SORT'         => 100,
 ]);
 
-// Аналогично ENPLUS_T02, ENPLUS_T03 в t02event.php, t03event.php
+$message = new \CEventMessage();
+$message->Add([
+    'ACTIVE' => 'Y',
+    'EVENT_NAME' => 'ENPLUS_T01',
+    'LID' => ['s1'],
+    'EMAIL_FROM' => '#DEFAULT_EMAIL_FROM#',
+    'EMAIL_TO' => '#EMAIL#',
+    'BODY_TYPE' => 'html',
+    // SUBJECT и MESSAGE загружаются из lib/mail/event/t01event.php
+]);
 ```
 
-Регистрация вызывается в `install/index.php::DoInstall()`.
+Регистрация вызывается в `install/index.php::InstallMailEvents()` для `ENPLUS_T01`, `ENPLUS_T02`, `ENPLUS_T03`. `ENPLUS_TEST` регистрируется дополнительно для совместимости с проверкой почты task-129. Устаревшие имена `TRETYAKOVKA_*` не используются.
+
+В HTML-теле динамические значения подставляются макросами `#HTML_FIELD#`: Bitrix создаёт для них экранированную копию соответствующего `C_FIELDS[FIELD]`. В теме письма используются обычные макросы `#FIELD#`. Предварительно экранировать `C_FIELDS` не требуется.
 
 ---
 
@@ -47,7 +60,7 @@
 | `#DATE_TO#` | Дата окончания | 21 декабря 2026 (среда) |
 | `#RETURN_DATE#` | Расчётный срок возврата | 22 декабря 2026 (четверг) |
 | `#CARD_QTY#` | Количество карт | 4 |
-| `#ISSUE_LOCATION#` | Место выдачи | ресепшн 5 эт. Эн+ |
+| `#ISSUE_LOCATION#` | Место выдачи | Значение Option `issue_location`; production не задано (OQ-4) |
 | `#ISSUE_WINDOW#` | Окно выдачи | 14:00–18:00 |
 | `#CONTACT_NAME#` | ФИО ответственного | [заполнить до тестирования, OQ-4] |
 | `#CONTACT_EMAIL#` | Email ответственного | [заполнить до тестирования, OQ-4] |
@@ -91,8 +104,9 @@ class NotificationService
     public static function sendT01(array $booking): void
     {
         $fields = self::getBaseFields($booking);
-        $fields['ISSUE_LOCATION'] = 'ресепшн 5 эт. Эн+';
-        $fields['ISSUE_WINDOW']   = '14:00–18:00';
+        $fields['ISSUE_LOCATION'] = Option::get(self::MODULE_ID, 'issue_location', '');
+        $fields['ISSUE_WINDOW']   = Option::get(self::MODULE_ID, 'issue_window_start', '14:00')
+            . '–' . Option::get(self::MODULE_ID, 'issue_window_end', '18:00');
 
         // Основное письмо владельцу
         self::send('ENPLUS_T01', $fields, $booking['OWNER_EMAIL']);
@@ -105,7 +119,9 @@ class NotificationService
     public static function sendT02(array $booking): void
     {
         $fields = self::getBaseFields($booking);
-        $fields['RETURN_DEADLINE'] = 'до 12:00';
+        $fields['RETURN_DEADLINE'] = 'до ' . Option::get(self::MODULE_ID, 'return_deadline_hour', 12) . ':00';
+        $fields['RETURN_LOCATION'] = Option::get(self::MODULE_ID, 'return_location', '')
+            ?: Option::get(self::MODULE_ID, 'issue_location', '');
 
         self::send('ENPLUS_T02', $fields, $booking['OWNER_EMAIL']);
         self::sendToVkGroup('ENPLUS_T02', $fields);
@@ -132,8 +148,9 @@ class NotificationService
             'DATE_TO'       => self::formatDate($booking['DATE_TO']),
             'RETURN_DATE'   => self::formatDate($booking['RETURN_DATE']),
             'CARD_QTY'      => $booking['CARD_QTY'],
-            'CONTACT_NAME'  => Option::get(self::MODULE_ID, 'contact_name', '[не указано]'),
-            'CONTACT_EMAIL' => Option::get(self::MODULE_ID, 'contact_email', '[не указано]'),
+            'CONTACT_NAME'  => Option::get(self::MODULE_ID, 'contact_name', '[не указано в настройках модуля]'),
+            'CONTACT_EMAIL' => Option::get(self::MODULE_ID, 'contact_email', '')
+                ?: Option::get(self::MODULE_ID, 'backup_email', ''),
             'BACKUP_EMAIL'  => Option::get(self::MODULE_ID, 'backup_email', ''),
             'ADMIN_EMAIL'   => Option::get(self::MODULE_ID, 'backup_email', ''),
         ];
@@ -218,6 +235,8 @@ if (!$alreadySentT01) {
 |---------------------------|-----|---------|
 | `contact_name` | string | ФИО ответственного за выдачу (OQ-4) |
 | `contact_email` | string | Email ответственного (OQ-4) |
+| `issue_location` | string | Место выдачи (OQ-4, по умолчанию пусто) |
+| `return_location` | string | Место возврата; если пусто, используется `issue_location` |
 | `backup_email` | string | Резервный email (болезнь/отпуск ответственного) |
 | `vk_emails` | JSON array | Email-адреса группы «Внутренние коммуникации» (Phase 2) |
 
@@ -247,45 +266,32 @@ if (!$alreadySentT01) {
 
 ---
 
-## 8. HTML-шаблоны (пример T-01)
+## 8. HTML-шаблоны
 
-Шаблон создаётся в **Настройки → Почтовые шаблоны** Битрикс24 для типа `ENPLUS_T01`:
+Установочные шаблоны находятся в `lib/mail/event/t01event.php`, `t02event.php`, `t03event.php` и регистрируются для сайта `s1`. Все динамические значения в HTML используют макросы `#HTML_*#`.
+
+Пример фрагмента T-01:
 
 ```html
-<!-- Тема: Напоминание: карты промо-музея — выдача #DATE_FROM# -->
-<html>
+<html lang="ru">
 <body style="font-family: Arial, sans-serif; color: #333; padding: 20px;">
-  <h2 style="color: #0b62d0;">Напоминание о получении промо-карт</h2>
-  <p>Уважаемый(ая) <strong>#USER_NAME#</strong>,</p>
-  <p>
-    Сегодня (<strong>#DATE_FROM#</strong>) начинается ваше бронирование
-    промо-карт Третьяковской галереи.
-  </p>
+  <h2 style="color: #0b62d0;">Напоминание: карты выдаются сегодня</h2>
+  <p>Уважаемый(ая) <strong>#HTML_USER_NAME#</strong>,</p>
+  <p>Сегодня (<strong>#HTML_DATE_FROM#</strong>) начинается ваше бронирование промо-карт Третьяковской галереи.</p>
   <table style="border-collapse: collapse; width: 100%; margin: 16px 0;">
-    <tr>
-      <td style="padding: 8px; border: 1px solid #dee2e6; background: #f8fafc; font-weight: bold;">Дата получения</td>
-      <td style="padding: 8px; border: 1px solid #dee2e6;">#DATE_FROM#</td>
-    </tr>
-    <tr>
-      <td style="padding: 8px; border: 1px solid #dee2e6; background: #f8fafc; font-weight: bold;">Дата возврата</td>
-      <td style="padding: 8px; border: 1px solid #dee2e6;">#RETURN_DATE# до #RETURN_DEADLINE#</td>
-    </tr>
-    <tr>
-      <td style="padding: 8px; border: 1px solid #dee2e6; background: #f8fafc; font-weight: bold;">Количество карт</td>
-      <td style="padding: 8px; border: 1px solid #dee2e6;">#CARD_QTY# шт.</td>
-    </tr>
-    <tr>
-      <td style="padding: 8px; border: 1px solid #dee2e6; background: #f8fafc; font-weight: bold;">Место получения</td>
-      <td style="padding: 8px; border: 1px solid #dee2e6;">#ISSUE_LOCATION#, #ISSUE_WINDOW#</td>
-    </tr>
+    <tr><td>Дата получения</td><td>#HTML_DATE_FROM#</td></tr>
+    <tr><td>Количество карт</td><td>#HTML_CARD_QTY# шт.</td></tr>
+    <tr><td>Место получения</td><td>#HTML_ISSUE_LOCATION#, #HTML_ISSUE_WINDOW#</td></tr>
+    <tr><td>Срок возврата</td><td>#HTML_RETURN_DATE#, #HTML_RETURN_DEADLINE#</td></tr>
   </table>
-  <p>По вопросам: <a href="mailto:#CONTACT_EMAIL#">#CONTACT_NAME#</a></p>
-  <p style="color: #888; font-size: 12px;">
-    Это автоматическое уведомление. Резервный контакт: #BACKUP_EMAIL#
-  </p>
+  <p>Ответственный: #HTML_CONTACT_NAME#,
+    <a href="mailto:#HTML_CONTACT_EMAIL#">#HTML_CONTACT_EMAIL#</a>.</p>
+  <p>Резервный контакт: #HTML_BACKUP_EMAIL#.</p>
 </body>
 </html>
 ```
+
+T-02 содержит `#HTML_RETURN_DATE#`, `#HTML_RETURN_LOCATION#`, `#HTML_RETURN_DEADLINE#` и контакт администратора. T-03 содержит `#HTML_RETURN_DATE#`, `#HTML_OVERDUE_DATE#`, `#HTML_CONTACT_EMAIL#` и `#HTML_ADMIN_EMAIL#`.
 
 ---
 
@@ -296,4 +302,4 @@ if (!$alreadySentT01) {
 | OQ-4: Контактные данные ответственного | ⚠️ Нужно заполнить до тестирования | `#CONTACT_NAME#`, `#CONTACT_EMAIL#` в шаблонах — плейсхолдеры |
 | OQ-3 (Phase 2): Экспорт журнала событий | Не блокирует Phase 1 | Влияет на `eventlog.list` API |
 
-**Действие по OQ-4:** заказчик должен предоставить имя и email ответственного за выдачу до начала тестирования уведомлений. До этого в письмах будет `[не указано]`.
+**Действие по OQ-4:** заказчик должен предоставить имя/email ответственного и фактические места выдачи/возврата до проверки на демостенде. Production-значения не выдумываются: `contact_name`, `contact_email`, `issue_location`, `return_location` по умолчанию пустые. Письма явно показывают `[не указано в настройках модуля]`; пустой `contact_email` использует `backup_email`. Тесты применяют только fixture-значения `*.example.test`.

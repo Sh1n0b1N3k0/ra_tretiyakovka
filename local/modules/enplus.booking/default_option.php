@@ -22,6 +22,8 @@ $enplus_booking_default_option = [
     'contact_name'          => '',    // Responsible person name
     'contact_email'         => '',    // Responsible person email
     'backup_email'          => '',    // Backup admin email
+    'issue_location'        => '',    // Card issue location (OQ-4)
+    'return_location'       => '',    // Card return location; issue location is used when empty
 
     // Access roles (empty until real Bitrix group IDs are configured on the server)
     'access_r2_group_ids'   => '',    // CSV of additional R2/R3 Bitrix group IDs
