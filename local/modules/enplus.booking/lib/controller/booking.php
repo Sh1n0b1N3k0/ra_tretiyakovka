@@ -42,10 +42,14 @@ final class BookingController extends BaseController
                 'prefilters' => $writeFilters,
             ],
             'calcDeadline' => [
-                'prefilters' => [new Authentication(), new HttpMethod(['POST']), new Csrf()],
+                'permission' => ActionDictionary::ACTION_BOOKING_CREATE,
+                'endpoint' => 'booking.calcDeadline',
+                'prefilters' => $writeFilters,
             ],
             'reset' => [
-                'prefilters' => [new Authentication(), new HttpMethod(['POST']), new Csrf()],
+                'permission' => ActionDictionary::ACTION_BOOKING_CREATE,
+                'endpoint' => 'booking.reset',
+                'prefilters' => $writeFilters,
             ],
             'adminList' => [
                 'permission' => ActionDictionary::ACTION_ADMIN_WORKSPACE,
@@ -147,7 +151,7 @@ final class BookingController extends BaseController
 
     public function calcDeadlineAction(string $date_from, string $date_to): array
     {
-        $this->requireAccess(ActionDictionary::ACTION_BOOKING_CREATE, 'booking.calcDeadline');
+        $this->authorizeAction('calcDeadline');
         $service = ServiceLocator::getInstance()->get(\Beta\Enplus\Booking\Service\ValidationService::class);
 
         return [
@@ -158,7 +162,7 @@ final class BookingController extends BaseController
     public function resetAction(string $form_key = ''): array
     {
         $userId = (int)$this->getCurrentUser()->getId();
-        $this->requireAccess(ActionDictionary::ACTION_BOOKING_CREATE, 'booking.reset');
+        $this->authorizeAction('reset');
         unset($_SESSION['enplus.booking.draft'][$userId][$form_key]);
 
         return ['reset' => true];
