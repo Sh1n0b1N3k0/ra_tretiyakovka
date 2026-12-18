@@ -12,6 +12,7 @@ use Beta\Enplus\Booking\Service\BookingService;
 use Beta\Enplus\Booking\Service\AdminBoardService;
 use Beta\Enplus\Booking\Service\AvailabilityService;
 use Beta\Enplus\Booking\Service\NsiService;
+use Beta\Enplus\Booking\Service\UiAccessService;
 use Beta\Enplus\Booking\Service\ReservationService;
 use Beta\Enplus\Booking\Service\ValidationService;
 
@@ -41,6 +42,9 @@ return [
             ],
             NsiService::class => [
                 'className' => NsiService::class,
+            ],
+            UiAccessService::class => [
+                'className' => UiAccessService::class,
             ],
             ReservationService::class => [
                 'className' => ReservationService::class,

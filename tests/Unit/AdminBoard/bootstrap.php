@@ -27,6 +27,16 @@ namespace Bitrix\Main\UI {
     }
 }
 
+namespace Bitrix\Main\Web {
+    class Json
+    {
+        public static function encode(mixed $value, int $flags = 0): string
+        {
+            return json_encode($value, $flags | JSON_THROW_ON_ERROR);
+        }
+    }
+}
+
 namespace {
     class CBitrixComponent
     {

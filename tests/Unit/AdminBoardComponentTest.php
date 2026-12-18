@@ -32,6 +32,9 @@ $tests['R2 page includes the class-based board template'] = static function (): 
 
     assertSame(true, $component->templateIncluded);
     assertTrue(str_starts_with($component->arResult['CONTAINER_ID'], 'enplus-admin-board-'));
+    assertSame('R2', $component->arResult['UI_ACCESS']['role']);
+    assertSame(true, $component->arResult['UI_ACCESS']['permissions']['booking_issue']);
+    assertSame(true, $component->arResult['UI_ACCESS']['permissions']['booking_create_for_other']);
 };
 
 $tests['R1 page returns 403 and writes AccessLog without rendering'] = static function (): void {
@@ -56,13 +59,22 @@ $tests['R1 page returns 403 and writes AccessLog without rendering'] = static fu
 
 $tests['Template exposes the Vue mount point and extensions'] = static function (): void {
     define('B_PROLOG_INCLUDED', true);
-    $arResult = ['CONTAINER_ID' => 'admin-board-test'];
+    $arResult = [
+        'CONTAINER_ID' => 'admin-board-test',
+        'UI_ACCESS' => [
+            'role' => 'R2',
+            'userId' => 100,
+            'permissions' => ['admin_workspace' => true, 'booking_issue' => true],
+        ],
+    ];
 
     ob_start();
     require dirname(__DIR__, 2) . '/local/components/enplus/admin.board/templates/default/template.php';
     $output = ob_get_clean();
 
     assertTrue(str_contains($output, 'data-admin-board'));
+    assertTrue(str_contains($output, 'data-admin-board-config'));
+    assertTrue(str_contains($output, '&quot;role&quot;:&quot;R2&quot;') || str_contains($output, '"role":"R2"'));
     assertSame(['ui.vue', 'ui.dialogs.messagebox'], Extension::$loaded);
 };
 

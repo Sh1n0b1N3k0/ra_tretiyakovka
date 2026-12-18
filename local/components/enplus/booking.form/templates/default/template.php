@@ -7,10 +7,16 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 use Bitrix\Main\UI\Extension;
 use Bitrix\Main\Web\Json;
+use Beta\Enplus\Booking\Access\ActionDictionary;
 
 Extension::load(['ui.vue']);
 
 $containerId = htmlspecialcharsbx($arResult['CONTAINER_ID']);
+$uiAccess = $arResult['UI_ACCESS'] ?? ['role' => 'anonymous', 'userId' => 0, 'permissions' => []];
+$uiPermissions = $uiAccess['permissions'] ?? [];
+$canAdminister = ($uiPermissions[ActionDictionary::ACTION_ADMIN_WORKSPACE] ?? false) === true;
+$canViewNsi = ($uiPermissions[ActionDictionary::ACTION_NSI_VIEW] ?? false) === true;
+$canViewLog = ($uiPermissions[ActionDictionary::ACTION_EVENTLOG_VIEW] ?? false) === true;
 $configJson = Json::encode([
     'qty' => $arResult['QTY'],
     'maxQuantity' => $arResult['MAX_QTY'],
@@ -24,8 +30,21 @@ $configJson = Json::encode([
     'hasActiveBooking' => $arResult['HAS_ACTIVE_BOOKING'] ?? false,
     'today' => $arResult['TODAY'] ?? '',
     'maxDate' => $arResult['MAX_DATE'] ?? '',
+    'uiAccess' => $uiAccess,
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 ?>
+<nav class="booking-navigation" aria-label="Бронирование" data-booking-navigation>
+    <a href="/booking/">Мои брони</a>
+    <?php if ($canAdminister): ?>
+        <a href="/booking/admin/" data-role-required="R2">Рабочее место</a>
+    <?php endif; ?>
+    <?php if ($canViewNsi): ?>
+        <a href="/booking/admin/?tab=nsi" data-role-required="R2" data-booking-nsi-link>НСИ</a>
+    <?php endif; ?>
+    <?php if ($canViewLog): ?>
+        <a href="/booking/admin/?tab=log" data-role-required="R2" data-booking-log-link>Журнал событий</a>
+    <?php endif; ?>
+</nav>
 <div id="<?= $containerId ?>" class="booking-form" data-booking-form>
     <script type="application/json" data-booking-form-config><?= $configJson ?></script>
     <div data-booking-form-fallback>

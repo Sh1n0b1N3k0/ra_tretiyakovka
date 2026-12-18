@@ -6,8 +6,24 @@
 
     const component = {
         name: 'EnplusAdminBoard',
+        props: {
+            initialAccess: {
+                type: Object,
+                default: function () {
+                    return {role: 'anonymous', userId: 0, permissions: {}};
+                }
+            }
+        },
         data: function () {
+            const initialAccess = this.initialAccess || {};
             return {
+                uiAccess: {
+                    role: String(initialAccess.role || 'anonymous'),
+                    userId: Number(initialAccess.userId) || 0,
+                    permissions: initialAccess.permissions && typeof initialAccess.permissions === 'object'
+                        ? initialAccess.permissions
+                        : {}
+                },
                 columns: {new: [], issued: [], done: []},
                 columnsConfig: [
                     {status: 'new', title: 'Новые'},
@@ -42,6 +58,11 @@
             };
         },
         mounted: function () {
+            if (!this.can('admin_workspace')) {
+                this.loaded = true;
+                return;
+            }
+
             this.bindBoardViewport();
             this.bindBoardTouchEvents();
             this.loadBoard().catch(function () {});
@@ -60,6 +81,9 @@
             }
         },
         methods: {
+            can: function (permission) {
+                return this.uiAccess.permissions[permission] === true;
+            },
             boardTabId: function (status) {
                 return 'admin-board-' + (this._uid || 'board') + '-tab-' + status;
             },
@@ -550,14 +574,16 @@
             }
         },
         template: `
-            <div class="admin-board">
+            <div class="admin-board" v-if="can('admin_workspace')">
                 <h2>Рабочее место администратора</h2>
                 <button
                     type="button"
                     class="admin-board__button admin-board__employee-tab"
+                    data-role-required="R2"
+                    v-if="can('booking_create_for_other')"
                     @click="employeeFormOpen = !employeeFormOpen"
                 >Забронировать за сотрудника</button>
-                <section class="admin-board__employee-form" v-if="employeeFormOpen">
+                <section class="admin-board__employee-form" v-if="can('booking_create_for_other') && employeeFormOpen">
                     <h3>Забронировать за сотрудника</h3>
                     <label for="employee-search-input">Сотрудник</label>
                     <input
@@ -707,6 +733,8 @@
                                 <button
                                     type="button"
                                     class="admin-board__button admin-board__unclose"
+                                    data-role-required="R2"
+                                    v-if="can('booking_unclose')"
                                     :disabled="loading || operationId !== null"
                                     @click="runOperation('unclose', item)"
                                 >{{ operationId === item.id && operationAction === 'unclose' ? 'Отмена…' : 'Отмена закрытия' }}</button>
@@ -715,12 +743,16 @@
                                 <button
                                     type="button"
                                     class="admin-board__button admin-board__button--primary admin-board__issue"
+                                    data-role-required="R2"
+                                    v-if="can('booking_issue')"
                                     :disabled="loading || operationId !== null"
                                     @click="runOperation('issue', item)"
                                 >{{ operationId === item.id && operationAction === 'issue' ? 'Выдача…' : 'Выдать' }}</button>
                                 <button
                                     type="button"
                                     class="admin-board__button admin-board__cancel"
+                                    data-role-required="R2"
+                                    v-if="can('booking_cancel')"
                                     :disabled="loading || operationId !== null"
                                     @click="runOperation('cancel', item)"
                                 >Отменить</button>
@@ -729,12 +761,16 @@
                                 <button
                                     type="button"
                                     class="admin-board__button admin-board__button--primary admin-board__close"
+                                    data-role-required="R2"
+                                    v-if="can('booking_close')"
                                     :disabled="loading || operationId !== null"
                                     @click="runOperation('close', item)"
                                 >{{ operationId === item.id && operationAction === 'close' ? 'Закрытие…' : 'Закрытие брони' }}</button>
                                 <button
                                     type="button"
                                     class="admin-board__button admin-board__unissue"
+                                    data-role-required="R2"
+                                    v-if="can('booking_unissue')"
                                     :disabled="loading || operationId !== null"
                                     @click="runOperation('unissue', item)"
                                 >{{ operationId === item.id && operationAction === 'unissue' ? 'Отмена…' : 'Отмена выдачи' }}</button>
@@ -750,9 +786,16 @@
     };
 
     function mount(root) {
+        const source = root.querySelector('[data-admin-board-config]');
+        const initialAccess = source
+            ? JSON.parse(source.textContent)
+            : {role: 'anonymous', userId: 0, permissions: {}};
+
         return new global.Vue({
             render: function (createElement) {
-                return createElement(component);
+                return createElement(component, {
+                    props: {initialAccess: initialAccess}
+                });
             }
         }).$mount(root);
     }
