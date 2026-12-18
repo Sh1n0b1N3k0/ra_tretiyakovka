@@ -1,0 +1,60 @@
+<?php
+declare(strict_types=1);
+
+namespace {
+    require_once dirname(__DIR__, 2) . '/bootstrap.php';
+}
+
+namespace Bitrix\Main {
+    class Loader
+    {
+        public static function includeModule(string $moduleId): bool
+        {
+            return $moduleId === 'enplus.booking';
+        }
+    }
+}
+
+namespace Bitrix\Main\UI {
+    class Extension
+    {
+        public static array $loaded = [];
+
+        public static function load(array $extensions): void
+        {
+            self::$loaded = array_merge(self::$loaded, $extensions);
+        }
+    }
+}
+
+namespace {
+    class CBitrixComponent
+    {
+        public array $arResult = [];
+        public bool $templateIncluded = false;
+
+        public function includeComponentTemplate(): void
+        {
+            $this->templateIncluded = true;
+        }
+    }
+
+    class CUser
+    {
+        public function __construct(private int $id)
+        {
+        }
+
+        public function GetID(): int
+        {
+            return $this->id;
+        }
+    }
+
+    function htmlspecialcharsbx(string $value): string
+    {
+        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
+    require_once dirname(__DIR__, 3) . '/local/components/enplus/eventlog/class.php';
+}

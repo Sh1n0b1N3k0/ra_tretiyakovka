@@ -1,0 +1,235 @@
+.eventlog {
+    --eventlog-border: #d9e0e8;
+    --eventlog-muted: #64748b;
+    --eventlog-primary: #1769aa;
+    color: #1e293b;
+    font-family: inherit;
+    max-width: 100%;
+}
+
+.eventlog,
+.eventlog * {
+    box-sizing: border-box;
+}
+
+.eventlog__filters {
+    align-items: end;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    margin-bottom: 16px;
+}
+
+.eventlog__filters label {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    font-weight: 600;
+    gap: 5px;
+    min-width: 0;
+}
+
+.eventlog__filters input,
+.eventlog__filters select {
+    background: #fff;
+    border: 1px solid var(--eventlog-border);
+    border-radius: 4px;
+    color: inherit;
+    font: inherit;
+    font-weight: 400;
+    min-height: 38px;
+    min-width: 0;
+    padding: 7px 9px;
+    width: 100%;
+}
+
+.eventlog__filters input:focus,
+.eventlog__filters select:focus {
+    border-color: var(--eventlog-primary);
+    outline: 2px solid rgba(23, 105, 170, 0.2);
+    outline-offset: 1px;
+}
+
+.eventlog__filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.eventlog__button {
+    background: #fff;
+    border: 1px solid var(--eventlog-border);
+    border-radius: 4px;
+    color: inherit;
+    cursor: pointer;
+    min-height: 38px;
+    padding: 7px 12px;
+}
+
+.eventlog__button:hover:not(:disabled) {
+    border-color: var(--eventlog-primary);
+}
+
+.eventlog__button:focus {
+    outline: 2px solid rgba(23, 105, 170, 0.3);
+    outline-offset: 2px;
+}
+
+.eventlog__button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.eventlog__button--primary,
+.eventlog__page--current {
+    background: var(--eventlog-primary);
+    border-color: var(--eventlog-primary);
+    color: #fff;
+}
+
+.eventlog__error {
+    border-left: 4px solid #b42318;
+    color: #b42318;
+    margin: 12px 0;
+    padding: 4px 12px;
+}
+
+.eventlog__error p {
+    margin: 4px 0 8px;
+}
+
+.eventlog__loading,
+.eventlog__total,
+.eventlog__empty,
+.eventlog__page-status {
+    color: var(--eventlog-muted);
+}
+
+.eventlog__empty {
+    padding: 20px 0;
+    text-align: center;
+}
+
+.eventlog__table-wrap {
+    border: 1px solid var(--eventlog-border);
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.eventlog__table-wrap:focus {
+    outline: 2px solid rgba(23, 105, 170, 0.3);
+    outline-offset: 2px;
+}
+
+.eventlog__table {
+    border-collapse: collapse;
+    min-width: 980px;
+    width: 100%;
+}
+
+.eventlog__table th,
+.eventlog__table td {
+    border-bottom: 1px solid var(--eventlog-border);
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.eventlog__table thead th {
+    background: #f8fafc;
+    color: var(--eventlog-muted);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.eventlog__table tbody th {
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.eventlog__table tbody tr:last-child th,
+.eventlog__table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.eventlog__change {
+    align-items: start;
+    display: grid;
+    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    min-width: 340px;
+}
+
+.eventlog__json {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px;
+    margin: 0;
+    max-width: 360px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.eventlog__json--old {
+    color: #7a2e0e;
+}
+
+.eventlog__json--new {
+    color: #175cd3;
+}
+
+.eventlog__arrow {
+    color: var(--eventlog-muted);
+}
+
+.eventlog__pagination {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.eventlog__page {
+    min-width: 40px;
+}
+
+.eventlog__page-status {
+    font-size: 13px;
+    margin-left: 4px;
+}
+
+.eventlog__sr-only {
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+@media (max-width: 700px) {
+    .eventlog__filters {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .eventlog__filter-actions {
+        grid-column: 1 / -1;
+    }
+
+    .eventlog__button {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 420px) {
+    .eventlog__filters {
+        grid-template-columns: 1fr;
+    }
+
+    .eventlog__filter-actions {
+        grid-column: auto;
+    }
+}
