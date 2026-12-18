@@ -27,6 +27,7 @@ if ($path === '/health') {
     return;
 }
 $isCreate = $path === '/booking/api/v1/booking';
+$isMy = $path === '/booking/api/v1/booking/my';
 $isCalcDeadline = $path === '/booking/api/v1/booking/calc-deadline';
 $isReset = $path === '/booking/api/v1/booking/reset';
 $isUserSearch = $path === '/booking/api/v1/users/search';
@@ -54,7 +55,7 @@ if (preg_match('#^/booking/api/v1/booking/(\d+)/cancel$#', $path, $matches) === 
 } elseif (preg_match('#^/booking/api/v1/booking/(\d+)/restore$#', $path, $matches) === 1) {
     $restoreId = (int)$matches[1];
 }
-if (!$isCreate && !$isCalcDeadline && !$isReset && !$isUserSearch && !$isEvents && $updateId === null && $cancelId === null && $issueId === null && $closeId === null
+if (!$isCreate && !$isMy && !$isCalcDeadline && !$isReset && !$isUserSearch && !$isEvents && $updateId === null && $cancelId === null && $issueId === null && $closeId === null
     && $uncloseId === null && $unissueId === null && $restoreId === null
 ) {
     httpResponse(404, ['status' => 'error', 'error' => 'NOT_FOUND']);
@@ -62,7 +63,7 @@ if (!$isCreate && !$isCalcDeadline && !$isReset && !$isUserSearch && !$isEvents 
     return;
 }
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$methodAllowed = ($isUserSearch || $isEvents)
+$methodAllowed = ($isUserSearch || $isEvents || $isMy)
     ? $method === 'GET'
     : ($updateId !== null ? $method === 'PUT' : $method === 'POST');
 if (!$methodAllowed) {
@@ -84,7 +85,11 @@ try {
         : json_decode($payloadText, true, 512, JSON_THROW_ON_ERROR);
     $userId = (int)($_SERVER['HTTP_X_TEST_USER_ID'] ?? 0);
     UserModel::$administrators = [$userId => ($_SERVER['HTTP_X_TEST_ADMIN'] ?? '') === '1'];
-    if ($isCalcDeadline || $isReset) {
+    if ($isMy) {
+        $controller = new BookingController();
+        $controller->setCurrentUser(new CurrentUser($userId));
+        $result = $controller->myListAction();
+    } elseif ($isCalcDeadline || $isReset) {
         $controller = new BookingController();
         $controller->setCurrentUser(new CurrentUser($userId));
         $result = $isCalcDeadline

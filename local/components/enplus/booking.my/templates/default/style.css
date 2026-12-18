@@ -1,0 +1,71 @@
+.booking-my {
+    max-width: 100%;
+    margin-bottom: 20px;
+}
+
+.booking-my__card {
+    border: 1px solid #d9e0e8;
+    border-radius: 6px;
+    margin: 8px 0;
+    padding: 12px;
+}
+
+.booking-my__head {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+}
+
+.booking-my__status {
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+
+.booking-my__status.new {
+    background: #e7f1ff;
+    color: #175cd3;
+}
+
+.booking-my__status.issued {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.booking-my__status.overdue {
+    background: #fee4e2;
+    color: #b42318;
+}
+
+.booking-my button {
+    font: inherit;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 12px;
+}
+
+.booking-my__cancel {
+    background: #fff0ee;
+    border: 1px solid #d92d20;
+    border-radius: 4px;
+    color: #b42318;
+}
+
+.booking-my__error {
+    color: #b42318;
+}
+
+.booking-my__empty {
+    color: #64748b;
+}
+
+@media (max-width: 767px) {
+    .booking-my__card {
+        font-size: 15px;
+    }
+
+    .booking-my button {
+        width: 100%;
+    }
+}
