@@ -4,48 +4,42 @@ declare(strict_types=1);
 namespace Beta\Enplus\Booking\Controller;
 
 use Beta\Enplus\Booking\Access\ActionDictionary;
-use Beta\Enplus\Booking\Access\BookingAccessController;
 use Beta\Enplus\Booking\Dto\BookingDto;
 use Beta\Enplus\Booking\Enum\BookingStatus;
-use Beta\Enplus\Booking\Model\AccessLogTable;
 use Beta\Enplus\Booking\Model\BookingTable;
-use Beta\Enplus\Booking\Service\BookingService;
 use Beta\Enplus\Booking\Service\AdminBoardService;
-use Bitrix\Main\AccessDeniedException;
-use Bitrix\Main\Context;
+use Beta\Enplus\Booking\Service\BookingService;
 use Bitrix\Main\DI\ServiceLocator;
 use Bitrix\Main\Engine\ActionFilter\Authentication;
 use Bitrix\Main\Engine\ActionFilter\Csrf;
 use Bitrix\Main\Engine\ActionFilter\HttpMethod;
-use Bitrix\Main\Engine\Controller;
-use Bitrix\Main\Type\DateTime;
 use RuntimeException;
 
-final class BookingController extends Controller
+final class BookingController extends BaseController
 {
-    public function configureActions(): array
+    protected function actionDefinitions(): array
     {
+        $writeFilters = [
+            new Authentication(),
+            new HttpMethod(['POST']),
+            new Csrf(),
+        ];
+
         return [
             'create' => [
-                'prefilters' => [
-                    new Authentication(),
-                    new HttpMethod(['POST']),
-                    new Csrf(),
-                ],
+                'permission' => ActionDictionary::ACTION_BOOKING_CREATE,
+                'endpoint' => 'booking.create',
+                'prefilters' => $writeFilters,
             ],
             'cancel' => [
-                'prefilters' => [
-                    new Authentication(),
-                    new HttpMethod(['POST']),
-                    new Csrf(),
-                ],
+                'permission' => ActionDictionary::ACTION_BOOKING_CANCEL_OWN,
+                'endpoint' => 'booking.cancel',
+                'prefilters' => $writeFilters,
             ],
             'update' => [
-                'prefilters' => [
-                    new Authentication(),
-                    new HttpMethod(['POST']),
-                    new Csrf(),
-                ],
+                'permission' => ActionDictionary::ACTION_BOOKING_UPDATE_OWN,
+                'endpoint' => 'booking.update',
+                'prefilters' => $writeFilters,
             ],
             'calcDeadline' => [
                 'prefilters' => [new Authentication(), new HttpMethod(['POST']), new Csrf()],
@@ -54,6 +48,8 @@ final class BookingController extends Controller
                 'prefilters' => [new Authentication(), new HttpMethod(['POST']), new Csrf()],
             ],
             'adminList' => [
+                'permission' => ActionDictionary::ACTION_ADMIN_WORKSPACE,
+                'endpoint' => 'booking.adminList',
                 'prefilters' => [
                     new Authentication(),
                     new HttpMethod(['GET', 'POST']),
@@ -68,11 +64,11 @@ final class BookingController extends Controller
         int $card_qty,
         int $owner_id = 0
     ): array {
+        $this->authorizeAction('create');
         $userId = (int)$this->getCurrentUser()->getId();
         $ownerId = $owner_id > 0 ? $owner_id : $userId;
-        $this->requireAccess(ActionDictionary::ACTION_BOOKING_CREATE);
         if ($ownerId !== $userId) {
-            $this->requireAccess(ActionDictionary::ACTION_BOOKING_CREATE_FOR_OTHER);
+            $this->requirePermission(ActionDictionary::ACTION_BOOKING_CREATE_FOR_OTHER, 'booking.create');
         }
 
         $dto = new BookingDto(
@@ -88,8 +84,7 @@ final class BookingController extends Controller
 
     public function adminListAction(): array
     {
-        $this->requireAccess(ActionDictionary::ACTION_ADMIN_WORKSPACE, 'booking.adminList');
-
+        $this->authorizeAction('adminList');
         $service = ServiceLocator::getInstance()->get(AdminBoardService::class);
         if (!$service instanceof AdminBoardService) {
             throw new RuntimeException('AdminBoardService is not registered');
@@ -100,20 +95,19 @@ final class BookingController extends Controller
 
     public function cancelAction(int $id): array
     {
+        $this->authorizeAction('cancel');
         if ($id < 1) {
             throw new \InvalidArgumentException('BOOKING_ID_REQUIRED');
         }
 
         $userId = (int)$this->getCurrentUser()->getId();
-        $this->requireAccess(ActionDictionary::ACTION_BOOKING_CANCEL_OWN, 'booking.cancel');
-
         $booking = BookingTable::getById($id)->fetch();
         if (!is_array($booking)) {
             throw new RuntimeException("BOOKING_NOT_FOUND: {$id}");
         }
 
         if ((int)$booking['USER_ID'] !== $userId) {
-            $this->requireAccess(ActionDictionary::ACTION_BOOKING_CANCEL, 'booking.cancel');
+            $this->requirePermission(ActionDictionary::ACTION_BOOKING_CANCEL, 'booking.cancel');
         }
 
         $this->getBookingService()->cancel($id, $userId);
@@ -126,18 +120,18 @@ final class BookingController extends Controller
 
     public function updateAction(int $id, string $date_from, string $date_to, int $card_qty): array
     {
+        $this->authorizeAction('update');
         if ($id < 1) {
             throw new \InvalidArgumentException('BOOKING_ID_REQUIRED');
         }
 
         $userId = (int)$this->getCurrentUser()->getId();
-        $this->requireAccess(ActionDictionary::ACTION_BOOKING_UPDATE_OWN, 'booking.update');
         $booking = BookingTable::getById($id)->fetch();
         if (!is_array($booking)) {
             throw new RuntimeException("BOOKING_NOT_FOUND: {$id}");
         }
         if ((int)$booking['OWNER_ID'] !== $userId) {
-            $this->requireAccess(ActionDictionary::ACTION_BOOKING_UPDATE, 'booking.update');
+            $this->requirePermission(ActionDictionary::ACTION_BOOKING_UPDATE, 'booking.update');
         }
 
         $dto = new BookingDto(
@@ -178,29 +172,5 @@ final class BookingController extends Controller
         }
 
         return $service;
-    }
-
-    private function requireAccess(string $action, string $endpoint = 'booking.create'): void
-    {
-        date_default_timezone_set('Europe/Moscow');
-
-        $userId = (int)$this->getCurrentUser()->getId();
-        if (BookingAccessController::can($userId, $action)) {
-            return;
-        }
-
-        $result = AccessLogTable::add([
-            'USER_ID' => $userId,
-            'ENDPOINT' => $endpoint,
-            'LOG_TIME' => new DateTime(),
-            'IP' => substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45),
-            'USER_AGENT' => substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 512),
-        ]);
-        if (!$result->isSuccess()) {
-            throw new RuntimeException(implode('; ', $result->getErrorMessages()));
-        }
-
-        Context::getCurrent()->getResponse()->setStatus(403);
-        throw new AccessDeniedException('Access denied', 403);
     }
 }

@@ -35,6 +35,7 @@ Loader::registerAutoLoadClasses(
 
         // Controllers
         'Beta\Enplus\Booking\Controller\BaseController'    => 'lib/controller/base.php',
+        'Beta\Enplus\Booking\Controller\Filter\Access'     => 'lib/controller/filter/access.php',
         'Beta\Enplus\Booking\Controller\BookingController' => 'lib/controller/booking.php',
         'Beta\Enplus\Booking\Controller\AdminController'   => 'lib/controller/admin.php',
         'Beta\Enplus\Booking\Controller\NsiController'     => 'lib/controller/nsi.php',
@@ -92,6 +93,9 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Import\XmlCalendarParser'     => 'lib/import/xmlcalendarparser.php',
         'Beta\Enplus\Booking\Import\JsonCalendarParser'    => 'lib/import/jsoncalendarparser.php',
         'Beta\Enplus\Booking\Import\IcalParser'            => 'lib/import/icalparser.php',
+
+        // Mail installation
+        'Beta\Enplus\Booking\Mail\MailTemplateInstaller'   => 'lib/mail/mailtemplateinstaller.php',
     ]
 );
 

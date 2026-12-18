@@ -85,13 +85,7 @@ class enplus_booking extends CModule
 
     public function InstallMailEvents(): void
     {
-        // Mail event types are registered in lib/mail/event/
-        // Called here during module install
-        foreach (['t01event', 't02event', 't03event'] as $event) {
-            $file = __DIR__ . '/../lib/mail/event/' . $event . '.php';
-            if (file_exists($file)) {
-                require_once $file;
-            }
-        }
+        require_once __DIR__ . '/../lib/mail/mailtemplateinstaller.php';
+        \Beta\Enplus\Booking\Mail\MailTemplateInstaller::install();
     }
 }

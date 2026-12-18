@@ -4,24 +4,18 @@ declare(strict_types=1);
 namespace Beta\Enplus\Booking\Controller;
 
 use Beta\Enplus\Booking\Access\ActionDictionary;
-use Beta\Enplus\Booking\Access\NsiAccessController;
 use Beta\Enplus\Booking\Import\UnsupportedCalendarFormatException;
-use Beta\Enplus\Booking\Model\AccessLogTable;
 use Beta\Enplus\Booking\Service\CalendarImportService;
 use Beta\Enplus\Booking\Service\NsiService;
-use Bitrix\Main\AccessDeniedException;
-use Bitrix\Main\Context;
 use Bitrix\Main\DI\ServiceLocator;
 use Bitrix\Main\Engine\ActionFilter\Authentication;
 use Bitrix\Main\Engine\ActionFilter\Csrf;
 use Bitrix\Main\Engine\ActionFilter\HttpMethod;
-use Bitrix\Main\Engine\Controller;
-use Bitrix\Main\Type\DateTime;
 use RuntimeException;
 
-final class NsiController extends Controller
+final class NsiController extends BaseController
 {
-    public function configureActions(): array
+    protected function actionDefinitions(): array
     {
         $readFilters = [
             new Authentication(),
@@ -39,21 +33,57 @@ final class NsiController extends Controller
         ];
 
         return [
-            'stockList' => ['prefilters' => $readFilters],
-            'stockGet' => ['prefilters' => $readFilters],
-            'stockUpdate' => ['prefilters' => $writeFilters],
-            'closeddateAdd' => ['prefilters' => $writeFilters],
-            'closeddateDelete' => ['prefilters' => $writeFilters],
-            'settingsGet' => ['prefilters' => $readFilters],
-            'settingsUpdate' => ['prefilters' => $writeFilters],
-            'testEmail' => ['prefilters' => $uploadFilters],
-            'calendarUpload' => ['prefilters' => $uploadFilters],
+            'stockList' => [
+                'permission' => ActionDictionary::ACTION_NSI_VIEW,
+                'endpoint' => 'nsi.stock.list',
+                'prefilters' => $readFilters,
+            ],
+            'stockGet' => [
+                'permission' => ActionDictionary::ACTION_NSI_VIEW,
+                'endpoint' => 'nsi.stock.get',
+                'prefilters' => $readFilters,
+            ],
+            'stockUpdate' => [
+                'permission' => ActionDictionary::ACTION_NSI_EDIT,
+                'endpoint' => 'nsi.stock.update',
+                'prefilters' => $writeFilters,
+            ],
+            'closeddateAdd' => [
+                'permission' => ActionDictionary::ACTION_NSI_EDIT,
+                'endpoint' => 'nsi.closeddate.add',
+                'prefilters' => $writeFilters,
+            ],
+            'closeddateDelete' => [
+                'permission' => ActionDictionary::ACTION_NSI_EDIT,
+                'endpoint' => 'nsi.closeddate.delete',
+                'prefilters' => $writeFilters,
+            ],
+            'settingsGet' => [
+                'permission' => ActionDictionary::ACTION_NSI_VIEW,
+                'endpoint' => 'nsi.settings.get',
+                'prefilters' => $readFilters,
+            ],
+            'settingsUpdate' => [
+                'permission' => ActionDictionary::ACTION_NSI_EDIT,
+                'endpoint' => 'nsi.settings.update',
+                'prefilters' => $writeFilters,
+            ],
+            'testEmail' => [
+                'permission' => ActionDictionary::ACTION_NSI_EDIT,
+                'endpoint' => 'nsi.testEmail',
+                'prefilters' => $uploadFilters,
+            ],
+            'calendarUpload' => [
+                'permission' => ActionDictionary::ACTION_NSI_EDIT,
+                'endpoint' => 'nsi.calendar.upload',
+                'prefilters' => $uploadFilters,
+            ],
         ];
     }
 
     public function stockListAction(?string $date_from = null, ?string $date_to = null): array
     {
-        $this->requireR2('nsi.stock.list');
+        $this->authorizeAction('stockList');
 
         return [
             'items' => $this->getNsiService()->getStock($date_from, $date_to),
@@ -62,57 +92,56 @@ final class NsiController extends Controller
 
     public function stockGetAction(string $date): array
     {
-        $this->requireR2('nsi.stock.get');
+        $this->authorizeAction('stockGet');
 
         return $this->getNsiService()->getStockByDate($date);
     }
 
     public function stockUpdateAction(string $date, int $total): array
     {
-        $this->requireR2('nsi.stock.update');
+        $this->authorizeAction('stockUpdate');
 
         return $this->getNsiService()->updateStock($date, $total, (int)$this->getCurrentUser()->getId());
     }
 
     public function closeddateAddAction(string $date): array
     {
-        $this->requireR2('nsi.closeddate.add');
+        $this->authorizeAction('closeddateAdd');
 
         return $this->getNsiService()->addClosedDate($date);
     }
 
     public function closeddateDeleteAction(string $date): array
     {
-        $this->requireR2('nsi.closeddate.delete');
+        $this->authorizeAction('closeddateDelete');
 
         return $this->getNsiService()->deleteClosedDate($date);
     }
 
     public function settingsGetAction(): array
     {
-        $this->requireR2('nsi.settings.get');
+        $this->authorizeAction('settingsGet');
 
         return $this->getNsiService()->getLimits();
     }
 
     public function settingsUpdateAction(array $settings): array
     {
-        $this->requireR2('nsi.settings.update');
+        $this->authorizeAction('settingsUpdate');
 
         return $this->getNsiService()->updateLimits($settings);
     }
 
     public function testEmailAction(): array
     {
-        $this->requireR2('nsi.testEmail');
+        $this->authorizeAction('testEmail');
 
         return $this->getNsiService()->sendTestEmail();
     }
 
     public function calendarUploadAction(bool $apply = false): array
     {
-        $this->requireR2('nsi.calendar.upload');
-
+        $this->authorizeAction('calendarUpload');
         $file = $_FILES['file'] ?? null;
         if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
             throw new UnsupportedCalendarFormatException();
@@ -148,32 +177,5 @@ final class NsiController extends Controller
         }
 
         return $service;
-    }
-
-    private function requireR2(string $endpoint): void
-    {
-        date_default_timezone_set('Europe/Moscow');
-
-        $userId = (int)$this->getCurrentUser()->getId();
-
-        if (NsiAccessController::can($userId, ActionDictionary::ACTION_NSI_EDIT)) {
-            return;
-        }
-
-        $result = AccessLogTable::add([
-            'USER_ID' => $userId,
-            'ENDPOINT' => $endpoint,
-            'LOG_TIME' => new DateTime(),
-            'IP' => substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45),
-            'USER_AGENT' => substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 512),
-        ]);
-
-        if (!$result->isSuccess()) {
-            throw new RuntimeException(implode('; ', $result->getErrorMessages()));
-        }
-
-        Context::getCurrent()->getResponse()->setStatus(403);
-
-        throw new AccessDeniedException('Access denied', 403);
     }
 }

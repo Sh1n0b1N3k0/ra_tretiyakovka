@@ -301,10 +301,10 @@ function runEventLogListUnitTests(): int
             assertSame([EventLogController::class, 'list'], $route->controller);
             assertTrue(!isset($routes->namedRoutes['enplus.booking.eventlog.export']));
             $filters = (new EventLogController())->configureActions()['list']['prefilters'];
-            assertSame(2, count($filters));
-            assertTrue($filters[0] instanceof Authentication);
-            assertTrue($filters[1] instanceof HttpMethod);
-            assertSame(['GET', 'POST'], $filters[1]->methods);
+            assertSame(3, count($filters));
+            assertTrue($filters[1] instanceof Authentication);
+            assertTrue($filters[2] instanceof HttpMethod);
+            assertSame(['GET', 'POST'], $filters[2]->methods);
         },
     ];
 
