@@ -746,6 +746,7 @@ namespace Enplus\Tests {
             'limit_horizon_days' => 7,
             'limit_deadline_hour' => 16,
             'limit_form_timeout' => 1800,
+            'archive_days' => 7,
         ]);
     }
 
