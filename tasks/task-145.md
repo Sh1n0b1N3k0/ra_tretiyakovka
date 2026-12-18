@@ -1,0 +1,54 @@
+# [145] T-UI-01: Интеграция дизайн-системы `a-layout` в UI модуля
+
+**Фича:** Дизайн-система / UI
+**Тип:** FE
+**Этап:** Phase 1 — MVP (устранение расхождения с исходным дизайн-контрактом)
+**Статус:** To Do
+
+## Описание
+Привести интерфейс модуля к исходной дизайн-системе сайта `a-layout`, а не поддерживать параллельную локальную стилистику. PR [#65](https://github.com/Sh1n0b1N3k0/ra_tretiyakovka/pull/65) добавил эталонный `docs/design/a-layout-kit/README.md`, исходники атомов, токены, Geologica и примеры разметки.
+
+Сейчас компоненты используют собственные базовые палитры и типографику: `#1769aa`, `#1e293b`, `#d9e0e8`, локальные радиусы/отступы и наследуемый системный шрифт. Это расходится с исходными токенами `a-layout` (`#F04923`, `#393330`, Geologica) и с внешним видом основного сайта. Задача меняет presentation layer, не переписывая бизнес-логику и API.
+
+## Технические детали
+
+### Исходный контракт
+- Нормативный источник: `docs/design/a-layout-kit/README.md`, `examples/markup-examples.html`, `examples/{Button,Input,Control,Tag}.vue` и SCSS атомов из kit.
+- Базовые атомы: `a-button`, `a-input` внутри `a-control`, `a-tag`, `a-card`; дополнительные атомы допустимы только из дерева `a-layout`.
+- Использовать исходные токены и типографические классы, включая Geologica; не создавать модульную копию базовой палитры с новыми значениями.
+- На production предпочтительно переиспользовать уже собранный host `/local/templates/a-layout/style.css`. Не копировать без необходимости весь kit в модуль и не коммитить собранные `style.css`/`script.js`/fonts-бандлы.
+- Порядок assets соблюдать по kit: `style.css` → `runtime/script.js` → `vendors/script.js` → `script.js`. Для CSS-атомов достаточно `style.css`; JS-чанки подключаются только при реальном переиспользовании Vue-атомов.
+
+### Объём
+Охватить все пять компонентов:
+
+- `booking.form`: поля qty/date через `a-control`/`a-input`, submit/reset и базовые интерактивные controls через `a-button`; статусы доступности и предупреждения через `a-tag`, контейнеры через `a-card` там, где это соответствует атому.
+- `booking.my`: карточки через `a-card`, статусы new/issued/overdue через `a-tag`, cancel/confirm через `a-button`.
+- `admin.board`: карточки и панели через `a-card`, действия/tabs/employee booking через `a-button`, поиск и поля через `a-control`/`a-input`, счётчики и SLA/return-today/overdue/status через `a-tag`.
+- `nsi.panel`: stock/settings/closed-date/calendar/VK-email controls через `a-control`/`a-input` и `a-button`; состояния и метки через `a-tag`, панели через `a-card`.
+- `eventlog`: фильтры через `a-control`/`a-input`, apply/reset/retry/pagination через `a-button`, метки через `a-tag`, табличный контейнер через `a-card` без потери семантической `<table>`.
+
+Дополнительные требования:
+
+- Цвета доменных состояний, которые не покрываются атомами, задать одним централизованным mapping к исходным токенам: new/issued/overdue/closed/cancelled/archived, SLA, return-today, selected, success/error/warning. Не дублировать hex-значения в пяти компонентах.
+- Domain-specific CSS оставить только для раскладки матрицы/доски/таблиц, состояний данных и специальной моноширинной записи JSON. Базовые кнопки, поля, карточки, текст и focus/hover/disabled не стилизовать параллельной дизайн-системой.
+- Сохранить pending/success/error/empty/disabled/selected/focus/hover states, server-side R1/R2 conditional render без flash, edit booking, TTL/reset, V-04, AJAX payloads/actions, refresh, anti-double и ownership/access checks.
+- Сохранить semantic HTML, labels, roles, keyboard navigation, screen-reader announcements и touch targets не меньше 44px там, где они уже предусмотрены. Проверить 375px, 768px и desktop без body overflow.
+
+## Критерии готовности (Definition of Done)
+- [ ] Во всех пяти компонентах базовые controls используют реальную разметку и классы `a-button`, `a-input`/`a-control`, `a-tag`, `a-card`; DOM-тесты подтверждают атомы, а не только похожие локальные стили.
+- [ ] Geologica и исходные токены применены; computed styles кнопок, полей, тегов и карточек совпадают с reference atoms по font-family, accent/text colors, border/radius и ключевым состояниям.
+- [ ] Старые локальные базовые палитры/типографика (`#1769aa` и аналоги) удалены либо каждое оставшееся исключение обосновано и ограничено централизованной domain-specific частью; status colors используют единый mapping.
+- [ ] Assets подключены в порядке kit без дублирования host CSS; production использует `/local/templates/a-layout/style.css` либо документированный минимальный source build. Собранные бандлы не добавлены в репозиторий.
+- [ ] Visual browser tests загружают настоящий `a-layout` CSS (host CSS или собранный из kit временный test artifact, не mock) и содержат screenshots + computed-style assertions против reference atoms и всех пяти компонентов на 375/768/desktop.
+- [ ] Полные PHP/JS/MySQL/browser regressions пройдены; отдельно подтверждены R1/R2/no-flash, edit/TTL/V-04, все AJAX и anti-double, accessibility/keyboard/touch, mobile/desktop и отсутствие console errors. Если MySQL DSN недоступен, это явно указано и не выдаётся за пройденный MySQL.
+- [ ] Demo smoke на реальном сайте/ядре проверяет порядок assets, Geologica, отсутствие конфликтов host CSS и основные сценарии. Если ядро недоступно, smoke не отмечается как пройденный: ограничение фиксируется отдельно от результатов test doubles и browser fixtures.
+
+## Зависимости
+- Зависит от: task-109, task-114, task-117, task-131, task-138, task-141
+- Вне-task dependency: merged PR #65, `docs/design/a-layout-kit`
+- Блокирует: —
+- Физические QA task-142/task-144 не являются зависимостями и не блокируют эту задачу.
+
+## Связанные US
+US-0101, US-0105, US-0106, US-0107, US-0110, US-0112, US-0114, US-0117, US-0118, US-0122
