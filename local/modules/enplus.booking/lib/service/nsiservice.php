@@ -35,6 +35,7 @@ final class NsiService
         'backup_email' => 'email',
         'issue_location' => 'string',
         'return_location' => 'string',
+        'vk_emails' => 'json_emails',
         'archive_days' => 'int',
     ];
 
@@ -204,7 +205,7 @@ final class NsiService
 
             $allowsEmpty = in_array(
                 $name,
-                ['contact_name', 'contact_email', 'backup_email', 'issue_location', 'return_location'],
+                ['contact_name', 'contact_email', 'backup_email', 'issue_location', 'return_location', 'vk_emails'],
                 true
             );
             if (($value === null || $value === false || $value === '') && !$allowsEmpty) {
@@ -214,6 +215,7 @@ final class NsiService
             $limits[$name] = match ($type) {
                 'int' => (int)$value,
                 'email' => trim((string)$value),
+                'json_emails' => $this->normalizeVkEmails($value),
                 default => (string)$value,
             };
         }
@@ -248,6 +250,13 @@ final class NsiService
         }
 
         return $limits;
+    }
+
+    public function getVkEmails(): array
+    {
+        $json = $this->normalizeVkEmails(Option::get(self::MODULE_ID, 'vk_emails', '[]'));
+
+        return json_decode($json, true, 512, JSON_THROW_ON_ERROR);
     }
 
     public function sendTestEmail(): array
@@ -331,8 +340,51 @@ final class NsiService
         return $date;
     }
 
+    private function normalizeVkEmails(mixed $value): string
+    {
+        if (is_string($value)) {
+            $value = trim($value);
+            if ($value === '') {
+                $value = [];
+            } else {
+                try {
+                    $value = json_decode($value, true, 512, JSON_THROW_ON_ERROR);
+                } catch (\JsonException) {
+                    throw new InvalidArgumentException('INVALID_VK_EMAILS');
+                }
+            }
+        }
+        if (!is_array($value) || !array_is_list($value)) {
+            throw new InvalidArgumentException('INVALID_VK_EMAILS');
+        }
+
+        $emails = [];
+        foreach ($value as $email) {
+            if (!is_string($email)) {
+                throw new InvalidArgumentException('INVALID_VK_EMAILS');
+            }
+            $email = strtolower(trim($email));
+            if ($email === '') {
+                continue;
+            }
+            if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                throw new InvalidArgumentException('INVALID_VK_EMAILS');
+            }
+            $emails[$email] = $email;
+        }
+
+        return json_encode(
+            array_values($emails),
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+        );
+    }
+
     private function validateLimit(string $name, mixed $value, string $type): int|string
     {
+        if ($type === 'json_emails') {
+            return $this->normalizeVkEmails($value);
+        }
+
         if ($type === 'email') {
             $email = trim((string)$value);
             if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {

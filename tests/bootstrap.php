@@ -467,8 +467,11 @@ namespace Bitrix\Main\Mail {
         {
             $bookingId = (int)($fields['C_FIELDS']['BOOKING_ID'] ?? 0);
             $eventName = (string)$fields['EVENT_NAME'];
+            $email = (string)($fields['C_FIELDS']['EMAIL'] ?? '');
 
-            if (in_array($bookingId . ':' . $eventName, self::$failFor, true)) {
+            if (in_array($bookingId . ':' . $eventName . ':' . $email, self::$failFor, true)
+                || in_array($bookingId . ':' . $eventName, self::$failFor, true)
+            ) {
                 throw new \RuntimeException('Mail transport failed for booking ' . $bookingId);
             }
             if (self::$delayMicroseconds > 0) {
@@ -911,6 +914,7 @@ namespace Enplus\Tests {
             'backup_email' => '',
             'issue_location' => '',
             'return_location' => '',
+            'vk_emails' => '[]',
             'archive_days' => 7,
         ]);
     }
