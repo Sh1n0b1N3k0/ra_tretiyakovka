@@ -5,6 +5,7 @@ use Beta\Enplus\Booking\Access\ActionDictionary;
 use Beta\Enplus\Booking\Access\AdminAccessController;
 use Beta\Enplus\Booking\Model\AccessLogTable;
 use Beta\Enplus\Booking\Service\UiAccessService;
+use Beta\Enplus\Booking\Service\LayoutAssetService;
 use Bitrix\Main\AccessDeniedException;
 use Bitrix\Main\Context;
 use Bitrix\Main\DI\ServiceLocator;
@@ -26,12 +27,22 @@ final class EnplusAdminBoardComponent extends CBitrixComponent
             $this->denyAccess($userId);
         }
 
+        $this->registerLayoutAssets();
         $this->arResult = [
             'CONTAINER_ID' => 'enplus-admin-board-' . spl_object_id($this),
             'UI_ACCESS' => $this->getUiAccess($userId),
         ];
 
         $this->includeComponentTemplate();
+    }
+
+    private function registerLayoutAssets(): void
+    {
+        $service = ServiceLocator::getInstance()->get(LayoutAssetService::class);
+        if (!$service instanceof LayoutAssetService) {
+            throw new RuntimeException('LayoutAssetService is not registered');
+        }
+        $service->register();
     }
 
     private function getUiAccess(int $userId): array

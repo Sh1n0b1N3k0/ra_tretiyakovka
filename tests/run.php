@@ -28,6 +28,7 @@ require_once __DIR__ . '/Unit/OverdueAgentTest.php';
 require_once __DIR__ . '/Unit/ArchiveAgentTest.php';
 require_once __DIR__ . '/Unit/AccessMiddlewareTest.php';
 require_once __DIR__ . '/Unit/RoleUiAccessTest.php';
+require_once __DIR__ . '/Unit/LayoutAssetTest.php';
 require_once __DIR__ . '/Unit/EmployeeSearchTest.php';
 
 $count = Enplus\Tests\Unit\runUnitTests();
@@ -56,6 +57,7 @@ $count += Enplus\Tests\Unit\runOverdueAgentUnitTests();
 $count += Enplus\Tests\Unit\runArchiveAgentUnitTests();
 $count += Enplus\Tests\Unit\runAccessMiddlewareUnitTests();
 $count += Enplus\Tests\Unit\runRoleUiAccessUnitTests();
+$count += Enplus\Tests\Unit\runLayoutAssetUnitTests();
 $count += Enplus\Tests\Unit\runEmployeeSearchUnitTests();
 
 if (getenv('TEST_MYSQL_DSN')) {

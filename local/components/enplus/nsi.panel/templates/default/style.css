@@ -1,9 +1,11 @@
 .nsi-panel {
-    --nsi-border: #d9e0e8;
-    --nsi-muted: #64748b;
-    --nsi-primary: #1769aa;
-    color: #1e293b;
-    font-family: inherit;
+    max-width: 100%;
+}
+
+.nsi-panel__stock-table {
+    border: 1px solid var(--enplus-text-10);
+    max-width: 100%;
+    overflow-x: auto;
 }
 
 .nsi-panel__table {
@@ -13,46 +15,27 @@
 
 .nsi-panel__table th,
 .nsi-panel__table td {
-    border-bottom: 1px solid var(--nsi-border);
+    border-bottom: 1px solid var(--enplus-text-10);
     padding: 10px 12px;
     text-align: left;
 }
 
 .nsi-panel__table th {
-    background: #f8fafc;
-    color: var(--nsi-muted);
-    font-size: 13px;
-    font-weight: 600;
+    background: var(--enplus-surface-alt);
+    color: var(--enplus-text-60);
 }
 
 .nsi-panel__total {
-    min-width: 90px;
+    min-width: 120px;
 }
 
 .nsi-panel__editor {
-    border: 1px solid transparent;
-    border-radius: 4px;
     display: inline-block;
     min-width: 64px;
-    outline: none;
-    padding: 5px 8px;
-}
-
-.nsi-panel__editor:hover {
-    border-color: var(--nsi-border);
-}
-
-.nsi-panel__editor:focus {
-    border-color: var(--nsi-primary);
-    box-shadow: 0 0 0 2px rgba(23, 105, 170, 0.15);
 }
 
 .nsi-panel__row.changed {
-    background: #fff8e1;
-}
-
-.nsi-panel__row.changed .nsi-panel__editor {
-    border-color: #d69e2e;
+    background: var(--enplus-accent-10);
 }
 
 .nsi-panel__row.saving .nsi-panel__editor {
@@ -60,108 +43,31 @@
 }
 
 .nsi-panel__status {
-    color: var(--nsi-muted);
-    font-size: 13px;
-    white-space: nowrap;
-}
-
-.nsi-panel__row.changed .nsi-panel__status {
-    color: #975a16;
-}
-
-.nsi-panel__status[data-state="error"] {
-    color: #b42318;
-}
-
-.nsi-panel__status[data-state="saved"] {
-    color: #18794e;
+    width: max-content;
 }
 
 .nsi-panel__empty {
-    color: var(--nsi-muted);
-    padding: 16px 0;
+    background: var(--enplus-surface-alt);
 }
 
-@media (max-width: 700px) {
-    .nsi-panel {
-        overflow-x: auto;
-    }
-
-    .nsi-panel__table {
-        min-width: 640px;
-    }
-}
-
-.nsi-panel__closed-dates {
-    border-top: 1px solid var(--nsi-border);
+.nsi-panel__closed-dates,
+.nsi-panel__calendar-import,
+.nsi-panel__backup-email,
+.nsi-panel__vk-emails,
+.nsi-panel__archive-settings {
+    border: 1px solid var(--enplus-text-10);
     margin-top: 24px;
-    padding-top: 20px;
 }
 
 .nsi-panel__closed-date-form {
-    align-items: center;
+    align-items: end;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
 }
 
-.nsi-panel__date-input {
-    border: 1px solid var(--nsi-border);
-    border-radius: 4px;
-    min-height: 36px;
-    padding: 6px 10px;
-    width: 140px;
-}
-
-.nsi-panel__date-input:focus {
-    border-color: var(--nsi-primary);
-    outline: 2px solid rgba(23, 105, 170, 0.15);
-}
-
-.nsi-panel__button {
-    background: #fff;
-    border: 1px solid var(--nsi-border);
-    border-radius: 4px;
-    color: inherit;
-    cursor: pointer;
-    min-height: 36px;
-    padding: 6px 12px;
-}
-
-.nsi-panel__button:hover {
-    border-color: var(--nsi-primary);
-}
-
-.nsi-panel__button:focus {
-    outline: 2px solid rgba(23, 105, 170, 0.25);
-    outline-offset: 2px;
-}
-
-.nsi-panel__button:disabled {
-    cursor: wait;
-    opacity: 0.6;
-}
-
-.nsi-panel__button--primary {
-    background: var(--nsi-primary);
-    border-color: var(--nsi-primary);
-    color: #fff;
-}
-
-.nsi-panel__button--danger {
-    color: #b42318;
-}
-
-.nsi-panel__closed-date-status {
-    min-height: 20px;
-}
-
-.nsi-panel__closed-date-status[data-state="error"] {
-    color: #b42318;
-}
-
-.nsi-panel__closed-date-status[data-state="saved"] {
-    color: #18794e;
+.nsi-panel__date-control {
+    max-width: 240px;
 }
 
 .nsi-panel__closed-date-list {
@@ -173,23 +79,17 @@
 
 .nsi-panel__closed-date-item {
     align-items: center;
-    border-bottom: 1px solid var(--nsi-border);
+    border-bottom: 1px solid var(--enplus-text-10);
     display: flex;
+    gap: 12px;
     justify-content: space-between;
     padding: 8px 0;
 }
 
-.nsi-panel__calendar-import {
-    border-top: 1px solid var(--nsi-border);
-    margin-top: 24px;
-    padding-top: 20px;
-}
-
 .nsi-panel__calendar-dropzone {
     align-items: center;
-    background: #f8fafc;
-    border: 2px dashed var(--nsi-border);
-    border-radius: 8px;
+    background: var(--enplus-surface-alt);
+    border: 2px dashed var(--enplus-text-40);
     cursor: pointer;
     display: flex;
     flex-direction: column;
@@ -202,17 +102,17 @@
 
 .nsi-panel__calendar-dropzone:hover,
 .nsi-panel__calendar-dropzone.active {
-    background: #eef6ff;
-    border-color: var(--nsi-primary);
+    background: var(--enplus-accent-10);
+    border-color: var(--enplus-accent);
 }
 
-.nsi-panel__calendar-dropzone:focus {
-    outline: 2px solid rgba(23, 105, 170, 0.25);
+.nsi-panel__calendar-dropzone:focus-visible {
+    outline: 4px solid var(--enplus-accent-20);
     outline-offset: 2px;
 }
 
 .nsi-panel__calendar-dropzone small {
-    color: var(--nsi-muted);
+    color: var(--enplus-text-60);
 }
 
 .nsi-panel__calendar-file-input {
@@ -220,7 +120,7 @@
 }
 
 .nsi-panel__calendar-progress {
-    background: #e2e8f0;
+    background: var(--enplus-text-10);
     border-radius: 4px;
     height: 22px;
     margin-top: 12px;
@@ -229,40 +129,32 @@
 }
 
 .nsi-panel__calendar-progress-value {
-    background: var(--nsi-primary);
+    background: var(--enplus-accent);
     height: 100%;
     transition: width 160ms ease-out;
 }
 
 .nsi-panel__calendar-progress span {
-    color: #0f172a;
-    font-size: 12px;
+    color: var(--enplus-text);
     left: 50%;
     position: absolute;
     top: 3px;
     transform: translateX(-50%);
 }
 
-.nsi-panel__calendar-error {
-    color: #b42318;
-}
-
-.nsi-panel__calendar-success {
-    color: #18794e;
-}
-
 .nsi-panel__calendar-preview {
+    border: 1px solid var(--enplus-text-10);
     margin-top: 12px;
 }
 
 .nsi-panel__calendar-preview .calendar-date-new {
-    background: #ecfdf3;
-    color: #18794e;
+    background: var(--enplus-surface);
+    color: var(--enplus-text-hover);
 }
 
 .nsi-panel__calendar-preview .calendar-date-existing {
-    background: #f1f5f9;
-    color: var(--nsi-muted);
+    background: var(--enplus-surface-alt);
+    color: var(--enplus-text-60);
 }
 
 .nsi-panel__calendar-actions {
@@ -271,36 +163,32 @@
     margin-top: 12px;
 }
 
-.nsi-panel__backup-email {
-    margin-top: 24px;
-}
-
 .nsi-panel__backup-email-form {
-    align-items: center;
+    align-items: end;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 8px;
 }
 
-.nsi-panel__backup-email-input {
-    border: 1px solid #cbd5e1;
-    border-radius: 4px;
+.nsi-panel__backup-email-control {
     min-width: 260px;
-    padding: 7px 9px;
 }
 
-.nsi-panel__backup-email-status[data-state="error"] {
-    color: #b42318;
+.nsi-panel__backup-email-status[data-state="error"],
+.nsi-panel__closed-date-status[data-state="error"],
+.nsi-panel__vk-emails-status[data-state="error"] {
+    color: var(--enplus-error);
 }
 
 .nsi-panel__backup-email-status[data-state="saved"],
-.nsi-panel__backup-email-status[data-state="success"] {
-    color: #18794e;
+.nsi-panel__backup-email-status[data-state="success"],
+.nsi-panel__closed-date-status[data-state="saved"],
+.nsi-panel__vk-emails-status[data-state="saved"] {
+    color: var(--enplus-text-hover);
 }
 
 .nsi-panel__vk-emails {
-    margin-top: 24px;
     max-width: 640px;
 }
 
@@ -312,7 +200,7 @@
 
 .nsi-panel__vk-email-item {
     align-items: center;
-    border-bottom: 1px solid #dbe2ea;
+    border-bottom: 1px solid var(--enplus-text-10);
     display: flex;
     gap: 12px;
     justify-content: space-between;
@@ -327,29 +215,29 @@
     margin: 12px 0;
 }
 
-.nsi-panel__vk-email-add-form label {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.nsi-panel__vk-email-input {
-    border: 1px solid #cbd5e1;
-    border-radius: 4px;
-    box-sizing: border-box;
-    min-height: 38px;
+.nsi-panel__vk-email-control {
     min-width: 260px;
-    padding: 7px 9px;
 }
 
 .nsi-panel__vk-emails-empty {
-    color: #64748b;
+    color: var(--enplus-text-60);
 }
 
-.nsi-panel__vk-emails-status[data-state="error"] {
-    color: #b42318;
+.nsi-panel__archive-control {
+    max-width: 360px;
 }
 
-.nsi-panel__vk-emails-status[data-state="saved"] {
-    color: #18794e;
+@media (max-width: 700px) {
+    .nsi-panel__table {
+        min-width: 640px;
+    }
+
+    .nsi-panel__backup-email-control,
+    .nsi-panel__vk-email-control,
+    .nsi-panel__date-control,
+    .nsi-panel__archive-control {
+        max-width: 100%;
+        min-width: 0;
+        width: 100%;
+    }
 }

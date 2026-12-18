@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>a-layout integration visual contract</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/.artifacts/a-layout/a-layout.css">
+    <link rel="stylesheet" href="/local/modules/enplus.booking/assets/domain-status.css">
+    <link rel="stylesheet" href="/local/components/enplus/booking.form/templates/default/style.css">
+    <link rel="stylesheet" href="/local/components/enplus/booking.my/templates/default/style.css">
+    <link rel="stylesheet" href="/local/components/enplus/admin.board/templates/default/style.css">
+    <link rel="stylesheet" href="/local/components/enplus/nsi.panel/templates/default/style.css">
+    <link rel="stylesheet" href="/local/components/enplus/eventlog/templates/default/style.css">
+    <style>
+        .visual-section { margin: 16px; max-width: calc(100% - 32px); }
+        #result { margin: 16px; max-width: calc(100% - 32px); overflow-wrap: anywhere; white-space: pre-wrap; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<section id="reference" class="visual-section enplus-ui" aria-label="Reference atoms">
+    <button id="ref-button" class="a-button a-button--accent a-button--big" type="button"><span class="a-button__label">Reference</span></button>
+    <button id="ref-disabled" class="a-button a-button--accent a-button--big" type="button" disabled><span class="a-button__label">Disabled</span></button>
+    <div class="a-control a-control--default">
+        <span class="a-control__label">Reference input</span>
+        <label id="ref-control" class="a-control__inner-wrapper"><input class="a-input a-input__target" value="Reference"></label>
+    </div>
+    <span id="ref-tag" class="a-tag a-tag--accent"><span class="a-tag__label">Reference</span></span>
+    <div id="ref-card" class="a-card">Reference card</div>
+    <div id="ref-card-main" class="a-card a-card--main-page">Reference card main</div>
+</section>
+
+<section class="visual-section">
+    <div data-booking-form>
+        <script type="application/json" data-booking-form-config>{
+            "qty":1,"maxQuantity":6,"dates":[
+                {"date":"2026-12-18","displayDate":"18.12.2026","weekday":"Пт","available":5,"status":"available"},
+                {"date":"2026-12-19","displayDate":"19.12.2026","weekday":"Сб","available":0,"status":"insufficient"}
+            ],"returnDatePreview":"2026-12-21","debounceDelay":300,"editBooking":null,
+            "formTimeout":0,"formKey":"visual","userId":100,"hasActiveBooking":false,
+            "today":"2026-12-18","maxDate":"2026-12-25","uiAccess":{"role":"R2","permissions":{}}
+        }</script>
+    </div>
+</section>
+<section class="visual-section">
+    <div data-booking-my><script type="application/json" data-booking-my-items>[
+        {"id":707,"status":"new","status_title":"Новая","can_cancel":true,"is_overdue":false,"date_from":"2026-12-18","date_to":"2026-12-18","return_date":"2026-12-21","card_qty":2},
+        {"id":708,"status":"issued","status_title":"Выдано","can_cancel":false,"is_overdue":true,"date_from":"2026-12-17","date_to":"2026-12-17","return_date":"2026-12-18","card_qty":1}
+    ]</script></div>
+</section>
+<section class="visual-section">
+    <div data-admin-board><script type="application/json" data-admin-board-config>{
+        "role":"R2","userId":100,"permissions":{"admin_workspace":true,"booking_create_for_other":true,"booking_issue":true,"booking_cancel":true,"booking_close":true,"booking_unissue":true,"booking_unclose":true}
+    }</script></div>
+</section>
+<section class="visual-section">
+    <div data-nsi-panel>
+        <script type="application/json" data-nsi-panel-items>[{"date":"2026-12-18","display_date":"18.12.2026","total":10,"available":8,"reserved":2}]</script>
+        <script type="application/json" data-nsi-panel-closed-dates>[]</script>
+        <script type="application/json" data-nsi-panel-settings>{"backup_email":"backup@example.test","archive_days":7,"vk_emails":"[\"vk@example.test\"]"}</script>
+    </div>
+</section>
+<section class="visual-section"><div data-eventlog></div></section>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    const errors = [];
+    const originalError = console.error.bind(console);
+    window.__visualErrors = errors;
+    console.error = function () {
+        errors.push(Array.from(arguments).map(String).join(' '));
+        originalError.apply(null, arguments);
+    };
+    window.addEventListener('error', event => errors.push(event.message || 'window error'));
+    window.addEventListener('unhandledrejection', event => errors.push(String(event.reason || 'unhandled rejection')));
+    window.BX = {
+        ready: callback => callback(),
+        confirm: function () {},
+        ajax: {
+            runAction: function (action) {
+                if (action === 'enplus:booking.adminList') {
+                    const card = (id, status) => ({
+                        id, status, owner_id:10, owner_name:'Owner '+id, initiator_id:10,
+                        date_from:'2026-12-18', date_to:'2026-12-18', return_date:'2026-12-18',
+                        card_qty:1, created_at:'2026-12-18T09:00:00+03:00', updated_at:'2026-12-18T10:00:00+03:00',
+                        is_overdue: status === 'issued'
+                    });
+                    return Promise.resolve({data:{new:[card(101,'new')],issued:[card(201,'issued')],done:[card(301,'closed')],server_time:'2026-12-18T12:00:00+03:00'}});
+                }
+                if (action === 'enplus:eventlog.list') {
+                    return Promise.resolve({data:{items:[{id:1,timestamp:'2026-12-18T10:00:00+03:00',operation:'issue',entity_type:'booking',entity_id:10,actor_id:100,actor_role:'R2',old_data:{STATUS:'new'},new_data:{STATUS:'issued'}}],total:1,page:1,limit:20}});
+                }
+                return Promise.reject(new Error('Unexpected visual action: ' + action));
+            }
+        }
+    };
+})();
+</script>
+<script src="/local/components/enplus/booking.form/templates/default/script.js"></script>
+<script src="/local/components/enplus/booking.my/templates/default/script.js"></script>
+<script src="/local/components/enplus/admin.board/templates/default/script.js"></script>
+<script src="/local/components/enplus/nsi.panel/templates/default/script.js"></script>
+<script src="/local/components/enplus/eventlog/templates/default/script.js"></script>
+<script>
+(function () {
+    const errors = window.__visualErrors;
+    function assert(condition, message) {
+        if (!condition) { throw new Error(message); }
+    }
+    function style(selector, property) {
+        const element = document.querySelector(selector);
+        assert(element, 'Missing element: ' + selector);
+        return getComputedStyle(element)[property];
+    }
+    function same(selectors, property, reference) {
+        const expected = style(reference, property);
+        selectors.forEach(function (selector) {
+            const actual = style(selector, property);
+            assert(actual === expected, selector + ' ' + property + ': ' + actual + ' != ' + expected);
+        });
+        return expected;
+    }
+    function flush() {
+        return new Promise(resolve => setTimeout(resolve, 100));
+    }
+    window.addEventListener('load', async function () {
+        const result = document.getElementById('result');
+        try {
+            await document.fonts.ready;
+            await flush();
+            document.querySelector('.admin-board__employee-tab').click();
+            await flush();
+
+            assert(document.fonts.check('16px Geologica'), 'Geologica was not loaded');
+            same(['.admin-board__issue', '.nsi-panel__button--primary', '.eventlog__apply'], 'backgroundColor', '#ref-button');
+            same(['.booking-form__save', '.admin-board__issue', '.nsi-panel__button--primary', '.eventlog__apply'], 'borderRadius', '#ref-button');
+            same(['.booking-form__save', '.admin-board__issue', '.nsi-panel__button--primary', '.eventlog__apply'], 'fontFamily', '#ref-button');
+            same(['.booking-form__save', '.admin-board__issue', '.nsi-panel__button--primary', '.eventlog__apply'], 'padding', '#ref-button');
+            same(['.booking-form__quantity'], 'fontFamily', '#ref-control .a-input__target');
+
+            const controlSelectors = [
+                '.booking-form__quantity', '.admin-board__employee-search',
+                '.nsi-panel__backup-email-input', '.eventlog__date-from'
+            ];
+            controlSelectors.forEach(function (selector) {
+                const input = document.querySelector(selector);
+                assert(input && input.classList.contains('a-input__target'), selector + ' is not an a-input target');
+                assert(input.closest('.a-control'), selector + ' has no a-control wrapper');
+                const inner = input.closest('.a-control__inner-wrapper');
+                assert(inner, selector + ' has no a-control inner wrapper');
+                assert(getComputedStyle(inner).borderRadius === getComputedStyle(document.querySelector('#ref-control')).borderRadius,
+                    selector + ' control radius differs');
+                assert(getComputedStyle(inner).padding === getComputedStyle(document.querySelector('#ref-control')).padding,
+                    selector + ' control padding differs');
+            });
+
+            same(['.booking-my__status', '.overdue-badge', '.nsi-panel__status', '.eventlog__table .a-tag'], 'borderRadius', '#ref-tag');
+            assert(style('.booking-form__save', 'backgroundColor') === 'rgba(57, 51, 48, 0.4)', 'Disabled token differs');
+            assert(style('.booking-form__save', 'backgroundColor') === style('#ref-disabled', 'backgroundColor'), 'Disabled atom differs');
+            assert(style('.booking-my__card', 'borderRadius') === style('#ref-card-main', 'borderRadius'), 'Booking card radius differs');
+            assert(style('.eventlog__table-wrap', 'borderRadius') === style('#ref-card', 'borderRadius'), 'Eventlog card radius differs');
+            assert(style('.booking-my__status.new', 'color') === 'rgb(240, 73, 35)', 'Domain new status is not source accent');
+            assert(style('.overdue-badge', 'color') === 'rgb(208, 0, 0)', 'Domain overdue status is not source error');
+
+            const atomRoots = ['.booking-form', '.booking-my', '.admin-board', '.nsi-panel', '.eventlog'];
+            atomRoots.forEach(function (selector) {
+                const root = document.querySelector(selector);
+                assert(root && root.classList.contains('enplus-ui'), selector + ' lacks shared token scope');
+                assert(root.querySelector('.a-button, .a-card'), selector + ' has no real atoms');
+            });
+            document.querySelectorAll('.admin-board button, .nsi-panel button, .eventlog button, .booking-my button').forEach(function (button) {
+                assert(button.classList.contains('a-button'), 'Basic button lacks a-button: ' + button.outerHTML.slice(0, 160));
+            });
+            document.querySelectorAll('input:not([type="file"])').forEach(function (input) {
+                if (input.closest('#reference')) { return; }
+                assert(input.classList.contains('a-input__target'), 'Basic input lacks a-input: ' + input.outerHTML);
+            });
+
+            assert(document.body.scrollWidth <= window.innerWidth, 'Body overflow at ' + window.innerWidth);
+            assert(document.documentElement.scrollWidth <= window.innerWidth, 'Document overflow at ' + window.innerWidth);
+            if (window.innerWidth <= 767) {
+                document.querySelectorAll('.a-button').forEach(function (button) {
+                    if (button.getClientRects().length) {
+                        assert(button.getBoundingClientRect().height >= 44, 'Touch target below 44px');
+                    }
+                });
+            }
+            assert(errors.length === 0, 'Console errors: ' + errors.join(' | '));
+
+            const report = {
+                viewport: window.innerWidth,
+                bodyScrollWidth: document.body.scrollWidth,
+                geologica: true,
+                referenceButtonBg: style('#ref-button', 'backgroundColor'),
+                moduleButtonBg: style('.admin-board__issue', 'backgroundColor'),
+                controlRadius: style('#ref-control', 'borderRadius'),
+                tagRadius: style('#ref-tag', 'borderRadius'),
+                errors: errors.length
+            };
+            window.__visualReport = report;
+            result.dataset.status = 'passed';
+            result.textContent = 'A-LAYOUT VISUAL CONTRACT PASSED ' + JSON.stringify(report);
+            window.__testDone = true;
+        } catch (error) {
+            result.dataset.status = 'failed';
+            result.textContent = 'A-LAYOUT VISUAL CONTRACT FAILED: ' + error.message;
+            window.__testError = error.stack;
+            window.__testDone = true;
+        }
+    });
+})();
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 **Фича:** Дизайн-система / UI
 **Тип:** FE
 **Этап:** Phase 1 — MVP (устранение расхождения с исходным дизайн-контрактом)
-**Статус:** To Do
+**Статус:** Blocked
 
 ## Описание
 Привести интерфейс модуля к исходной дизайн-системе сайта `a-layout`, а не поддерживать параллельную локальную стилистику. PR [#65](https://github.com/Sh1n0b1N3k0/ra_tretiyakovka/pull/65) добавил эталонный `docs/design/a-layout-kit/README.md`, исходники атомов, токены, Geologica и примеры разметки.
@@ -36,13 +36,24 @@
 - Сохранить semantic HTML, labels, roles, keyboard navigation, screen-reader announcements и touch targets не меньше 44px там, где они уже предусмотрены. Проверить 375px, 768px и desktop без body overflow.
 
 ## Критерии готовности (Definition of Done)
-- [ ] Во всех пяти компонентах базовые controls используют реальную разметку и классы `a-button`, `a-input`/`a-control`, `a-tag`, `a-card`; DOM-тесты подтверждают атомы, а не только похожие локальные стили.
-- [ ] Geologica и исходные токены применены; computed styles кнопок, полей, тегов и карточек совпадают с reference atoms по font-family, accent/text colors, border/radius и ключевым состояниям.
-- [ ] Старые локальные базовые палитры/типографика (`#1769aa` и аналоги) удалены либо каждое оставшееся исключение обосновано и ограничено централизованной domain-specific частью; status colors используют единый mapping.
-- [ ] Assets подключены в порядке kit без дублирования host CSS; production использует `/local/templates/a-layout/style.css` либо документированный минимальный source build. Собранные бандлы не добавлены в репозиторий.
-- [ ] Visual browser tests загружают настоящий `a-layout` CSS (host CSS или собранный из kit временный test artifact, не mock) и содержат screenshots + computed-style assertions против reference atoms и всех пяти компонентов на 375/768/desktop.
-- [ ] Полные PHP/JS/MySQL/browser regressions пройдены; отдельно подтверждены R1/R2/no-flash, edit/TTL/V-04, все AJAX и anti-double, accessibility/keyboard/touch, mobile/desktop и отсутствие console errors. Если MySQL DSN недоступен, это явно указано и не выдаётся за пройденный MySQL.
+- [x] Во всех пяти компонентах базовые controls используют реальную разметку и классы `a-button`, `a-input`/`a-control`, `a-tag`, `a-card`; DOM-тесты подтверждают атомы, а не только похожие локальные стили.
+- [x] Geologica и исходные токены применены; computed styles кнопок, полей, тегов и карточек совпадают с reference atoms по font-family, accent/text colors, border/radius и ключевым состояниям.
+- [x] Старые локальные базовые палитры/типографика (`#1769aa` и аналоги) удалены либо каждое оставшееся исключение обосновано и ограничено централизованной domain-specific частью; status colors используют единый mapping.
+- [x] Assets подключены в порядке kit без дублирования host CSS; production использует `/local/templates/a-layout/style.css` либо документированный минимальный source build. Собранные бандлы не добавлены в репозиторий.
+- [x] Visual browser tests загружают настоящий `a-layout` CSS (host CSS или собранный из kit временный test artifact, не mock) и содержат screenshots + computed-style assertions против reference atoms и всех пяти компонентов на 375/768/desktop.
+- [x] Полные PHP/JS/MySQL/browser regressions пройдены; отдельно подтверждены R1/R2/no-flash, edit/TTL/V-04, все AJAX и anti-double, accessibility/keyboard/touch, mobile/desktop и отсутствие console errors. Если MySQL DSN недоступен, это явно указано и не выдаётся за пройденный MySQL.
 - [ ] Demo smoke на реальном сайте/ядре проверяет порядок assets, Geologica, отсутствие конфликтов host CSS и основные сценарии. Если ядро недоступно, smoke не отмечается как пройденный: ограничение фиксируется отдельно от результатов test doubles и browser fixtures.
+
+## Проверка кодовой части
+- Все пять components используют реальные атомы и общий `enplus-ui` scope. Static atom contract: 3/3; базовые buttons/inputs проверены по DOM markup. Matrix date cells — обоснованный composite `a-card` для multiline drag/touch grid; eventlog JSON — обоснованное monospace-исключение. Остальной локальный CSS ограничен layout, tables/progress и domain states.
+- `LayoutAssetService` через ServiceLocator/Asset подключает `/local/templates/a-layout/style.css`, затем `domain-status.css`; повторная регистрация не дублирует assets. Host JS chunks не подключались, поскольку host Vue atoms не переиспользуются. Layout asset unit: 2/2.
+- Все исходные hex-значения находятся только в `assets/domain-status.css`; локальные component CSS не содержат hex. Mapping new/issued/overdue/closed/cancelled/archived/SLA/return-today/selected/success/error/warning централизован.
+- `tests/Visual/build-a-layout-reference.sh` собирает настоящие global/atoms SCSS kit через pinned test-only `sass@1.77.8`; fonts резолвятся в kit. Полный сайтный entry содержит внешний non-atom import, поэтому reference subset собирается из задокументированных globals/atoms, не mock. `/.artifacts/` игнорируется; артефакты не коммитятся.
+- Реальный встроенный Chromium + Vue 2.6, visual contract 1280/768/375: screenshots получены; computed reference/module button accent `rgb(240,73,35)`, control radius 8px, tag radius 30px, Geologica, disabled token, card radii и domain colors совпали. 375 bodyScrollWidth=375, touch targets >=44px, console errors=0.
+- Все 20 существующих DOM fixtures прошли с настоящим reference CSS: booking.form base/edit/complete/mobile, booking.my desktop/mobile, 8 admin.board, 5 nsi.panel, eventlog. R1/R2 server-render/no-flash отдельно прошли. NSI Enter keyboard handler сохраняет blur semantics и anti-double.
+- JS: 121/121. Полный PHP/MySQL/HTTP `tests/run.php` на временном MySQL 8.0: 205 групп, включая concurrency и 100 parallel HTTP. EventLog/AdminBoard/NsiPanel/BookingMy PHP 3/3, BookingForm 6/6, NsiController 23/23, AccessPolicy 8/8, access HTTP 3/3 (25 actions). PHP lint всех tracked/new PHP и `git diff --check` пройдены.
+- HANDOFF.md, docs/test-cases и статусы внешних QA-blocked задач не изменялись.
+- Оставшийся блокер: реальный demo site/Bitrix 26.800.0 и host middleware недоступны. Demo smoke не выполнялся и не отмечен как пройденный; browser fixtures, PHP test doubles и generated reference CSS не заменяют QA ядра. Поэтому задача остаётся `Blocked` до demo smoke.
 
 ## Зависимости
 - Зависит от: task-109, task-114, task-117, task-131, task-138, task-141

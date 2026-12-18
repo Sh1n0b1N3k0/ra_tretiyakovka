@@ -585,6 +585,26 @@ namespace Beta\Enplus\Booking\Model {
     }
 }
 
+namespace Bitrix\Main\Page {
+    class Asset
+    {
+        private static ?self $instance = null;
+        public array $css = [];
+
+        public static function getInstance(): self
+        {
+            return self::$instance ??= new self();
+        }
+
+        public function addCss(string $path, bool $unique = false): void
+        {
+            if (!$unique || !in_array($path, $this->css, true)) {
+                $this->css[] = $path;
+            }
+        }
+    }
+}
+
 namespace {
     $root = dirname(__DIR__, 3);
 
@@ -593,6 +613,7 @@ namespace {
     require $root . '/local/modules/enplus.booking/lib/model/accesslog.php';
     require $root . '/local/modules/enplus.booking/lib/service/eventlogservice.php';
     require $root . '/local/modules/enplus.booking/lib/service/nsiservice.php';
+    require $root . '/local/modules/enplus.booking/lib/service/layoutassetservice.php';
     require $root . '/local/modules/enplus.booking/lib/import/calendarparserinterface.php';
     require $root . '/local/modules/enplus.booking/lib/import/unsupportedcalendarformatexception.php';
     require $root . '/local/modules/enplus.booking/lib/import/abstractcalendarparser.php';

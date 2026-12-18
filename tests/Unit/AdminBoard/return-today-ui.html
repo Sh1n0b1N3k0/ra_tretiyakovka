@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <title>Return today browser test</title>
     <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/.artifacts/a-layout/a-layout.css">
+    <link rel="stylesheet" href="../../../local/modules/enplus.booking/assets/domain-status.css">
     <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/style.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
 </head>
@@ -122,7 +124,7 @@
             assert(card(930110).classList.contains('return-today'), 'Today card is not highlighted');
             assert(card(930110).textContent.includes('Возврат сегодня'), 'Today label is missing');
             assert(getComputedStyle(card(930110)).borderLeftWidth === '4px', 'Red border width is wrong');
-            assert(getComputedStyle(card(930110)).borderLeftColor === 'rgb(220, 53, 69)', 'Red border color is wrong');
+            assert(getComputedStyle(card(930110)).borderLeftColor === 'rgb(248, 119, 89)', 'Return-today border color is wrong');
             assert(!card(930111).classList.contains('return-today'), 'Future card is highlighted');
             assert(!card(930112).classList.contains('return-today'), 'Future next card is highlighted');
             assert(card(930190).classList.contains('sla-overdue'), 'SLA compatibility setup failed');

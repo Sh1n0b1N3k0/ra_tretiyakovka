@@ -60,29 +60,31 @@
             }
         },
         template: `
-            <section class="booking-my" aria-label="Мои активные брони">
-                <h2>Мои активные брони</h2>
-                <div class="booking-my__empty" v-if="items.length === 0" data-booking-my-empty role="status">
+            <section class="booking-my enplus-ui" aria-label="Мои активные брони">
+                <h2 class="h3">Мои активные брони</h2>
+                <div class="a-card a-card--main-page booking-my__empty" v-if="items.length === 0" data-booking-my-empty role="status">
                     <strong>Нет активных броней</strong>
                     <span>Выберите даты и количество карт в форме ниже, чтобы создать бронь.</span>
                 </div>
-                <article v-for="item in items" :key="item.id" class="booking-my__card" :data-booking-id="item.id">
+                <article v-for="item in items" :key="item.id" class="a-card a-card--main-page booking-my__card" :data-booking-id="item.id">
                     <div class="booking-my__head">
                         <strong>Бронь №{{ item.id }}</strong>
-                        <span class="booking-my__status" :class="statusClass(item)">{{ statusText(item) }}</span>
+                        <span class="a-tag a-tag--mini booking-my__status" :class="['enplus-status--' + statusClass(item), statusClass(item)]">
+                            <span class="a-tag__label">{{ statusText(item) }}</span>
+                        </span>
                     </div>
                     <p>{{ formatDate(item.date_from) }} — {{ formatDate(item.date_to) }} · Карт: {{ item.card_qty }}</p>
                     <p>Вернуть до {{ formatDate(item.return_date) }}</p>
-                    <button v-if="item.status === 'new' && item.can_cancel" type="button" class="booking-my__cancel"
-                        :disabled="cancellingId !== null" @click="requestCancel(item)" data-booking-cancel>Отменить</button>
-                    <div v-if="confirmingId === item.id" class="booking-my__confirm" role="alertdialog" aria-label="Подтверждение отмены">
+                    <button v-if="item.status === 'new' && item.can_cancel" type="button" class="a-button a-button--stroke-accent a-button--big booking-my__cancel"
+                        :disabled="cancellingId !== null" @click="requestCancel(item)" data-booking-cancel><span class="a-button__label">Отменить</span></button>
+                    <div v-if="confirmingId === item.id" class="a-card booking-my__confirm" role="alertdialog" aria-label="Подтверждение отмены">
                         <p>Отменить бронь №{{ item.id }}?</p>
-                        <button type="button" class="booking-my__cancel" :disabled="cancellingId !== null"
-                            @click="confirmCancel(item)" data-booking-cancel-confirm>{{ cancellingId === item.id ? 'Отмена…' : 'Подтвердить отмену' }}</button>
-                        <button type="button" :disabled="cancellingId !== null" @click="dismissCancel">Не отменять</button>
+                        <button type="button" class="a-button a-button--accent a-button--big booking-my__cancel" :disabled="cancellingId !== null"
+                            @click="confirmCancel(item)" data-booking-cancel-confirm><span class="a-button__label">{{ cancellingId === item.id ? 'Отмена…' : 'Подтвердить отмену' }}</span></button>
+                        <button type="button" class="a-button a-button--stroke a-button--big" :disabled="cancellingId !== null" @click="dismissCancel"><span class="a-button__label">Не отменять</span></button>
                     </div>
                 </article>
-                <p v-if="error" class="booking-my__error" role="alert" data-booking-my-error>{{ error }}</p>
+                <p v-if="error" class="booking-my__error enplus-state--error" role="alert" data-booking-my-error>{{ error }}</p>
             </section>
         `
     };

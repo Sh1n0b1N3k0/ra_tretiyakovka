@@ -355,9 +355,14 @@
             },
             cellClass: function (date) {
                 const classes = {
+                    'a-card': true,
+                    'a-card--main-page': true,
                     'booking-form__cell': true,
                     selected: this.isSelected(date),
-                    selecting: this.isPreviewed(date)
+                    selecting: this.isPreviewed(date),
+                    'enplus-state--selected': this.isSelected(date) || this.isPreviewed(date),
+                    'enplus-state--muted': date.status === 'closed' || date.status === 'blocked_v01',
+                    'enplus-state--warning': date.status === 'insufficient'
                 };
                 classes[date.status] = true;
 
@@ -578,37 +583,44 @@
             global.document.removeEventListener('touchmove', this.boundTouchmove);
         },
         template: `
-            <form class="booking-form" @submit.prevent>
-                <div class="booking-form__countdown" v-if="formTimeout > 0" data-booking-countdown>
-                    До сброса формы: <strong>{{ countdownText() }}</strong>
+            <form class="booking-form enplus-ui" @submit.prevent>
+                <div class="a-tag a-tag--stroke-accent booking-form__countdown" v-if="formTimeout > 0" data-booking-countdown>
+                    <span class="a-tag__label">До сброса формы: <strong>{{ countdownText() }}</strong></span>
                 </div>
                 <div class="booking-form__fields">
-                    <label class="booking-form__label">
-                        Количество карт
-                        <input
-                            class="booking-form__quantity"
-                            type="number"
-                            inputmode="numeric"
-                            name="card_qty"
-                            min="1"
-                            :max="maxQuantity"
-                            :value="draftQty"
-                            :aria-invalid="validationError ? 'true' : 'false'"
-                            data-booking-qty
-                            @input="onQtyInput"
-                        >
-                    </label>
-                    <label class="booking-form__label">
-                        Дата начала
-                        <input class="booking-form__date-field" type="text" name="date_from" :value="dateFrom" readonly>
-                    </label>
-                    <label class="booking-form__label">
-                        Дата окончания
-                        <input class="booking-form__date-field" type="text" name="date_to" :value="dateTo" readonly>
-                    </label>
+                    <div class="a-control a-control--default booking-form__control" :class="{'a-control--error': validationError}">
+                        <span class="a-control__label">Количество карт</span>
+                        <label class="a-control__inner-wrapper">
+                            <input
+                                class="a-input a-input__target booking-form__quantity"
+                                type="number"
+                                inputmode="numeric"
+                                name="card_qty"
+                                min="1"
+                                :max="maxQuantity"
+                                :value="draftQty"
+                                :aria-invalid="validationError ? 'true' : 'false'"
+                                data-booking-qty
+                                @input="onQtyInput"
+                            >
+                        </label>
+                        <span class="a-control__error" v-if="validationError">{{ validationError }}</span>
+                    </div>
+                    <div class="a-control a-control--default booking-form__control">
+                        <span class="a-control__label">Дата начала</span>
+                        <label class="a-control__inner-wrapper">
+                            <input class="a-input a-input__target booking-form__date-field" type="text" name="date_from" :value="dateFrom" readonly>
+                        </label>
+                    </div>
+                    <div class="a-control a-control--default booking-form__control">
+                        <span class="a-control__label">Дата окончания</span>
+                        <label class="a-control__inner-wrapper">
+                            <input class="a-input a-input__target booking-form__date-field" type="text" name="date_to" :value="dateTo" readonly>
+                        </label>
+                    </div>
                 </div>
-                <section class="booking-form__comparison" v-if="editBooking" data-booking-old-new aria-label="Подтверждение изменений">
-                    <h3>Проверьте изменения</h3>
+                <section class="a-card a-card--main-page booking-form__comparison" v-if="editBooking" data-booking-old-new aria-label="Подтверждение изменений">
+                    <h3 class="h5">Проверьте изменения</h3>
                     <table>
                         <thead><tr><th scope="col">Параметр</th><th scope="col">Было</th><th scope="col">Станет</th></tr></thead>
                         <tbody>
@@ -618,17 +630,17 @@
                             <tr><th scope="row">Возврат</th><td>{{ editBooking.returnDate }}</td><td>{{ returnDatePreview }}</td></tr>
                         </tbody>
                     </table>
-                    <button class="booking-form__save" type="button" :disabled="saving" @click="saveUpdate" data-booking-save>
-                        {{ saving ? 'Сохранение…' : 'Сохранить изменения' }}
+                    <button class="a-button a-button--accent a-button--big booking-form__save" type="button" :disabled="saving" @click="saveUpdate" data-booking-save>
+                        <span class="a-button__label">{{ saving ? 'Сохранение…' : 'Сохранить изменения' }}</span>
                     </button>
-                    <p role="status" data-booking-update-success>{{ updateSuccess }}</p>
+                    <p class="enplus-state--success" role="status" data-booking-update-success>{{ updateSuccess }}</p>
                 </section>
-                <p class="booking-form__hint">Выберите начало и конец двумя кликами или тапами. На компьютере можно протянуть указатель по датам.</p>
+                <p class="booking-form__hint enplus-state--muted">Выберите начало и конец двумя кликами или тапами. На компьютере можно протянуть указатель по датам.</p>
                 <div class="booking-form__legend" aria-label="Легенда">
-                    <span><i class="available"></i>Доступно</span>
-                    <span><i class="insufficient"></i>Недостаточно карт</span>
-                    <span><i class="closed"></i>Закрыто</span>
-                    <span><i class="selected"></i>Выбрано</span>
+                    <span class="a-tag a-tag--mini enplus-status--success"><i class="available"></i><span class="a-tag__label">Доступно</span></span>
+                    <span class="a-tag a-tag--mini enplus-status--warning"><i class="insufficient"></i><span class="a-tag__label">Недостаточно карт</span></span>
+                    <span class="a-tag a-tag--mini enplus-status--muted"><i class="closed"></i><span class="a-tag__label">Закрыто</span></span>
+                    <span class="a-tag a-tag--mini enplus-status--selected"><i class="selected"></i><span class="a-tag__label">Выбрано</span></span>
                 </div>
                 <div class="booking-form__matrix" role="group" aria-label="Доступность карт по датам">
                     <button
@@ -654,16 +666,16 @@
                         <span class="booking-form__available">{{ availabilityText(date) }}</span>
                     </button>
                 </div>
-                <p class="booking-form__warning" v-if="closedDatesInRange().length" data-booking-v04 role="alert">
+                <p class="booking-form__warning enplus-state--warning" v-if="closedDatesInRange().length" data-booking-v04 role="alert">
                     Внимание: в выбранном диапазоне есть закрытые даты. Это не блокирует продолжение.
                 </p>
-                <p class="booking-form__status" role="status" aria-live="polite" data-booking-status>{{ statusText() }}</p>
-                <button class="booking-form__save" v-if="!editBooking" type="button" :disabled="submitDisabled()" @click="submitBooking" data-booking-create>
-                    {{ saving ? 'Создание…' : 'Забронировать' }}
+                <p class="booking-form__status enplus-state--muted" role="status" aria-live="polite" data-booking-status>{{ statusText() }}</p>
+                <button class="a-button a-button--accent a-button--big booking-form__save" v-if="!editBooking" type="button" :disabled="submitDisabled()" @click="submitBooking" data-booking-create>
+                    <span class="a-button__label">{{ saving ? 'Создание…' : 'Забронировать' }}</span>
                 </button>
-                <p class="booking-form__warning" v-if="!editBooking && hasActiveBooking" data-booking-active>У вас уже есть активная бронь.</p>
-                <p role="status" data-booking-create-success>{{ createSuccess }}</p>
-                <p class="booking-form__return" v-if="returnDatePreview">Предварительная дата возврата: {{ returnDatePreview }}</p>
+                <p class="booking-form__warning enplus-state--warning" v-if="!editBooking && hasActiveBooking" data-booking-active>У вас уже есть активная бронь.</p>
+                <p class="enplus-state--success" role="status" data-booking-create-success>{{ createSuccess }}</p>
+                <p class="booking-form__return enplus-state--muted" v-if="returnDatePreview">Предварительная дата возврата: {{ returnDatePreview }}</p>
             </form>
         `
     };

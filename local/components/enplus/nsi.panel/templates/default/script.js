@@ -729,7 +729,7 @@
                 return this.save(item, total, event.target);
             },
             onEnter: function (item, event) {
-                event.target.blur();
+                return this.onTotalBlur(item, event);
             },
             onEscape: function (item, event) {
                 item.draftTotal = String(item.savedTotal);
@@ -807,8 +807,9 @@
             }
         },
         template: `
-            <div>
-                <table class="nsi-panel__table" v-if="items.length">
+            <div class="nsi-panel enplus-ui">
+                <div class="a-card nsi-panel__stock-table" v-if="items.length">
+                    <table class="nsi-panel__table">
                     <thead>
                     <tr>
                         <th scope="col">Дата</th>
@@ -828,58 +829,69 @@
                     >
                         <td>{{ item.displayDate }}</td>
                         <td class="nsi-panel__total">
-                            <span
-                                class="nsi-panel__editor"
-                                role="spinbutton"
-                                inputmode="numeric"
-                                :aria-label="'Всего карт на ' + item.displayDate"
-                                :aria-invalid="item.status === 'error' ? 'true' : 'false'"
-                                :aria-valuenow="item.draftTotal"
-                                :contenteditable="item.saving ? 'false' : 'true'"
-                                @input="onTotalInput(item, $event)"
-                                @blur="onTotalBlur(item, $event)"
-                                @keydown.enter.prevent="onEnter(item, $event)"
-                                @keydown.esc.prevent="onEscape(item, $event)"
-                            >{{ item.draftTotal }}</span>
+                            <div class="a-control a-control--default" :class="{'a-control--error': item.status === 'error'}">
+                                <div class="a-control__inner-wrapper">
+                                    <span
+                                        class="a-input a-input__target nsi-panel__editor"
+                                        role="spinbutton"
+                                        inputmode="numeric"
+                                        :aria-label="'Всего карт на ' + item.displayDate"
+                                        :aria-invalid="item.status === 'error' ? 'true' : 'false'"
+                                        :aria-valuenow="item.draftTotal"
+                                        :contenteditable="item.saving ? 'false' : 'true'"
+                                        @input="onTotalInput(item, $event)"
+                                        @blur="onTotalBlur(item, $event)"
+                                        @keydown.enter.prevent="onEnter(item, $event)"
+                                        @keydown.esc.prevent="onEscape(item, $event)"
+                                    >{{ item.draftTotal }}</span>
+                                </div>
+                            </div>
                         </td>
                         <td class="nsi-panel__available">{{ item.available }}</td>
                         <td class="nsi-panel__reserved">{{ item.reserved }}</td>
                         <td>
                             <span
-                                class="nsi-panel__status"
+                                class="a-tag a-tag--mini nsi-panel__status"
+                                :class="'enplus-status--' + (item.status === 'error' ? 'error' : (item.status === 'saved' ? 'success' : (item.dirty ? 'warning' : 'muted')))"
                                 role="status"
                                 aria-live="polite"
                                 :data-state="item.status"
-                            >{{ statusText(item) }}</span>
+                            ><span class="a-tag__label">{{ statusText(item) }}</span></span>
                         </td>
                     </tr>
                     </tbody>
                 </table>
-                <p class="nsi-panel__empty" v-else>Нет данных об остатках.</p>
+                </div>
+                <p class="a-card a-card--main-page nsi-panel__empty enplus-state--muted" v-else>Нет данных об остатках.</p>
 
-                <section class="nsi-panel__closed-dates" aria-labelledby="nsi-closed-dates-title">
+                <section class="a-card a-card--main-page nsi-panel__closed-dates" aria-labelledby="nsi-closed-dates-title">
                     <h3 id="nsi-closed-dates-title">Закрытые даты</h3>
                     <div class="nsi-panel__closed-date-form">
-                        <input
-                            ref="closedDateInput"
-                            class="nsi-panel__date-input"
-                            type="text"
-                            inputmode="numeric"
-                            autocomplete="off"
-                            placeholder="ДД.ММ.ГГГГ"
-                            aria-label="Новая закрытая дата"
-                            v-model="newClosedDate"
-                            @focus="openClosedDateCalendar"
-                        >
-                        <button type="button" class="nsi-panel__button" @click="openClosedDateCalendar">
-                            Календарь
+                        <div class="a-control a-control--default nsi-panel__date-control">
+                            <span class="a-control__label">Новая закрытая дата</span>
+                            <label class="a-control__inner-wrapper">
+                                <input
+                                    ref="closedDateInput"
+                                    class="a-input a-input__target nsi-panel__date-input"
+                                    type="text"
+                                    inputmode="numeric"
+                                    autocomplete="off"
+                                    placeholder="ДД.ММ.ГГГГ"
+                                    aria-label="Новая закрытая дата"
+                                    v-model="newClosedDate"
+                                    @focus="openClosedDateCalendar"
+                                >
+                            </label>
+                        </div>
+                        <button type="button" class="a-button a-button--stroke a-button--medium nsi-panel__button" @click="openClosedDateCalendar">
+                            <span class="a-button__label">Календарь</span>
                         </button>
                         <button
                             type="button"
-                            class="nsi-panel__button nsi-panel__button--primary"
+                            class="a-button a-button--accent a-button--big nsi-panel__button nsi-panel__button--primary"
                             :disabled="closedDateBusy"
                             @click="requestAddClosedDate"
-                        >+ Добавить дату</button>
+                        ><span class="a-button__label">+ Добавить дату</span></button>
                     </div>
                     <p
                         class="nsi-panel__closed-date-status"
@@ -894,23 +906,23 @@
                             class="nsi-panel__closed-date-item"
                             :data-date="item.date"
                         >
-                            <time :datetime="item.date">{{ item.displayDate }}</time>
+                            <time class="a-tag a-tag--mini enplus-status--muted" :datetime="item.date"><span class="a-tag__label">{{ item.displayDate }}</span></time>
                             <button
                                 type="button"
-                                class="nsi-panel__button nsi-panel__button--danger"
+                                class="a-button a-button--stroke-accent a-button--medium nsi-panel__button nsi-panel__button--danger"
                                 :disabled="item.deleting || closedDateBusy"
                                 @click="requestDeleteClosedDate(item)"
-                            >{{ item.deleting ? 'Удаление…' : 'Удалить' }}</button>
+                            ><span class="a-button__label">{{ item.deleting ? 'Удаление…' : 'Удалить' }}</span></button>
                         </li>
                     </ul>
-                    <p class="nsi-panel__empty" v-else>Нет закрытых дат.</p>
+                    <p class="a-card a-card--main-page nsi-panel__empty enplus-state--muted" v-else>Нет закрытых дат.</p>
                 </section>
 
-                <section class="nsi-panel__calendar-import" aria-labelledby="nsi-calendar-import-title">
+                <section class="a-card a-card--main-page nsi-panel__calendar-import" aria-labelledby="nsi-calendar-import-title">
                     <h3 id="nsi-calendar-import-title">Импорт производственного календаря</h3>
                     <div
                         ref="calendarDropzone"
-                        class="nsi-panel__calendar-dropzone"
+                        class="a-card nsi-panel__calendar-dropzone"
                         :class="{active: calendarDragActive}"
                         role="button"
                         tabindex="0"
@@ -948,9 +960,9 @@
                         ></div>
                         <span>{{ calendarUploadProgress }}%</span>
                     </div>
-                    <p class="nsi-panel__calendar-error" role="alert" v-if="calendarError">{{ calendarError }}</p>
-                    <p class="nsi-panel__calendar-success" role="status" v-if="calendarSuccess">{{ calendarSuccess }}</p>
-                    <div class="nsi-panel__calendar-preview" v-if="calendarPreview">
+                    <p class="nsi-panel__calendar-error enplus-state--error" role="alert" v-if="calendarError">{{ calendarError }}</p>
+                    <p class="nsi-panel__calendar-success enplus-state--success" role="status" v-if="calendarSuccess">{{ calendarSuccess }}</p>
+                    <div class="a-card a-card--main-page nsi-panel__calendar-preview" v-if="calendarPreview">
                         <p>
                             Найдено нерабочих дней: {{ calendarPreview.found }};
                             Новых: {{ calendarPreview.new }};
@@ -968,7 +980,7 @@
                                 :data-date="row.date"
                             >
                                 <td><time :datetime="row.date">{{ row.displayDate }}</time></td>
-                                <td>{{ row.isNew ? 'Новая' : 'Уже в системе' }}</td>
+                                <td><span class="a-tag a-tag--mini" :class="row.isNew ? 'enplus-status--success' : 'enplus-status--muted'"><span class="a-tag__label">{{ row.isNew ? 'Новая' : 'Уже в системе' }}</span></span></td>
                             </tr>
                             </tbody>
                         </table>
@@ -976,44 +988,48 @@
                     <div class="nsi-panel__calendar-actions" v-if="calendarFile">
                         <button
                             type="button"
-                            class="nsi-panel__button nsi-panel__button--primary nsi-panel__calendar-apply"
+                            class="a-button a-button--accent a-button--big nsi-panel__button nsi-panel__button--primary nsi-panel__calendar-apply"
                             :disabled="!canApplyCalendar"
                             @click="applyCalendarImport"
-                        >{{ calendarUploadState === 'applying' ? 'Применение…' : 'Применить' }}</button>
+                        ><span class="a-button__label">{{ calendarUploadState === 'applying' ? 'Применение…' : 'Применить' }}</span></button>
                         <button
                             type="button"
-                            class="nsi-panel__button nsi-panel__calendar-cancel"
+                            class="a-button a-button--stroke a-button--medium nsi-panel__button nsi-panel__calendar-cancel"
                             @click="cancelCalendarImport"
-                        >Отменить</button>
+                        ><span class="a-button__label">Отменить</span></button>
                     </div>
                 </section>
 
-                <section class="nsi-panel__backup-email" aria-labelledby="nsi-backup-email-title">
+                <section class="a-card a-card--main-page nsi-panel__backup-email" aria-labelledby="nsi-backup-email-title">
                     <h3 id="nsi-backup-email-title">Уведомления</h3>
-                    <label for="nsi-backup-email-input">Резервный email администратора</label>
                     <div class="nsi-panel__backup-email-form">
-                        <input
-                            id="nsi-backup-email-input"
-                            class="nsi-panel__backup-email-input"
-                            type="email"
-                            autocomplete="email"
-                            placeholder="admin@example.com"
-                            v-model="backupEmail"
-                            :disabled="emailBusy"
-                            @input="onBackupEmailInput"
-                        >
+                        <div class="a-control a-control--default nsi-panel__backup-email-control">
+                            <label class="a-control__label" for="nsi-backup-email-input">Резервный email администратора</label>
+                            <label class="a-control__inner-wrapper" for="nsi-backup-email-input">
+                                <input
+                                    id="nsi-backup-email-input"
+                                    class="a-input a-input__target nsi-panel__backup-email-input"
+                                    type="email"
+                                    autocomplete="email"
+                                    placeholder="admin@example.com"
+                                    v-model="backupEmail"
+                                    :disabled="emailBusy"
+                                    @input="onBackupEmailInput"
+                                >
+                            </label>
+                        </div>
                         <button
                             type="button"
-                            class="nsi-panel__button nsi-panel__backup-email-save"
+                            class="a-button a-button--stroke a-button--medium nsi-panel__button nsi-panel__backup-email-save"
                             :disabled="emailBusy"
                             @click="saveBackupEmail"
-                        >{{ emailState === 'saving' ? 'Сохранение…' : 'Сохранить' }}</button>
+                        ><span class="a-button__label">{{ emailState === 'saving' ? 'Сохранение…' : 'Сохранить' }}</span></button>
                         <button
                             type="button"
-                            class="nsi-panel__button nsi-panel__button--primary nsi-panel__test-email"
+                            class="a-button a-button--accent a-button--big nsi-panel__button nsi-panel__button--primary nsi-panel__test-email"
                             :disabled="emailBusy || !savedBackupEmail"
                             @click="sendTestEmail"
-                        >{{ emailState === 'sending' ? 'Отправка…' : 'Тестовая рассылка' }}</button>
+                        ><span class="a-button__label">{{ emailState === 'sending' ? 'Отправка…' : 'Тестовая рассылка' }}</span></button>
                     </div>
                     <p
                         class="nsi-panel__backup-email-status"
@@ -1023,49 +1039,53 @@
                     >{{ emailMessage }}</p>
                 </section>
 
-                <section class="nsi-panel__vk-emails" aria-labelledby="nsi-vk-emails-title">
+                <section class="a-card a-card--main-page nsi-panel__vk-emails" aria-labelledby="nsi-vk-emails-title">
                     <h3 id="nsi-vk-emails-title">Группа уведомлений</h3>
                     <p>Адреса получателей копий уведомлений T-01, T-02 и T-03.</p>
                     <ul class="nsi-panel__vk-emails-list" v-if="vkEmails.length">
                         <li v-for="email in vkEmails" :key="email" class="nsi-panel__vk-email-item">
-                            <span>{{ email }}</span>
+                            <span class="a-tag a-tag--main-bg"><span class="a-tag__label">{{ email }}</span></span>
                             <button
                                 type="button"
-                                class="nsi-panel__button nsi-panel__vk-email-remove"
+                                class="a-button a-button--stroke a-button--medium nsi-panel__button nsi-panel__vk-email-remove"
                                 :aria-label="'Удалить ' + email"
                                 :disabled="vkEmailBusy"
                                 @click="removeVkEmail(email)"
-                            >Удалить</button>
+                            ><span class="a-button__label">Удалить</span></button>
                         </li>
                     </ul>
                     <p class="nsi-panel__vk-emails-empty" v-else>Адреса не добавлены</p>
                     <div class="nsi-panel__vk-email-add-form">
-                        <label for="nsi-vk-email-input">Новый email</label>
-                        <input
-                            id="nsi-vk-email-input"
-                            class="nsi-panel__vk-email-input"
-                            type="email"
-                            autocomplete="email"
-                            spellcheck="false"
-                            placeholder="communications@example.com"
-                            v-model="newVkEmail"
-                            :disabled="vkEmailBusy"
-                            @input="onVkEmailsInput"
-                            @keyup.enter="addVkEmail"
-                        >
+                        <div class="a-control a-control--default nsi-panel__vk-email-control">
+                            <label class="a-control__label" for="nsi-vk-email-input">Новый email</label>
+                            <label class="a-control__inner-wrapper" for="nsi-vk-email-input">
+                                <input
+                                    id="nsi-vk-email-input"
+                                    class="a-input a-input__target nsi-panel__vk-email-input"
+                                    type="email"
+                                    autocomplete="email"
+                                    spellcheck="false"
+                                    placeholder="communications@example.com"
+                                    v-model="newVkEmail"
+                                    :disabled="vkEmailBusy"
+                                    @input="onVkEmailsInput"
+                                    @keyup.enter="addVkEmail"
+                                >
+                            </label>
+                        </div>
                         <button
                             type="button"
-                            class="nsi-panel__button nsi-panel__vk-email-add"
+                            class="a-button a-button--stroke a-button--medium nsi-panel__button nsi-panel__vk-email-add"
                             :disabled="vkEmailBusy"
                             @click="addVkEmail"
-                        >Добавить</button>
+                        ><span class="a-button__label">Добавить</span></button>
                     </div>
                     <button
                         type="button"
-                        class="nsi-panel__button nsi-panel__vk-emails-save"
+                        class="a-button a-button--stroke a-button--medium nsi-panel__button nsi-panel__vk-emails-save"
                         :disabled="vkEmailBusy"
                         @click="saveVkEmails"
-                    >{{ vkEmailState === 'saving' ? 'Сохранение…' : 'Сохранить список' }}</button>
+                    ><span class="a-button__label">{{ vkEmailState === 'saving' ? 'Сохранение…' : 'Сохранить список' }}</span></button>
                     <p
                         class="nsi-panel__vk-emails-status"
                         :role="vkEmailState === 'error' ? 'alert' : 'status'"
@@ -1074,24 +1094,28 @@
                     >{{ vkEmailMessage }}</p>
                 </section>
 
-                <section class="nsi-panel__archive-settings" aria-labelledby="nsi-archive-settings-title">
+                <section class="a-card a-card--main-page nsi-panel__archive-settings" aria-labelledby="nsi-archive-settings-title">
                     <h3 id="nsi-archive-settings-title">Архивирование</h3>
-                    <label for="nsi-archive-days-input">Дней после окончания брони до архивирования</label>
-                    <input
-                        id="nsi-archive-days-input"
-                        class="nsi-panel__archive-days"
-                        type="number"
-                        min="0"
-                        step="1"
-                        v-model="archiveDays"
-                        :disabled="archiveBusy"
-                    >
+                    <div class="a-control a-control--default nsi-panel__archive-control">
+                        <label class="a-control__label" for="nsi-archive-days-input">Дней после окончания брони до архивирования</label>
+                        <label class="a-control__inner-wrapper" for="nsi-archive-days-input">
+                            <input
+                                id="nsi-archive-days-input"
+                                class="a-input a-input__target nsi-panel__archive-days"
+                                type="number"
+                                min="0"
+                                step="1"
+                                v-model="archiveDays"
+                                :disabled="archiveBusy"
+                            >
+                        </label>
+                    </div>
                     <button
                         type="button"
-                        class="nsi-panel__button nsi-panel__archive-save"
+                        class="a-button a-button--stroke a-button--medium nsi-panel__button nsi-panel__archive-save"
                         :disabled="archiveBusy"
                         @click="saveArchiveDays"
-                    >{{ archiveState === 'saving' ? 'Сохранение…' : 'Сохранить порог' }}</button>
+                    ><span class="a-button__label">{{ archiveState === 'saving' ? 'Сохранение…' : 'Сохранить порог' }}</span></button>
                     <p role="status" :data-state="archiveState">{{ archiveMessage }}</p>
                 </section>
             </div>

@@ -1,15 +1,6 @@
 .admin-board {
-    --board-border: #d9e0e8;
-    --board-muted: #64748b;
-    --board-primary: #1769aa;
-    color: #1e293b;
     max-width: 100%;
     min-width: 0;
-}
-
-.admin-board,
-.admin-board * {
-    box-sizing: border-box;
 }
 
 .admin-board__tabs {
@@ -23,9 +14,8 @@
 }
 
 .board-col {
-    background: #f8fafc;
-    border: 1px solid var(--board-border);
-    border-radius: 8px;
+    background: var(--enplus-surface-alt);
+    border: 1px solid var(--enplus-text-10);
     min-width: 0;
     padding: 12px;
 }
@@ -40,20 +30,11 @@
     margin: 0;
 }
 
-.admin-board__column-header span {
-    background: #e2e8f0;
-    border-radius: 12px;
-    padding: 2px 9px;
-}
-
 .board-card {
-    background: #fff;
-    border: 1px solid var(--board-border);
-    border-radius: 6px;
+    border: 1px solid var(--enplus-text-10);
     margin-top: 12px;
     min-width: 0;
     overflow-wrap: anywhere;
-    padding: 12px;
 }
 
 .board-card.processing {
@@ -65,11 +46,6 @@
     margin-top: 0;
 }
 
-.admin-board__muted,
-.admin-board__empty {
-    color: var(--board-muted);
-}
-
 .admin-board__actions {
     display: flex;
     flex-wrap: wrap;
@@ -78,32 +54,63 @@
 }
 
 .admin-board__button {
-    background: #fff;
-    border: 1px solid var(--board-border);
-    border-radius: 4px;
-    cursor: pointer;
     min-height: 44px;
-    padding: 7px 12px;
     touch-action: manipulation;
 }
 
-.admin-board__button--primary {
-    background: var(--board-primary);
-    border-color: var(--board-primary);
-    color: #fff;
+.board-card.sla-overdue {
+    border: 2px solid var(--enplus-accent-hover);
 }
 
-.admin-board__button:disabled {
-    cursor: wait;
-    opacity: 0.6;
+.sla-icon {
+    flex: 0 0 16px;
 }
 
-.admin-board__error {
-    color: #b42318;
+.board-card.return-today {
+    background: var(--enplus-accent-10);
+    border-left: 4px solid var(--enplus-accent-hover);
 }
 
-.admin-board__success {
-    color: #18794e;
+.overdue-badge,
+.admin-board__return-today,
+.admin-board__sla {
+    width: max-content;
+}
+
+.admin-board__employee-form {
+    border: 1px solid var(--enplus-text-10);
+    margin: 12px 0;
+}
+
+.admin-board__employee-control,
+.admin-board__employee-results {
+    max-width: 420px;
+}
+
+.admin-board__employee-results {
+    list-style: none;
+    margin: 4px 0;
+    padding: 0;
+}
+
+.admin-board__employee-option {
+    margin-bottom: 4px;
+    text-align: left;
+    width: 100%;
+}
+
+.admin-board__employee-fallback {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.admin-board__employee-booking {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
 }
 
 @media (min-width: 768px) and (max-width: 960px) {
@@ -130,12 +137,6 @@
         white-space: normal;
     }
 
-    .admin-board__tab--active {
-        background: var(--board-primary);
-        border-color: var(--board-primary);
-        color: #fff;
-    }
-
     .admin-board__columns {
         display: block;
         max-width: 100%;
@@ -152,10 +153,6 @@
         display: block;
     }
 
-    .board-card {
-        padding: 12px 10px;
-    }
-
     .admin-board__actions {
         align-items: stretch;
     }
@@ -164,10 +161,6 @@
         flex: 1 1 140px;
         min-width: 0;
         white-space: normal;
-    }
-
-    .admin-board__employee-form {
-        padding: 12px;
     }
 
     .admin-board__employee-search,
@@ -180,7 +173,7 @@
     }
 
     .admin-board__employee-search,
-    .admin-board__employee-results button,
+    .admin-board__employee-option,
     .admin-board__employee-fallback input,
     .admin-board__employee-booking input {
         min-height: 44px;
@@ -192,95 +185,10 @@
         flex-direction: column;
     }
 
-    .admin-board__employee-fallback label,
-    .admin-board__employee-booking input,
+    .admin-board__employee-fallback .a-control,
+    .admin-board__employee-booking .a-control,
     .admin-board__employee-create {
         max-width: 100%;
         width: 100%;
     }
-}
-
-.board-card.sla-overdue {
-    border: 2px solid #f97316;
-}
-
-.admin-board__sla {
-    align-items: center;
-    color: #c2410c;
-    display: flex;
-    font-weight: 600;
-    gap: 6px;
-}
-
-.sla-icon {
-    flex: 0 0 16px;
-}
-
-.board-card.return-today {
-    background: rgba(220, 53, 69, 0.06);
-    border-left: 4px solid #dc3545;
-}
-
-.admin-board__return-today {
-    color: #b42318;
-    font-weight: 600;
-}
-
-.overdue-badge {
-    background: #fee2e2;
-    border-radius: 4px;
-    color: #991b1b;
-    display: inline-block;
-    font-weight: 600;
-    padding: 2px 8px;
-}
-
-.admin-board__employee-form {
-    border: 1px solid #dbe2ea;
-    border-radius: 6px;
-    margin: 12px 0;
-    padding: 16px;
-}
-
-.admin-board__employee-search {
-    display: block;
-    margin-top: 6px;
-    max-width: 420px;
-    padding: 8px;
-    width: 100%;
-}
-
-.admin-board__employee-results {
-    list-style: none;
-    margin: 4px 0;
-    max-width: 420px;
-    padding: 0;
-}
-
-.admin-board__employee-results button {
-    background: #fff;
-    border: 1px solid #dbe2ea;
-    min-height: 44px;
-    padding: 8px;
-    text-align: left;
-    width: 100%;
-}
-
-.admin-board__employee-fallback {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 12px;
-}
-
-.admin-board__employee-fallback label {
-    display: flex;
-    flex-direction: column;
-}
-
-.admin-board__employee-booking {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
 }

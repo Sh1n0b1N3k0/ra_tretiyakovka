@@ -127,7 +127,7 @@ test('unclose errors keep the closed card and skip adminList refresh', async () 
 });
 
 test('unclose button is restricted to closed done cards, never cancelled', () => {
-    assert.match(component.template, /class="admin-board__button admin-board__unclose"/);
+    assert.match(component.template, /class="[^"]*admin-board__unclose"/);
     assert.match(component.template, /@click="runOperation\('unclose', item\)"/);
     assert.match(component.template, /column.status === 'done' && item.status === 'closed'/);
     assert.match(component.template, /Отмена закрытия/);

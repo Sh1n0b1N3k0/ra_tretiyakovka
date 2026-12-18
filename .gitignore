@@ -22,3 +22,6 @@ composer.lock
 
 # Logs
 *.log
+
+# Temporary visual/reference builds
+/.artifacts/

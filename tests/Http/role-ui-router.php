@@ -43,6 +43,8 @@ header('Content-Type: text/html; charset=utf-8');
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Role UI browser test</title>
     <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/.artifacts/a-layout/a-layout.css">
+    <link rel="stylesheet" href="/local/modules/enplus.booking/assets/domain-status.css">
     <style><?= $bookingCss . "\n" . $adminCss ?></style>
     <script>
         window.__roleRequests = [];
