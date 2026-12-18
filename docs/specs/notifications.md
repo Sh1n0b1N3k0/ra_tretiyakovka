@@ -207,25 +207,17 @@ class NotificationService
 
 ## 5. Дедупликация — защита от повторных отправок
 
-**Принцип:** поля `NOTIF_T01_DATE`, `NOTIF_T02_DATE`, `NOTIF_T03_DATE` в таблице `b_enplus_booking`.
+**Принцип:** nullable Date-поля `NOTIF_T01_DATE`, `NOTIF_T02_DATE`, `NOTIF_T03_DATE` — маркеры успешно принятого Bitrix основного письма. `NOTIF_T03_SCHEDULED_DATE` отдельно хранит назначенную дату T-03, поэтому scheduled-событие не маскируется под уже отправленное.
 
-```php
-// В NotificationAgent::run() перед каждой отправкой:
-$today = date('Y-m-d');
+Для каждого типа `NotificationAgent` открывает отдельную транзакцию, блокирует бронь через `ReservationService::lockNotificationBooking()` (`SELECT ... FOR UPDATE`) и повторно проверяет под блокировкой:
 
-$alreadySentT01 = $booking['NOTIF_T01_DATE']
-    && $booking['NOTIF_T01_DATE'] instanceof \Bitrix\Main\Type\Date
-    && $booking['NOTIF_T01_DATE']->format('Y-m-d') === $today;
+1. Триггер всё ещё наступил: `DATE_FROM=today` для T-01, `RETURN_DATE=today` для T-02, `NOTIF_T03_SCHEDULED_DATE=today` и `IS_OVERDUE=Y` для T-03.
+2. Соответствующий sent-маркер не равен текущей дате МСК.
+3. Статус брони допускает уведомление.
 
-if (!$alreadySentT01) {
-    NotificationService::sendT01($booking);
-    BookingTable::update($booking['ID'], [
-        'NOTIF_T01_DATE' => new \Bitrix\Main\Type\DateTime()
-    ]);
-}
-```
+Только после успешного `Event::send()` основного письма выполняется `BookingTable::update($id, [$marker => $today])` и commit. `false`, неуспешный result или exception откатывают транзакцию; маркер не записывается, ошибка логируется, остальные типы и брони продолжают обработку.
 
-**Гарантия:** не более одного письма каждого типа в сутки на одну бронь.
+**Гарантия кода:** не более одного основного письма каждого типа в сутки на одну броню при повторных и конкурентных запусках через этот agent. На следующие сутки сам маркер отправку не инициирует: требуется новый наступивший триггер. Как и для любой внешней почтовой очереди, авария процесса после принятия письма Bitrix, но до commit маркера, не может быть атомарной с БД.
 
 ---
 
@@ -257,11 +249,11 @@ if (!$alreadySentT01) {
 АГЕНТ ПРОСРОЧКИ (12:00 МСК)
   └─ RETURN_DATE < сегодня, STATUS = issued
        → IS_OVERDUE = Y
-       → NOTIF_T03_DATE = завтра (след. рабочий день)
+       → NOTIF_T03_SCHEDULED_DATE = завтра (след. рабочий день)
 
 СЛЕДУЮЩИЙ ДЕНЬ (агент 00:30)
-  └─ NOTIF_T03_DATE = сегодня, NOT yet sent today
-       → отправить T-03 → NOTIF_T03_DATE = сегодня (обновить)
+  └─ NOTIF_T03_SCHEDULED_DATE = сегодня, NOTIF_T03_DATE != сегодня
+       → отправить T-03 → NOTIF_T03_DATE = сегодня; scheduled-дата сохраняется
 ```
 
 ---

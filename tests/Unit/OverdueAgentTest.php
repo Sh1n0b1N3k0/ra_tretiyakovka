@@ -19,7 +19,8 @@ function overdueBooking(
     string $returnDate,
     string $status = 'issued',
     string $isOverdue = 'N',
-    ?string $notificationDate = null
+    ?string $notificationDate = null,
+    ?string $scheduledDate = null
 ): int {
     $result = BookingTable::add([
         'USER_ID' => 10,
@@ -31,6 +32,7 @@ function overdueBooking(
         'STATUS' => $status,
         'IS_OVERDUE' => $isOverdue,
         'NOTIF_T03_DATE' => $notificationDate,
+        'NOTIF_T03_SCHEDULED_DATE' => $scheduledDate,
         'RESERVED_DATES' => json_encode([$date], JSON_THROW_ON_ERROR),
     ]);
     assertTrue($result->isSuccess());
@@ -68,7 +70,7 @@ function runOverdueAgentUnitTests(): int
             assertSame('N', $today['IS_OVERDUE']);
             assertTrue($today['NOTIF_T03_DATE'] === null);
             assertSame('Y', $overdue['IS_OVERDUE']);
-            assertSame('2026-12-17', $overdue['NOTIF_T03_DATE']);
+            assertSame('2026-12-17', $overdue['NOTIF_T03_SCHEDULED_DATE']);
             assertSame('N', $pdo->query('SELECT IS_OVERDUE FROM b_enplus_booking WHERE ID = ' . $newId)
                 ->fetchColumn());
             assertSame($stockBefore, $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll());
@@ -81,14 +83,14 @@ function runOverdueAgentUnitTests(): int
         },
         'existing planned or sent T-03 dates are never overwritten' => static function (): void {
             $pdo = createSqliteConnection();
-            $plannedId = overdueBooking('2026-12-11', '2026-12-14', 'issued', 'N', '2027-01-15');
+            $plannedId = overdueBooking('2026-12-11', '2026-12-14', 'issued', 'N', null, '2027-01-15');
             $sentId = overdueBooking('2026-12-11', '2026-12-14', 'issued', 'Y', '2027-01-10');
 
             OverdueAgent::run(overdueNow('2026-12-16 12:00:00'));
 
             $planned = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $plannedId)->fetch();
             assertSame('Y', $planned['IS_OVERDUE']);
-            assertSame('2027-01-15', $planned['NOTIF_T03_DATE']);
+            assertSame('2027-01-15', $planned['NOTIF_T03_SCHEDULED_DATE']);
             $sent = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $sentId)->fetch();
             assertSame('Y', $sent['IS_OVERDUE']);
             assertSame('2027-01-10', $sent['NOTIF_T03_DATE']);
@@ -105,7 +107,7 @@ function runOverdueAgentUnitTests(): int
 
             $booking = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
             assertSame('Y', $booking['IS_OVERDUE']);
-            assertSame('2026-12-23', $booking['NOTIF_T03_DATE']);
+            assertSame('2026-12-23', $booking['NOTIF_T03_SCHEDULED_DATE']);
             assertSame($stockBefore, fetchStock($pdo, '2026-12-17'));
         },
         'registration configures daily CAgent with inclusive 12:00 MSK start' => static function (): void {

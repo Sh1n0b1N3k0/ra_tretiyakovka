@@ -4,7 +4,10 @@ declare(strict_types=1);
 namespace Beta\Enplus\Booking\Agent;
 
 use Beta\Enplus\Booking\Model\BookingTable;
+use Beta\Enplus\Booking\Service\ReservationService;
+use Bitrix\Main\Application;
 use Bitrix\Main\Config\Option;
+use Bitrix\Main\DI\ServiceLocator;
 use Bitrix\Main\Diag\Debug;
 use Bitrix\Main\Mail\Event;
 use Bitrix\Main\UserTable;
@@ -37,11 +40,13 @@ final class NotificationAgent
         }
     }
 
-    public static function run(): string
+    public static function run(?DateTimeInterface $now = null): string
     {
         date_default_timezone_set('Europe/Moscow');
 
-        $today = date('Y-m-d');
+        $today = DateTimeImmutable::createFromInterface($now ?? new DateTimeImmutable('now'))
+            ->setTimezone(new \DateTimeZone('Europe/Moscow'))
+            ->format('Y-m-d');
         $bookings = BookingTable::getList([
             'filter' => ['=STATUS' => ['new', 'issued']],
             'select' => [
@@ -53,51 +58,112 @@ final class NotificationAgent
                 'RETURN_DATE',
                 'CARD_QTY',
                 'STATUS',
+                'IS_OVERDUE',
+                'NOTIF_T01_DATE',
+                'NOTIF_T02_DATE',
+                'NOTIF_T03_DATE',
+                'NOTIF_T03_SCHEDULED_DATE',
             ],
+            'order' => ['ID' => 'ASC'],
         ]);
 
         while (($booking = $bookings->fetch()) !== false) {
-            try {
-                self::processBooking($booking, $today);
-            } catch (Throwable $exception) {
-                Debug::log(
-                    sprintf(
-                        'Notification failed for booking #%d: %s',
-                        (int)($booking['ID'] ?? 0),
-                        $exception->getMessage()
-                    ),
-                    self::LOG_CHANNEL
-                );
+            foreach (self::dueEvents($booking, $today) as $eventName) {
+                try {
+                    self::processNotification((int)$booking['ID'], $eventName, $today);
+                } catch (Throwable $exception) {
+                    Debug::log(
+                        sprintf(
+                            'Notification %s failed for booking #%d: %s',
+                            $eventName,
+                            (int)$booking['ID'],
+                            $exception->getMessage()
+                        ),
+                        self::LOG_CHANNEL
+                    );
+                }
             }
         }
 
         return self::agentName();
     }
 
-    private static function processBooking(array $booking, string $today): void
+    private static function processNotification(int $bookingId, string $eventName, string $today): void
     {
         date_default_timezone_set('Europe/Moscow');
 
-        $sendT01 = self::isDate($booking['DATE_FROM'], $today);
-        $sendT02 = self::isDate($booking['RETURN_DATE'], $today);
+        $connection = Application::getConnection();
+        $transactionActive = false;
+        try {
+            $connection->startTransaction();
+            $transactionActive = true;
+            $reservationService = ServiceLocator::getInstance()->get(ReservationService::class);
+            if (!$reservationService instanceof ReservationService) {
+                throw new RuntimeException('ReservationService is not registered');
+            }
+            $booking = $reservationService->lockNotificationBooking($bookingId);
+            $marker = self::markerField($eventName);
+            if (!in_array($eventName, self::dueEvents($booking, $today), true)
+                || self::isSameDate($booking[$marker] ?? null, $today)
+            ) {
+                $connection->commitTransaction();
+                $transactionActive = false;
 
-        if (!$sendT01 && !$sendT02) {
-            return;
+                return;
+            }
+
+            $owner = UserTable::getById((int)$booking['OWNER_ID'])->fetch();
+            if (!is_array($owner)) {
+                throw new RuntimeException('Notification recipient not found');
+            }
+            self::send($eventName, $booking, $owner);
+
+            $result = BookingTable::update($bookingId, [$marker => $today]);
+            if (!$result->isSuccess()) {
+                throw new RuntimeException(implode('; ', $result->getErrorMessages()));
+            }
+            $connection->commitTransaction();
+            $transactionActive = false;
+        } catch (Throwable $exception) {
+            if ($transactionActive) {
+                $connection->rollbackTransaction();
+            }
+
+            throw $exception;
+        }
+    }
+
+    private static function dueEvents(array $booking, string $today): array
+    {
+        if (!in_array($booking['STATUS'] ?? null, ['new', 'issued'], true)) {
+            return [];
         }
 
-        $owner = UserTable::getById((int)$booking['OWNER_ID'])->fetch();
-
-        if (!is_array($owner)) {
-            throw new RuntimeException('Notification recipient not found');
+        $events = [];
+        if (self::isSameDate($booking['DATE_FROM'] ?? null, $today)) {
+            $events[] = 'ENPLUS_T01';
+        }
+        if (self::isSameDate($booking['RETURN_DATE'] ?? null, $today)) {
+            $events[] = 'ENPLUS_T02';
+        }
+        if (($booking['STATUS'] ?? null) === 'issued'
+            && ($booking['IS_OVERDUE'] ?? 'N') === 'Y'
+            && self::isSameDate($booking['NOTIF_T03_SCHEDULED_DATE'] ?? null, $today)
+        ) {
+            $events[] = 'ENPLUS_T03';
         }
 
-        if ($sendT01) {
-            self::send('ENPLUS_T01', $booking, $owner);
-        }
+        return $events;
+    }
 
-        if ($sendT02) {
-            self::send('ENPLUS_T02', $booking, $owner);
-        }
+    private static function markerField(string $eventName): string
+    {
+        return match ($eventName) {
+            'ENPLUS_T01' => 'NOTIF_T01_DATE',
+            'ENPLUS_T02' => 'NOTIF_T02_DATE',
+            'ENPLUS_T03' => 'NOTIF_T03_DATE',
+            default => throw new RuntimeException('Unknown notification event: ' . $eventName),
+        };
     }
 
     private static function send(string $eventName, array $booking, array $owner): void
@@ -126,6 +192,9 @@ final class NotificationAgent
         $issueWindowStart = (string)Option::get(self::MODULE_ID, 'issue_window_start', '14:00');
         $issueWindowEnd = (string)Option::get(self::MODULE_ID, 'issue_window_end', '18:00');
         $returnDeadlineHour = (int)Option::get(self::MODULE_ID, 'return_deadline_hour', 12);
+        $overdueDate = $eventName === 'ENPLUS_T03' && !empty($booking['NOTIF_T03_SCHEDULED_DATE'])
+            ? $booking['NOTIF_T03_SCHEDULED_DATE']
+            : $booking['RETURN_DATE'];
         $result = Event::send([
             'EVENT_NAME' => $eventName,
             'LID' => defined('SITE_ID') ? SITE_ID : 's1',
@@ -137,7 +206,7 @@ final class NotificationAgent
                 'DATE_FROM' => self::formatTemplateDate($booking['DATE_FROM']),
                 'DATE_TO' => self::formatTemplateDate($booking['DATE_TO']),
                 'RETURN_DATE' => self::formatTemplateDate($booking['RETURN_DATE']),
-                'OVERDUE_DATE' => self::formatTemplateDate($booking['RETURN_DATE']),
+                'OVERDUE_DATE' => self::formatTemplateDate($overdueDate),
                 'CARD_QTY' => (int)$booking['CARD_QTY'],
                 'ISSUE_LOCATION' => $issueLocation !== '' ? $issueLocation : $notConfigured,
                 'RETURN_LOCATION' => $returnLocation !== '' ? $returnLocation : $notConfigured,
@@ -150,14 +219,20 @@ final class NotificationAgent
             ],
         ]);
 
-        if (is_object($result) && method_exists($result, 'isSuccess') && !$result->isSuccess()) {
+        if ($result === false
+            || (is_object($result) && method_exists($result, 'isSuccess') && !$result->isSuccess())
+        ) {
             throw new RuntimeException('Notification event was not accepted');
         }
     }
 
-    private static function isDate(mixed $value, string $expected): bool
+    private static function isSameDate(mixed $value, string $expected): bool
     {
         date_default_timezone_set('Europe/Moscow');
+
+        if ($value === null || $value === '') {
+            return false;
+        }
 
         return self::formatDate($value) === $expected;
     }
@@ -176,9 +251,17 @@ final class NotificationAgent
             return $value->format('Y-m-d');
         }
 
-        $date = DateTimeImmutable::createFromFormat('!Y-m-d', (string)$value);
+        $date = DateTimeImmutable::createFromFormat(
+            '!Y-m-d',
+            (string)$value,
+            new \DateTimeZone('Europe/Moscow')
+        );
+        $errors = DateTimeImmutable::getLastErrors();
 
-        if ($date === false) {
+        if ($date === false
+            || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))
+            || $date->format('Y-m-d') !== (string)$value
+        ) {
             throw new RuntimeException('Invalid booking notification date');
         }
 

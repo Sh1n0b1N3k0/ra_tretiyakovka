@@ -34,7 +34,7 @@ function runOverdueAgentIntegrationTests(): int
             assertSame('N', $today['IS_OVERDUE']);
             assertTrue($today['NOTIF_T03_DATE'] === null);
             assertSame('Y', $overdue['IS_OVERDUE']);
-            assertSame('2026-12-17', $overdue['NOTIF_T03_DATE']);
+            assertSame('2026-12-17', $overdue['NOTIF_T03_SCHEDULED_DATE']);
             assertSame('N', $pdo->query('SELECT IS_OVERDUE FROM b_enplus_booking WHERE ID = ' . $newId)
                 ->fetchColumn());
             assertSame($stockBefore, $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll());
@@ -49,7 +49,7 @@ function runOverdueAgentIntegrationTests(): int
             resetMysqlSchema($pdo);
             insertStock($pdo, '2026-12-17', 10, 4, 6);
             $bookingId = overdueBooking('2026-12-17', '2026-12-17');
-            $plannedId = overdueBooking('2026-12-11', '2026-12-14', 'issued', 'N', '2027-01-15');
+            $plannedId = overdueBooking('2026-12-11', '2026-12-14', 'issued', 'N', null, '2027-01-15');
             insertClosedDate($pdo, '2026-12-21');
             insertClosedDate($pdo, '2026-12-22');
             $stockBefore = $pdo->query('SELECT * FROM b_enplus_card_stock')->fetchAll();
@@ -58,10 +58,10 @@ function runOverdueAgentIntegrationTests(): int
 
             $booking = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
             assertSame('Y', $booking['IS_OVERDUE']);
-            assertSame('2026-12-23', $booking['NOTIF_T03_DATE']);
+            assertSame('2026-12-23', $booking['NOTIF_T03_SCHEDULED_DATE']);
             $planned = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $plannedId)->fetch();
             assertSame('Y', $planned['IS_OVERDUE']);
-            assertSame('2027-01-15', $planned['NOTIF_T03_DATE']);
+            assertSame('2027-01-15', $planned['NOTIF_T03_SCHEDULED_DATE']);
             assertSame($stockBefore, $pdo->query('SELECT * FROM b_enplus_card_stock')->fetchAll());
         },
     ];
