@@ -36,16 +36,22 @@
                 employeeDateTo: '',
                 employeeCardQty: 1,
                 employeeCreateState: 'idle',
-                employeeCreateMessage: ''
+                employeeCreateMessage: '',
+                activeColumn: 'new',
+                mobileBoard: false
             };
         },
         mounted: function () {
+            this.bindBoardViewport();
+            this.bindBoardTouchEvents();
             this.loadBoard().catch(function () {});
             this.startSlaTimer();
             this.syncReturnToday();
             this.startReturnTodayTimer();
         },
         beforeDestroy: function () {
+            this.unbindBoardViewport();
+            this.unbindBoardTouchEvents();
             this.stopSlaTimer();
             this.stopReturnTodayTimer();
             if (this._employeeSearchTimer) {
@@ -54,6 +60,141 @@
             }
         },
         methods: {
+            boardTabId: function (status) {
+                return 'admin-board-' + (this._uid || 'board') + '-tab-' + status;
+            },
+            boardPanelId: function (status) {
+                return 'admin-board-' + (this._uid || 'board') + '-panel-' + status;
+            },
+            selectColumn: function (status, focusTab) {
+                if (!this.columnsConfig.some(function (column) {
+                    return column.status === status;
+                })) {
+                    return;
+                }
+
+                this.activeColumn = status;
+                if (focusTab && this.$nextTick) {
+                    this.$nextTick(function () {
+                        const tab = this.$el && this.$el.querySelector('[data-board-tab="' + status + '"]');
+                        if (tab) {
+                            tab.focus();
+                        }
+                    }.bind(this));
+                }
+            },
+            onBoardTabKeydown: function (event, index) {
+                const keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+                if (keys.indexOf(event.key) === -1) {
+                    return;
+                }
+
+                event.preventDefault();
+                let nextIndex = index;
+                if (event.key === 'ArrowRight') {
+                    nextIndex = (index + 1) % this.columnsConfig.length;
+                } else if (event.key === 'ArrowLeft') {
+                    nextIndex = (index - 1 + this.columnsConfig.length) % this.columnsConfig.length;
+                } else if (event.key === 'Home') {
+                    nextIndex = 0;
+                } else if (event.key === 'End') {
+                    nextIndex = this.columnsConfig.length - 1;
+                }
+
+                this.selectColumn(this.columnsConfig[nextIndex].status, true);
+            },
+            bindBoardViewport: function () {
+                if (typeof global.matchMedia !== 'function') {
+                    this.mobileBoard = false;
+                    return;
+                }
+
+                this._boardMediaQuery = global.matchMedia('(max-width: 767px)');
+                this._boardViewportHandler = function (event) {
+                    this.mobileBoard = event.matches;
+                }.bind(this);
+                this.mobileBoard = this._boardMediaQuery.matches;
+                if (typeof this._boardMediaQuery.addEventListener === 'function') {
+                    this._boardMediaQuery.addEventListener('change', this._boardViewportHandler);
+                } else {
+                    this._boardMediaQuery.addListener(this._boardViewportHandler);
+                }
+            },
+            unbindBoardViewport: function () {
+                if (!this._boardMediaQuery || !this._boardViewportHandler) {
+                    return;
+                }
+
+                if (typeof this._boardMediaQuery.removeEventListener === 'function') {
+                    this._boardMediaQuery.removeEventListener('change', this._boardViewportHandler);
+                } else {
+                    this._boardMediaQuery.removeListener(this._boardViewportHandler);
+                }
+                this._boardMediaQuery = null;
+                this._boardViewportHandler = null;
+            },
+            bindBoardTouchEvents: function () {
+                const target = this.$el && this.$el.querySelector('.admin-board__columns');
+                if (!target || this._boardTouchTarget) {
+                    return;
+                }
+
+                this._boardTouchTarget = target;
+                this._boardTouchStartHandler = this.onBoardTouchStart.bind(this);
+                this._boardTouchEndHandler = this.onBoardTouchEnd.bind(this);
+                this._boardTouchCancelHandler = this.onBoardTouchCancel.bind(this);
+                target.addEventListener('touchstart', this._boardTouchStartHandler, {passive: true});
+                target.addEventListener('touchend', this._boardTouchEndHandler, {passive: true});
+                target.addEventListener('touchcancel', this._boardTouchCancelHandler, {passive: true});
+            },
+            unbindBoardTouchEvents: function () {
+                if (!this._boardTouchTarget) {
+                    return;
+                }
+
+                this._boardTouchTarget.removeEventListener('touchstart', this._boardTouchStartHandler);
+                this._boardTouchTarget.removeEventListener('touchend', this._boardTouchEndHandler);
+                this._boardTouchTarget.removeEventListener('touchcancel', this._boardTouchCancelHandler);
+                this._boardTouchTarget = null;
+                this._boardTouchStartHandler = null;
+                this._boardTouchEndHandler = null;
+                this._boardTouchCancelHandler = null;
+                this._boardTouch = null;
+            },
+            onBoardTouchStart: function (event) {
+                const target = event.target;
+                const interactive = target && typeof target.closest === 'function'
+                    && target.closest('button, input, select, textarea, a, [role="button"]');
+                if (!this.mobileBoard || !event.touches || event.touches.length !== 1 || interactive) {
+                    this._boardTouch = null;
+                    return;
+                }
+
+                this._boardTouch = {x: event.touches[0].clientX, y: event.touches[0].clientY};
+            },
+            onBoardTouchEnd: function (event) {
+                const start = this._boardTouch;
+                this._boardTouch = null;
+                if (!this.mobileBoard || !start || !event.changedTouches || !event.changedTouches.length) {
+                    return;
+                }
+
+                const deltaX = event.changedTouches[0].clientX - start.x;
+                const deltaY = event.changedTouches[0].clientY - start.y;
+                if (Math.abs(deltaX) < 50 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.25) {
+                    return;
+                }
+
+                const currentIndex = this.columnsConfig.findIndex(function (column) {
+                    return column.status === this.activeColumn;
+                }.bind(this));
+                const direction = deltaX < 0 ? 1 : -1;
+                const nextIndex = Math.max(0, Math.min(this.columnsConfig.length - 1, currentIndex + direction));
+                this.selectColumn(this.columnsConfig[nextIndex].status, false);
+            },
+            onBoardTouchCancel: function () {
+                this._boardTouch = null;
+            },
             onEmployeeQueryInput: function () {
                 this.employeeSelected = null;
                 this.employeeFallback = false;
@@ -409,7 +550,7 @@
             }
         },
         template: `
-            <div>
+            <div class="admin-board">
                 <h2>Рабочее место администратора</h2>
                 <button
                     type="button"
@@ -485,12 +626,34 @@
                 <p v-if="loading && !loaded">Загрузка заявок…</p>
                 <p class="admin-board__error" role="alert" v-if="error">{{ error }}</p>
                 <p class="admin-board__success" role="status" v-if="success">{{ success }}</p>
+                <div class="admin-board__tabs" role="tablist" aria-label="Колонки заявок">
+                    <button
+                        v-for="(column, index) in columnsConfig"
+                        :key="column.status"
+                        type="button"
+                        class="admin-board__button admin-board__tab"
+                        :class="{'admin-board__tab--active': activeColumn === column.status}"
+                        :id="boardTabId(column.status)"
+                        :data-board-tab="column.status"
+                        role="tab"
+                        :aria-selected="activeColumn === column.status ? 'true' : 'false'"
+                        :aria-controls="boardPanelId(column.status)"
+                        :tabindex="activeColumn === column.status ? 0 : -1"
+                        @click="selectColumn(column.status, false)"
+                        @keydown="onBoardTabKeydown($event, index)"
+                    >{{ column.title }} ({{ columnItems(column.status).length }})</button>
+                </div>
                 <div class="admin-board__columns">
                     <section
                         v-for="column in columnsConfig"
                         :key="column.status"
                         class="board-col"
+                        :class="{'board-col--active': activeColumn === column.status}"
+                        :id="boardPanelId(column.status)"
                         :data-status="column.status"
+                        role="tabpanel"
+                        :aria-labelledby="boardTabId(column.status)"
+                        :aria-hidden="mobileBoard && activeColumn !== column.status ? 'true' : null"
                     >
                         <header class="admin-board__column-header">
                             <h3>{{ column.title }}</h3>

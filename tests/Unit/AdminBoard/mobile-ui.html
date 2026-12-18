@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mobile admin board browser test</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/style.css">
+    <style>
+        body { margin: 0; padding: 8px; }
+        #result { max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div id="mobile-admin-board-browser" data-admin-board></div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    'use strict';
+
+    const requests = [];
+    const confirmations = [];
+    const consoleErrors = [];
+    const originalConsoleError = console.error.bind(console);
+    let ready;
+    let current;
+    const mobile = window.innerWidth <= 767;
+    const tablet = window.innerWidth >= 768 && window.innerWidth <= 960;
+    window.__testDone = false;
+    window.__mobileBoardRequests = requests;
+    window.__mobileConsoleErrors = consoleErrors;
+    console.error = function () {
+        consoleErrors.push(Array.from(arguments).map(String).join(' '));
+        originalConsoleError.apply(null, arguments);
+    };
+    window.addEventListener('error', function (event) {
+        consoleErrors.push(event.message || 'window error');
+    });
+    window.addEventListener('unhandledrejection', function (event) {
+        consoleErrors.push(String(event.reason || 'unhandled rejection'));
+    });
+
+    function booking(id, status, returnDate, createdAt) {
+        return {
+            id: id,
+            status: status,
+            owner_id: 10,
+            owner_name: 'Владелец ' + id,
+            owner_email: 'owner' + id + '@example.test',
+            initiator_id: 11,
+            initiator_name: 'Инициатор Админ',
+            date_from: '2026-12-18',
+            date_to: '2026-12-19',
+            return_date: returnDate || '2026-12-19',
+            card_qty: 2,
+            created_at: createdAt || '2026-12-18T09:00:00+03:00',
+            updated_at: '2026-12-18T10:00:00+03:00',
+            issued_at: status === 'new' ? null : '2026-12-18T10:00:00+03:00',
+            returned_at: status === 'closed' ? '2026-12-18T11:00:00+03:00' : null,
+            is_overdue: id === 203
+        };
+    }
+
+    const cards = {
+        issue: booking(101, 'new'),
+        cancel: booking(102, 'new'),
+        sla: booking(103, 'new', '2026-12-19', '2026-12-15T09:00:00+03:00'),
+        close: booking(201, 'issued'),
+        unissue: booking(202, 'issued'),
+        indicators: booking(203, 'issued', '2026-12-18'),
+        unclose: booking(301, 'closed'),
+        cancelled: booking(302, 'cancelled')
+    };
+    current = {
+        new: [cards.issue, cards.cancel, cards.sla],
+        issued: [cards.close, cards.unissue, cards.indicators],
+        done: [cards.unclose, cards.cancelled],
+        server_time: '2026-12-18T12:00:00+03:00'
+    };
+
+    window.BX = {
+        ready: function (callback) {
+            ready = callback;
+        },
+        confirm: function (message, callback) {
+            confirmations.push({message: message, callback: callback});
+        },
+        ajax: {
+            runAction: function (action, options) {
+                if (action === 'enplus:user.search') {
+                    requests.push({action: action, options: options || {}});
+                    return Promise.resolve({data: {items: [{
+                        id: 200,
+                        name: 'Тест Иванов',
+                        label: 'Тест Иванов (owner@example.test)',
+                        department: 'Третьяковская галерея'
+                    }]}});
+                }
+                return new Promise(function (resolve, reject) {
+                    requests.push({action: action, options: options || {}, resolve: resolve, reject: reject});
+                });
+            }
+        }
+    };
+
+    function flush(ms) {
+        return new Promise(function (resolve) {
+            setTimeout(resolve, ms || 0);
+        });
+    }
+
+    function assert(condition, message) {
+        if (!condition) {
+            throw new Error(message);
+        }
+    }
+
+    function setInput(input, value) {
+        input.value = value;
+        input.dispatchEvent(new Event('input', {bubbles: true}));
+    }
+
+    function card(id) {
+        return document.querySelector('.board-card[data-booking-id="' + id + '"]');
+    }
+
+    function activeStatus() {
+        const selected = document.querySelector('.admin-board__tab[aria-selected="true"]');
+        return selected && selected.dataset.boardTab;
+    }
+
+    async function activate(status) {
+        if (!mobile) {
+            return;
+        }
+        document.querySelector('[data-board-tab="' + status + '"]').click();
+        await flush();
+        assert(activeStatus() === status, 'Tab did not select ' + status);
+    }
+
+    function assertNoBodyOverflow() {
+        assert(document.body.scrollWidth <= window.innerWidth,
+            'Body overflow: ' + document.body.scrollWidth + ' > ' + window.innerWidth);
+        assert(document.documentElement.scrollWidth <= window.innerWidth,
+            'Document overflow: ' + document.documentElement.scrollWidth + ' > ' + window.innerWidth);
+    }
+
+    function visible(element) {
+        return element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
+    }
+
+    function assertTouchTargets() {
+        document.querySelectorAll('button').forEach(function (button) {
+            if (!visible(button)) {
+                return;
+            }
+            const rect = button.getBoundingClientRect();
+            assert(rect.height >= 44 && rect.width >= 44,
+                'Small touch target ' + button.textContent.trim() + ': ' + rect.width + 'x' + rect.height);
+        });
+    }
+
+    function assertResponsiveLayout() {
+        assertNoBodyOverflow();
+        const columns = document.querySelector('.admin-board__columns');
+        const tabs = document.querySelector('.admin-board__tabs');
+        if (mobile) {
+            assert(getComputedStyle(tabs).display === 'flex', 'Mobile tabs are hidden');
+            assert(document.querySelectorAll('.board-col--active').length === 1, 'Active class is not maintained');
+            const visibleColumns = Array.from(document.querySelectorAll('.board-col')).filter(visible);
+            assert(visibleColumns.length === 1, 'Mobile must show exactly one column');
+            assert(visibleColumns[0].dataset.status === activeStatus(), 'Visible column differs from selected tab');
+        } else {
+            assert(getComputedStyle(tabs).display === 'none', 'Desktop/tablet tabs should be hidden');
+            const expectedColumns = tablet ? 2 : 3;
+            assert(getComputedStyle(columns).gridTemplateColumns.split(' ').length === expectedColumns,
+                'Desktop/tablet layout has wrong column count');
+            assert(Array.from(document.querySelectorAll('.board-col')).every(visible),
+                'Desktop/tablet hides a board column');
+        }
+        assertTouchTargets();
+    }
+
+    function respondList(request, data) {
+        request.resolve({data: data});
+    }
+
+    async function operation(id, selector, action, column, next) {
+        await activate(column);
+        const button = card(id).querySelector(selector);
+        const operationIndex = requests.length;
+        const confirmationIndex = confirmations.length;
+        button.click();
+        assert(requests.length === operationIndex, action + ' ran before confirmation');
+        assert(confirmations.length === confirmationIndex + 1, action + ' confirmation is missing');
+        confirmations[confirmationIndex].callback();
+        await flush();
+
+        assert(requests.length === operationIndex + 1, action + ' request is missing');
+        assert(requests[operationIndex].action === action, 'Wrong production action for ' + action);
+        assert(requests[operationIndex].options.data.id === id, 'Wrong booking id for ' + action);
+        assert(button.disabled, action + ' button is not locked');
+        button.click();
+        await flush();
+        assert(requests.length === operationIndex + 1, action + ' allowed a double request');
+
+        requests[operationIndex].resolve({data: {bookingId: id}});
+        await flush();
+        assert(requests.length === operationIndex + 2, action + ' did not refresh');
+        assert(requests[operationIndex + 1].action === 'enplus:booking.adminList', action + ' refresh action is wrong');
+        respondList(requests[operationIndex + 1], next);
+        await flush();
+        current = next;
+        assertNoBodyOverflow();
+        assertTouchTargets();
+    }
+
+    function dispatchSwipe(startX, endX) {
+        const target = document.querySelector('.board-col--active .board-card h4');
+        const start = new Touch({identifier: 1, target: target, clientX: startX, clientY: 100});
+        target.dispatchEvent(new TouchEvent('touchstart', {
+            bubbles: true,
+            touches: [start],
+            changedTouches: [start]
+        }));
+        const end = new Touch({identifier: 1, target: target, clientX: endX, clientY: 105});
+        target.dispatchEvent(new TouchEvent('touchend', {
+            bubbles: true,
+            touches: [],
+            changedTouches: [end]
+        }));
+    }
+
+    async function run() {
+        const result = document.getElementById('result');
+        try {
+            ready();
+            await flush();
+            assert(requests.length === 1 && requests[0].action === 'enplus:booking.adminList',
+                'Initial adminList request is missing');
+            respondList(requests[0], current);
+            await flush();
+
+            assertResponsiveLayout();
+            assert(card(103).classList.contains('sla-overdue'), 'SLA state was lost');
+            assert(card(203).classList.contains('return-today'), 'Return-today state was lost');
+            assert(card(203).querySelector('.overdue-badge'), 'Overdue badge was lost');
+            assert(card(103).textContent.includes('Владелец: Владелец 103'), 'Owner label was lost');
+            assert(card(103).textContent.includes('Инициатор: Инициатор Админ'), 'Initiator label was lost');
+            assert(!card(302).querySelector('.admin-board__unclose'), 'Cancelled card has unclose');
+
+            document.querySelector('.admin-board__employee-tab').click();
+            await flush();
+            const search = document.querySelector('.admin-board__employee-search');
+            setInput(search, 'Тест');
+            await flush(450);
+            const option = document.querySelector('.admin-board__employee-results button');
+            assert(option, 'Employee autocomplete did not render');
+            assertTouchTargets();
+            option.click();
+            await flush();
+            assert(search.value === 'Тест Иванов (owner@example.test)', 'Selected employee was not preserved');
+            assert(document.querySelector('.admin-board__employee-booking').textContent.includes('Владелец: Тест Иванов'),
+                'Selected employee owner label is missing');
+
+            if (mobile) {
+                const firstTab = document.querySelector('[data-board-tab="new"]');
+                firstTab.focus();
+                firstTab.dispatchEvent(new KeyboardEvent('keydown', {
+                    key: 'ArrowRight', bubbles: true, cancelable: true
+                }));
+                await flush();
+                assert(activeStatus() === 'issued', 'ArrowRight did not change tab');
+                assert(document.activeElement.dataset.boardTab === 'issued', 'Keyboard focus did not follow the tab');
+                document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+                    key: 'Home', bubbles: true, cancelable: true
+                }));
+                await flush();
+                assert(activeStatus() === 'new', 'Home did not select the first tab');
+                dispatchSwipe(300, 200);
+                await flush();
+                assert(activeStatus() === 'issued', 'Swipe left did not select issued');
+                dispatchSwipe(100, 250);
+                await flush();
+                assert(activeStatus() === 'new', 'Swipe right did not select new');
+                assert(document.querySelector('.admin-board__employee-form'), 'Employee form closed during tab swipe');
+                assert(search.value === 'Тест Иванов (owner@example.test)', 'Employee selection was lost during swipe');
+            }
+
+            let next = {
+                new: [cards.cancel, cards.sla],
+                issued: [cards.close, cards.unissue, cards.indicators, Object.assign({}, cards.issue, {status: 'issued'})],
+                done: current.done,
+                server_time: current.server_time
+            };
+            await operation(101, '.admin-board__issue', 'enplus:admin.issue', 'new', next);
+            assert(card(101).closest('.board-col').dataset.status === 'issued', 'Issue did not refresh the card');
+
+            next = {
+                new: [cards.sla],
+                issued: next.issued,
+                done: [cards.unclose, cards.cancelled, Object.assign({}, cards.cancel, {status: 'cancelled'})],
+                server_time: current.server_time
+            };
+            await operation(102, '.admin-board__cancel', 'enplus:booking.cancel', 'new', next);
+            assert(card(102).closest('.board-col').dataset.status === 'done', 'Cancel did not refresh the card');
+
+            next = {
+                new: next.new,
+                issued: [cards.unissue, cards.indicators, Object.assign({}, cards.issue, {status: 'issued'})],
+                done: next.done.concat([Object.assign({}, cards.close, {status: 'closed'})]),
+                server_time: current.server_time
+            };
+            await operation(201, '.admin-board__close', 'enplus:admin.close', 'issued', next);
+            assert(card(201).closest('.board-col').dataset.status === 'done', 'Close did not refresh the card');
+
+            next = {
+                new: [cards.sla, Object.assign({}, cards.unissue, {status: 'new'})],
+                issued: [cards.indicators, Object.assign({}, cards.issue, {status: 'issued'})],
+                done: next.done,
+                server_time: current.server_time
+            };
+            await operation(202, '.admin-board__unissue', 'enplus:admin.unissue', 'issued', next);
+            assert(card(202).closest('.board-col').dataset.status === 'new', 'Unissue did not refresh the card');
+
+            next = {
+                new: next.new,
+                issued: next.issued.concat([Object.assign({}, cards.unclose, {status: 'issued', returned_at: null})]),
+                done: next.done.filter(function (item) { return item.id !== 301; }),
+                server_time: current.server_time
+            };
+            await operation(301, '.admin-board__unclose', 'enplus:admin.unclose', 'done', next);
+            assert(card(301).closest('.board-col').dataset.status === 'issued', 'Unclose did not refresh the card');
+            assert(card(203).classList.contains('return-today') && card(203).querySelector('.overdue-badge'),
+                'Indicators were lost after all refreshes');
+            assert(card(103).classList.contains('sla-overdue'), 'SLA was lost after all refreshes');
+
+            const dateInputs = document.querySelectorAll('.admin-board__employee-booking input[type="date"]');
+            setInput(dateInputs[0], '2026-12-18');
+            setInput(dateInputs[1], '2026-12-19');
+            const createIndex = requests.length;
+            document.querySelector('.admin-board__employee-create').click();
+            await flush();
+            assert(requests[createIndex].action === 'enplus:booking.create', 'Employee create action is missing');
+            assert(requests[createIndex].options.data.owner_id === 200, 'Employee owner_id is wrong');
+            requests[createIndex].resolve({data: {bookingId: 777}});
+            await flush();
+            assert(requests[createIndex + 1].action === 'enplus:booking.adminList', 'Employee create did not refresh');
+            respondList(requests[createIndex + 1], current);
+            await flush();
+            assert(document.querySelector('[data-state="success"]').textContent.includes('#777'),
+                'Employee create success is missing');
+            assertResponsiveLayout();
+
+            const vm = document.querySelector('.admin-board').__vue__;
+            assert(vm, 'Vue component instance is unavailable');
+            vm.$destroy();
+            assert(vm._boardTouchTarget === null, 'Touch listeners were not cleaned up');
+            assert(vm._boardMediaQuery === null, 'Media query listener was not cleaned up');
+            assert(vm._slaTimer === null && vm._returnTodayTimer === null, 'Timers were not cleaned up');
+
+            const expectedActions = [
+                'enplus:admin.issue',
+                'enplus:booking.cancel',
+                'enplus:admin.close',
+                'enplus:admin.unissue',
+                'enplus:admin.unclose',
+                'enplus:user.search',
+                'enplus:booking.create'
+            ];
+            expectedActions.forEach(function (action) {
+                assert(requests.some(function (request) { return request.action === action; }), action + ' was not exercised');
+            });
+            assert(consoleErrors.length === 0, 'Console errors: ' + consoleErrors.join(' | '));
+
+            result.textContent = 'MOBILE ADMIN BOARD UI TESTS PASSED at ' + window.innerWidth + 'px; console errors: 0';
+            result.dataset.status = 'passed';
+            window.__mobileBoardResult = {
+                viewport: window.innerWidth,
+                bodyScrollWidth: document.body.scrollWidth,
+                actions: expectedActions,
+                touchMode: mobile,
+                layoutColumns: mobile ? 1 : (tablet ? 2 : 3)
+            };
+            window.__testDone = true;
+        } catch (error) {
+            result.textContent = 'MOBILE ADMIN BOARD UI TESTS FAILED: ' + error.message;
+            result.dataset.status = 'failed';
+            window.__testError = error.stack;
+            window.__testDone = true;
+        }
+    }
+
+    window.addEventListener('load', run);
+})();
+</script>
+<script src="../../../local/components/enplus/admin.board/templates/default/script.js"></script>
+</body>
+</html>
