@@ -14,16 +14,27 @@
 }
 
 .board-col {
-    background: var(--enplus-surface-alt);
-    border: 1px solid var(--enplus-text-10);
+    background: var(--enplus-board-body);
+    border: 1px solid var(--enplus-line-2);
+    border-radius: 8px;
     min-width: 0;
-    padding: 12px;
+    padding: 8px;
 }
 
 .admin-board__column-header {
     align-items: center;
+    background: var(--enplus-panel-header);
+    border: 1px solid var(--enplus-line-2);
+    border-bottom: 0;
+    border-radius: 8px 8px 0 0;
+    color: var(--enplus-text-60);
     display: flex;
+    font-size: 12px;
+    font-weight: 600;
     justify-content: space-between;
+    margin: -8px -8px 8px;
+    padding: 6px;
+    text-transform: uppercase;
 }
 
 .admin-board__column-header h3 {
@@ -31,10 +42,14 @@
 }
 
 .board-card {
-    border: 1px solid var(--enplus-text-10);
-    margin-top: 12px;
+    background: var(--enplus-panel);
+    border: 1px solid var(--enplus-line);
+    border-radius: 12px;
+    font-size: 12px;
+    margin-top: 8px;
     min-width: 0;
     overflow-wrap: anywhere;
+    padding: 8px;
 }
 
 .board-card.processing {
@@ -59,7 +74,8 @@
 }
 
 .board-card.sla-overdue {
-    border: 2px solid var(--enplus-accent-hover);
+    border: 1px solid var(--enplus-sla);
+    box-shadow: 0 0 0 1px var(--enplus-sla) inset;
 }
 
 .sla-icon {
@@ -67,8 +83,8 @@
 }
 
 .board-card.return-today {
-    background: var(--enplus-accent-10);
-    border-left: 4px solid var(--enplus-accent-hover);
+    background: var(--enplus-return-bg);
+    border-color: var(--enplus-error-border);
 }
 
 .overdue-badge,
@@ -78,8 +94,11 @@
 }
 
 .admin-board__employee-form {
-    border: 1px solid var(--enplus-text-10);
+    background: var(--enplus-panel);
+    border: 1px solid var(--enplus-line);
+    border-radius: 12px;
     margin: 12px 0;
+    padding: 14px;
 }
 
 .admin-board__employee-control,

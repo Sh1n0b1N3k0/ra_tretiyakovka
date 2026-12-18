@@ -90,7 +90,7 @@ final class EnplusBookingFormComponent extends CBitrixComponent
         if (!$service instanceof LayoutAssetService) {
             throw new RuntimeException('LayoutAssetService is not registered');
         }
-        $service->register();
+        $service->register('/local/components/enplus/booking.form/templates/default/layout.css');
     }
 
     private function getUiAccess(int $userId): array

@@ -6,7 +6,7 @@
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/.artifacts/a-layout/a-layout.css">
     <link rel="stylesheet" href="../../../local/modules/enplus.booking/assets/domain-status.css">
-    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/style.css">
+    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/layout.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
 </head>
 <body>
@@ -97,8 +97,8 @@
             assert(document.querySelectorAll('.overdue-badge').length === 2, 'Only issued overdue cards need badges');
             assert(card(150101).querySelector('.overdue-badge').textContent.includes('15.12.2026'), 'Overdue return date is missing');
             assert(card(150101).querySelector('.overdue-badge').getAttribute('aria-label').includes('15.12.2026'), 'Accessible overdue date is missing');
-            assert(getComputedStyle(card(150101).querySelector('.overdue-badge')).backgroundColor === 'rgba(208, 0, 0, 0.1)', 'Badge background is wrong');
-            assert(getComputedStyle(card(150101).querySelector('.overdue-badge')).color === 'rgb(208, 0, 0)', 'Badge text color is wrong');
+            assert(getComputedStyle(card(150101).querySelector('.overdue-badge')).backgroundColor === 'rgb(253, 236, 235)', 'Badge background is wrong: ' + getComputedStyle(card(150101).querySelector('.overdue-badge')).backgroundColor);
+            assert(getComputedStyle(card(150101).querySelector('.overdue-badge')).color === 'rgb(170, 34, 51)', 'Badge text color is wrong');
             assert(card(150102).classList.contains('return-today'), 'Overdue card lost return-today');
             assert(card(150102).querySelector('.overdue-badge'), 'Return-today card lost overdue badge');
             assert(!card(150103).querySelector('.overdue-badge'), 'Non-overdue card received badge');

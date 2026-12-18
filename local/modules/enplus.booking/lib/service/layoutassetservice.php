@@ -11,12 +11,10 @@ final class LayoutAssetService
     public const HOST_CSS = '/local/templates/a-layout/style.css';
     public const DOMAIN_CSS = '/local/modules/enplus.booking/assets/domain-status.css';
 
-    private bool $registered = false;
-
-    public function register(): void
+    public function register(string $componentCss): void
     {
-        if ($this->registered) {
-            return;
+        if ($componentCss === '') {
+            throw new RuntimeException('Component layout CSS is required');
         }
 
         $asset = Asset::getInstance();
@@ -26,6 +24,6 @@ final class LayoutAssetService
 
         $asset->addCss(self::HOST_CSS, true);
         $asset->addCss(self::DOMAIN_CSS, true);
-        $this->registered = true;
+        $asset->addCss($componentCss, true);
     }
 }

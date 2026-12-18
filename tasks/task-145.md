@@ -10,10 +10,15 @@
 
 Сейчас компоненты используют собственные базовые палитры и типографику: `#1769aa`, `#1e293b`, `#d9e0e8`, локальные радиусы/отступы и наследуемый системный шрифт. Это расходится с исходными токенами `a-layout` (`#F04923`, `#393330`, Geologica) и с внешним видом основного сайта. Задача меняет presentation layer, не переписывая бизнес-логику и API.
 
+После PR #67 выявлена отдельная регрессия: базовые атомы были подключены, но доменные состояния были визуально подменены generic-токенами. Исправление восстанавливает цвета, границы, радиусы и отступы интерактивного прототипа без замены атомов `a-layout` и без изменения поведения компонентов.
+
 ## Технические детали
 
 ### Исходный контракт
-- Нормативный источник: `docs/design/a-layout-kit/README.md`, `examples/markup-examples.html`, `examples/{Button,Input,Control,Tag}.vue` и SCSS атомов из kit.
+- Нормативный источник базовых атомов: `docs/design/a-layout-kit/README.md`, `examples/markup-examples.html`, `examples/{Button,Input,Control,Tag}.vue` и SCSS атомов из kit.
+- Нормативный источник доменного визуального контракта: `docs/design/prototype/Прототип_v2.18.html`, блок стилей `.cell`, `.warn`, `.timer-box`, `.block-booking`, `.pill`, `.kb`, `.kcard`, `table.t`, `.import-block`.
+- Матрица доступности использует prototype-состояния available/error/closed/disabled/selected/selecting; отдельно сохранены warn/timer/active booking. Pills New/Issued/Done/Cancel/Over/Arch, SLA `#d79a3c`, return-today `#fdf1ef/#e0a9a4`, panel header `#f7f9fb`, board body `#fbfcfd` и import `#fafbfd` берутся из прототипа, а не из нейтральной палитры атомов.
+- Механику прототипа не копировать: в модуле остаются 8 дат inclusive T+7 и 3 функциональные колонки вместо демонстрационных 7-col calendar/4-col kanban.
 - Базовые атомы: `a-button`, `a-input` внутри `a-control`, `a-tag`, `a-card`; дополнительные атомы допустимы только из дерева `a-layout`.
 - Использовать исходные токены и типографические классы, включая Geologica; не создавать модульную копию базовой палитры с новыми значениями.
 - На production предпочтительно переиспользовать уже собранный host `/local/templates/a-layout/style.css`. Не копировать без необходимости весь kit в модуль и не коммитить собранные `style.css`/`script.js`/fonts-бандлы.
@@ -46,10 +51,11 @@
 
 ## Проверка кодовой части
 - Все пять components используют реальные атомы и общий `enplus-ui` scope. Static atom contract: 3/3; базовые buttons/inputs проверены по DOM markup. Matrix date cells — обоснованный composite `a-card` для multiline drag/touch grid; eventlog JSON — обоснованное monospace-исключение. Остальной локальный CSS ограничен layout, tables/progress и domain states.
-- `LayoutAssetService` через ServiceLocator/Asset подключает `/local/templates/a-layout/style.css`, затем `domain-status.css`; повторная регистрация не дублирует assets. Host JS chunks не подключались, поскольку host Vue atoms не переиспользуются. Layout asset unit: 2/2.
+- `LayoutAssetService` через ServiceLocator/Asset подключает детерминированно host `/local/templates/a-layout/style.css` → `domain-status.css` → component `templates/default/layout.css`. Пять component CSS переименованы из `style.css` в `layout.css`, чтобы Bitrix не подключал их автоматически второй раз до общего mapping. Повторные вызовы и несколько компонентов на странице не дублируют и не теряют assets. Host JS chunks не подключались, поскольку host Vue atoms не переиспользуются. Layout asset unit: 2/2.
 - Все исходные hex-значения находятся только в `assets/domain-status.css`; локальные component CSS не содержат hex. Mapping new/issued/overdue/closed/cancelled/archived/SLA/return-today/selected/success/error/warning централизован.
+- После PR #67 исправлены: зелёные available и красные error states; закрытая диагональная штриховка и отдельный disabled; solid selected и светлый selecting без серого `:disabled`-перекрытия; предупреждения, timer и active booking; все доменные pills; SLA/return-today/kanban; границы/radius/padding карточек, panel headers, НСИ/import и таблиц журнала. Для `#fdeceb` browser assertion использует корректный `rgb(253, 236, 235)`.
 - `tests/Visual/build-a-layout-reference.sh` собирает настоящие global/atoms SCSS kit через pinned test-only `sass@1.77.8`; fonts резолвятся в kit. Полный сайтный entry содержит внешний non-atom import, поэтому reference subset собирается из задокументированных globals/atoms, не mock. `/.artifacts/` игнорируется; артефакты не коммитятся.
-- Реальный встроенный Chromium + Vue 2.6, visual contract 1280/768/375: screenshots получены; computed reference/module button accent `rgb(240,73,35)`, control radius 8px, tag radius 30px, Geologica, disabled token, card radii и domain colors совпали. 375 bodyScrollWidth=375, touch targets >=44px, console errors=0.
+- Реальный встроенный Chromium + Vue 2.6, visual contract 1280/768/375: screenshots получены; computed reference/module button accent `rgb(240,73,35)`, control radius 8px, tag radius 30px, Geologica, disabled token, card radii и domain colors совпали. Same-origin iframe загружает настоящий `Прототип_v2.18.html`; штатные prototype controls создают диапазон, SLA/return-today, pills, board/NSI states. Computed styles ячеек, предупреждений, таймера, active booking, pills, канбана, таблиц и импорта сравниваются непосредственно с prototype, без CSS mock. 375 bodyScrollWidth=375, mobile cell 64px и kanban padding 10px сохранены, touch targets >=44px, console errors=0.
 - Все 20 существующих DOM fixtures прошли с настоящим reference CSS: booking.form base/edit/complete/mobile, booking.my desktop/mobile, 8 admin.board, 5 nsi.panel, eventlog. R1/R2 server-render/no-flash отдельно прошли. NSI Enter keyboard handler сохраняет blur semantics и anti-double.
 - JS: 121/121. Полный PHP/MySQL/HTTP `tests/run.php` на временном MySQL 8.0: 205 групп, включая concurrency и 100 parallel HTTP. EventLog/AdminBoard/NsiPanel/BookingMy PHP 3/3, BookingForm 6/6, NsiController 23/23, AccessPolicy 8/8, access HTTP 3/3 (25 actions). PHP lint всех tracked/new PHP и `git diff --check` пройдены.
 - HANDOFF.md, docs/test-cases и статусы внешних QA-blocked задач не изменялись.

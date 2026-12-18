@@ -703,7 +703,7 @@
                     >
                         <header class="admin-board__column-header">
                             <h3>{{ column.title }}</h3>
-                            <span class="a-tag a-tag--mini enplus-status--muted"><span class="a-tag__label">{{ columnItems(column.status).length }}</span></span>
+                            <span class="a-tag a-tag--mini enplus-pill enplus-status--muted"><span class="a-tag__label">{{ columnItems(column.status).length }}</span></span>
                         </header>
                         <article
                             v-for="item in columnItems(column.status)"
@@ -715,7 +715,7 @@
                             <h4>Владелец: {{ item.owner_name || '#' + item.owner_id }}</h4>
                             <p
                                 v-if="column.status === 'new' && isSlaOverdue(item)"
-                                class="a-tag a-tag--mini enplus-status--warning admin-board__sla"
+                                class="a-tag a-tag--mini enplus-pill enplus-status--warning admin-board__sla"
                                 role="note"
                                 aria-label="Заявка ожидает обработки больше 24 часов"
                             >
@@ -727,12 +727,12 @@
                             </p>
                             <p
                                 v-if="column.status === 'issued' && isReturnToday(item)"
-                                class="a-tag a-tag--mini enplus-status--return-today admin-board__return-today"
+                                class="a-tag a-tag--mini enplus-pill enplus-status--return-today admin-board__return-today"
                                 role="note"
                             ><span class="a-tag__label">Возврат сегодня</span></p>
                             <p
                                 v-if="column.status === 'issued' && isOverdue(item)"
-                                class="a-tag a-tag--mini enplus-status--overdue overdue-badge"
+                                class="a-tag a-tag--mini enplus-pill enplus-status--overdue overdue-badge"
                                 role="note"
                                 :aria-label="'Просрочена, дата возврата ' + formatDate(item.return_date)"
                             ><span class="a-tag__label">Просрочена · {{ formatDate(item.return_date) }}</span></p>
@@ -748,7 +748,7 @@
                             <p class="admin-board__muted enplus-state--muted">Создана: {{ formatDateTime(item.created_at) }}</p>
                             <p v-if="item.issued_at">Выдана: {{ formatDateTime(item.issued_at) }}</p>
                             <p v-if="item.returned_at">Возвращена: {{ formatDateTime(item.returned_at) }}</p>
-                            <p v-if="column.status === 'done'" class="a-tag a-tag--mini" :class="item.status === 'closed' ? 'enplus-status--closed' : 'enplus-status--cancelled'"><span class="a-tag__label">Статус: {{ statusTitle(item.status) }}</span></p>
+                            <p v-if="column.status === 'done'" class="a-tag a-tag--mini enplus-pill" :class="item.status === 'closed' ? 'enplus-status--closed' : 'enplus-status--cancelled'"><span class="a-tag__label">Статус: {{ statusTitle(item.status) }}</span></p>
                             <div class="admin-board__actions" v-if="column.status === 'done' && item.status === 'closed'">
                                 <button
                                     type="button"

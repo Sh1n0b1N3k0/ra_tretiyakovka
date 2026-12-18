@@ -91,7 +91,7 @@ test('empty state has a clear title and actionable booking hint', () => {
 test('mobile CSS keeps full-width flex cards and 44px 16px touch controls', () => {
     const css = fs.readFileSync(path.resolve(
         __dirname,
-        '../../../local/components/enplus/booking.my/templates/default/style.css'
+        '../../../local/components/enplus/booking.my/templates/default/layout.css'
     ), 'utf8');
     assert.match(css, /@media \(max-width: 767px\)/);
     assert.match(css, /display: flex/);

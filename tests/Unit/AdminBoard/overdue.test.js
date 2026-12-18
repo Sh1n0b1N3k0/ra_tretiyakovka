@@ -103,6 +103,6 @@ test('template exposes accessible red badge with return date and no duplicate st
         '../../../local/modules/enplus.booking/assets/domain-status.css'
     ), 'utf8');
     assert.match(css, /\.enplus-status--overdue/);
-    assert.match(css, /--enplus-error: #D00000/);
-    assert.match(css, /--enplus-error-10: rgba\(208, 0, 0, 0\.1\)/);
+    assert.match(css, /--enplus-error-bg: #fdeceb/);
+    assert.match(css, /--enplus-error-border: #e0a9a4/);
 });

@@ -50,7 +50,7 @@ final class EnplusNsiPanelComponent extends CBitrixComponent
         if (!$service instanceof LayoutAssetService) {
             throw new RuntimeException('LayoutAssetService is not registered');
         }
-        $service->register();
+        $service->register('/local/components/enplus/nsi.panel/templates/default/layout.css');
     }
 
     private function prepareStock(array $stock): array

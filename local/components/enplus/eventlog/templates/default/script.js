@@ -357,11 +357,11 @@
                             <th scope="row">{{ formatTimestamp(item.timestamp) }}</th>
                             <td>{{ actorLabel(item) }}</td>
                             <td>
-                                <span class="a-tag a-tag--mini" :class="item.actor_role === 'R2' ? 'enplus-status--success' : (item.actor_role === 'system' ? 'enplus-status--warning' : 'enplus-status--muted')">
+                                <span class="a-tag a-tag--mini enplus-pill" :class="item.actor_role === 'R2' ? 'enplus-status--success' : (item.actor_role === 'system' ? 'enplus-status--warning' : 'enplus-status--muted')">
                                     <span class="a-tag__label">{{ roleLabel(item.actor_role) }}</span>
                                 </span>
                             </td>
-                            <td><span class="a-tag a-tag--mini enplus-status--muted"><span class="a-tag__label">{{ operationLabel(item.operation) }}</span></span></td>
+                            <td><span class="a-tag a-tag--mini enplus-pill enplus-status--muted"><span class="a-tag__label">{{ operationLabel(item.operation) }}</span></span></td>
                             <td>{{ entityLabel(item) }}</td>
                             <td>
                                 <div class="eventlog__change">

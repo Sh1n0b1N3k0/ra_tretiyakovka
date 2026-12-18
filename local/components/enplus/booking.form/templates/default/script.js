@@ -673,7 +673,7 @@
                 <button class="a-button a-button--accent a-button--big booking-form__save" v-if="!editBooking" type="button" :disabled="submitDisabled()" @click="submitBooking" data-booking-create>
                     <span class="a-button__label">{{ saving ? 'Создание…' : 'Забронировать' }}</span>
                 </button>
-                <p class="booking-form__warning enplus-state--warning" v-if="!editBooking && hasActiveBooking" data-booking-active>У вас уже есть активная бронь.</p>
+                <p class="booking-form__warning booking-form__active-booking enplus-state--warning" v-if="!editBooking && hasActiveBooking" data-booking-active><strong>Создание брони недоступно</strong>У вас уже есть активная бронь.</p>
                 <p class="enplus-state--success" role="status" data-booking-create-success>{{ createSuccess }}</p>
                 <p class="booking-form__return enplus-state--muted" v-if="returnDatePreview">Предварительная дата возврата: {{ returnDatePreview }}</p>
             </form>

@@ -114,9 +114,9 @@ test('return-today template and CSS expose the required red state and label', ()
 
     const css = fs.readFileSync(path.resolve(
         __dirname,
-        '../../../local/components/enplus/admin.board/templates/default/style.css'
+        '../../../local/components/enplus/admin.board/templates/default/layout.css'
     ), 'utf8');
     assert.match(css, /\.board-card\.return-today\s*\{/);
-    assert.match(css, /border-left: 4px solid var\(--enplus-accent-hover\)/);
-    assert.match(css, /background: var\(--enplus-accent-10\)/);
+    assert.match(css, /border-color: var\(--enplus-error-border\)/);
+    assert.match(css, /background: var\(--enplus-return-bg\)/);
 });

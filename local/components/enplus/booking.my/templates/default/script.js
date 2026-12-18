@@ -69,7 +69,7 @@
                 <article v-for="item in items" :key="item.id" class="a-card a-card--main-page booking-my__card" :data-booking-id="item.id">
                     <div class="booking-my__head">
                         <strong>Бронь №{{ item.id }}</strong>
-                        <span class="a-tag a-tag--mini booking-my__status" :class="['enplus-status--' + statusClass(item), statusClass(item)]">
+                        <span class="a-tag a-tag--mini enplus-pill booking-my__status" :class="['enplus-status--' + statusClass(item), statusClass(item)]">
                             <span class="a-tag__label">{{ statusText(item) }}</span>
                         </span>
                     </div>

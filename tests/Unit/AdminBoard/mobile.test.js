@@ -60,7 +60,7 @@ test('mobile template exposes accessible tabs, linked panels and every productio
 test('responsive CSS has mobile tabs, two tablet columns and 44px action targets', () => {
     const css = fs.readFileSync(path.resolve(
         __dirname,
-        '../../../local/components/enplus/admin.board/templates/default/style.css'
+        '../../../local/components/enplus/admin.board/templates/default/layout.css'
     ), 'utf8');
 
     assert.match(css, /@media \(max-width: 767px\)/);
