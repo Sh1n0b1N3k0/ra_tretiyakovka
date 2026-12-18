@@ -49,6 +49,7 @@ function resetPanelEnvironment(int $userId): void
         'issue_window_end' => '18:00',
         'return_deadline_hour' => 12,
         'backup_email' => 'backup@example.com',
+        'archive_days' => 7,
     ]);
     Context::getCurrent()->resetResponse();
     ServiceLocator::getInstance()->reset();

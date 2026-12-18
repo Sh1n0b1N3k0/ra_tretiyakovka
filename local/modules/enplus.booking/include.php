@@ -75,6 +75,7 @@ Loader::registerAutoLoadClasses(
 
         // Agents
         'Beta\Enplus\Booking\Agent\NotificationAgent'      => 'lib/agent/notificationagent.php',
+        'Beta\Enplus\Booking\Agent\ArchiveAgent'           => 'lib/agent/archiveagent.php',
         'Beta\Enplus\Booking\Agent\OverdueAgent'           => 'lib/agent/overdueagent.php',
         'Beta\Enplus\Booking\Agent\BookingAgent'           => 'lib/agent/bookingagent.php',
 

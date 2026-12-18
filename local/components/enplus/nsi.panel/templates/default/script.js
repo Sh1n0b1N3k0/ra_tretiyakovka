@@ -42,7 +42,12 @@
                 savedBackupEmail: String((this.initialSettings || {}).backup_email || ''),
                 emailState: 'idle',
                 emailMessage: '',
-                emailBusy: false
+                emailBusy: false,
+                archiveDays: String((this.initialSettings || {}).archive_days ?? ''),
+                savedArchiveDays: String((this.initialSettings || {}).archive_days ?? ''),
+                archiveState: 'idle',
+                archiveMessage: '',
+                archiveBusy: false
             };
         },
         computed: {
@@ -493,6 +498,34 @@
                     this.$refs.calendarFileInput.value = '';
                 }
             },
+            saveArchiveDays: function () {
+                const value = String(this.archiveDays || '').trim();
+                if (!/^\d+$/.test(value)) {
+                    this.archiveState = 'error';
+                    this.archiveMessage = 'Введите целое неотрицательное число дней';
+                    return;
+                }
+                if (this.archiveBusy) {
+                    return;
+                }
+
+                this.archiveBusy = true;
+                this.archiveState = 'saving';
+                this.archiveMessage = '';
+                return global.BX.ajax.runAction('enplus:nsi.settings.update', {
+                    data: {settings: {archive_days: Number(value)}}
+                }).then(function (response) {
+                    this.archiveDays = String(response.data.archive_days);
+                    this.savedArchiveDays = String(response.data.archive_days);
+                    this.archiveBusy = false;
+                    this.archiveState = 'saved';
+                    this.archiveMessage = 'Порог архивирования сохранён';
+                }.bind(this)).catch(function (error) {
+                    this.archiveBusy = false;
+                    this.archiveState = 'error';
+                    this.archiveMessage = this.errorMessage(error);
+                }.bind(this));
+            },
             onBackupEmailInput: function () {
                 this.emailState = 'idle';
                 this.emailMessage = '';
@@ -881,6 +914,27 @@
                         aria-live="polite"
                         :data-state="emailState"
                     >{{ emailMessage }}</p>
+                </section>
+
+                <section class="nsi-panel__archive-settings" aria-labelledby="nsi-archive-settings-title">
+                    <h3 id="nsi-archive-settings-title">Архивирование</h3>
+                    <label for="nsi-archive-days-input">Дней после окончания брони до архивирования</label>
+                    <input
+                        id="nsi-archive-days-input"
+                        class="nsi-panel__archive-days"
+                        type="number"
+                        min="0"
+                        step="1"
+                        v-model="archiveDays"
+                        :disabled="archiveBusy"
+                    >
+                    <button
+                        type="button"
+                        class="nsi-panel__button nsi-panel__archive-save"
+                        :disabled="archiveBusy"
+                        @click="saveArchiveDays"
+                    >{{ archiveState === 'saving' ? 'Сохранение…' : 'Сохранить порог' }}</button>
+                    <p role="status" :data-state="archiveState">{{ archiveMessage }}</p>
                 </section>
             </div>
         `

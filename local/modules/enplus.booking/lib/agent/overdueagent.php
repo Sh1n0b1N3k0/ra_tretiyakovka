@@ -75,6 +75,8 @@ final class OverdueAgent
             }
         }
 
+        ArchiveAgent::run($current);
+
         return self::agentName();
     }
 
