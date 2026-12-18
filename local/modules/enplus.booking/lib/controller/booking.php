@@ -51,6 +51,11 @@ final class BookingController extends BaseController
                 'endpoint' => 'booking.reset',
                 'prefilters' => $writeFilters,
             ],
+            'myList' => [
+                'permission' => ActionDictionary::ACTION_BOOKING_VIEW_OWN,
+                'endpoint' => 'booking.myList',
+                'prefilters' => $writeFilters,
+            ],
             'adminList' => [
                 'permission' => ActionDictionary::ACTION_ADMIN_WORKSPACE,
                 'endpoint' => 'booking.adminList',
@@ -110,7 +115,7 @@ final class BookingController extends BaseController
             throw new RuntimeException("BOOKING_NOT_FOUND: {$id}");
         }
 
-        if ((int)$booking['USER_ID'] !== $userId) {
+        if ((int)$booking['OWNER_ID'] !== $userId && (int)$booking['USER_ID'] !== $userId) {
             $this->requirePermission(ActionDictionary::ACTION_BOOKING_CANCEL, 'booking.cancel');
         }
 
@@ -147,6 +152,13 @@ final class BookingController extends BaseController
         );
 
         return $this->getBookingService()->update($id, $dto, $userId);
+    }
+
+    public function myListAction(): array
+    {
+        $this->authorizeAction('myList');
+
+        return $this->getBookingService()->getMyList((int)$this->getCurrentUser()->getId());
     }
 
     public function calcDeadlineAction(string $date_from, string $date_to): array
