@@ -1,0 +1,183 @@
+// Breakpoints
+@mixin withBreakpoint($breakpoint) {
+    @media screen and (max-width: $breakpoint) {
+        @content;
+    }
+}
+
+@mixin desktop-xl {
+    @media screen and (min-width: $breakpoints-desktop-xl) {
+        @content;
+    }
+}
+
+@mixin desktop-lg {
+    @include withBreakpoint($breakpoints-desktop-xl - 1) {
+        @content;
+    }
+}
+
+@mixin desktop {
+    @include withBreakpoint($breakpoints-desktop-lg - 1) {
+        @content;
+    }
+}
+
+@mixin laptop {
+    @include withBreakpoint($breakpoints-desktop - 1) {
+        @content;
+    }
+}
+
+@mixin tablet {
+    @include withBreakpoint($breakpoints-laptop - 1) {
+        @content;
+    }
+}
+
+@mixin mobile {
+    @include withBreakpoint($breakpoints-tablet - 1) {
+        @content;
+    }
+}
+
+// Typography
+@mixin typography-font($fontSize: 14px, $fontWeight: 400, $lineHeight: null, $letterSpacing: null) {
+    font-size: $fontSize;
+    font-weight: $fontWeight;
+    line-height: $lineHeight;
+    letter-spacing: $letterSpacing;
+}
+
+@mixin typography-inherit {
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+}
+
+// Transition
+@mixin withTransition($properties, $duration: .1s, $timing-function: ease-in-out) {
+    transition-duration: $duration;
+    transition-property: $properties;
+    transition-timing-function: $timing-function;
+}
+
+@mixin transition($properties...) {
+    @include withTransition($properties);
+}
+
+@mixin transitionSlow($properties...) {
+    @include withTransition($properties, .3s);
+}
+
+// Scrollbar
+@mixin scrollbar($color: $colors-accent, $color-bg: $colors-text-10, $color-border: #fff) {
+    &::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background-color: $color-bg;
+        border: 1px solid $color-border;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background-color: $color;
+        border-radius: 6px;
+        width: 4px;
+    }
+}
+
+@mixin control-interactive {
+    &:not([data-readonly]):not([data-disabled]) {
+        @content;
+    }
+}
+
+@mixin control-readonly {
+    &[data-readonly] {
+        @content;
+    }
+}
+
+@mixin control-disabled {
+    &[data-disabled] {
+        @content;
+    }
+}
+
+@mixin tint-base() {
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@mixin tint-horizontal($width) {
+    background: $gradient-tint-horizontal;
+    height: 100%;
+    width: $width;
+    top: 0;
+
+    @include tint-base;
+}
+
+@mixin tint-vertical($height) {
+    background: $gradient-tint-vertical;
+    height: $height;
+    width: 100%;
+    left: 0;
+
+    @include tint-base;
+}
+
+@mixin auto-horizontal-tint($width) {
+    &::before,
+    &::after {
+        content: "";
+        opacity: 0;
+
+        @include tint-horizontal($width);
+        @include transition(opacity);
+    }
+
+    &::before {
+        transform: rotate(180deg);
+        left: 0;
+    }
+
+    &::after {
+        right: 0;
+    }
+
+    &--left-shadow::before,
+    &--right-shadow::after {
+        opacity: 1;
+    }
+}
+
+@mixin auto-vertical-tint($height) {
+    &::before,
+    &::after {
+        @include tint-vertical($height);
+        @include transition(opacity);
+
+        opacity: 0;
+        content: "";
+    }
+
+    &::before {
+        top: 0;
+    }
+
+    &::after {
+        transform: rotate(180deg);
+        bottom: 0;
+    }
+
+    &--top-shadow::before,
+    &--bottom-shadow::after {
+        opacity: 1;
+    }
+}

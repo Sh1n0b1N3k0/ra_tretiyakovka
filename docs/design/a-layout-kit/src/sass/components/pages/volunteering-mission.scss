@@ -1,0 +1,384 @@
+.volunteering-mission {
+  position: relative;
+
+  &__intro {
+    padding: 48px 0;
+
+    @include tablet {
+      padding: 32px 0 48px;
+    }
+
+    @include mobile {
+      padding: 16px 0 24px;
+    }
+  }
+
+  &__img{
+    width: 100%;
+    height: 740px;
+
+    @include desktop-lg{
+      height: 476px;
+    }
+
+    @include laptop{
+      height: 328px;
+    }
+
+    @include tablet{
+      height: 428px;
+    }
+
+    @include mobile{
+      height: 208px;
+    }
+
+    img{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__title {
+    margin: 0 0 32px 0;
+    @extend .h1;
+  }
+
+  &__intro-text {
+    margin: 0 0 32px 0;
+    @extend .lead;
+  }
+
+  &__benefits {
+    padding: 96px 0 48px;
+
+    @include desktop {
+      padding: 64px 0 32px;
+    }
+
+    @include mobile {
+      padding: 24px 0;
+    }
+  }
+
+  &__benefits-title {
+    margin: 0 0 48px 0;
+    @extend .h2;
+  }
+
+  &__benefits-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__benefits-item {
+    margin-bottom: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 96px;
+
+    @include desktop {
+      gap: 48px;
+    }
+
+    @include laptop {
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    @include tablet {
+      flex-direction: row;
+      gap: 48px;
+    }
+
+    @include mobile {
+      margin-bottom: 32px;
+      flex-direction: column;
+      gap: 24px;
+    }
+  }
+
+  &__benefits-item:nth-child(even) {
+    flex-direction: row-reverse;
+
+    @include laptop {
+      flex-direction: column;
+    }
+
+    @include tablet {
+      flex-direction: row-reverse;
+    }
+
+    @include mobile {
+      flex-direction: column;
+    }
+  }
+
+  &__benefits-item:last-child {
+    margin-bottom: 0;
+  }
+
+  &__benefits-img {
+    width: 324px;
+    height: 324px;
+    flex-shrink: 0;
+
+    @include desktop {
+      width: 276px;
+      height: 368px;
+    }
+
+    @include laptop {
+      width: 100%;
+      height: 328px;
+    }
+
+    @include tablet {
+      width: 278px;
+      height: 368px;
+    }
+
+    @include mobile {
+      width: 100%;
+      height: 296px;
+    }
+  }
+
+  &__benefits-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__benefits-item-title {
+    margin: 0 0 16px 0;
+    @extend .h4;
+  }
+
+  &__benefits-item-title span {
+    color: $colors-accent;
+  }
+
+  &__benefits-item-text {
+    margin: 0;
+    @extend .p1-light;
+  }
+
+  &__benefits-item-link {
+    margin-top: 32px;
+  }
+
+  &__programs {
+    padding: 48px 0;
+    max-width: 672px;
+
+    @include tablet {
+      padding: 32px 0;
+    }
+    
+    @include mobile {
+      padding: 24px 0;
+    }
+  }
+
+  &__programs-title {
+    margin: 0 0 16px 0;
+    @extend .h2;
+  }
+
+  &__programs-text {
+    margin: 0 0 24px 0;
+    @extend .p1-light;
+  }
+
+  &__link {
+    display: inline-flex;
+    gap: 4px;
+    justify-content: flex-start;
+    align-items: center;
+    @extend .p1-regular;
+  }
+
+  &__link span {
+    color: $colors-accent;
+    border-bottom: 1px solid $colors-accent;
+    @include withTransition(color, 0.3s);
+  }
+
+  &__link:hover span {
+    color: $colors-accent-hover;
+    @include withTransition(color, 0.3s);
+  }
+
+  &__link:hover svg {
+    fill: $colors-accent-hover;
+    @include withTransition(fill, 0.3s);
+  }
+
+  &__link svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    fill: $colors-accent;
+    @include withTransition(fill, 0.3s);
+  }
+
+  &__numbers {
+    padding: 48px 0;
+
+    @include desktop {
+      padding: 32px 0;
+    }
+
+    @include mobile {
+      padding: 24px 0;
+    }
+  }
+
+  &__numbers-title {
+    margin: 0 0 32px 0;
+    @extend .h2;
+
+    @include laptop {
+      margin: 0 0 24px 0;
+    }
+  }
+  
+  &__numbers-list {
+    list-style: none;
+    margin: 0;
+    padding: 48px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 16px;
+    row-gap: 16px;
+    background-color: $colors-alt-bg;
+
+    @include desktop {
+      padding: 32px;
+      grid-template-columns: repeat(2, 1fr);
+      row-gap: 32px;
+    }
+
+    @include mobile {
+      padding: 16px;
+      row-gap: 16px;
+    }
+  }
+
+  &__numbers-item {
+    grid-column: auto / span 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__numbers-item:last-child {
+    @include desktop {
+      grid-column: auto / span 2;
+    }
+  }
+
+  &__numbers-num {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-start;
+    align-items: center;
+  }
+
+  &__numbers-num svg {
+    display: block;
+    width: 40px;
+    height: 40px;
+    fill: $colors-accent;
+
+    @include mobile {
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  &__numbers-num span {
+    display: block;
+    color: $colors-accent;
+    @extend .h1;
+  }
+
+  &__numbers-item-text {
+    @extend .p2-regular;
+  }
+
+
+  &__grands {
+    padding: 48px 0;
+
+    @include desktop {
+      padding: 32px 0;
+    }
+
+    @include mobile {
+      padding: 24px 0;
+    }
+  }
+
+  &__grands-title {
+    margin: 0 0 16px 0;
+    @extend .h2;
+  }
+
+  &__grands-text {
+    margin: 0 0 32px 0;
+    @extend .p1-light;
+  }
+
+  &__grands-media {
+    margin-top: 48px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px;
+
+    @include laptop {
+      grid-template-columns: repeat(1, 1fr);
+      gap: 24px;
+    }
+
+    @include tablet {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include mobile {
+      margin-top: 32px;
+      grid-template-columns: repeat(1, 1fr);
+    }
+  }
+
+  &__grands-media-img {
+    grid-column: auto / span 1;
+    width: 100%;
+    height: 434px;
+
+    @include desktop {
+      height: 293px;
+    }
+
+    @include laptop {
+      height: 304px;
+    }
+
+    @include mobile {
+      height: 224px;
+    }
+  }
+
+  &__grands-media-img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+}

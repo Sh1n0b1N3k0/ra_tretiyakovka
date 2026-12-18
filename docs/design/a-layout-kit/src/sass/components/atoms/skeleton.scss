@@ -1,0 +1,18 @@
+@keyframes skeleton {
+    to {
+        background-position: right var(--background-size-revert) top 0;
+    }
+}
+
+.a-skeleton {
+    --background-size: 100px;
+    --background-size-revert: calc(var(--background-size) * -1);
+
+    background-color: $colors-text-10;
+    background-image: linear-gradient(90deg, rgba($colors-bg, 0) 0%, $colors-bg 51.02%, rgba($colors-bg, 0) 100%);
+    background-size: var(--background-size) 100%;
+    background-repeat: no-repeat;
+    background-position: left var(--background-size-revert) top 0;
+    border-radius: 16px;
+    animation: skeleton 1s ease-in-out infinite;
+}

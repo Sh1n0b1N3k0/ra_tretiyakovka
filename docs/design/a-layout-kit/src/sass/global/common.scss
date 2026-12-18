@@ -1,0 +1,17 @@
+body {
+    background-color: $colors-alt-bg;
+}
+
+.a-scroll-lock {
+    overflow: hidden;
+}
+
+.a-visible {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+// LEGACY
+.main-nav {
+    pointer-events: auto;
+}

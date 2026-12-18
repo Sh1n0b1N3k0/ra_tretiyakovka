@@ -1,0 +1,29 @@
+.quote {
+  position: relative;
+  margin-top: 0;
+  margin-bottom: 0;
+
+  &__description {
+    @extend .lead;
+    padding: 0;
+    margin: 0;
+  }
+
+  &__icon {
+    width: 96px;
+    height: 96px;
+    display: block;
+    fill: $colors-accent;
+    margin-bottom: 24px;
+
+    @include laptop {
+      width: 64px;
+      height: 64px;
+    }
+
+    @include mobile {
+      width: 48px;
+      height: 48px;
+    }
+  }
+}

@@ -1,0 +1,33 @@
+.a-input {
+    $root: &;
+
+    @include control-interactive {
+        &:focus-within {
+            @extend .a-control--focus;
+        }
+    }
+
+    @include control-disabled {
+        & #{$root}__target {
+            pointer-events: none;
+        }
+    }
+
+    &__target {
+        @extend .a-control__title;
+
+        font-family: inherit;
+        background: none;
+        border: none;
+        outline: none;
+        padding: 0;
+
+        &::placeholder {
+            color: var(--color-placeholder);
+        }
+
+        &--textarea {
+            resize: none;
+        }
+    }
+}

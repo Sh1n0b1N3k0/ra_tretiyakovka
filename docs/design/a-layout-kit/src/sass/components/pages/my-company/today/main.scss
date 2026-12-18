@@ -1,0 +1,263 @@
+.today {
+  padding: 48px 0;
+  display: flex;
+  flex-direction: column;
+  row-gap: 96px;
+  background: $colors-bg;
+  border-radius: 16px;
+
+  @include desktop {
+    padding: 32px 0;
+    row-gap: 64px;
+  }
+
+  @include laptop {
+    padding: 24px 0;
+    row-gap: 48px;
+  }
+
+  @include mobile {
+    padding: 16px 0;
+    row-gap: 32px;
+  }
+
+  %container {
+    width: 768px;
+    margin-left: auto;
+    margin-right: auto;
+
+    @include desktop {
+      width: calc(100% - 32px * 2);
+      margin: 0 32px;
+    }
+
+    @include laptop {
+      width: calc(100% - 24px * 2);
+      margin: 0 24px;
+    }
+
+    @include mobile {
+      width: calc(100% - 16px * 2);
+      margin: 0 16px;
+    }
+  }
+
+  &__title {
+    @extend %container;
+    @extend .h1;
+
+    span {
+      color: $colors-accent;
+    }
+  }
+
+  &__title-image {
+    width: 100%;
+    height: 740px;
+    object-fit: cover;
+    margin-top: 48px;
+
+    @include desktop-lg {
+      height: 476px;
+    }
+
+    @include mobile {
+      height: 264px;
+    }
+  }
+
+  &__stats {
+    @extend %container;
+  }
+
+  &__stats-title {
+    @extend .h2;
+  }
+
+  &__stats-list {
+    margin: 48px 0 0;
+    background: $colors-alt-bg;
+    padding: 48px;
+    display: grid;
+    list-style: none;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+
+    @include laptop {
+      grid-template-columns: repeat(2, 1fr);
+      padding: 24px;
+      margin-top: 24px;
+    }
+
+    @include mobile {
+      gap: 16px;
+    }
+  }
+
+  &__stats-item-title {
+    @extend .p3;
+    display: flex;
+    align-items: flex-end;
+    column-gap: 4px;
+  }
+
+  &__stats-count {
+    @extend .h2;
+  }
+
+  &__stats-count-prefix {
+    margin-bottom: 6px;
+
+    @include laptop {
+      margin-bottom: 3px;
+    }
+  }
+
+  &__stats-info {
+    @extend .p2-light;
+    padding: 0;
+    margin-top: 4px;
+  }
+
+  &__cite {
+    @extend %container;
+  }
+
+  &__text-with-image {
+    @extend %container;
+    display: flex;
+    align-items: center;
+    column-gap: 96px;
+
+    &--reverse {
+      flex-direction: row-reverse;
+    }
+
+    @include desktop {
+      column-gap: 48px;
+    }
+
+    @include laptop {
+      flex-direction: column;
+      row-gap: 48px;
+    }
+  }
+
+
+  &__text-with-image-img {
+    width: 324px;
+    height: 480px;
+    flex-shrink: 0;
+    object-fit: cover;
+
+    @include laptop {
+      width: 100%;
+    }
+  }
+
+  &__text-with-image-content {
+    flex: 1;
+  }
+
+  &__text-with-image-title {
+    @extend .h4;
+  }
+
+  &__text-with-image-description {
+    @extend .p1-light;
+    margin-top: 16px;
+  }
+
+  &__initiatives {
+    position: relative;
+  }
+
+  &__initiatives-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
+
+  &__initiatives-wrapper {
+    position: relative;
+    z-index: 2;
+    background: $colors-text-60;
+  }
+
+  &__initiatives-inner {
+    @extend %container;
+    display: flex;
+    align-items: flex-start;
+    column-gap: 96px;
+    color: $colors-bg;
+    padding: 48px 0;
+
+    > * {
+      flex: 1;
+    }
+
+    @include laptop {
+      flex-direction: column;
+      row-gap: 32px;
+    }
+  }
+
+  &__initiatives-title {
+    @extend .h4;
+  }
+
+  &__initiatives-description {
+    @extend .p1-light;
+    margin-top: 16px;
+  }
+
+  &__initiatives-list-title {
+    @extend .h6;
+  }
+
+  &__initiatives-list {
+    display: flex;
+    flex-direction: column;
+    row-gap: 16px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__initiatives-item {
+    @extend .p1-light;
+    padding-left: 32px;
+    position: relative;
+
+    &:before {
+      @extend .p1-regular;
+      content: '—';
+      color: $colors-accent;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+  }
+
+  &__content {
+    @extend %container;
+  }
+
+  &__content-wrapper {
+    max-width: 672px;
+  }
+
+  &__content-title {
+    @extend .h2;
+  }
+
+  &__content-description {
+    @extend .p1-light;
+    margin-top: 16px;
+  }
+
+}

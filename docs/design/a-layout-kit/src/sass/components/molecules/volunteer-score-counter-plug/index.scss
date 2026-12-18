@@ -1,0 +1,102 @@
+.a-volunteer-score-counter-plug {
+  color: $colors-text-40;
+  padding: 32px;
+  background-color: $colors-alt-bg;
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+
+  @include laptop{
+    padding: 16px;
+    height: 256px;
+  }
+
+  @include mobile{
+    height: auto;
+  }
+
+  &__text{
+    padding-right: calc(100% - 404px);
+
+    @include desktop{
+      padding-right: 32px;
+    }
+
+    @include laptop{
+      padding-right: 0;
+    }
+  }
+  
+  &__title{
+    @extend .h1;
+    margin-bottom: 4px;
+  }
+
+  &__subtitle{
+    @extend .p2-regular;
+  }
+
+  &__background-pattern{
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: 0;
+    top: 0;
+    overflow: hidden;
+  }
+
+  &__star{
+    position: absolute;
+    width: 96px;
+    height: 96px;
+    transform: rotate(-15deg);
+    right: 44px;
+    top: -31px;
+
+    @include laptop{
+      right: -41px;
+      top: -53px;
+    }
+
+    @include mobile{
+      width: 64px;
+      height: 64px;
+      right: -20px;
+      top: -24px;
+    }
+
+    svg{
+      fill: $colors-text-10;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  &__like{
+    position: absolute;
+    width: 128px;
+    height: 128px;
+    transform: rotate(15deg);
+    right: -32px;
+    bottom: -39px;
+
+    @include laptop{
+      right: -78px;
+      bottom: -61px;
+    }
+
+    @include mobile{
+      width: 64px;
+      height: 64px;
+      right: -16px;
+      bottom: -23px;
+    }
+
+    svg{
+      fill: $colors-text-10;
+      width: 100%;
+      height: 100%;
+    }
+  }
+  
+}

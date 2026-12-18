@@ -1,0 +1,17 @@
+@function fixed-padding($padding, $borderWidth) {
+    @return calc(#{$padding} - #{$borderWidth});
+}
+
+@function fixed-padding-complex($borderWidth, $paddings) {
+    $fixedPaddings: ();
+
+    @each $padding in $paddings {
+        $fixedPaddings: append($fixedPaddings, calc(#{$padding} - #{$borderWidth}));
+    }
+
+    @return $fixedPaddings;
+}
+
+@function size($size-in-px) {
+    @return $size-in-px / 16px * 1rem;
+}

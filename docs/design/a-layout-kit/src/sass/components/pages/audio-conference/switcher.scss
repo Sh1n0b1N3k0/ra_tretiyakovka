@@ -1,0 +1,51 @@
+.a-audio-conference-switcher {
+    display: flex;
+    flex-direction: column;
+    row-gap: 8px;
+    margin-bottom: 16px;
+
+    &__title {
+        @extend .h4;
+
+        text-align: center;
+
+        &--mobile {
+            display: none;
+            align-self: center;
+
+            @include mobile {
+                display: block;
+            }
+        }
+
+        &--regular {
+            display: block;
+
+            @include mobile {
+                display: none;
+            }
+        }
+    }
+
+    &__wrapper {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        column-gap: 24px;
+    }
+
+    &__wrapper-brick {
+        display: flex;
+        column-gap: 24px;
+        height: 48px;
+
+        > * {
+            width: 100%;
+        }
+    }
+
+    &__nav-brick {
+        width: 272px;
+        height: 48px;
+    }
+}

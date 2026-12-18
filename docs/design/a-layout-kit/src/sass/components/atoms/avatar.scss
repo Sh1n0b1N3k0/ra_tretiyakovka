@@ -1,0 +1,53 @@
+.a-avatar {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: var(--size-default);
+    height: var(--size-default);
+    background-color: $colors-alt-bg;
+    border-radius: 50%;
+    overflow: hidden;
+
+    @include mobile {
+        width: var(--size-mobile);
+        height: var(--size-mobile);
+    }
+
+    &--default {
+        --size-default: 36px;
+        --size-mobile: 32px;
+        --size-icon-default: 20px;
+        --size-icon-mobile: 16px;
+    }
+
+    &--small {
+        --size-default: 24px;
+        --size-mobile: 20px;
+        --size-icon-default: 16px;
+        --size-icon-mobile: 12px;
+    }
+
+    &--big {
+        --size-default: 60px;
+        --size-mobile: 48px;
+        --size-icon-default: 32px;
+        --size-icon-mobile: 24px;
+    }
+
+    &__image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &__icon {
+        width: var(--size-icon-default);
+        height: var(--size-icon-default);
+        fill: $colors-text;
+
+        @include mobile {
+            width: var(--size-icon-mobile);
+            height: var(--size-icon-mobile);
+        }
+    }
+}

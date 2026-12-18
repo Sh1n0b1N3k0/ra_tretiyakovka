@@ -1,0 +1,26 @@
+@import "previews/image";
+
+.a-input-files {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+
+    &__help {
+        @extend .tag;
+
+        color: $colors-text-40;
+    }
+
+    &__error {
+        @extend .tag;
+
+        color: $colors-error;
+    }
+
+    &__files {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+    }
+}

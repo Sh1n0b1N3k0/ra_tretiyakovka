@@ -1,0 +1,165 @@
+.h1, .h2, .h3, .h4, .h5, .h6, .h7, .p1, .p2, .p3 {
+    margin: 0;
+}
+
+.h1 {
+    @include typography-font(40px, 500, 48px, 0);
+
+    @include laptop {
+        @include typography-font(32px, null, 36px);
+    }
+
+    @include mobile {
+        @include typography-font(24px, null, 28px);
+    }
+}
+
+.h2 {
+    @include typography-font(36px, 500, 48px, 0);
+
+    @include laptop {
+        @include typography-font(28px, null, 36px);
+    }
+
+    @include mobile {
+        @include typography-font(22px, null, 28px);
+    }
+}
+
+.h3 {
+    @include typography-font(32px, 500, 40px, 0);
+
+    @include laptop {
+        @include typography-font(26px, null, 32px);
+    }
+
+    @include mobile {
+        @include typography-font(20px, null, 24px);
+    }
+}
+
+.h4 {
+    @include typography-font(28px, 500, 36px, 0);
+
+    @include laptop {
+        @include typography-font(24px, null, 32px);
+    }
+
+    @include mobile {
+        @include typography-font(18px, null, 24px);
+    }
+}
+
+.h5 {
+    @include typography-font(24px, 500, 32px, 0);
+
+    @include laptop {
+        @include typography-font(22px, null, 28px);
+    }
+
+    @include mobile {
+        @include typography-font(16px, null, 20px);
+    }
+}
+
+.h6 {
+    @include typography-font(20px, 500, 28px, 0);
+
+    @include laptop {
+        @include typography-font(16px, null, 22px);
+    }
+
+    @include mobile {
+        @include typography-font(14px, null, 18px);
+    }
+
+}
+
+.h7 {
+    @include typography-font(18px, 500, 24px, 0);
+}
+
+.lead {
+    @include typography-font(24px, 300, 32px, 0);
+
+    @include laptop {
+        @include typography-font(22px, null, 28px);
+    }
+
+    @include mobile {
+        @include typography-font(18px, null, 24px);
+    }
+}
+
+.p1-light {
+    @include typography-font(18px, 300, 28px, 0);
+
+    @include mobile {
+        @include typography-font(16px, null, 24px);
+    }
+}
+
+.p1-regular {
+    @extend .p1-light;
+
+    font-weight: 400;
+}
+
+.p2-light {
+    @include typography-font(16px, 300, 24px, 0);
+
+    @include mobile {
+        @include typography-font(14px, null, 20px);
+    }
+}
+
+.p2-regular {
+    @extend .p2-light;
+
+    font-weight: 400;
+}
+
+.p3-light {
+    @include typography-font(14px, 300, 20px, 0);
+
+    @include mobile {
+        @include typography-font(12px, null, 16px);
+    }
+}
+
+.p3-regular {
+    @extend .p3-light;
+
+    font-weight: 400;
+}
+
+.p3-semibold-uppercase {
+    @extend .p3-light;
+
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.tag {
+    @include typography-font(12px, 600, 16px, 0);
+}
+
+.tag-uppercase {
+    @extend .tag;
+
+    text-transform: uppercase;
+}
+
+.tag-small-uppercase {
+    @include typography-font(10px, 700, 124%, 0)
+}
+.tag-small {
+    @include typography-font(10px, 600, 13px, 0);
+}
+
+.p3-bold-uppercase {
+    @extend .p3;
+
+    font-weight: 700;
+    text-transform: uppercase;
+}

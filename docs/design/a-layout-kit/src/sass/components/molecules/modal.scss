@@ -1,0 +1,72 @@
+.a-modal {
+    @include transition(opacity);
+
+    position: fixed;
+    left: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100vw;
+    height: 100vh;
+    max-width: 100%;
+    padding: 128px 0;
+    background-color: rgba($colors-pop-up-bg, 0.7);
+    backdrop-filter: blur(14px);
+    overflow: auto;
+    z-index: 101;
+
+    &:not(&--visible) {
+        pointer-events: none;
+        opacity: 0;
+    }
+
+    &__card {
+        width: 100%;
+        max-width: 516px;
+        padding: 48px;
+        margin: 0 16px;
+
+        &.redesign-become-volunteer {
+            max-width: 700px;
+
+            @include mobile {
+                padding: 48px 16px;
+            }
+
+            .a-card__close {
+                position: absolute;
+                right: 48px;
+                top: 48px;
+                width: fit-content;
+                border: none;
+
+                @include mobile {
+                    right: 16px;
+                }
+
+                svg {
+                    width: 18px;
+                    width: 18px;
+
+                    * {
+                        width: 18px;
+                        width: 18px;
+                        fill: #414042;
+                    }
+                }
+            }
+        }
+
+        @include mobile {
+            padding: 16px;
+            max-width: 328px;
+        }
+    }
+
+    &__close {
+        position: absolute;
+        right: 16px;
+        top: 16px;
+    }
+}

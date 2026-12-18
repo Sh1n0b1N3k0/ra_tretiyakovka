@@ -1,0 +1,59 @@
+@import "main";
+
+.a-mobile-app-content {
+  --padding-vertical: 48px;
+  --padding-horizontal: 48px;
+
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--padding-vertical);
+  padding-bottom: var(--padding-vertical);
+
+  @include desktop {
+    --padding-vertical: 32px;
+    --padding-horizontal: 32px;
+  }
+
+  @include laptop {
+    --padding-horizontal: 24px;
+  }
+
+  @include mobile {
+    --padding-vertical: 16px;
+    --padding-horizontal: 16px;
+  }
+
+  &:not(&--full-width) {
+    padding-left: var(--padding-horizontal);
+    padding-right: var(--padding-horizontal);
+  }
+
+  &__container {
+    max-width: 768px;
+    width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+    margin: 0 auto;
+
+    @include desktop-lg {
+      max-width: 100%
+    }
+
+    &--full-width {
+      @include desktop-lg {
+        padding-left: var(--padding-horizontal);
+        padding-right: var(--padding-horizontal);
+      }
+    }
+  }
+
+  &__title {
+    @extend .h1;
+
+    margin-bottom: 32px;
+
+    @include mobile {
+      margin-bottom: 24px;
+    }
+  }
+}

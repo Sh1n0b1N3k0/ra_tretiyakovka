@@ -1,0 +1,37 @@
+.a-legend-tag {
+  border-radius: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+
+  &--stroke {
+    --border-color: #{$colors-accent};
+  }
+
+  &--clear {
+    --border-color: transparent;
+  }
+
+  &__inner {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    column-gap: 8px;
+  }
+
+  &__icon {
+    margin-top: 2px;
+    width: 16px;
+    height: 16px;
+    fill: $colors-accent;
+    flex-shrink: 0;
+  }
+
+  &__icon--clear {
+    background-color: $colors-accent-20;
+  }
+
+  &__title {
+    margin: 0;
+    @extend .tag;
+  }
+}

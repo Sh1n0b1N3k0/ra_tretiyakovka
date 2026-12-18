@@ -1,0 +1,146 @@
+.a-audio-conference-calendar-cell {
+    --cell-height-coeff: 1;
+
+    display: flex;
+    overflow: hidden;
+
+    height: calc(
+            var(--min-cell-height) * var(--cell-height-coeff)
+            + var(--base-cells-gap) * (var(--cell-height-coeff) - 1)
+    );
+
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    padding: 8px;
+    border-radius: 8px;
+
+    @include transition(background-color, border-color);
+
+    &:hover {
+        cursor: pointer;
+
+        --color-bg: var(--color-bg-hover);
+        --color-border: var(--color-border-hover);
+        --color-label: var(--color-label-hover);
+        --color-time: var(--color-time-hover);
+        --color-icon: var(--color-icon-hover);
+    }
+
+    &:active, &:focus {
+        --color-bg: var(--color-bg-active);
+        --color-border: var(--color-border-active);
+        --color-label: var(--color-label-active);
+        --color-time: var(--color-time-active);
+        --color-icon: var(--color-icon-active);
+    }
+
+    &--small &__label {
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    &--small &__time {
+        display: none;
+    }
+
+    &--event {
+        --color-bg-past: #{$colors-alt-bg};
+        --color-bg-now: transparent;
+        --color-bg-future: var(--color-bg-past);
+        --color-bg-hover: #{$colors-accent-20};
+        --color-bg-active: var(--color-bg-hover);
+        --color-border-past: var(--color-bg-past);
+        --color-border-now: #{$colors-accent};
+        --color-border-future: var(--color-bg-future);
+        --color-border-hover: var(--color-bg-hover);
+        --color-border-active: var(--color-bg-active);
+        --color-label-past: #{$colors-text-40};
+        --color-label-now: #{$colors-text};
+        --color-label-future: #{$colors-text};
+        --color-label-hover: #{$colors-text};
+        --color-label-active: #{$colors-accent-hover};
+        --color-time-past: #{$colors-text-40};
+        --color-time-now: #{$colors-accent};
+        --color-time-future: #{$colors-text-40};
+        --color-time-hover: #{$colors-text-40};
+        --color-time-active: var(--color-time-hover);
+    }
+
+    &--button {
+        --color-bg-past: transparent;
+        --color-bg-now: transparent;
+        --color-bg-future: transparent;
+        --color-bg-hover: #{$colors-accent-20};
+        --color-bg-active: var(--color-bg-hover);
+        --color-border-past: #{$colors-text-10};
+        --color-border-now: #{$colors-text-10};
+        --color-border-future: #{$colors-text-10};
+        --color-border-hover: var(--color-bg-hover);
+        --color-border-active: var(--color-bg-active);
+        --color-icon-past: #{$colors-text-10};
+        --color-icon-now: #{$colors-text};
+        --color-icon-future: #{$colors-text};
+        --color-icon-hover: #{$colors-accent};
+        --color-icon-active: #{$colors-accent-hover};
+
+        justify-content: center;
+        align-items: center;
+    }
+
+    &--past {
+        --color-bg: var(--color-bg-past);
+        --color-border: var(--color-border-past);
+        --color-label: var(--color-label-past);
+        --color-time: var(--color-time-past);
+        --color-icon: var(--color-icon-past);
+
+        pointer-events: none;
+    }
+
+    &--now {
+        --color-bg: var(--color-bg-now);
+        --color-border: var(--color-border-now);
+        --color-label: var(--color-label-now);
+        --color-time: var(--color-time-now);
+        --color-icon: var(--color-icon-now);
+    }
+
+    &--future {
+        --color-bg: var(--color-bg-future);
+        --color-border: var(--color-border-future);
+        --color-label: var(--color-label-future);
+        --color-time: var(--color-time-future);
+        --color-icon: var(--color-icon-future);
+    }
+
+    &__wrapper {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__label, &__time {
+        @extend .tag;
+
+        @include transition(color);
+    }
+
+    &__label {
+        color: var(--color-label);
+    }
+
+    &__time {
+        color: var(--color-time);
+    }
+
+    &__icon {
+        min-width: 16px;
+        min-height: 16px;
+        max-width: 16px;
+        max-height: 16px;
+        fill: var(--color-icon);
+
+        @include transition(fill);
+    }
+}

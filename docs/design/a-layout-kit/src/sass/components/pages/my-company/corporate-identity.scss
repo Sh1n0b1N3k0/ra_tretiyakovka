@@ -1,0 +1,20 @@
+.corporate-identity {
+
+  &__filter-buttons {
+    margin-bottom: 24px;
+    display: flex;
+    column-gap: 8px;
+    overflow: auto;
+
+    @include mobile {
+      width: calc(100% + 32px);
+      margin-left: -16px;
+      padding: 0 16px;
+    }
+
+    > * {
+      white-space: nowrap;
+    }
+  }
+
+}

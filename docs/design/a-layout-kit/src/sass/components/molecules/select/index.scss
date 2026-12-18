@@ -1,0 +1,72 @@
+@import "options/default";
+
+.a-select {
+    @include control-interactive {
+        & .a-control__inner-wrapper:hover {
+            cursor: pointer;
+        }
+    }
+
+    &--expanded .a-control__inner-wrapper {
+        @extend .a-control--focus;
+    }
+
+    &--expanded &__icon {
+        transform: rotateZ(180deg);
+    }
+
+    &:not(&--expanded) &__list-wrapper {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    &__outer-wrapper {
+        position: relative;
+    }
+
+    &__title {
+        @extend .a-control__title;
+
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+
+        &--placeholder {
+            color: var(--color-placeholder);
+        }
+    }
+
+    &__icon {
+        @include transition(transform);
+    }
+
+    &__list-wrapper {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        transform: translateY(100%);
+        width: 100%;
+        padding-top: 16px;
+        z-index: 1;
+
+        @include transition(opacity);
+
+        &--top {
+            bottom: 100%;
+            transform: translateY(0);
+            padding-bottom: 16px;
+        }
+    }
+
+    &__list {
+        max-height: var(--list-max-height);
+
+        &--small {
+            --list-max-height: 148px;
+        }
+    }
+
+    &__option:hover {
+        cursor: pointer;
+    }
+}

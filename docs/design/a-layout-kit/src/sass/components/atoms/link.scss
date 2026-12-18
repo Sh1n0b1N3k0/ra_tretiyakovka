@@ -1,0 +1,37 @@
+// TODO disabled
+
+.a-link {
+    &--underline {
+        text-decoration: underline;
+    }
+
+    &:not(&--clear) {
+        color: var(--color-text);
+
+        @include transition(color, border-color);
+    }
+
+    &:not([aria-disabled]) {
+        &:hover {
+            --color-text: var(--color-text-hover);
+            --color-border: var(--color-border-hover);
+
+            cursor: pointer;
+        }
+    }
+
+    &[aria-disabled] {
+        cursor: not-allowed;
+    }
+
+    &--inherit-font {
+        @include typography-inherit;
+    }
+
+    &--accent {
+        --color-text: #{$colors-accent};
+        --color-text-hover: #{$colors-accent-hover};
+        --color-border: var(--color-text);
+        --color-border-hover: var(--color-text-hover);
+    }
+}

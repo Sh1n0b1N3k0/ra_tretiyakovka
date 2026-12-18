@@ -1,0 +1,112 @@
+@import "./discounts-slider";
+@import "./discounts-category";
+@import "./discounts-detail";
+
+.discounts-parent {
+    display: flex;
+    flex-direction: column;
+    row-gap: 48px;
+
+    @include laptop {
+        row-gap: 32px;
+    }
+
+    &__title {
+        margin: 0;
+
+        @extend .h2;
+    }
+    
+    &__item {
+        display: flex;
+        flex-direction: column;
+        row-gap: 24px;
+
+        @include laptop {
+            row-gap: 16px;
+        }
+    }
+
+    &__item-title {
+        margin: 0;
+
+        @extend .h4;
+    }
+
+    &__favorite-slide.swiper-slide {
+        width: auto;
+        height: 384px;
+
+        @include laptop {
+            height: 316px;
+        }
+
+        @include tablet {
+            width: 256px;
+        }
+
+        @include mobile {
+            width: 216px;
+        }
+    }
+
+    &__tabs {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        column-gap: 8px;
+        row-gap: 8px;
+    }
+
+    &__categories {
+        display: flex;
+        flex-direction: column;
+        row-gap: 48px;
+
+        @include laptop {
+            row-gap: 32px;
+        }
+    }
+
+    &__category {
+        display: flex;
+        flex-direction: column;
+        row-gap: 24px;
+
+        @include laptop {
+            row-gap: 16px;
+        }
+    }
+
+    &__category-slide.swiper-slide {
+        width: auto;
+
+        @include tablet {
+            width: 256px;
+        }
+
+        @include mobile {
+            width: 216px;
+        }
+    }
+
+    &__category-head {
+        display: flex;
+        align-items: center;
+        column-gap: 24px;
+        justify-content: flex-start;
+
+        @include mobile {
+            flex-direction: column;
+            row-gap: 8px;
+            align-items: flex-start;
+        }
+    }
+
+    &__category-title {
+        margin: 0;
+
+        @extend .h4;
+    }
+}

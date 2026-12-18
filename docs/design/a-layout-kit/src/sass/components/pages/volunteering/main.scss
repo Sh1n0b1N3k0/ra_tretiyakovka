@@ -1,0 +1,326 @@
+.a-volunteering-sections {
+    display: flex;
+    flex-direction: column;
+    row-gap: 32px;
+
+    @include laptop {
+        row-gap: 24px;
+    }
+}
+
+.a-volunteering-top-section {
+    display: flex;
+    column-gap: 32px;
+    height: 688px;
+
+    @include desktop {
+        height: 600px;
+    }
+
+    @include laptop {
+        flex-direction: column;
+        row-gap: 24px;
+        height: auto;
+    }
+
+    @include tablet {
+        flex-direction: row;
+        row-gap: 32px;
+        height: 584px;
+    }
+
+    @include mobile {
+        flex-direction: column;
+        row-gap: 24px;
+        height: auto;
+    }
+}
+
+.a-volunteering-coming-events {
+    --width: 518px;
+
+    min-width: var(--width);
+    max-width: var(--width);
+
+    &__slider-wrapper {
+        @include laptop {
+            height: 496px;
+        }
+    }
+
+    @include desktop-lg {
+        --width: 320px;
+    }
+
+    @include desktop {
+        --width: 262px;
+    }
+
+    @include laptop {
+        --width: 100%;
+
+        height: 496px;
+    }
+
+    @include tablet {
+        --width: 262px;
+
+        height: auto;
+    }
+
+    @include mobile {
+        --width: 100%;
+
+        height: 496px;
+    }
+}
+
+.a-volunteering-card {
+    display: flex;
+    flex-direction: column;
+    padding: 32px;
+    row-gap: 24px;
+
+    @include laptop {
+        padding: 24px;
+    }
+
+    @include mobile {
+        padding: 16px;
+    }
+
+    &__action {
+        align-self: flex-start;
+    }
+}
+
+.a-volunteering-volunteers {
+    width: 100%;
+
+    &__slider {
+        height: 100%;
+
+        &--hidden {
+            display: none;
+        }
+    }
+
+    &__slider-wrapper {
+        height: 100%;
+        overflow: hidden;
+
+        @include laptop {
+            height: 504px;
+        }
+
+        @include tablet {
+            height: 100%;
+        }
+
+        @include mobile {
+            height: 272px;
+        }
+    }
+
+    &__slide {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        gap: 16px;
+
+        @include desktop-xl {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    &__slide-mobile {
+        width: 216px !important;
+    }
+}
+
+.a-volunteering-news {
+    &__slider-wrapper {
+        overflow: hidden;
+    }
+
+    &__slide {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        gap: 48px 24px;
+
+        @include laptop {
+            grid-template-columns: 1fr;
+            grid-template-rows: repeat(4, 1fr);
+        }
+
+        > * {
+            position: relative;
+
+            &::after {
+                position: absolute;
+                left: 0;
+                bottom: -24px;
+                content: '';
+                width: 100%;
+                height: 1px;
+                background-color: $colors-text-10;
+            }
+
+            &:nth-child(3)::after{
+                display: none;
+
+                @include laptop {
+                    display: block;
+                }
+            }
+
+            &:nth-child(4)::after {
+                display: none;
+            }
+        }
+    }
+}
+
+.a-volunteering-past-future-events {
+    &__slider-wrapper {
+        height: 316px;
+        overflow: hidden;
+    }
+
+    &__slide {
+        @include mobile {
+            width: 216px !important;
+        }
+    }
+}
+
+.a-volunteering-volunteer {
+    row-gap: 32px;
+
+    @include laptop {
+        row-gap: 24px;
+    }
+
+    &__title {
+        @extend .h4;
+    }
+
+    &__city {
+        color: $colors-accent;
+    }
+
+    &__info {
+        display: flex;
+        column-gap: 48px;
+
+        @include laptop {
+            column-gap: 24px;
+        }
+
+        @include mobile {
+            flex-direction: column;
+        }
+    }
+
+    &__preview {
+        --width: 220px;
+
+        min-width: var(--width);
+        max-width: var(--width);
+        height: 272px;
+        border-radius: 16px;
+        overflow: hidden;
+
+        @include desktop {
+            height: 300px;
+        }
+
+        @include laptop {
+            --width: 192px;
+
+            height: 340px;
+        }
+
+        @include tablet {
+            --width: 208px;
+
+            height: 268px;
+        }
+
+        @include mobile {
+            --width: 100%;
+
+            height: 302px;
+            max-height: none;
+            margin-bottom: 24px;
+        }
+
+        > img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    &__fields {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__name {
+        @extend .h5;
+
+        margin-bottom: 8px;
+    }
+
+    &__description, &__email, &__phone {
+        @extend .p1-regular;
+
+        word-break: break-word;
+    }
+
+    &__description {
+        color: $colors-text-40;
+        margin-bottom: 24px;
+    }
+
+    &__link {
+        display: flex;
+        align-items: center;
+        column-gap: 12px;
+    }
+
+    &__link-icon {
+        width: 28px;
+        height: 28px;
+        fill: $colors-accent;
+    }
+
+    &__email, &__phone, &__be-volunteer {
+        align-self: flex-start;
+    }
+
+    &__email {
+        margin-bottom: 16px;
+    }
+
+    &__be-volunteer {
+        margin-top: 32px;
+    }
+}
+
+.a-volunteering-education {
+    &__slider-wrapper {
+        overflow: hidden;
+    }
+
+    &__slide {
+        display: flex;
+
+        @include laptop {
+            flex-direction: column;
+            row-gap: 24px;
+        }
+    }
+}

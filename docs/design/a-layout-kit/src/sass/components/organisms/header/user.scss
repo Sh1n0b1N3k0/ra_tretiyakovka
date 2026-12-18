@@ -1,0 +1,124 @@
+.a-header-user {
+    position: relative;
+
+    &--empty &__avatar {
+        display: none;
+    }
+
+    &:not(&--empty) &__icon {
+        display: none;
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        // justify-content: center;
+        column-gap: 8px;
+        // width: 36px;
+        // height: 36px;
+        // background-color: $colors-alt-bg;
+        // border-radius: 50%;
+
+        // @include mobile {
+        //     width: 32px;
+        //     height: 32px;
+        // }
+
+        &:hover {
+            cursor: pointer;
+        }
+    }
+
+    &__head-inner {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        background-color: $colors-alt-bg;
+        border-radius: 50%;
+
+        @include mobile {
+            width: 32px;
+            height: 32px;
+        }
+    }
+
+    &__icon {
+        width: 20px;
+        height: 20px;
+        fill: $colors-text;
+        background-color: $colors-alt-bg;
+
+        @include mobile {
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    &__avatar {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+    }
+
+    &__name {
+        display: flex;
+        flex-direction: column;
+        color: $colors-text;
+
+        @extend .p3;
+
+        @include mobile {
+            display: none;
+        }
+    }
+
+    &__list-wrapper {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        border-radius: 8px;
+        margin-top: 16px;
+        background-color: $colors-bg;
+        padding: 0 16px;
+        box-shadow: $shadows-notification;
+
+        @include transition(opacity);
+
+        &:not(&--expanded) {
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        row-gap: 8px;
+        width: max-content;
+        min-width: 160px;
+        max-height: 150px;
+        margin: 16px 0;
+        padding-right: 16px;
+        overflow: auto;
+
+        @include scrollbar;
+    }
+
+    &__link {
+        text-decoration: none;
+        color: $colors-text;
+
+        @include transition(color);
+
+        &:hover {
+            cursor: pointer;
+            color: $colors-accent;
+        }
+    }
+}
+
+.disabled-link{
+    pointer-events: none;
+}

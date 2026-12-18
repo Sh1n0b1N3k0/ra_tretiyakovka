@@ -1,0 +1,29 @@
+.a-media-gallery-item {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+
+    & > img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    &__overlay {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        height: 100%;
+        background: $extra-card-tint;
+    }
+
+    &__overlay-icon {
+        width: 48px;
+        height: 48px;
+        fill: $colors-bg;
+    }
+}

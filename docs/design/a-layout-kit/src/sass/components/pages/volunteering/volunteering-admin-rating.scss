@@ -1,0 +1,60 @@
+.volunteering-admin-rating {
+  padding: 32px;
+  border-radius: 12px;
+
+  @include laptop {
+    padding: 24px;
+  }
+
+  @include mobile {
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    row-gap: 32px; 
+  }
+
+  &__title {
+    @extend .h1;
+  }
+
+  &__heading {
+    @extend .h6;
+  }
+
+  &__btns-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  &__form {
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    row-gap: 24px;
+  }
+
+  &__external {
+    display: flex;
+    gap: 24px;
+  }
+
+  &__external-title {
+    margin-bottom: 8px;
+    @extend .p2-regular;
+  }
+
+  &__radio-btns {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+}

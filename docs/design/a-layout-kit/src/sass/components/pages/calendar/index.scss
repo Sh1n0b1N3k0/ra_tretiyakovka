@@ -1,0 +1,37 @@
+// TODO to global component
+@import "calendar";
+@import "events";
+@import "event";
+@import "event-info-card";
+@import "event-tag";
+
+.a-calendar-sections {
+    display: flex;
+    flex-direction: column;
+    row-gap: 32px;
+
+    @include laptop {
+        row-gap: 24px;
+    }
+
+    @include tablet {
+        row-gap: 32px;
+    }
+
+    @include mobile {
+        row-gap: 24px;
+    }
+}
+
+.a-calendar-sidebar {
+    &__title {
+        margin-bottom: 16px;
+        @extend .h6;
+    }
+
+    &__legend {
+        display: flex;
+        flex-direction: column;
+        row-gap: 8px;
+    }
+}

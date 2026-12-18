@@ -1,0 +1,41 @@
+@import "./management";
+@import "./companies";
+@import "./eurosibenergo";
+@import "./today";
+@import "./history-page";
+@import "./corporate-identity";
+@import "./polls";
+
+.my-company-list {
+  --columns: 4;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
+  gap: 24px;
+
+  @include desktop-lg {
+    --columns: 3;
+  }
+
+  @include desktop {
+    --columns: 2;
+  }
+
+  @include mobile {
+    --columns: 1;
+  }
+}
+
+.my-company-pagination {
+  margin-top: 32px;
+}
+
+.my-company-brick {
+  height: 400px;
+}
+
+.my-company-popup-spinner {
+  height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

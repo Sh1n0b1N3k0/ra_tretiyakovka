@@ -1,0 +1,33 @@
+.a-media-gallery-empty-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    &__title {
+        @extend .h4;
+
+        margin-bottom: 4px;
+    }
+
+    &__subtitle {
+        @extend .p1-light;
+
+        margin-bottom: 24px;
+    }
+
+    &__action {
+        margin-bottom: 32px;
+    }
+
+    &__icon {
+        --size: 196px;
+
+        width: var(--size);
+        height: var(--size);
+        fill: $colors-text-10;
+
+        @include mobile {
+            --size: 132px;
+        }
+    }
+}

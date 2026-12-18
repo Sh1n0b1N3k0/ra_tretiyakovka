@@ -1,0 +1,29 @@
+.a-select-list {
+    --color-bg: #{$colors-bg};
+
+    display: flex;
+    flex-direction: column;
+    row-gap: 12px;
+    background-color: var(--color-bg);
+    padding: 16px;
+    border-radius: 8px;
+    box-shadow: $shadows-notification;
+
+    @include mobile {
+        padding: 12px;
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        row-gap: 12px;
+        padding-right: 16px;
+        overflow: auto;
+
+        @include scrollbar;
+    }
+
+    &__item {
+        @extend .p3-regular;
+    }
+}

@@ -1,0 +1,22 @@
+.empty-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    &__title {
+        @extend .h5;
+
+        margin-bottom: 4px;
+    }
+
+    &__subtitle {
+        @extend .p1;
+    }
+
+    &__icon {
+        margin-top: 32px;
+        width: 96px;
+        height: 96px;
+        fill: $colors-text-10;
+    }
+}

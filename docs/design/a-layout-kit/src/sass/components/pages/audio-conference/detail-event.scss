@@ -1,0 +1,56 @@
+.a-audio-conference-detail-event {
+    display: flex;
+    flex-direction: column;
+
+    &__title {
+        @extend .h4;
+
+        margin-bottom: 16px;
+    }
+
+    &__date {
+        @extend .p3-regular;
+
+        margin-bottom: 32px;
+
+        @include mobile {
+            margin-bottom: 24px;
+        }
+    }
+
+    &__description-title, &__members-title {
+        @extend .h5;
+
+        margin-bottom: 8px;
+    }
+
+    &__description {
+        @extend .p3-regular;
+
+        margin-bottom: 24px;
+
+        @include mobile {
+            margin-bottom: 16px;
+        }
+    }
+
+    &__members {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    &__actions {
+        display: flex;
+        column-gap: 16px;
+        margin-top: 32px;
+
+        @include mobile {
+            margin-top: 24px;
+        }
+
+        > * {
+            width: 100%;
+        }
+    }
+}

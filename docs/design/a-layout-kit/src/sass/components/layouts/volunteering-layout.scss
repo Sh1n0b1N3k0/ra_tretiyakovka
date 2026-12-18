@@ -1,0 +1,28 @@
+.a-volunteering-layout {
+    &__aside-wrapper--left {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__aside-title {
+        @extend .h6;
+
+        margin-bottom: 16px;
+    }
+
+    &__aside-notify {
+        margin-top: 32px;
+    }
+
+    &__filter-title {
+        @extend .h7;
+
+        margin: 32px 0 16px 0;
+    }
+
+    &__filter-wrapper {
+        display: flex;
+        flex-direction: column;
+        row-gap: 24px;
+    }
+}

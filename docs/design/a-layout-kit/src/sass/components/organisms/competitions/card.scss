@@ -1,0 +1,123 @@
+.a-competition-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+
+    @include mobile {
+        padding: 24px 16px;
+    }
+
+    &--opened {
+        width: 516px;
+        margin: 0 16px;
+
+        @include mobile {
+            width: 328px;
+        }
+    }
+
+    &__status {
+        display: flex;
+        align-items: center;
+        column-gap: 32px;
+        margin-bottom: 24px;
+
+        @include mobile {
+            column-gap: 16px;
+            margin-bottom: 16px;
+        }
+    }
+
+    &:not(&--opened) &__status {
+        justify-content: space-between;
+    }
+
+    &__title {
+        @extend .h5;
+
+        margin-bottom: 4px;
+        word-break: break-word;
+    }
+
+    &__subtitle {
+        display: flex;
+        flex-wrap: wrap;
+
+        gap: 8px;
+        margin: 0 0 24px 0;
+
+        @include mobile {
+            margin-bottom: 16px;
+        }
+    }
+
+    &__city, &__date {
+        @extend .p3-regular;
+
+        color: $colors-text-40;
+    }
+
+    &__description {
+        @extend .p2-regular;
+
+        margin: 0 0 24px 0;
+        word-break: break-word;
+
+        @include mobile {
+            margin: 0 0 16px 0;
+        }
+    }
+
+    &:not(&--opened) &__description {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    &__image {
+        background-color: $colors-alt-bg;
+        border: 1px solid $colors-alt-bg;
+        border-radius: 8px;
+        width: 100%;
+        margin-bottom: 24px;
+
+        @include mobile {
+            margin-bottom: 16px;
+        }
+    }
+
+    &--opened &__image {
+        object-fit: cover;
+    }
+
+    &:not(&--opened) &__image {
+        object-fit: contain;
+        height: 228px;
+    }
+
+    &__author-wrapper {
+        display: flex;
+
+        justify-content: space-between;
+        align-items: center;
+        column-gap: 16px;
+    }
+
+    &__actions {
+        display: flex;
+        flex-grow: 1;
+        align-items: flex-end;
+        column-gap: 16px;
+        margin-top: 32px;
+
+        @include mobile {
+            margin-top: 24px;
+        }
+
+        > * {
+            width: 100%;
+        }
+    }
+}

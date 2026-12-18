@@ -1,0 +1,109 @@
+.a-news-intresting {
+  --height-likes: 35px;
+
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+
+  &__info {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-right: auto;
+    padding-left: 12px;
+    position: relative;
+    z-index: 3;
+
+    & > div {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      color: #A0A2A8;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    &__likes {
+      border-radius: 99px;
+      background-color: #E6E7EB;
+      padding: 3px 6px;
+      cursor: pointer;
+
+      &.active {
+        background-color: #F04923;
+        color: #FFFFFF;
+
+        svg * {
+          fill: #FFFFFF;
+        }
+      }
+    }
+
+  }
+
+  &__img {
+    width: 100%;
+    height: calc(100% - var(--height-likes));
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+
+    &::after {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: $extra-card-tint;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      border-radius: 16px;
+    }
+  }
+
+  &__img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 16px;
+  }
+
+  &__content {
+    padding: 16px 12px;
+    position: absolute;
+    width: 70%;
+    z-index: 1;
+  }
+
+  &__link {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: $colors-bg;
+    @extend .p3-regular;
+    @include withTransition(color, 0.2s);
+
+    &:hover {
+      color: $colors-accent;
+      @include withTransition(color, 0.2s);
+    }
+
+    &:focus {
+      color: $colors-accent-hover;
+      outline: none;
+      border: none;
+      @include withTransition(color, 0.2s);
+    }
+  }
+
+  &__date {
+    margin: 8px 0 0 0;
+    color: $colors-alt-bg;
+    opacity: 0.4;
+    @extend .tag;
+  }
+}

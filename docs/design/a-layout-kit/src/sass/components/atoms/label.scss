@@ -1,0 +1,16 @@
+.a-label {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: $colors-accent;
+
+  &__ico {
+    display: block;
+    width: 16px;
+    height: 16px;
+    fill: $colors-bg;
+  }
+}

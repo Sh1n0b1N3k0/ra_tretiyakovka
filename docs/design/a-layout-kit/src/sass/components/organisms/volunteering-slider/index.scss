@@ -1,0 +1,58 @@
+.a-volunteering-slider {
+    display: flex;
+    flex-direction: column;
+    row-gap: 24px;
+
+    &[data-disabled] &__wrapper {
+        transform: translate3d(0px, 0, 0) !important;
+    }
+
+    &__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    &__title {
+        @extend .h4;
+    }
+
+    &__navigation {
+        display: flex;
+        align-items: center;
+
+        &--hidden {
+            display: none;
+        }
+
+        @include mobile {
+            display: none;
+        }
+    }
+
+    &__swiper {
+        position: relative;
+
+        &--with-right-tint {
+            &::after {
+                position: absolute;
+                content: '';
+                height: 100%;
+                width: 64px;
+                background: $slider-tint;
+                right: -1px;
+                top: 0;
+                z-index: 1;
+                pointer-events: none;
+
+                @include transition(opacity);
+            }
+        }
+
+        &--with-right-tint-hidden {
+            &::after {
+                opacity: 0;
+            }
+        }
+    }
+}

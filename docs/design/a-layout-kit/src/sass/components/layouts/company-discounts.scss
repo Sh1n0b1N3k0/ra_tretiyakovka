@@ -1,0 +1,26 @@
+.company-discount-layout {
+    &__aside-title {
+        margin: 0 0 16px 0;
+
+        @extend .h6;
+    }
+
+    &__filters {
+        margin: 32px 0 0 0;
+        display: flex;
+        flex-direction: column;
+        row-gap: 16px;
+    }
+
+    &__filters-title {
+        margin: 0;
+
+        @extend .h7;
+    }
+
+    &__control-filter {
+        width: 100%;
+        display: flex;
+        justify-content: flex-end;
+    }
+}

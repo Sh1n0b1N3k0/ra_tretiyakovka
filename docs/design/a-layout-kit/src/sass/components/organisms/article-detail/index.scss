@@ -1,0 +1,39 @@
+.article-detail {
+    &__head {
+        display: flex;
+        flex-direction: column;
+        row-gap: 16px;
+    }
+    
+    &__date {
+        @extend .tag;
+    }
+
+    &__title {
+        margin: 0 0 0 0;
+
+        @extend .h1;
+    }
+
+    &__tags {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        column-gap: 16px;
+    }
+
+    &__tag {
+        color: $colors-text-40;
+
+        @extend .tag;
+    }
+
+    &__wswg {
+        margin-top: 48px;
+
+        @include mobile {
+            margin-top: 32px;
+        }
+    }
+}

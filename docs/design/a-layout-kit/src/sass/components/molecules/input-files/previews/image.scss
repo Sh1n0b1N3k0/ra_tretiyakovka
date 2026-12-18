@@ -1,0 +1,39 @@
+.a-input-files-image-preview {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    background-color: $colors-alt-bg;
+    border-radius: 8px;
+    overflow: hidden;
+    object-fit: contain;
+
+    &__close {
+        --color-icon: #{$colors-accent};
+
+        position: absolute;
+        top: 0;
+        right: 0;
+        display: flex;
+        background-color: $colors-alt-bg;
+        padding: 4px;
+        border: none;
+        border-radius: 0 8px;
+
+        &:hover {
+            --color-icon: #{$colors-accent-hover};
+
+            cursor: pointer;
+        }
+    }
+
+    &__close-icon {
+        width: 16px;
+        height: 16px;
+        fill: var(--color-icon);
+
+        @include transition(fill);
+    }
+}

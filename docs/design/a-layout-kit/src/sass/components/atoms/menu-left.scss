@@ -1,0 +1,159 @@
+//TODO legacy стили с правками под макет
+.a-menu-left {
+    &__title {
+        @extend .h6;
+
+        margin-bottom: 16px;
+    }
+
+    &__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        @include tablet {
+            display: none;
+        }
+
+        &--inner {
+            height: var(--height);
+            padding-left: 16px;
+            overflow: hidden;
+
+            @include transition(height);
+
+            &.expanded {
+                height: auto;
+            }
+
+            .a-menu-left__item {
+                margin-top: 9px;
+                margin-bottom: 0;
+
+                @include desktop-lg {
+                    margin-top: 9px;
+                }
+
+                @include desktop {
+                    margin-top: 7px;
+                }
+            }
+        }
+    }
+
+    &__item {
+        @extend .p2-regular;
+
+        position: relative;
+        margin-bottom: 16px;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+
+        &--sub {
+            @extend .p3-regular;
+        }
+    }
+
+    &__arrow {
+        width: 16px;
+        min-width: 16px;
+        height: 16px;
+        cursor: pointer;
+
+        @include transition(all);
+    }
+
+    &__link-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+
+        &:hover {
+            a {
+                color: $colors-accent;
+            }
+
+            svg {
+                fill: $colors-accent;
+            }
+        }
+    }
+
+    &__accordion {
+        --height: 0;
+
+        position: relative;
+
+        @include transition(height);
+
+        &[data-collapsed] {
+            .a-menu-left__list--inner {
+                pointer-events: initial;
+
+                @include desktop {
+                    margin-bottom: 16px;
+                }
+            }
+
+            .a-menu-left__arrow {
+                transform: rotate(-180deg);
+            }
+        }
+    }
+
+    &__link {
+        position: relative;
+        font-size: inherit;
+        line-height: inherit;
+        color: inherit;
+        outline: none;
+
+        @include transition(color);
+
+        @media (hover: hover), screen and (min-width: 0 \0
+        ) {
+            &:focus {
+                color: $colors-accent;
+            }
+        }
+
+        &--active {
+            color: $colors-accent;
+
+            & + .a-menu-left__arrow {
+                fill: $colors-accent;
+            }
+        }
+
+        &--return {
+            svg {
+                position: absolute;
+                top: 50%;
+                transform: translateY(-50%) rotate(180deg);
+                fill: $colors-transparent;
+                stroke: $colors-accent;
+            }
+        }
+
+        &--back {
+            position: relative;
+            font-weight: 700;
+
+            @include desktop-lg {
+                font-size: 20px;
+                line-height: 24px;
+            }
+
+            svg {
+                position: absolute;
+                top: 50%;
+                left: 0;
+                transform: translateY(-50%);
+                fill: $colors-transparent;
+                stroke: currentColor;
+            }
+        }
+    }
+}

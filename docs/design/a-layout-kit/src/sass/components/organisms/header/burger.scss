@@ -1,0 +1,26 @@
+.a-header-burger {
+    display: none;
+    background-color: $colors-alt-bg;
+    border: none;
+    padding: 8px;
+    border-radius: 50%;
+
+    @include tablet {
+        display: flex;
+    }
+
+    &:hover {
+        cursor: pointer;
+    }
+
+    &__icon {
+        width: 20px;
+        height: 20px;
+        fill: $colors-text;
+
+        @include mobile {
+            width: 16px;
+            height: 16px;
+        }
+    }
+}

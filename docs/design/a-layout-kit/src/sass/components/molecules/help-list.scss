@@ -1,0 +1,48 @@
+.a-help-list {
+    display: flex;
+    flex-direction: column;
+    row-gap: 16px;
+
+    &__title-wrapper {
+        display: flex;
+        flex-direction: column;
+        row-gap: 8px;
+    }
+
+    &__title {
+        @extend .p2-regular;
+
+        color: $colors-accent;
+    }
+
+    &__subtitle {
+        @extend .tag;
+    }
+
+    &__links {
+        display: flex;
+        flex-direction: column;
+        row-gap: 8px;
+    }
+
+    &__link-icon {
+        fill: none;
+        stroke: var(--color-icon);
+    }
+
+    &__system {
+        @extend .tag;
+
+        display: flex;
+        flex-direction: column;
+        row-gap: 8px;
+        color: $colors-text-40;
+    }
+
+    &__system-link {
+        width: max-content;
+        // TODO normal view for link
+        color: inherit !important;
+        border-color: currentColor !important;
+    }
+}

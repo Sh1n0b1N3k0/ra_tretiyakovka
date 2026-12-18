@@ -1,0 +1,253 @@
+.discounts-detail {
+    padding: 48px 0;
+    background-color: $colors-bg;
+    border-radius: 12px;
+
+    @include desktop {
+        padding: 32px 0;
+    }
+
+    @include mobile {
+        padding: 16px 0;
+    }
+
+    &__inner {
+        display: flex;
+        flex-direction: column;
+        row-gap: 48px;
+
+        @include mobile {
+            row-gap: 32px;
+        }
+    }
+
+    &__intro {
+        display: flex;
+        flex-direction: column;
+        row-gap: 32px;
+
+        @include mobile {
+            row-gap: 24px;
+        }
+    }
+
+    &__titles {
+        display: flex;
+        flex-direction: column;
+        row-gap: 8px;
+    }
+
+    &__title {
+        margin: 0;
+        
+        @extend .h1;
+    }
+
+    &__place {
+        margin: 0;
+        color: $colors-text-40;
+
+        @extend .p2-regular
+    }
+
+    &__controls {
+        display: flex;
+        align-items: center;
+        column-gap: 16px;
+        row-gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    &__images-slider {
+        & .swiper-scrollbar {
+            display: none;
+        }
+
+        & .discount-slider__prev {
+            display: flex;
+        }
+
+        & .discount-slider__next {
+            display: flex;
+        }
+
+        & .swiper-button-lock {
+            display: none;
+        }
+    }
+
+    &__image {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    &__content {
+        display: flex;
+        flex-direction: column;
+        row-gap: 48px;
+
+        @include mobile {
+            row-gap: 32px;
+        }
+    }
+
+    &__content-header {
+        display: flex;
+        align-items: flex-start;
+        column-gap: 32px;
+    }
+
+    &__discount-info {
+        display: flex;
+        flex-direction: column;
+        row-gap: 12px;
+    }
+
+    &__discount-svg {
+        display: block;
+        width: 24px;
+        height: 24px;
+        fill: $colors-accent;
+    }
+
+    &__discount-title {
+        margin: 0;
+
+        @extend .p2-light;
+    }
+
+    &__discount-value {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        column-gap: 8px;
+
+        @extend .p1-regular;
+    }
+
+    &__content-link {
+        color: $colors-accent;
+        border-bottom: 1px solid $colors-accent;
+
+        @extend .p1-regular;
+        @include transition(color, border-bottom);
+
+        &:hover {
+            color: $colors-accent-hover;
+            border-bottom: 1px solid $colors-accent-hover;
+
+            @include transition(color, border-bottom);
+        }
+    }
+
+    &__content-main {
+        display: flex;
+        flex-direction: column;
+        row-gap: 24px;
+
+        @extend .p1-regular;
+
+        @include mobile {
+            row-gap: 16px;
+        }
+
+        & p {
+            margin: 0;
+
+            @extend .p1-regular;
+        }
+
+        & b {
+            font-weight: 500;
+        }
+
+        & strong {
+            @extend .lead;
+        }
+
+        & a {
+            display: inline-block;
+            width: max-content;
+            color: $colors-accent;
+
+            @extend .p1-regular;
+            @include transition(color);
+
+            &:hover {
+                color: $colors-accent-hover;
+
+                @include transition(color);
+            }
+        }
+
+        & h1, h2, h3, h4, h5, h6 {
+            margin: 0;
+
+            @extend .h4;
+        }
+
+        & ul, ol {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            row-gap: 16px;
+        }
+
+        & ul li {
+            position: relative;
+            padding-left: 32px;   
+
+            @extend .p1-light;
+
+            &::before {
+                content: '—';
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 16px;
+                height: 28px;
+                color: $colors-accent;
+                position: absolute;
+                top: 0;
+                left: 0;
+    
+                @extend .p1-light;
+            }
+        }
+
+        & ol {
+            counter-reset: num;
+        }
+    
+        & ol li {
+            position: relative;
+            counter-increment: num;
+            padding-left: 48px;
+
+            @extend .p1-light;
+    
+            &::before {
+                content: counter(num) '';
+                width: 32px;
+                height: 28px;
+                display: flex;
+                align-items: center;
+                justify-content: flex-start;
+                color: $colors-accent;
+                position: absolute;
+                top: 0;
+                left: 0;
+    
+                @extend .p1-light;
+            }
+    
+            &:nth-child(-n + 9):before {
+                content: '0' counter(num) '';
+            }
+        }
+    }
+}

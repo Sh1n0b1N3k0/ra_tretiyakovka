@@ -1,0 +1,18 @@
+.a-select-default-option {
+    @extend .a-select-list__item;
+
+    @include transition(color);
+
+    &--disabled {
+        pointer-events: none;
+    }
+    @media (hover: hover) and (pointer: fine) {
+        &:not(&--selected):hover {
+            color: $colors-accent;
+        }
+    }
+    
+    &--selected {
+        color: $colors-accent;
+    }
+}

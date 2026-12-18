@@ -1,0 +1,62 @@
+.a-event-card-small {
+    --color-name: #{$colors-bg};
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: 16px;
+    padding: 16px;
+    overflow: hidden;
+
+    &:hover {
+        --color-name: #{$colors-accent};
+
+        cursor: pointer;
+    }
+
+    &:active {
+        --color-name: #{$colors-accent-hover};
+    }
+
+    &__preview {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+
+        > img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    &__tint {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: $extra-card-tint;
+    }
+
+    &__tags {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        row-gap: 8px;
+        align-self: flex-end;
+        z-index: 1;
+    }
+
+    &__name {
+        @extend .h6;
+
+        color: var(--color-name);
+        z-index: 1;
+
+        @include transition(color);
+    }
+}

@@ -1,0 +1,179 @@
+@import "typography.scss";
+@import "wswg-min.scss";
+@import "blocks/slider.scss";
+@import "blocks/texts.scss";
+@import "blocks/faqs.scss";
+@import "blocks/contacts.scss";
+@import "blocks/linkTabs.scss";
+
+.static-page {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: #ffffff;
+    padding: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    @extend .sp-p1-thin;
+
+    --sp-content-pdx: 80px;
+    --sp-content-first-mrb: 60px;
+    --sp-content-mrb: 40px;
+    --sp-content-title-mrb: 40px;
+    --sp-section-mrb: 80px;
+
+    @include withBreakpoint($breakpoints-desktop-lg) {
+        --sp-content-first-mrb: 50px;
+        --sp-content-pdx: 60px;
+        --sp-content-title-mrb: 32px;
+        --sp-section-mrb: 60px;
+    }
+
+    @include withBreakpoint($breakpoints-desktop) {
+        --sp-content-first-mrb: 40px;
+        --sp-content-pdx: 50px;
+        --sp-content-title-mrb: 28px;
+        --sp-section-mrb: 50px;
+    }
+
+    @include withBreakpoint($breakpoints-laptop) {
+        margin-bottom: var(--sp-content-mrb);
+    }
+
+    @include withBreakpoint($breakpoints-tablet) {
+        --sp-content-pdx: 40px;
+        --sp-content-title-mrb: 20px;
+    }
+
+    @include withBreakpoint($breakpoints-mobile-1) {
+        --sp-content-first-mrb: 32px;
+        --sp-content-pdx: 16px;
+        --sp-content-title-mrb: 20px;
+        --sp-section-mrb: 40px;
+
+        margin-top: 24px;
+
+        &__block-title {
+            font-size: 18px;
+        }
+    }
+
+    & h1 {
+        @extend .sp-h1;
+    }
+    & h2 {
+        @extend .sp-h2;
+    }
+    & h3,
+    & h4,
+    & h5,
+    & h6 {
+        @extend .sp-h3;
+    }
+
+    & .static-page__sections {
+        position: relative;
+        min-height: 300px;
+        padding-right: var(--sp-content-pdx);
+        padding-left: var(--sp-content-pdx);
+
+        & .enp-loader-wrapper {
+            position: absolute;
+        }
+    }
+
+    & .static-page__content {
+        & > div:first-child .static-page__block,
+        & > div:first-child .static-page__section {
+            margin-bottom: var(--sp-content-first-mrb);
+
+            & h1.static-page__head-title {
+                margin-bottom: var(--sp-content-first-mrb);
+            }
+        }
+    }
+
+    & .static-page__section:not(.is-slider):not(.not-section) {
+        margin-bottom: var(--sp-section-mrb);
+    }
+
+    & .static-page__section {
+        margin-bottom: var(--sp-section-mrb);
+    }
+
+    & .static-page__block {
+        margin-bottom: var(--sp-section-mrb);
+
+        &.is-slider,
+        &.not-section {
+            margin-left: calc(-1 * var(--sp-content-pdx));
+            margin-right: calc(-1 * var(--sp-content-pdx));
+        }
+    }
+
+    & .static-page__head {
+        &-title {
+            padding: 0 var(--sp-content-pdx);
+            margin-top: var(--sp-content-mrb);
+            margin-bottom: var(--sp-content-mrb);
+        }
+    }
+
+    & .static-page__block-title {
+        @extend .sp-h2;
+    }
+
+    & h1,
+    & h2,
+    & h3,
+    & h4,
+    & h5,
+    & h6,
+    &__block-title {
+        margin-bottom: var(--sp-content-title-mrb);
+    }
+
+    & p {
+        margin-bottom: 20px;
+    }
+    & p:last-child {
+        margin-bottom: 0px;
+    }
+
+    & .static-page__button {
+        width: unset;
+        display: inline-block;
+        min-height: 42px;
+        padding: 10px 20px;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 400;
+        border: unset;
+        border-radius: 12px;
+
+        &.button-green {
+            color: #ffffff;
+            background-color: #00504E;
+            transition: background-color 0.3s ease;
+    
+            &:hover {
+                background-color: #0D6866;
+            }
+        }
+    
+        &.button-orange {
+            color: #ffffff;
+            background-color: #F04923;
+            transition: background-color 0.3s ease;
+    
+            &:hover {
+                background-color: #da4b2b;
+            }
+        }
+    }
+
+}

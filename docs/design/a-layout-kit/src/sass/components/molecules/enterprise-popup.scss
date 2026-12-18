@@ -1,0 +1,135 @@
+.enterprise-popup {
+  padding: 0;
+  max-width: 904px;
+
+  @include laptop {
+    max-width: 724px;
+  }
+
+  @include tablet {
+    max-width: 704px;
+  }
+
+  @include mobile {
+    width: calc(100% - 32px);
+  }
+
+  &__top {
+    position: relative;
+  }
+
+  &__img {
+    width: 100%;
+    height: 352px;
+    object-fit: cover;
+    border-radius: 16px 16px 0 0;
+
+    @include mobile {
+      height: 180px;
+    }
+  }
+
+  &__title-block {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    background: $extra-card-tint;
+    width: 100%;
+    height: 148px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  &__title {
+    @extend .h3;
+    color: $colors-bg;
+    padding: 48px;
+
+    @include laptop {
+      padding: 24px;
+    }
+
+    @include mobile {
+      padding: 16px;
+    }
+  }
+
+  &__main {
+    padding: 48px;
+    display: flex;
+    column-gap: 48px;
+
+    @include laptop {
+      padding: 24px;
+    }
+
+    @include mobile {
+      padding: 16px;
+      flex-direction: column-reverse;
+      row-gap: 24px;
+    }
+  }
+
+  &__content {
+    flex: 1;
+    row-gap: 16px;
+
+    & .wswg {
+      row-gap: 16px;
+      
+      > * {
+        margin: 0 0 0 0;
+      }
+
+      p {
+        margin: 0 0 0 0;
+        @extend .p2-light;
+      }
+    }
+  }
+
+  &__info-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    width: 248px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    row-gap: 16px;
+
+    @include mobile {
+      width: 100%;
+    }
+  }
+
+  &__info-title {
+    @extend .p2-regular;
+  }
+
+  &__info {
+    @extend .p2-light;
+    display: flex;
+    column-gap: 8px;
+    align-items: flex-start;
+  }
+
+  &__info-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 100%;
+    flex-shrink: 0;
+
+    @include mobile {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  &__preview {
+    @extend .h6;
+    display: block;
+    margin-bottom: 16px;
+  }
+}

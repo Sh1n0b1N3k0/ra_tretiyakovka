@@ -1,0 +1,103 @@
+.news-card-slider {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  &__slide {
+    border-radius: 16px;
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    color: $colors-bg;
+  }
+
+  &__img {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+  }
+
+  &__img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 16px;
+  }
+
+  &__img::after {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    background: $extra-card-tint;
+    border-radius: 16px;
+    top: 0;
+    left: 0;
+    z-index: 0;
+  }
+
+  &__info {
+    position: relative;
+    z-index: 1;
+    padding: 24px 24px 58px;
+  }
+
+  &__date {
+    display: block;
+    margin: 0 0 4px 0;
+    @extend .p3-regular;
+  }
+
+  &__title {
+    margin: 0;
+    color: inherit;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    @extend .h7;
+    @include withTransition(color, 0.2s, ease-in-out);
+  }
+
+  &__title:hover {
+    color: $colors-accent;
+    @include withTransition(color, 0.2s, ease-in-out);
+  }
+
+  &__title:focus {
+    color: $colors-accent-hover;
+    border: none;
+    outline: none;
+    @include withTransition(color, 0.2s, ease-in-out);
+  }
+
+  &__description {
+    margin: 8px 0 0 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    @extend .p3-regular;
+  }
+
+  &__description p {
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+.swiper-container-horizontal > .news-card-slider__pagination.swiper-pagination-bullets {
+  width: calc(100% - 48px);
+  bottom: 24px;
+  left: 24px;
+}

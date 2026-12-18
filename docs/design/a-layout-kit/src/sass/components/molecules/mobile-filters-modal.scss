@@ -1,0 +1,42 @@
+.mobile-filters-modal {
+  @include transition(opacity, visibility);
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  max-width: 100%;
+  height: 100vh;
+  background-color: $colors-bg;
+  padding: 32px;
+  opacity: 0;
+  z-index: 200;
+  visibility: hidden;
+
+  @include mobile {
+    padding: 16px;
+  }
+
+  @include tablet {
+    &--visible {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  &__title-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  &__title {
+    @extend .h7;
+  }
+
+  &__main {
+    flex-grow: 1;
+  }
+}

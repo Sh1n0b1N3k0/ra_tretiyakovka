@@ -1,0 +1,38 @@
+.a-compliance-main {
+  &__preview {
+    height: 676px;
+    object-fit: cover;
+    margin-bottom: 48px;
+
+    @include desktop-lg {
+      height: 476px;
+    }
+
+    @include desktop {
+      height: 312px;
+    }
+
+    @include tablet {
+      height: 428px;
+    }
+
+    @include mobile {
+      height: 148px;
+      margin-bottom: 24px;
+    }
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    row-gap: 20px;
+  }
+
+  &__description {
+    @extend .h5;
+  }
+
+  &__sub-description {
+    @extend .p1-light;
+  }
+}

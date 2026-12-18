@@ -1,0 +1,51 @@
+.discount-slider {
+    position: relative;
+    width: 100%;
+
+    &__swiper.swiper-container {
+        height: 100%;
+    }
+
+    &__prev {
+        position: absolute;
+        top: calc(50% - 16px);
+        left: -16px;
+        z-index: 2;
+
+        @include tablet {
+            display: none;
+        }
+    }
+
+    &__next {
+        position: absolute;
+        top: calc(50% - 16px);
+        right: -16px;
+        z-index: 2;
+
+        @include tablet {
+            display: none;
+        }
+    }
+
+    &__scrollbar {
+        display: none;
+        margin-top: 16px;
+        height: 2px;
+        background-color: $colors-text-10;
+        position: relative;
+
+        @include tablet {
+            display: block;
+        }
+
+        &-drag {
+            height: 4px;
+            background-color: $colors-accent;
+            position: absolute;
+            top: -1px;
+            border-radius: 10px;
+        }
+    }
+}
+

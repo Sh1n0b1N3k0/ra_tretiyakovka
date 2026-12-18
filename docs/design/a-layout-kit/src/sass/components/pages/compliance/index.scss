@@ -1,0 +1,130 @@
+@import "main";
+@import "sanctions";
+@import "ethics";
+@import "corruption";
+@import "feedback";
+
+.a-compliance-content {
+  --padding-vertical: 48px;
+  --padding-horizontal: 48px;
+
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--padding-vertical);
+  padding-bottom: var(--padding-vertical);
+
+  @include desktop {
+    --padding-vertical: 32px;
+    --padding-horizontal: 32px;
+  }
+
+  @include laptop {
+    --padding-horizontal: 24px;
+  }
+
+  @include mobile {
+    --padding-vertical: 16px;
+    --padding-horizontal: 16px;
+  }
+
+  &:not(&--full-width) {
+    padding-left: var(--padding-horizontal);
+    padding-right: var(--padding-horizontal);
+  }
+
+  &__container {
+    max-width: 768px;
+    width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+    margin: 0 auto;
+
+    @include desktop-lg {
+      max-width: 100%
+    }
+
+    &--full-width {
+      @include desktop-lg {
+        padding-left: var(--padding-horizontal);
+        padding-right: var(--padding-horizontal);
+      }
+    }
+
+    &--feedback {
+      max-width: 100%;
+    }
+  }
+
+  &__title {
+    @extend .h1;
+
+    margin-bottom: 32px;
+
+    @include mobile {
+      margin-bottom: 24px;
+    }
+  }
+
+  &__list {
+    padding: 48px;
+    background-color: $colors-alt-bg;
+    position: relative;
+
+    @include desktop {
+      padding: 32px;
+    }
+
+    @include mobile {
+      padding: 16px;
+    }
+  }
+
+  &__list::after {
+    content: '';
+    display: block;
+    width: 255px;
+    height: 264px;
+    background-image: url("data:image/svg+xml,%3Csvg width='255' height='264' viewBox='0 0 255 264' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M55.1956 93.945C93.202 93.945 92.7385 93.945 101.081 56.5333C103.399 45.9102 105.253 35.2871 108.497 25.1259C114.986 6.65101 133.989 -3.51019 152.066 1.10854C172.459 6.18914 184.51 23.7403 181.729 44.0627C179.875 58.8427 167.824 75.932 176.167 88.4025C185.437 102.259 204.904 92.5594 219.736 94.4069C240.593 96.7163 254.034 110.111 254.961 130.433C255.888 147.984 240.129 165.997 220.663 167.845C206.758 169.23 192.853 168.768 178.948 168.307C161.336 167.383 151.602 172.925 149.748 191.862C148.358 206.18 144.65 220.498 140.942 234.816C135.38 256.062 117.304 267.609 97.8369 262.991C76.5162 257.91 64.9289 239.435 68.6368 218.189C69.1003 215.88 70.0274 214.032 70.4909 211.723C78.3702 172.463 78.3702 172.463 39.4368 168.768C14.4082 166.459 -0.887106 150.755 0.0398807 129.047C1.43036 107.339 15.3351 95.3307 40.8273 94.8688C45.9257 93.4832 50.5606 93.945 55.1956 93.945Z' fill='white'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    position: absolute;
+    top: 50%;
+    right: 48px;
+    z-index: 0;
+    transform: translate(0, -50%);
+
+    @include mobile {
+      right: 16px;
+    }
+  }
+
+  &__list-inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  &__list-title {
+    margin-bottom: 16px;
+    @extend .h7;
+  }
+
+  &__list-title-h4 {
+    margin-bottom: 16px;
+    @extend .h4;
+  }
+
+  &__list-lists {
+    display: flex;
+    flex-direction: column;
+    row-gap: 20px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    @extend .p1-light;
+
+    @include mobile {
+      row-gap: 16px;
+    }
+  }
+}

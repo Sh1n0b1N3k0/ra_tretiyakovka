@@ -1,0 +1,50 @@
+.a-main-page-tickets-order-card{
+
+
+    &__title {
+        @extend .h4;
+
+        margin-bottom: 32px;
+    }
+
+    &__fields {
+        display: flex;
+        flex-direction: column;
+        row-gap: 16px;
+        margin-bottom: 32px;
+
+        @include mobile {
+            margin-bottom: 24px;
+        }
+    }
+
+    &__control{
+
+        &--name{
+            align-items: flex-start;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        column-gap: 16px;
+
+        > * {
+            width: 180px;
+        }
+    }
+
+    &__number-input-wrapper{
+        display: flex;
+
+        @include mobile{
+            flex-direction: column;
+            row-gap: 16px;
+        }
+    }
+
+    &__agreement{
+        margin-bottom: 32px;
+    }
+
+}

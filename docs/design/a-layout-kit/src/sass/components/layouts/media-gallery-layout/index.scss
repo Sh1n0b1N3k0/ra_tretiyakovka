@@ -1,0 +1,36 @@
+@import "mobile-controls";
+@import "mobile-filters";
+
+.a-media-gallery-layout {
+    &__aside-title {
+        @extend .h6;
+
+        margin-bottom: 16px;
+    }
+
+    &__menu {
+        margin-bottom: 32px;
+    }
+
+    &__filters {
+        display: flex;
+        flex-direction: column;
+        row-gap: 16px;
+
+        &-title {
+            @extend .h7;
+        }
+
+        &-list {
+            display: flex;
+            flex-direction: column;
+            row-gap: 24px;
+        }
+
+        &-type {
+            display: flex;
+            flex-direction: column;
+            row-gap: 12px;
+        }
+    }
+}

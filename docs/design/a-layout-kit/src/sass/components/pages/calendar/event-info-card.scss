@@ -1,0 +1,166 @@
+.a-calendar-event-info-card{
+    outline: 1px solid var(--border-color);
+    outline-offset: -1px;
+    background-color: var(--bg-color);
+    padding: 8px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    position: relative;
+
+    &:nth-child(7n+5){
+        .a-calendar-event-info-card__popup-wrapper{
+            right: 0;
+            left: unset;
+            grid-auto-flow: dense;
+            *:first-child{
+                grid-column: 2;
+
+                @include mobile{
+                    grid-column: unset;
+                }
+            }
+        }
+    }
+
+    &:nth-child(7n+6){
+        .a-calendar-event-info-card__popup-wrapper{
+            right: 0;
+            left: unset;
+            grid-auto-flow: dense;
+            *:first-child{
+                grid-column: 2;
+
+                @include mobile{
+                    grid-column: unset;
+                }
+            }
+        }
+    }
+
+    &:nth-child(7n+7){
+        .a-calendar-event-info-card__popup-wrapper{
+            right: 0;
+            left: unset;
+            grid-auto-flow: dense;
+            *:first-child{
+                grid-column: 2;
+
+                @include mobile{
+                    grid-column: unset;
+                }
+            }
+        }
+    }
+
+    &--active{
+        --border-color: #{$colors-accent};
+        --text-color: #{$colors-text};
+        --dropdown-icon-color: #{$colors-accent};
+
+        & .a-calendar-event-info-card__day-num {
+            color: $colors-accent;
+        }
+
+        & .a-calendar-event-info-card__week-day {
+            color: $colors-accent;
+        }
+    }
+
+    &--future-event{
+        --border-color: #{$colors-text-60};
+        --text-color: #{$colors-text};
+        --dropdown-icon-color: #{$colors-accent};
+    }
+
+    &--past-event{
+        --border-color: #{$colors-text-40};
+        --text-color: #{$colors-text-60};
+        --dropdown-icon-color: #{$colors-accent};
+    }
+
+    &--day-off{
+        --bg-color: #{$colors-accent-20};
+        --text-color: #{$colors-text};
+        --dropdown-icon-color: #{$colors-accent};
+    }
+
+    &--past-day-off{
+        --bg-color: #{$colors-accent-10};
+        --text-color: #{$colors-text-60};
+        --dropdown-icon-color: #{$colors-accent};
+    }
+
+    &--disable{
+        --border-color: #{$colors-text-10};
+        --text-color: #{$colors-text-40};
+        --dropdown-icon-color: #{$colors-accent-20};
+    }
+
+    &--disable-day-off{
+        --bg-color: #{$colors-alt-bg};
+        --border-color: #{$colors-alt-bg};
+        --text-color: #{$colors-text-40};
+        --dropdown-icon-color: #{$colors-accent-20};
+    }
+
+    &__date{
+        @extend .tag;
+        color: var(--text-color);
+    }
+
+    &__week-day{
+        display: none;
+
+        @include mobile {
+            display: inline-block;
+        }
+    }
+
+    &__event-list{
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 2px;
+        width: 100%;
+    }
+
+    &__dropdown{
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        cursor: pointer;
+        @extend .tag;
+        color: var(--text-color);
+    }
+
+    &__dropdown-icon{
+        width: 12px;
+        height: 12px;
+        min-width: 12px;
+        fill: var(--dropdown-icon-color);
+    }
+
+    &__popup-wrapper{
+        position: absolute;
+        width: calc(400% + 3 * 8px);
+        height: 100%;
+        left: 0;
+        top: 0;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        z-index: 1;
+        pointer-events: none;
+        align-items: flex-start;
+
+        @include mobile{
+            width: 100%;
+            grid-template-columns: repeat(1, 1fr);
+            align-items: unset;
+        }
+    }
+}

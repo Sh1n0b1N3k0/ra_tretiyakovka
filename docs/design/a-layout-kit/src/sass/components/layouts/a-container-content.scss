@@ -1,0 +1,30 @@
+.a-container-content {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 32px;
+
+  @include desktop-lg {
+    padding: 0 48px;
+  }
+
+  @include desktop {
+    padding: 0 32px;
+  }
+
+  @include laptop {
+    padding: 0 24px;
+  }
+
+  @include mobile {
+    padding: 0 16px;
+  }
+
+  &--thin {
+    max-width: 832px;
+
+    @include desktop-lg {
+      max-width: 100%;
+    }
+  }
+}
+

@@ -1,0 +1,24 @@
+
+.ui-tabs {
+    & .ui-tab__buttons {
+        @extend .p2-regular;
+
+        margin-top: 40px;
+
+        & .a-filter-button {
+            margin-bottom: 30px;
+            margin-right: 10px;
+            border-color: #F04923;
+            color: #393330;
+            font-weight: 500;
+        }
+
+        & .a-filter-button.a-filter-button--active {
+            background: #F04923;
+            color: #ffffff;
+        }
+    }
+
+    & .ui-tab__content {
+    }
+}

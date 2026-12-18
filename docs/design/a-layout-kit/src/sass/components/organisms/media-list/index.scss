@@ -1,0 +1,140 @@
+.media-list {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(1, 1fr);
+  gap: 24px;
+
+  @include desktop {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, auto);
+  }
+
+  @include mobile {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(3, auto);
+  }
+
+  &__tv {
+    @include desktop {
+      grid-column: 1 / 2;
+    }
+
+    @include laptop {
+      grid-column: 1 / 3;
+    }
+
+    @include mobile {
+      grid-column: 1 / 2;
+    }
+  }
+
+  &__mediagallery {
+    @include desktop {
+      grid-column: 2 / 3;
+      grid-row: 1 / 2;
+    }
+
+    @include laptop {
+      grid-column: 2 / 3;
+      grid-row: 2 / 3;
+    }
+
+    @include mobile {
+      grid-column: 1 / 2;
+      grid-row: 3 / 4;
+    }
+  }
+
+  &__vestnik {
+    @include desktop {
+      grid-column: 1 / 3;
+      grid-row: 2 / 3;
+    }
+    
+    @include laptop {
+      grid-column: 1 / 2;
+      grid-row: 2 / 3;
+    }
+
+    @include mobile {
+      grid-column: 1 / 2;
+      grid-row: 2 / 3;
+    }
+  }
+
+  &__vestnik-list {
+    margin-top: 24px;
+    display: flex;
+    gap: 24px;
+    justify-content: space-between;
+  }
+
+  &__vestnik-item {
+    @include desktop {
+      width: 50%;
+    }
+
+    @include laptop {
+      width: 100%;
+    }
+  }
+
+  &__vestnik-item:last-child {
+    display: none;
+
+    @include desktop {
+      display: flex;
+    }
+
+    @include laptop {
+      display: none;
+    }
+  }
+
+  &__tv-list {
+    margin-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  &__tv-item {
+    width: 50%;
+
+    @include desktop-lg {
+      width: 100%;
+    }
+
+    @include desktop {
+      width: 50%;
+    }
+
+    @include mobile {
+      width: 100%;
+    }
+  }
+
+  &__tv-item:last-child {
+    @include desktop-lg {
+      display: none;
+    }
+
+    @include desktop {
+      display: block;
+    }
+
+    @include mobile {
+      display: none;
+    }
+  }
+
+  &__mediagallery-item {
+    margin-top: 24px;
+    min-height: 212px;
+
+    @include laptop {
+      min-height: 180px; 
+    }
+  }
+}

@@ -1,0 +1,23 @@
+.a-media-gallery-layout-mobile-controls {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+
+    &__filter {
+        &-regular {
+            display: flex;
+
+            @include mobile {
+                display: none;
+            }
+        }
+
+        &-mobile {
+            display: none;
+
+            @include mobile {
+                display: flex;
+            }
+        }
+    }
+}

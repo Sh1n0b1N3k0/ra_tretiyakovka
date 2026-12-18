@@ -1,0 +1,70 @@
+.a-mobile-app-main {
+  @extend .p2-light;
+
+  & a {
+		@extend .p1-light;
+  }
+
+  &__headline,
+  &__text,
+  &__ol {
+    @extend .p2-light;
+  }
+
+  &__tabs .a-filter-button {
+    @extend .p2-regular;
+  }
+
+  & &__headline {
+    font-weight: 500;
+  }
+
+  &__block {
+    margin-bottom: 50px;
+  }
+
+  &__title {
+    @extend .h4;
+  }
+
+  & &__title {
+    margin-bottom: 20px;
+  }
+
+  &__tabs {
+    margin-top: 40px;
+
+    & .a-filter-button {
+      margin-bottom: 30px;
+      margin-right: 10px;
+      border-color: #F04923;
+      color: #393330;
+      font-weight: 500;
+    }
+
+    & .a-filter-button.a-filter-button--active {
+      background: #F04923;
+      color: #ffffff;
+    }
+  }
+
+  &__picture {
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  &__picture_head {
+    margin-top: 32px;
+  }
+
+  &__faq {
+    margin-top: 70px;
+  }
+
+  & a {
+    color: #F04923;
+    text-decoration: none;
+    border-bottom: 1px solid #F04923;
+    cursor: pointer;
+  }
+}

@@ -1,0 +1,54 @@
+.sp-h1 {
+    @include typography-font(44px, 500, 54px);
+    @include desktop-lg {
+        @include typography-font(38px, null, 44px);
+    }
+    @include desktop {
+        @include typography-font(28px, null, 34px);
+    }
+    @include mobile {
+        @include typography-font(24px, null, 32px);
+    }
+}
+.sp-h2 {
+    @include typography-font(36px, 500, 44px);
+    @include desktop-lg {
+        @include typography-font(32px, null, 40px);
+    }
+    @include desktop {
+        @include typography-font(24px, null, 32px);
+    }
+    @include mobile {
+        @include typography-font(18px, null, 24px);
+    }
+}
+.sp-h3 {
+    @include typography-font(22px, 500, 30px);
+    @include desktop-lg {
+        @include typography-font(18px, null, 24px);
+    }
+    @include desktop {
+        @include typography-font(16px, null, 22px);
+    }
+}
+.sp-p1-thin {
+    @include typography-font(20px, 100, 28px);
+    @include desktop-lg {
+        @include typography-font(18px, null, 24px);
+    }
+    @include desktop {
+        @include typography-font(16px, null, 22px);
+    }
+}
+.sp-p1-regular {
+    @extend .sp-p1-thin;
+    font-weight: 300;
+}
+.sp-p1-medium {
+    @extend .sp-p1-thin;
+    font-weight: 400;
+}
+.sp-p1-bold {
+    @extend .sp-p1-thin;
+    font-weight: 500;
+}

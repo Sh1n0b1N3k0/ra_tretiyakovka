@@ -1,0 +1,11 @@
+.a-ul-punct {
+    @include typography-inherit;
+
+    display: flex;
+    column-gap: 16px;
+
+    &:before {
+        content: '—';
+        color: $colors-accent;
+    }
+}

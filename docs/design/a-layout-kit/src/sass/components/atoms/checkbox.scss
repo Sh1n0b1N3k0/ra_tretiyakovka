@@ -1,0 +1,169 @@
+.a-checkbox {
+  --color-mark: transparent;
+  --color-text: #{$colors-text};
+  --color-border: #{$colors-text-40};
+
+  display: inline-block;
+  padding-left: 28px;
+  position: relative;
+  color: var(--color-text);
+  @extend .p3-regular;
+  cursor: pointer;
+
+  @include tablet {
+    padding-left: 24px;
+  }
+
+  &:not(&--disable) {
+    &:hover {
+      --color-mark: #{$colors-accent-20};
+    }
+
+    &:focus-within {
+      --color-mark: #{$colors-accent-20};
+    }
+  }
+
+  &--disable {
+    --color-text: #{$colors-text-40};
+    cursor: not-allowed;
+  }
+
+  &--error {
+    --color-border: #{$colors-error};
+  }
+
+  &__input {
+    appearance: none;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    z-index: -999;
+  }
+
+  &__input:checked ~ &__mark::after {
+    --color-mark: #{$colors-accent};
+  }
+
+  &__input:checked:disabled ~ &__mark::after {
+    --color-mark: #{$colors-text-40};
+  }
+
+  &__mark {
+    display: block;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    @include tablet {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  &__mark::after {
+    content: "";
+    display: block;
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    background-color: var(--color-mark);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    transform: translate(-50%, -50%);
+    @include transition(background-color);
+
+    @include tablet {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+    }
+  }
+}
+
+.become-volunteer__field__list {
+  .become-volunteer__how-help {
+    .a-checkbox {
+      & > span:not(.a-checkbox__mark) {
+        margin-left: 20px;
+        display: block;
+      }
+
+      .a-checkbox__mark {
+        left: 16px;
+        top: 50%;
+        width: 16px;
+        height: 16px;
+        transform: translateY(-50%);
+        border: 1px solid #00504E;
+      }
+
+      &:not(.a-checkbox--disable):hover {
+        .a-checkbox__input:not(.a-checkbox__input:checked) {
+          & ~ .a-checkbox__mark {
+            &::after {
+              background-color: rgba($color: #00504E, $alpha: .2);
+            }
+          }
+        }
+      }
+      
+      //&:not(.a-checkbox--disable):not(.a-checkbox:checked):hover .a-checkbox__mark::after,
+      //&:not(.a-checkbox--disable):not(.a-checkbox:checked):active .a-checkbox__mark::after,
+      //&:not(.a-checkbox--disable):not(.a-checkbox:checked):focus-within .a-checkbox__mark::after,
+      //&:not(.a-checkbox--disable):not(.a-checkbox:checked):focus .a-checkbox__mark::after {
+      //  background-color: rgba($color: #00504E, $alpha: .2);
+      //}
+    }
+    
+    .a-checkbox__input:checked ~ .a-checkbox__mark::after {
+      background-color: #00504E;
+    }
+  }
+}
+
+
+.redesign-checkbox {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 8px;
+
+  &:not(.a-checkbox--disable):hover .a-checkbox__mark::after,
+  &:not(.a-checkbox--disable):active .a-checkbox__mark::after,
+  &:not(.a-checkbox--disable):focus-within .a-checkbox__mark::after,
+  &:not(.a-checkbox--disable):focus .a-checkbox__mark::after {
+    background-color: rgba($color: #414042, $alpha: .2);
+  }
+
+  .a-checkbox__input:checked ~ .a-checkbox__mark {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      width: 16px;
+      height: 16px;
+      overflow: hidden;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='7' viewBox='0 0 8 7' fill='none'%3E%3Cpath d='M2.85612 6.34671L0 3.49059L0.908818 2.58177L2.85612 4.52908L7.0889 0.296875L8 1.20227L2.85612 6.34671Z' fill='white'/%3E%3C/svg%3E");
+      background-position: center;
+      background-color: #414042;
+      background-repeat: no-repeat;
+    }
+  }
+  .a-checkbox__mark {
+    width: 16px;
+    height: 16px;    
+    top: 2px;
+  }
+
+  a {
+    color: #F04923;
+  }
+}

@@ -1,0 +1,19 @@
+.a-volunteering-education-page-themes{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+    position: relative;
+
+    &__theme{
+
+        &--all{
+            order: -1;
+        }
+    }
+}
+
+.a-volunteering-education-page-pagination{
+    justify-content: center;
+    margin-top: 32px;
+}

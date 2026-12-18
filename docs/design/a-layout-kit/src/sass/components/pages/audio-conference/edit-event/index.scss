@@ -1,0 +1,40 @@
+@import "users";
+
+.a-audio-conference-edit-event {
+    display: flex;
+    flex-direction: column;
+    row-gap: 32px;
+
+    @include mobile {
+        row-gap: 24px;
+    }
+
+    &__title-wrapper {
+        display: flex;
+        flex-direction: column;
+        row-gap: 16px;
+    }
+
+    &__title {
+        @extend .h4;
+    }
+
+    &__help {
+        @extend .p3-regular;
+    }
+
+    &__fields {
+        display: flex;
+        flex-direction: column;
+        row-gap: 16px;
+    }
+
+    &__columns {
+        display: flex;
+        column-gap: 16px;
+
+        > * {
+            width: 100%;
+        }
+    }
+}

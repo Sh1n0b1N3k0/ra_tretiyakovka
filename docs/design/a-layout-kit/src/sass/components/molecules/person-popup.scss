@@ -1,0 +1,97 @@
+.person-popup {
+  max-width: 704px;
+  padding: 0 0 48px;
+
+  @include mobile {
+    width: calc(100% - 32px);
+    padding-bottom: 16px;
+  }
+
+  &__top {
+    padding: 48px 48px 0;
+    display: flex;
+    align-items: center;
+    column-gap: 32px;
+
+    @include mobile {
+      flex-direction: column;
+      row-gap: 24px;
+      padding: 0;
+    }
+  }
+
+  &__img {
+    width: 286px;
+    height: 416px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border-radius: 16px;
+
+    @include mobile {
+      width: 100%;
+      border-radius: 16px 16px 0 0;
+    }
+  }
+
+  &__info {
+    flex: 1;
+    padding: 0 16px;
+  }
+
+  &__title {
+    @extend .h3;
+    margin: 0;
+  }
+
+  &__post {
+    @extend .p1-light;
+    color: $colors-text-60;
+    margin-top: 12px;
+    display: block;
+  }
+
+  &__description {
+    @extend .p2-light;
+    margin: 32px 0 0;
+
+    @include mobile {
+      margin: 24px 0 0;
+    }
+
+    > * {
+      margin: 0 0 14px;
+    }
+
+    > *:last-child {
+      margin: 0;
+    }
+  }
+
+  &__bottom {
+    @include auto-vertical-tint(32px);
+    padding: 0 48px;
+    margin-top: 32px;
+    position: relative;
+
+    @include mobile {
+      padding: 0 16px;
+      margin-top: 24px;
+    }
+  }
+
+  &__full-description {
+    @extend .p2-light;
+    @include scrollbar();
+    max-height: 324px;
+    overflow-y: auto;
+    padding-right: 28px;
+
+    > * {
+      margin: 0 0 14px;
+    }
+
+    > *:last-child {
+      margin: 0;
+    }
+  }
+}

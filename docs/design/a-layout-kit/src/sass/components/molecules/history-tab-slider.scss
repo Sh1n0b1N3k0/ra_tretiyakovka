@@ -1,0 +1,101 @@
+.history-tab-slider {
+
+  &__swiper {
+    position: relative;
+  }
+
+  &__swiper-wrapper, &__years-swiper-wrapper {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  &__swiper-img {
+    width: 100%;
+    height: 480px;
+    object-fit: cover;
+
+    @include desktop {
+      height: 352px;
+    }
+
+    @include laptop {
+      height: 240px;
+    }
+
+    @include tablet {
+      height: 348px;
+    }
+
+    @include mobile {
+      height: 164px;
+    }
+  }
+
+  &__slide-button {
+    @include transition(opacity, visibility);
+    position: absolute;
+    background: none;
+    border: none;
+    top: 0;
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
+    cursor: pointer;
+    padding: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    background: $colors-translucent-popup-bg;
+
+    &.swiper-button-disabled {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    &--next {
+      right: 0;
+    }
+
+    &--prev {
+      left: 0;
+    }
+  }
+
+  &__slide-button-icon {
+    width: 64px;
+    height: 64px;
+    fill: $colors-bg;
+
+    @include mobile {
+      width: 32px;
+      height: 32px;
+    }
+  }
+
+  &__years-swiper-line {
+    display: flex;
+    padding: 0 16px;
+    align-items: center;
+    column-gap: 16px;
+    margin-top: 24px;
+  }
+
+  &__years-swiper {
+    width: calc(100% - 32px * 3);
+    overflow: hidden;
+  }
+
+  &__years-swiper-button {
+    flex-shrink: 0;
+  }
+
+  &__years-swiper-slide {
+    width: max-content !important;
+
+    &--active .tab-button {
+      background: $colors-accent;
+      color: $colors-bg;
+    }
+  }
+}
