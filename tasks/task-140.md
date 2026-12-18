@@ -29,6 +29,7 @@
 - Parameterized unit: 7 новых групп, R2/R1/anonymous по всем actions, direct REST-style anonymous по всем actions, поля USER_ID/ENDPOINT/LOG_TIME MSK/IP/USER_AGENT, ровно один denied log и ноль success logs, secure default и anti-double.
 - HTTP harness `tests/Unit/AccessMiddlewareHttpTest.php`: 3/3 группы, 63 запроса (21 × R2/R1/anonymous); denied останавливается до `action_reached`, успешные запросы не логируются.
 - `tests/run.php`: 111 unit-групп; JS 98/98. EventLog PHP 3/3, AdminBoard 3/3, NsiPanel 3/3, BookingForm 5/5, NsiController 20/20, AccessPolicy 8/8. PHP lint всех tracked/new PHP и `git diff --check` пройдены.
+- После интеграции параллельного task-127 (`d4e941f`): 114 unit-групп, NsiController 21/21, JS 98/98, HTTP 3/3 и все component/access suites повторно пройдены; mail-изменения task-127 сохранены.
 - HANDOFF.md, docs/test-cases и task-139 не изменялись. Task-139 остаётся `Blocked`: реальные серверные группы не настраивались.
 - Ограничение: реальные группы и Bitrix Engine middleware ядра 26.800.0 не запускались; HTTP/unit используют доступные Engine/D7 test doubles. MySQL integration пропущена без DSN.
 
