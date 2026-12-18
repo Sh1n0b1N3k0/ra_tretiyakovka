@@ -79,3 +79,25 @@ test('template provides immediate list, empty state, confirmation and anti-doubl
     assert.match(component.template, /:disabled="cancellingId !== null"/);
     assert.match(component.template, /item.status === 'new' && item.can_cancel/);
 });
+
+const fs = require('node:fs');
+
+test('empty state has a clear title and actionable booking hint', () => {
+    assert.match(component.template, /Нет активных броней/);
+    assert.match(component.template, /Выберите даты и количество карт/);
+    assert.match(component.template, /role="status"/);
+});
+
+test('mobile CSS keeps full-width flex cards and 44px 16px touch controls', () => {
+    const css = fs.readFileSync(path.resolve(
+        __dirname,
+        '../../../local/components/enplus/booking.my/templates/default/style.css'
+    ), 'utf8');
+    assert.match(css, /@media \(max-width: 767px\)/);
+    assert.match(css, /display: flex/);
+    assert.match(css, /flex-direction: column/);
+    assert.match(css, /font-size: 16px/);
+    assert.match(css, /min-height: 44px/);
+    assert.match(css, /width: 100%/);
+    assert.match(css, /button:focus-visible/);
+});
