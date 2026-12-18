@@ -4,6 +4,7 @@ declare(strict_types=1);
 use Beta\Enplus\Booking\Access\ActionDictionary;
 use Beta\Enplus\Booking\Access\AvailabilityAccessController;
 use Beta\Enplus\Booking\Model\AccessLogTable;
+use Beta\Enplus\Booking\Model\BookingTable;
 use Beta\Enplus\Booking\Service\AvailabilityService;
 use Bitrix\Main\AccessDeniedException;
 use Bitrix\Main\Config\Option;
@@ -46,13 +47,34 @@ final class EnplusBookingFormComponent extends CBitrixComponent
             ? (string)$this->arParams['DATE_FROM']
             : null;
 
+        $formTimeout = (int)Option::get(self::MODULE_ID, 'limit_form_timeout');
+        if ($formTimeout < 1) {
+            throw new RuntimeException('INVALID_FORM_TIMEOUT_CONFIGURATION');
+        }
+        $horizon = (int)Option::get(self::MODULE_ID, 'limit_horizon_days', 7);
+        $today = new DateTimeImmutable('today');
+        $containerId = 'enplus-booking-form-' . spl_object_id($this);
+        $activeCount = $editBooking === null ? BookingTable::getCount([
+            '=OWNER_ID' => $userId,
+            '=STATUS' => ['new', 'issued'],
+        ]) : 0;
+        $formKey = $editBooking === null
+            ? (string)($this->arParams['FORM_KEY'] ?? 'booking-create')
+            : 'booking-edit-' . (int)$editBooking['ID'];
+
         $this->arResult = [
-            'CONTAINER_ID' => 'enplus-booking-form-' . spl_object_id($this),
+            'CONTAINER_ID' => $containerId,
             'QTY' => $quantity,
             'MAX_QTY' => $maxQuantity,
             'DATES' => array_map([$this, 'prepareDate'], $service->getMatrix($quantity, $dateFrom)),
             'RETURN_DATE_PREVIEW' => $service->getReturnDatePreview($dateFrom),
             'EDIT_BOOKING' => $editBooking === null ? null : $this->prepareEditBooking($editBooking),
+            'FORM_TIMEOUT' => $formTimeout,
+            'FORM_KEY' => $formKey,
+            'USER_ID' => $userId,
+            'HAS_ACTIVE_BOOKING' => $activeCount > 0,
+            'TODAY' => $today->format('Y-m-d'),
+            'MAX_DATE' => $today->modify("+{$horizon} days")->format('Y-m-d'),
         ];
 
         $this->includeComponentTemplate();

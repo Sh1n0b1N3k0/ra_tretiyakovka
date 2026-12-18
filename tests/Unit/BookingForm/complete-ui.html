@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BookingForm completion test</title>
+    <link rel="stylesheet" href="../../../local/components/enplus/booking.form/templates/default/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div id="complete" data-booking-form><script type="application/json" data-booking-form-config>
+{"qty":2,"maxQuantity":6,"formTimeout":2,"formKey":"complete","userId":42,"maxDate":"2026-12-28","hasActiveBooking":false,"dates":[
+{"date":"2026-12-21","weekday":"Пн","available":6,"status":"available"},{"date":"2026-12-22","weekday":"Вт","available":5,"status":"available"},{"date":"2026-12-23","weekday":"Ср","available":0,"status":"closed"},{"date":"2026-12-24","weekday":"Чт","available":4,"status":"available"},{"date":"2026-12-25","weekday":"Пт","available":4,"status":"available"}]}
+</script></div>
+<div id="active" data-booking-form><script type="application/json" data-booking-form-config>
+{"qty":1,"maxQuantity":6,"formTimeout":900,"formKey":"active","userId":42,"maxDate":"2026-12-28","hasActiveBooking":true,"dates":[{"date":"2026-12-21","weekday":"Пн","available":6,"status":"available"}]}
+</script></div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    const calls = [];
+    window.BX = {
+        ready: function (callback) { window.__ready = callback; },
+        ajax: {runAction: function (action, options) {
+            calls.push({action: action, options: options});
+            if (action === 'enplus:booking.calcDeadline') {
+                return Promise.resolve({data: {return_date: '2026-12-28'}});
+            }
+            return Promise.resolve({data: {reset: true}});
+        }}
+    };
+    function assert(condition, message) { if (!condition) { throw new Error(message); } }
+    window.addEventListener('load', function () {
+        (async function () {
+            window.__ready();
+            await Vue.nextTick();
+            const forms = document.querySelectorAll('form.booking-form');
+            const root = forms[0];
+            const activeForm = forms[1];
+            assert(root.querySelector('[data-booking-countdown]').textContent.includes('00:0'), 'Countdown not visible');
+            assert(localStorage.getItem('enplus.booking.form.42.complete'), 'Isolated timestamp missing');
+            root.querySelector('[data-date="2026-12-21"]').click();
+            await Vue.nextTick();
+            root.querySelector('[data-date="2026-12-25"]').click();
+            await Vue.nextTick();
+            await new Promise(function (resolve) { setTimeout(resolve, 0); });
+            assert(calls.some(function (call) { return call.action === 'enplus:booking.calcDeadline'; }), 'Deadline API missing');
+            assert(root.querySelector('.booking-form__return').textContent.includes('2026-12-28'), 'Deadline not visible');
+            assert(root.querySelector('[data-booking-v04]'), 'V04 warning missing');
+            assert(!root.querySelector('[data-booking-create]').disabled, 'V04 blocked continuation');
+            assert(activeForm.querySelector('[data-booking-create]').disabled, 'Active limit did not disable button');
+            assert(activeForm.querySelector('[data-booking-active]'), 'Active limit explanation missing');
+
+            await new Promise(function (resolve) { setTimeout(resolve, 2100); });
+            const reset = calls.find(function (call) { return call.action === 'enplus:booking.reset'; });
+            assert(reset, 'Production reset not called');
+            assert(!('id' in reset.options.data), 'Reset attempted to cancel a booking');
+            assert(localStorage.getItem('enplus.booking.form.42.complete') === null, 'Expired timestamp not cleared');
+            assert(root.querySelector('[name="date_from"]').value === '', 'Expired selection not cleared');
+            assert(root.querySelector('[data-booking-create]').disabled, 'Expired form remains submittable');
+            const result = document.getElementById('result');
+            result.dataset.status = 'passed';
+            result.textContent = 'COMPLETE UI TESTS PASSED: deadline C01-C03 API, V04 nonblocking, active limit, Option countdown, isolated storage, safe reset';
+        })().catch(function (error) {
+            const result = document.getElementById('result');
+            result.dataset.status = 'failed';
+            result.textContent = 'COMPLETE UI TESTS FAILED: ' + error.message;
+        });
+    });
+})();
+</script>
+<script src="../../../local/components/enplus/booking.form/templates/default/script.js"></script>
+</body></html>

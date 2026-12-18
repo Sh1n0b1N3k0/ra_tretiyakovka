@@ -18,6 +18,12 @@ $configJson = Json::encode([
     'returnDatePreview' => $arResult['RETURN_DATE_PREVIEW'],
     'debounceDelay' => 300,
     'editBooking' => $arResult['EDIT_BOOKING'] ?? null,
+    'formTimeout' => $arResult['FORM_TIMEOUT'] ?? 0,
+    'formKey' => $arResult['FORM_KEY'] ?? 'booking-create',
+    'userId' => $arResult['USER_ID'] ?? 0,
+    'hasActiveBooking' => $arResult['HAS_ACTIVE_BOOKING'] ?? false,
+    'today' => $arResult['TODAY'] ?? '',
+    'maxDate' => $arResult['MAX_DATE'] ?? '',
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 ?>
 <div id="<?= $containerId ?>" class="booking-form" data-booking-form>

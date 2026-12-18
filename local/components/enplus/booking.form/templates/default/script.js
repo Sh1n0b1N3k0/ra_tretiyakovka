@@ -38,7 +38,18 @@
                 selectionError: '',
                 saving: false,
                 updateError: '',
-                updateSuccess: ''
+                updateSuccess: '',
+                formTimeout: Number(this.initialConfig.formTimeout || 0),
+                formKey: String(this.initialConfig.formKey || 'booking-create'),
+                userId: Number(this.initialConfig.userId || 0),
+                hasActiveBooking: Boolean(this.initialConfig.hasActiveBooking),
+                maxDate: this.initialConfig.maxDate || '',
+                remainingSeconds: Number(this.initialConfig.formTimeout || 0),
+                countdownTimer: null,
+                formStartedAt: 0,
+                expired: false,
+                createSuccess: '',
+                deadlineRequestId: 0
             };
         },
         methods: {
@@ -77,6 +88,7 @@
                 return quantity;
             },
             onQtyInput: function (event) {
+                this.touchDraft();
                 this.draftQty = event.target.value;
                 this.requestId++;
                 clearTimeout(this.debounceTimer);
@@ -123,7 +135,9 @@
                     }
 
                     this.dates = response.data.dates.map((entry) => this.createDate(entry));
-                    this.returnDatePreview = response.data.return_date_preview || '';
+                    if (!this.dateTo) {
+                        this.returnDatePreview = response.data.return_date_preview || '';
+                    }
                     this.loading = false;
                     this.requestError = '';
                     this.ensureSelectionAvailable();
@@ -156,8 +170,22 @@
             },
             isRangeAvailable: function (start, end) {
                 const range = this.rangeBetween(start, end);
+                if (range.length === 0 || !this.isSelectable(range[0]) || !this.isSelectable(range[range.length - 1])) {
+                    return false;
+                }
 
-                return range.length > 0 && range.every(this.isSelectable);
+                return range.every(function (date) {
+                    return date.status === 'available' || date.status === 'closed';
+                });
+            },
+            closedDatesInRange: function () {
+                if (!this.dateFrom || !this.dateTo) {
+                    return [];
+                }
+
+                return this.rangeBetween(this.dateFrom, this.dateTo).filter(function (date) {
+                    return date.status === 'closed';
+                });
             },
             commitRange: function (start, end) {
                 if (!this.isRangeAvailable(start, end)) {
@@ -168,6 +196,8 @@
                 this.dateFrom = start < end ? start : end;
                 this.dateTo = start < end ? end : start;
                 this.selectionError = '';
+                this.touchDraft();
+                this.loadReturnDate();
 
                 return true;
             },
@@ -191,6 +221,7 @@
                 }
 
                 if (!this.dateFrom || this.dateTo) {
+                    this.touchDraft();
                     this.dateFrom = date.date;
                     this.dateTo = '';
                     this.selectionError = '';
@@ -342,8 +373,132 @@
 
                 return 'Доступно: ' + date.available;
             },
+            loadReturnDate: function () {
+                if (!this.dateFrom || !this.dateTo) {
+                    return Promise.resolve();
+                }
+                const requestId = ++this.deadlineRequestId;
+
+                return global.BX.ajax.runAction('enplus:booking.calcDeadline', {
+                    data: {date_from: this.dateFrom, date_to: this.dateTo}
+                }).then((response) => {
+                    if (requestId === this.deadlineRequestId) {
+                        this.returnDatePreview = response.data.return_date;
+                    }
+                }).catch((error) => {
+                    if (requestId === this.deadlineRequestId) {
+                        this.requestError = this.errorMessage(error);
+                    }
+                });
+            },
+            submitDisabled: function () {
+                return this.expired
+                    || this.saving
+                    || this.readQuantity(this.draftQty) === null
+                    || !this.dateFrom
+                    || !this.dateTo
+                    || (this.maxDate && this.dateTo > this.maxDate)
+                    || (!this.editBooking && this.hasActiveBooking)
+                    || !this.isRangeAvailable(this.dateFrom, this.dateTo);
+            },
+            submitBooking: function () {
+                if (this.editBooking || this.submitDisabled()) {
+                    return;
+                }
+                this.saving = true;
+
+                return global.BX.ajax.runAction('enplus:booking.create', {
+                    data: {date_from: this.dateFrom, date_to: this.dateTo, card_qty: this.qty}
+                }).then((response) => {
+                    this.saving = false;
+                    this.createSuccess = 'Бронь №' + response.data.bookingId + ' создана';
+                    this.hasActiveBooking = true;
+                    this.clearDraftTimestamp();
+                }).catch((error) => {
+                    this.saving = false;
+                    this.requestError = this.errorMessage(error);
+                });
+            },
+            storageKey: function () {
+                return 'enplus.booking.form.' + this.userId + '.' + this.formKey;
+            },
+            touchDraft: function () {
+                if (this.formTimeout < 1 || !global.localStorage || this.expired) {
+                    return;
+                }
+                const now = Date.now();
+                if (!this.formStartedAt) {
+                    this.formStartedAt = now;
+                }
+                try {
+                    global.localStorage.setItem(this.storageKey(), String(this.formStartedAt));
+                } catch (error) {
+                    return;
+                }
+            },
+            clearDraftTimestamp: function () {
+                if (this.formTimeout < 1) {
+                    return;
+                }
+                if (global.localStorage) {
+                    try {
+                        global.localStorage.removeItem(this.storageKey());
+                    } catch (error) {
+                        return;
+                    }
+                }
+            },
+            startCountdown: function () {
+                if (this.formTimeout < 1 || !global.localStorage) {
+                    return;
+                }
+                const now = Date.now();
+                let started = 0;
+                try {
+                    started = Number(global.localStorage.getItem(this.storageKey()));
+                } catch (error) {
+                    started = 0;
+                }
+                this.formStartedAt = started > 0 ? started : now;
+                this.touchDraft();
+                this.updateCountdown();
+                if (!this.expired) {
+                    this.countdownTimer = setInterval(() => this.updateCountdown(), 1000);
+                }
+            },
+            updateCountdown: function () {
+                const elapsed = Math.floor((Date.now() - this.formStartedAt) / 1000);
+                this.remainingSeconds = Math.max(0, this.formTimeout - elapsed);
+                if (this.remainingSeconds === 0 && !this.expired) {
+                    this.expireForm();
+                }
+            },
+            countdownText: function () {
+                const minutes = Math.floor(this.remainingSeconds / 60);
+                const seconds = this.remainingSeconds % 60;
+
+                return String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+            },
+            expireForm: function () {
+                if (this.expired) {
+                    return Promise.resolve();
+                }
+                this.expired = true;
+                clearInterval(this.countdownTimer);
+
+                return global.BX.ajax.runAction('enplus:booking.reset', {
+                    data: {form_key: this.formKey}
+                }).catch(() => null).then(() => {
+                    this.dateFrom = '';
+                    this.dateTo = '';
+                    this.draftQty = '1';
+                    this.qty = 1;
+                    this.returnDatePreview = '';
+                    this.clearDraftTimestamp();
+                });
+            },
             saveUpdate: function () {
-                if (!this.editBooking || this.saving) {
+                if (!this.editBooking || this.saving || this.submitDisabled()) {
                     return;
                 }
                 if (!this.dateFrom || !this.dateTo || this.readQuantity(this.draftQty) === null) {
@@ -378,6 +533,7 @@
                     this.returnDatePreview = updated.returnDate;
                     this.saving = false;
                     this.updateSuccess = 'Изменения сохранены';
+                    this.clearDraftTimestamp();
                 }).catch((error) => {
                     this.saving = false;
                     this.updateError = this.errorMessage(error);
@@ -409,10 +565,12 @@
             global.document.addEventListener('touchend', this.boundTouchend, {passive: true});
             global.document.addEventListener('touchcancel', this.boundTouchcancel, {passive: true});
             global.document.addEventListener('touchmove', this.boundTouchmove, {passive: true});
+            this.startCountdown();
         },
         beforeDestroy: function () {
             clearTimeout(this.debounceTimer);
             clearTimeout(this.touchClickTimer);
+            clearInterval(this.countdownTimer);
             this.touchStart = null;
             global.document.removeEventListener('mouseup', this.boundMouseup);
             global.document.removeEventListener('touchend', this.boundTouchend);
@@ -421,6 +579,9 @@
         },
         template: `
             <form class="booking-form" @submit.prevent>
+                <div class="booking-form__countdown" v-if="formTimeout > 0" data-booking-countdown>
+                    До сброса формы: <strong>{{ countdownText() }}</strong>
+                </div>
                 <div class="booking-form__fields">
                     <label class="booking-form__label">
                         Количество карт
@@ -493,7 +654,15 @@
                         <span class="booking-form__available">{{ availabilityText(date) }}</span>
                     </button>
                 </div>
+                <p class="booking-form__warning" v-if="closedDatesInRange().length" data-booking-v04 role="alert">
+                    Внимание: в выбранном диапазоне есть закрытые даты. Это не блокирует продолжение.
+                </p>
                 <p class="booking-form__status" role="status" aria-live="polite" data-booking-status>{{ statusText() }}</p>
+                <button class="booking-form__save" v-if="!editBooking" type="button" :disabled="submitDisabled()" @click="submitBooking" data-booking-create>
+                    {{ saving ? 'Создание…' : 'Забронировать' }}
+                </button>
+                <p class="booking-form__warning" v-if="!editBooking && hasActiveBooking" data-booking-active>У вас уже есть активная бронь.</p>
+                <p role="status" data-booking-create-success>{{ createSuccess }}</p>
                 <p class="booking-form__return" v-if="returnDatePreview">Предварительная дата возврата: {{ returnDatePreview }}</p>
             </form>
         `

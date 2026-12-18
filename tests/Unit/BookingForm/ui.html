@@ -155,8 +155,10 @@
             mouse(cell('2026-12-25'), 'mouseover');
             mouse(cell('2026-12-25'), 'mouseup');
             await Vue.nextTick();
-            assert(document.querySelector('[name="date_from"]').value === '2026-12-24', 'Drag across closed day changed selection');
-            assert(document.querySelector('[data-booking-status]').textContent.includes('недоступные даты'), 'Invalid drag error is missing');
+            assert(document.querySelector('[name="date_from"]').value === '2026-12-21', 'Closed internal day incorrectly blocked range');
+            assert(document.querySelector('[name="date_to"]').value === '2026-12-25', 'Closed internal range end missing');
+            assert(document.querySelector('[data-booking-v04]').textContent.includes('не блокирует'), 'V04 warning is missing');
+            assert(!document.querySelector('[data-booking-create]').disabled, 'V04 incorrectly blocked continuation');
 
             await input(6);
             assert(document.querySelector('[name="date_from"]').value === '', 'Unavailable selection was not cleared');

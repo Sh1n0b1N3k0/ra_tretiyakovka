@@ -151,9 +151,12 @@
         await Vue.nextTick();
         assert(cell('2026-12-24').classList.contains('available'), 'Qty did not recolor the mobile matrix');
         await new Promise(function (resolve) { setTimeout(resolve, 330); });
-        assert(requests.length === 1, 'Mobile qty did not send one debounced request');
-        assert(requests[0].options.data.qty === 2, 'Mobile qty API payload changed');
-        requests[0].resolve({data: {dates: responseDates(), return_date_preview: '2026-12-23'}});
+        const availabilityRequests = requests.filter(function (request) {
+            return request.action === 'enplus:availability.get';
+        });
+        assert(availabilityRequests.length === 1, 'Mobile qty did not send one debounced request');
+        assert(availabilityRequests[0].options.data.qty === 2, 'Mobile qty API payload changed');
+        availabilityRequests[0].resolve({data: {dates: responseDates(), return_date_preview: '2026-12-23'}});
         await new Promise(function (resolve) { setTimeout(resolve, 0); });
         await Vue.nextTick();
         assert(document.querySelector('[name="date_from"]').value === '2026-12-21', 'Qty/API behavior did not preserve valid range');

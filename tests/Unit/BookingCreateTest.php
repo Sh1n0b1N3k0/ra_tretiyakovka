@@ -110,7 +110,7 @@ function runBookingCreateUnitTests(): int
             assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM b_enplus_booking')->fetchColumn());
             assertSame([], \CAgent::$agents);
         },
-        'agent is removed on issue, cancel and expired automatic cancellation' => static function (): void {
+        'agent is removed on issue, cancel and expiry without cancelling a confirmed booking' => static function (): void {
             $pdo = createSqliteConnection();
             $date = nextBookingDate();
             insertStock($pdo, $date, 10, 0, 10);
@@ -132,9 +132,9 @@ function runBookingCreateUnitTests(): int
             $expiredStatus = $pdo->query(
                 'SELECT STATUS FROM b_enplus_booking WHERE ID = ' . $expired['bookingId']
             )->fetch()['STATUS'];
-            assertSame('cancelled', $expiredStatus);
-            assertSame(9, (int)fetchStock($pdo, $date)['AVAILABLE']);
-            assertSame(1, (int)fetchStock($pdo, $date)['RESERVED']);
+            assertSame('new', $expiredStatus);
+            assertSame(8, (int)fetchStock($pdo, $date)['AVAILABLE']);
+            assertSame(2, (int)fetchStock($pdo, $date)['RESERVED']);
         },
         'R1 cannot create for another owner but R2 can' => static function (): void {
             $pdo = createSqliteConnection();

@@ -47,6 +47,12 @@ final class BookingController extends Controller
                     new Csrf(),
                 ],
             ],
+            'calcDeadline' => [
+                'prefilters' => [new Authentication(), new HttpMethod(['POST']), new Csrf()],
+            ],
+            'reset' => [
+                'prefilters' => [new Authentication(), new HttpMethod(['POST']), new Csrf()],
+            ],
             'adminList' => [
                 'prefilters' => [
                     new Authentication(),
@@ -143,6 +149,25 @@ final class BookingController extends Controller
         );
 
         return $this->getBookingService()->update($id, $dto, $userId);
+    }
+
+    public function calcDeadlineAction(string $date_from, string $date_to): array
+    {
+        $this->requireAccess(ActionDictionary::ACTION_BOOKING_CREATE, 'booking.calcDeadline');
+        $service = ServiceLocator::getInstance()->get(\Beta\Enplus\Booking\Service\ValidationService::class);
+
+        return [
+            'return_date' => $service->calcReturnDate($date_to)->format('Y-m-d'),
+        ];
+    }
+
+    public function resetAction(string $form_key = ''): array
+    {
+        $userId = (int)$this->getCurrentUser()->getId();
+        $this->requireAccess(ActionDictionary::ACTION_BOOKING_CREATE, 'booking.reset');
+        unset($_SESSION['enplus.booking.draft'][$userId][$form_key]);
+
+        return ['reset' => true];
     }
 
     private function getBookingService(): BookingService

@@ -14,6 +14,10 @@ $routes->prefix('booking/api/v1')->group(static function (RoutingConfigurator $r
         ->name('enplus.booking.user.search');
     $routes->post('/booking', [BookingController::class, 'create'])
         ->name('enplus.booking.booking.create');
+    $routes->post('/booking/calc-deadline', [BookingController::class, 'calcDeadline'])
+        ->name('enplus.booking.booking.calc-deadline');
+    $routes->post('/booking/reset', [BookingController::class, 'reset'])
+        ->name('enplus.booking.booking.reset');
     $routes->put('/booking/{id}', [BookingController::class, 'update'])
         ->where('id', '\d+')
         ->name('enplus.booking.booking.update');
