@@ -106,7 +106,7 @@ function assertAccessHttpDenied(array $case, int $userId, int $status, array $re
 $failures = 0;
 try {
     $tests = [
-        'HTTP R2 reaches all 21 actions without AccessLog writes' => static function () use ($base): void {
+        'HTTP R2 reaches all 24 actions without AccessLog writes' => static function () use ($base): void {
             foreach (accessMiddlewareMatrix() as $case) {
                 [$status, $response] = accessMiddlewareRequest($base, $case, 100);
                 assertAccessHttpSuccess($case, $status, $response);

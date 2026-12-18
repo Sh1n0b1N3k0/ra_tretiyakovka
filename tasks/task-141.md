@@ -28,6 +28,7 @@
 - PHP Role UI: 3 группы (R1/R2/anonymous capability map, recursive menu handler, PHP conditional navigation). AdminBoard PHP 3/3, BookingForm 6/6; task-140 HTTP 3/3 — все 21 actions R1/R2/anonymous и AccessLog сохранены.
 - Реальный встроенный Chromium + PHP server-render harness: R1/R2 menu/controls, R1 own booking, R2 create-for-other и actions, MutationObserver no-flash, protected API trace и console errors 0. Все 8 существующих AdminBoard DOM-сценариев также пройдены.
 - `tests/run.php`: 119 unit-групп; JS 107/107 (AdminBoard 41/41). EventLog PHP 3/3, NsiPanel 3/3, NsiController 21/21, AccessPolicy 8/8. PHP lint и `git diff --check` пройдены.
+- После интеграции task-114/128 (`0179e77`): 124 unit-группы, JS 112/112, BookingMy PHP 3/3 и browser DOM пройдены; access matrix расширена до 24 actions (`calcDeadline`, `reset`, `myList`), HTTP 3/3 = 72 запроса. R1/R2 no-flash browser повторены, чужие изменения сохранены.
 - HANDOFF.md, docs/test-cases и task-139 не изменялись. Task-139 остаётся `Blocked`: реальные серверные группы не настраивались.
 - Ограничение: реальные группы и страница ядра 26.800.0 не запускались; использованы component/Engine test doubles, PHP template server render и браузерные BX mocks. MySQL integration пропущена без DSN.
 
