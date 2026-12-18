@@ -144,6 +144,24 @@ class ReservationService
         return $booking;
     }
 
+    public function lockNotificationBooking(int $bookingId): array
+    {
+        $result = Application::getConnection()->query(
+            'SELECT ID, USER_ID, OWNER_ID, DATE_FROM, DATE_TO, RETURN_DATE, CARD_QTY, STATUS,
+                    IS_OVERDUE, NOTIF_T01_DATE, NOTIF_T02_DATE, NOTIF_T03_DATE, NOTIF_T03_SCHEDULED_DATE
+             FROM b_enplus_booking
+             WHERE ID = ?
+             FOR UPDATE',
+            [$bookingId]
+        );
+        $booking = $result->fetch();
+        if (!is_array($booking)) {
+            throw new RuntimeException("BOOKING_NOT_FOUND: {$bookingId}");
+        }
+
+        return $booking;
+    }
+
     public function lockStockRange(string $dateFrom, string $dateTo): array
     {
         $result = Application::getConnection()->query(

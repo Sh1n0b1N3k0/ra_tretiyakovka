@@ -461,6 +461,7 @@ namespace Bitrix\Main\Mail {
     {
         public static array $sent = [];
         public static array $failFor = [];
+        public static int $delayMicroseconds = 0;
 
         public static function send(array $fields): void
         {
@@ -470,6 +471,9 @@ namespace Bitrix\Main\Mail {
             if (in_array($bookingId . ':' . $eventName, self::$failFor, true)) {
                 throw new \RuntimeException('Mail transport failed for booking ' . $bookingId);
             }
+            if (self::$delayMicroseconds > 0) {
+                usleep(self::$delayMicroseconds);
+            }
 
             self::$sent[] = $fields;
         }
@@ -478,6 +482,7 @@ namespace Bitrix\Main\Mail {
         {
             self::$sent = [];
             self::$failFor = [];
+            self::$delayMicroseconds = 0;
         }
     }
 }
@@ -931,6 +936,7 @@ namespace Enplus\Tests {
             NOTIF_T01_DATE TEXT NULL,
             NOTIF_T02_DATE TEXT NULL,
             NOTIF_T03_DATE TEXT NULL,
+            NOTIF_T03_SCHEDULED_DATE TEXT NULL,
             RESERVED_DATES TEXT NOT NULL
         )');
         $pdo->exec('CREATE TABLE b_enplus_card_stock (

@@ -38,6 +38,7 @@ class BookingTable extends DataManager
             new DateField('NOTIF_T01_DATE'),
             new DateField('NOTIF_T02_DATE'),
             new DateField('NOTIF_T03_DATE'),
+            new DateField('NOTIF_T03_SCHEDULED_DATE'),
             new TextField('RESERVED_DATES'),
             new DatetimeField('CREATED_AT'),
             new DatetimeField('UPDATED_AT'),
