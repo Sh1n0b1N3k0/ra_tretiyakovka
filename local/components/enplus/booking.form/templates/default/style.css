@@ -1,3 +1,14 @@
+.booking-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.booking-navigation a {
+    color: #1769aa;
+}
+
 .booking-form {
     --booking-border: #d9e0e8;
     --booking-muted: #64748b;

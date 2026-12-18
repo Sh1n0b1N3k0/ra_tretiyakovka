@@ -6,6 +6,7 @@ use Beta\Enplus\Booking\Access\AvailabilityAccessController;
 use Beta\Enplus\Booking\Model\AccessLogTable;
 use Beta\Enplus\Booking\Model\BookingTable;
 use Beta\Enplus\Booking\Service\AvailabilityService;
+use Beta\Enplus\Booking\Service\UiAccessService;
 use Bitrix\Main\AccessDeniedException;
 use Bitrix\Main\Config\Option;
 use Bitrix\Main\Context;
@@ -75,9 +76,20 @@ final class EnplusBookingFormComponent extends CBitrixComponent
             'HAS_ACTIVE_BOOKING' => $activeCount > 0,
             'TODAY' => $today->format('Y-m-d'),
             'MAX_DATE' => $today->modify("+{$horizon} days")->format('Y-m-d'),
+            'UI_ACCESS' => $this->getUiAccess($userId),
         ];
 
         $this->includeComponentTemplate();
+    }
+
+    private function getUiAccess(int $userId): array
+    {
+        $service = ServiceLocator::getInstance()->get(UiAccessService::class);
+        if (!$service instanceof UiAccessService) {
+            throw new RuntimeException('UiAccessService is not registered');
+        }
+
+        return $service->forUser($userId);
     }
 
     private function prepareEditBooking(array $booking): array

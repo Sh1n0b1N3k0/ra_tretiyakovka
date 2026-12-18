@@ -32,6 +32,7 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Service\NsiService'           => 'lib/service/nsiservice.php',
         'Beta\Enplus\Booking\Service\CalendarImportService' => 'lib/service/calendarimportservice.php',
         'Beta\Enplus\Booking\Service\EmployeeSearchService' => 'lib/service/employeesearchservice.php',
+        'Beta\Enplus\Booking\Service\UiAccessService'       => 'lib/service/uiaccessservice.php',
 
         // Controllers
         'Beta\Enplus\Booking\Controller\BaseController'    => 'lib/controller/base.php',

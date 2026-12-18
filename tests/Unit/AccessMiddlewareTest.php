@@ -116,6 +116,9 @@ function accessMiddlewareMatrix(): array
         'create' => ['endpoint' => 'booking.create', 'r1_allowed' => true, 'csrf' => true],
         'cancel' => ['endpoint' => 'booking.cancel', 'r1_allowed' => true, 'csrf' => true],
         'update' => ['endpoint' => 'booking.update', 'r1_allowed' => true, 'csrf' => true],
+        'calcDeadline' => ['endpoint' => 'booking.calcDeadline', 'r1_allowed' => true, 'csrf' => true],
+        'reset' => ['endpoint' => 'booking.reset', 'r1_allowed' => true, 'csrf' => true],
+        'myList' => ['endpoint' => 'booking.myList', 'r1_allowed' => true, 'csrf' => true],
         'adminList' => ['endpoint' => 'booking.adminList'],
     ]);
     $append(NsiController::class, [
@@ -194,9 +197,9 @@ function assertAccessDenied(BaseController $controller, string $action, int $use
 function runAccessMiddlewareUnitTests(): int
 {
     $tests = [
-        'all 21 actions have exactly one leading access filter and preserve Authentication HTTP and CSRF' => static function (): void {
+        'all 24 actions have exactly one leading access filter and preserve Authentication HTTP and CSRF' => static function (): void {
             $matrix = accessMiddlewareMatrix();
-            assertSame(21, count($matrix));
+            assertSame(24, count($matrix));
             foreach ($matrix as $case) {
                 $controller = accessMiddlewareController($case['controller'], 100);
                 $config = $controller->configureActions()[$case['action']];

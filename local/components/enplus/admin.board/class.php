@@ -4,8 +4,10 @@ declare(strict_types=1);
 use Beta\Enplus\Booking\Access\ActionDictionary;
 use Beta\Enplus\Booking\Access\AdminAccessController;
 use Beta\Enplus\Booking\Model\AccessLogTable;
+use Beta\Enplus\Booking\Service\UiAccessService;
 use Bitrix\Main\AccessDeniedException;
 use Bitrix\Main\Context;
+use Bitrix\Main\DI\ServiceLocator;
 use Bitrix\Main\Loader;
 use Bitrix\Main\Type\DateTime;
 
@@ -26,9 +28,20 @@ final class EnplusAdminBoardComponent extends CBitrixComponent
 
         $this->arResult = [
             'CONTAINER_ID' => 'enplus-admin-board-' . spl_object_id($this),
+            'UI_ACCESS' => $this->getUiAccess($userId),
         ];
 
         $this->includeComponentTemplate();
+    }
+
+    private function getUiAccess(int $userId): array
+    {
+        $service = ServiceLocator::getInstance()->get(UiAccessService::class);
+        if (!$service instanceof UiAccessService) {
+            throw new RuntimeException('UiAccessService is not registered');
+        }
+
+        return $service->forUser($userId);
     }
 
     private function denyAccess(int $userId): void

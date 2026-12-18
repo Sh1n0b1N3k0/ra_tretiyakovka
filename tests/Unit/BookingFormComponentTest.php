@@ -68,6 +68,10 @@ $tests['R1 receives the initial inclusive T+7 matrix and template without anothe
     assertSame(0, $component->arResult['DATES'][2]['available']);
     assertSame('2026-12-22', $component->arResult['RETURN_DATE_PREVIEW']);
     assertSame('Europe/Moscow', date_default_timezone_get());
+    assertSame('R1', $component->arResult['UI_ACCESS']['role']);
+    assertSame(true, $component->arResult['UI_ACCESS']['permissions']['booking_create']);
+    assertSame(false, $component->arResult['UI_ACCESS']['permissions']['booking_issue']);
+    assertSame(false, $component->arResult['UI_ACCESS']['permissions']['nsi_view']);
 };
 
 $tests['Anonymous page access returns HTTP 403 and writes an MSK access log'] = static function (): void {
