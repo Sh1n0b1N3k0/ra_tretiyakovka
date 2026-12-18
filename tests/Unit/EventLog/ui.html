@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Event log browser test</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../local/components/enplus/eventlog/templates/default/style.css">
+    <style>
+        body { margin: 0; padding: 16px; }
+        #result { max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div id="eventlog-browser" data-eventlog></div>
+<pre id="result">RUNNING</pre>
+<script>
+(function () {
+    'use strict';
+
+    const requests = [];
+    const consoleErrors = [];
+    const originalConsoleError = console.error.bind(console);
+    let ready;
+    window.__testDone = false;
+    window.__navigationMarker = 'eventlog-no-reload';
+    window.__eventLogConsoleErrors = consoleErrors;
+    console.error = function () {
+        consoleErrors.push(Array.from(arguments).map(String).join(' '));
+        originalConsoleError.apply(null, arguments);
+    };
+    window.addEventListener('error', function (event) {
+        consoleErrors.push(event.message || 'window error');
+    });
+    window.addEventListener('unhandledrejection', function (event) {
+        consoleErrors.push(String(event.reason || 'unhandled rejection'));
+    });
+
+    window.BX = {
+        ready: function (callback) {
+            ready = callback;
+        },
+        ajax: {
+            runAction: function (action, options) {
+                return new Promise(function (resolve, reject) {
+                    requests.push({action: action, options: options || {}, resolve: resolve, reject: reject});
+                });
+            }
+        }
+    };
+
+    function event(id, operation, actorId, actorRole, entityType, entityId, timestamp) {
+        return {
+            id: id,
+            timestamp: timestamp || '2026-12-17T08:30:00+03:00',
+            operation: operation,
+            entity_type: entityType || 'booking',
+            entity_id: entityId || 12,
+            actor_id: actorId,
+            actor_role: actorRole,
+            old_data: {STATUS: 'archived'},
+            new_data: {STATUS: 'new'}
+        };
+    }
+
+    const restored = event(1, 'restore', 100, 'R2', 'booking', 12);
+    restored.new_data = {
+        STATUS: 'new',
+        password: 'raw-password-secret',
+        nested: {api_token: 'raw-token-secret'},
+        safe: '<img id="eventlog-xss" src=x onerror="window.__xss=1">'
+    };
+    const stock = event(2, 'stock_edit', 0, 'system', 'stock', 20, '2026-12-16T20:59:59Z');
+    stock.old_data = {TOTAL: 10};
+    stock.new_data = {TOTAL: 12, cookie: 'raw-cookie-secret'};
+    const updated = event(3, 'update', 200, 'R1', 'booking', 11, '2026-12-16T12:00:00+03:00');
+    updated.old_data = {CARD_QTY: 1};
+    updated.new_data = {CARD_QTY: 2};
+    const closed = event(4, 'close', 100, 'R2', 'booking', 10, '2026-12-16T23:59:59+03:00');
+    closed.old_data = {STATUS: 'issued'};
+    closed.new_data = {STATUS: 'closed'};
+    const issued = event(5, 'issue', 100, 'R2', 'booking', 10, '2026-12-16T00:00:00+03:00');
+    issued.old_data = {STATUS: 'new'};
+    issued.new_data = {STATUS: 'issued'};
+
+    const pageOne = {items: [restored, stock], total: 45, page: 1, limit: 20};
+    const pageTwo = {items: [updated], total: 45, page: 2, limit: 20};
+    const pageThree = {items: [closed], total: 45, page: 3, limit: 20};
+
+    function flush() {
+        return new Promise(function (resolve) {
+            setTimeout(resolve, 0);
+        });
+    }
+
+    function assert(condition, message) {
+        if (!condition) {
+            throw new Error(message);
+        }
+    }
+
+    function setValue(input, value) {
+        input.value = value;
+        input.dispatchEvent(new Event(input.tagName === 'SELECT' ? 'change' : 'input', {bubbles: true}));
+    }
+
+    function rows() {
+        return document.querySelectorAll('.eventlog__table tbody tr');
+    }
+
+    function currentPage() {
+        const current = document.querySelector('.eventlog__page[aria-current="page"]');
+        return current ? Number(current.textContent.trim()) : null;
+    }
+
+    function respond(index, data) {
+        requests[index].resolve({data: data});
+    }
+
+    function assertRequest(index, page, filters) {
+        assert(requests[index].action === 'enplus:eventlog.list', 'Wrong production action');
+        assert(requests[index].options.data.page === page, 'Wrong requested page');
+        assert(requests[index].options.data.limit === 20, 'Wrong requested limit');
+        assert(JSON.stringify(requests[index].options.data.filters) === JSON.stringify(filters || {}),
+            'Wrong filters: ' + JSON.stringify(requests[index].options.data.filters));
+    }
+
+    async function run() {
+        const result = document.getElementById('result');
+        try {
+            ready();
+            await flush();
+            assertRequest(0, 1, {});
+            respond(0, pageOne);
+            await flush();
+
+            assert(document.querySelector('.eventlog__table caption').textContent.includes('МСК'),
+                'Accessible MSK caption is missing');
+            assert(document.querySelectorAll('.eventlog__table thead th[scope="col"]').length === 6,
+                'Six accessible columns are missing');
+            assert(document.querySelector('.eventlog__table-wrap').getAttribute('tabindex') === '0',
+                'Scrollable table region is not keyboard focusable');
+            assert(rows().length === 2, 'Initial rows are missing');
+            assert(rows()[0].querySelector('th[scope="row"]').textContent === '17.12.2026 08:30:00',
+                'R2 event timestamp is not formatted in MSK');
+            assert(rows()[0].textContent.includes('#100'), 'Initiator id is missing');
+            assert(rows()[0].textContent.includes('Администратор (R2)'), 'R2 role label is missing');
+            assert(rows()[0].textContent.includes('Восстановление'), 'Operation label is missing');
+            assert(rows()[0].textContent.includes('Бронь #12'), 'Entity label is missing');
+            assert(rows()[1].textContent.includes('16.12.2026 23:59:59'), 'UTC timestamp was not converted to MSK');
+            assert(rows()[1].textContent.includes('Система') && rows()[1].textContent.includes('Остаток #20'),
+                'System stock event labels are wrong');
+            assert(!document.getElementById('eventlog-xss') && !window.__xss, 'JSON HTML was injected');
+            assert(rows()[0].textContent.includes('<img id='), 'Safe JSON string is not visible as text');
+            assert(!document.querySelector('.eventlog').textContent.includes('raw-password-secret'), 'Password was not redacted');
+            assert(!document.querySelector('.eventlog').textContent.includes('raw-token-secret'), 'Token was not redacted');
+            assert(!document.querySelector('.eventlog').textContent.includes('raw-cookie-secret'), 'Cookie was not redacted');
+            assert((rows()[0].textContent.match(/\[redacted\]/g) || []).length === 2,
+                'Nested redaction markers are missing');
+            assert(document.querySelector('.eventlog__total').textContent.includes('45'), 'Total is missing');
+            assert(document.querySelector('.eventlog__prev').disabled, 'Previous must be disabled on page one');
+            assert(Array.from(document.querySelectorAll('.eventlog__page')).map(function (button) {
+                return button.textContent.trim();
+            }).join(',') === '1,2,3', 'Page numbers are wrong');
+
+            document.querySelectorAll('.eventlog__page')[1].click();
+            await flush();
+            assertRequest(1, 2, {});
+            respond(1, pageTwo);
+            await flush();
+            assert(currentPage() === 2 && rows()[0].dataset.eventId === '3', 'Page number navigation failed');
+            assert(rows()[0].textContent.includes('Сотрудник (R1)'), 'R1 actor role formatting is wrong');
+
+            document.querySelector('.eventlog__next').click();
+            await flush();
+            assertRequest(2, 3, {});
+            respond(2, pageThree);
+            await flush();
+            assert(currentPage() === 3 && rows()[0].dataset.eventId === '4', 'Next navigation failed');
+            assert(document.querySelector('.eventlog__next').disabled, 'Next must be disabled on the last page');
+
+            document.querySelector('.eventlog__prev').click();
+            await flush();
+            assertRequest(3, 2, {});
+            respond(3, pageTwo);
+            await flush();
+            assert(currentPage() === 2, 'Previous navigation failed');
+
+            setValue(document.querySelector('.eventlog__operation'), 'issue');
+            setValue(document.querySelector('.eventlog__entity-type'), 'booking');
+            setValue(document.querySelector('.eventlog__entity-id'), '10');
+            setValue(document.querySelector('.eventlog__date-from'), '2026-12-16');
+            setValue(document.querySelector('.eventlog__date-to'), '2026-12-16');
+            document.querySelector('.eventlog__filters').dispatchEvent(new Event('submit', {
+                bubbles: true,
+                cancelable: true
+            }));
+            await flush();
+            assertRequest(4, 1, {
+                operation: 'issue',
+                entity_type: 'booking',
+                entity_id: '10',
+                date_from: '2026-12-16',
+                date_to: '2026-12-16'
+            });
+            assert(document.querySelector('.eventlog__apply').disabled, 'Filter submit is not protected while loading');
+            respond(4, {items: [issued], total: 1, page: 1, limit: 20});
+            await flush();
+            assert(rows().length === 1 && rows()[0].dataset.eventId === '5', 'Filtered row is wrong');
+            assert(currentPage() === 1 && document.querySelectorAll('.eventlog__page').length === 1,
+                'Filters did not reset pagination to page one');
+            assert(document.querySelector('.eventlog__total').textContent.includes('1'), 'Filtered total is wrong');
+
+            document.querySelector('.eventlog__reset').click();
+            await flush();
+            assertRequest(5, 1, {});
+            assert(document.querySelector('.eventlog__operation').value === '', 'Operation filter was not reset');
+            assert(document.querySelector('.eventlog__entity-id').value === '', 'Entity filter was not reset');
+            respond(5, {items: [], total: 0, page: 1, limit: 20});
+            await flush();
+            assert(document.querySelector('.eventlog__empty').textContent.includes('События не найдены'),
+                'Empty state is missing');
+            assert(!document.querySelector('.eventlog__table-wrap'), 'Empty state kept stale rows');
+            assert(!document.querySelector('.eventlog__pagination'), 'Empty state kept pagination');
+            assert(document.querySelector('.eventlog__total').textContent.includes('0'), 'Empty total is not zero');
+
+            document.querySelector('.eventlog__apply').click();
+            await flush();
+            assertRequest(6, 1, {});
+            requests[6].reject({errors: [{message: 'ACCESS_DENIED'}]});
+            await flush();
+            assert(document.querySelector('.eventlog__error').textContent.includes('ACCESS_DENIED'),
+                'API error is not visible');
+            assert(!document.querySelector('.eventlog__empty'), 'Error incorrectly shows an empty state');
+            assert(!document.querySelector('.eventlog__table-wrap'), 'Error kept stale rows');
+
+            document.querySelector('.eventlog__retry').click();
+            await flush();
+            assertRequest(7, 1, {});
+            respond(7, pageOne);
+            await flush();
+            assert(!document.querySelector('.eventlog__error'), 'Retry did not clear the error');
+            assert(rows().length === 2 && currentPage() === 1, 'Retry did not restore rows and pagination');
+            assert(window.__navigationMarker === 'eventlog-no-reload', 'Filters or pagination reloaded the page');
+            assert(requests.every(function (request) {
+                return request.action === 'enplus:eventlog.list';
+            }), 'Unexpected API action was requested');
+            assert(!document.querySelector('.eventlog').textContent.includes('CSV') && !document.querySelector('.eventlog').textContent.includes('XLS'),
+                'Out-of-scope export controls were rendered');
+            assert(consoleErrors.length === 0, 'Console errors: ' + consoleErrors.join(' | '));
+
+            result.textContent = 'EVENTLOG UI TESTS PASSED: R2, MSK, safe JSON/redaction, filters, reset, empty, pagination, error/retry; console errors: 0';
+            result.dataset.status = 'passed';
+            window.__testDone = true;
+        } catch (error) {
+            result.textContent = 'EVENTLOG UI TESTS FAILED: ' + error.message;
+            result.dataset.status = 'failed';
+            window.__testError = error.stack;
+            window.__testDone = true;
+        }
+    }
+
+    window.addEventListener('load', run);
+})();
+</script>
+<script src="../../../local/components/enplus/eventlog/templates/default/script.js"></script>
+</body>
+</html>
