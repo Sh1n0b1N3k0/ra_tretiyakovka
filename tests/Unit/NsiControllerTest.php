@@ -73,6 +73,7 @@ function defaultLimits(): array
         'issue_window_end' => '18:00',
         'return_deadline_hour' => 12,
         'backup_email' => '',
+        'archive_days' => 7,
     ];
 }
 
@@ -477,6 +478,29 @@ $tests['Transport errors propagate and R1 test email is denied with AccessLog'] 
     assertSameValue(403, $denied->getCode());
     assertSameValue([], Event::$events);
     assertSameValue('nsi.testEmail', AccessLogTable::all()[0]['ENDPOINT']);
+};
+
+$tests['Archive days setting is R2, mutable and validated without partial updates'] = static function (): void {
+    resetEnvironment();
+    $controller = controllerFor(100);
+    assertSameValue(7, $controller->settingsGetAction()['archive_days']);
+    $updated = $controller->settingsUpdateAction(['archive_days' => '3']);
+    assertSameValue(3, $updated['archive_days']);
+    assertSameValue(3, Option::get(MODULE_ID, 'archive_days'));
+
+    $invalid = expectException(
+        InvalidArgumentException::class,
+        static fn(): array => $controller->settingsUpdateAction(['archive_days' => -1])
+    );
+    assertSameValue('INVALID_LIMIT: archive_days', $invalid->getMessage());
+    assertSameValue(3, Option::get(MODULE_ID, 'archive_days'));
+
+    $denied = expectException(
+        AccessDeniedException::class,
+        static fn(): array => controllerFor(200)->settingsUpdateAction(['archive_days' => 4])
+    );
+    assertSameValue(403, $denied->getCode());
+    assertSameValue(3, Option::get(MODULE_ID, 'archive_days'));
 };
 
 $tests['REST and AJAX actions are registered with the required routes and filters'] = static function (): void {

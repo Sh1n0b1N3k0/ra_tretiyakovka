@@ -231,6 +231,29 @@ class BookingService
         });
     }
 
+    public function archive(int $bookingId): void
+    {
+        date_default_timezone_set('Europe/Moscow');
+
+        $archivedBooking = null;
+        $this->runInTransaction(function () use ($bookingId, &$archivedBooking): void {
+            $booking = $this->reservationService()->lockBooking($bookingId);
+            $this->assertStatus($booking, BookingStatus::New);
+            $dates = $this->decodeReservedDates($booking['RESERVED_DATES']);
+
+            $this->reservationService()->release($dates, (int)$booking['CARD_QTY']);
+            $this->updateBooking($bookingId, ['STATUS' => BookingStatus::Archived->value]);
+            $this->recalcStock($dates[0], $dates[count($dates) - 1]);
+            $archivedBooking = $booking;
+        });
+        BookingAgent::remove($bookingId);
+        $this->onArchived($bookingId, $archivedBooking);
+    }
+
+    protected function onArchived(int $bookingId, array $booking): void
+    {
+    }
+
     public function recalcStock(mixed $dateFrom, mixed $dateTo): void
     {
         date_default_timezone_set('Europe/Moscow');

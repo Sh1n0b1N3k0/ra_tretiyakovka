@@ -114,10 +114,33 @@ test('transport failure exposes a readable error state', async function () {
     assert.equal(vm.emailMessage, 'SMTP unavailable');
 });
 
+test('archive days saves through NSI settings and rejects negative/non-numeric values', async function () {
+    const calls = [];
+    global.BX = {ajax: {runAction: function (action, options) {
+        calls.push({action, options});
+        return Promise.resolve({data: {archive_days: 3}});
+    }}};
+    const vm = createVm({archive_days: 7});
+    vm.archiveDays = '3';
+
+    await vm.saveArchiveDays();
+    assert.equal(calls[0].action, 'enplus:nsi.settings.update');
+    assert.deepEqual(calls[0].options.data.settings, {archive_days: 3});
+    assert.equal(vm.archiveState, 'saved');
+    assert.equal(vm.savedArchiveDays, '3');
+
+    vm.archiveDays = '-1';
+    await vm.saveArchiveDays();
+    assert.equal(vm.archiveState, 'error');
+    assert.equal(calls.length, 1);
+});
+
 test('template exposes backup email controls and test mailing button', function () {
     assert.match(component.template, /Резервный email администратора/);
     assert.match(component.template, /Тестовая рассылка/);
     assert.match(component.template, /saveBackupEmail/);
     assert.match(component.template, /sendTestEmail/);
     assert.match(component.template, /nsi-panel__backup-email-status/);
+    assert.match(component.template, /nsi-panel__archive-days/);
+    assert.match(component.template, /saveArchiveDays/);
 });

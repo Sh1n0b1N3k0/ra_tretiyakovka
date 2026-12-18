@@ -30,6 +30,7 @@ final class NsiService
         'issue_window_end' => 'time',
         'return_deadline_hour' => 'int',
         'backup_email' => 'email',
+        'archive_days' => 'int',
     ];
 
     public function getStock(?string $dateFrom = null, ?string $dateTo = null): array
@@ -336,7 +337,7 @@ final class NsiService
 
         $valid = match ($name) {
             'limit_max_cards', 'limit_active_bookings', 'limit_form_timeout' => $normalized > 0,
-            'limit_horizon_days' => $normalized >= 0,
+            'limit_horizon_days', 'archive_days' => $normalized >= 0,
             'limit_deadline_hour', 'return_deadline_hour' => $normalized >= 0 && $normalized <= 23,
             default => false,
         };
