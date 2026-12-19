@@ -191,30 +191,26 @@ function runAvailabilityUnitTests(): int
             assertTrue($route !== null, 'Availability route is missing');
             assertSame('GET', $route->method);
             assertSame('/booking/api/v1/availability', $route->uri);
-            assertSame(AvailabilityController::class, $route->controller[0]);
-            assertSame('get', $route->controller[1]);
+            assertSame([AvailabilityController::class, 'get'], $route->controllerTarget());
 
             $bookingRoute = $routes->namedRoutes['enplus.booking.booking.create'] ?? null;
             assertTrue($bookingRoute !== null, 'Booking create route is missing');
             assertSame('POST', $bookingRoute->method);
             assertSame('/booking/api/v1/booking', $bookingRoute->uri);
-            assertSame(BookingController::class, $bookingRoute->controller[0]);
-            assertSame('create', $bookingRoute->controller[1]);
+            assertSame([BookingController::class, 'create'], $bookingRoute->controllerTarget());
 
             $issueRoute = $routes->namedRoutes['enplus.booking.booking.issue'] ?? null;
             assertTrue($issueRoute !== null, 'Booking issue route is missing');
             assertSame('POST', $issueRoute->method);
             assertSame('/booking/api/v1/booking/{id}/issue', $issueRoute->uri);
-            assertSame(AdminController::class, $issueRoute->controller[0]);
-            assertSame('issue', $issueRoute->controller[1]);
+            assertSame([AdminController::class, 'issue'], $issueRoute->controllerTarget());
             assertSame('\d+', $issueRoute->conditions['id']);
 
             $closeRoute = $routes->namedRoutes['enplus.booking.booking.close'] ?? null;
             assertTrue($closeRoute !== null, 'Booking close route is missing');
             assertSame('POST', $closeRoute->method);
             assertSame('/booking/api/v1/booking/{id}/close', $closeRoute->uri);
-            assertSame(AdminController::class, $closeRoute->controller[0]);
-            assertSame('close', $closeRoute->controller[1]);
+            assertSame([AdminController::class, 'close'], $closeRoute->controllerTarget());
             assertSame('\d+', $closeRoute->conditions['id']);
         },
     ];

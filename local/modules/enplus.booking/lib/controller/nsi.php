@@ -137,7 +137,7 @@ final class NsiController extends BaseController
         return $this->getNsiService()->updateLimits($settings);
     }
 
-    public function vkemailUpdateAction(mixed $emails): array
+    public function vkemailUpdateAction($emails = null): array
     {
         $this->authorizeAction('vkemailUpdate');
 

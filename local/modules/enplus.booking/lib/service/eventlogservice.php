@@ -5,7 +5,7 @@ namespace Beta\Enplus\Booking\Service;
 
 use Beta\Enplus\Booking\Access\BookingAccessPolicy;
 use Beta\Enplus\Booking\Model\EventLogTable;
-use Bitrix\Main\Access\Model\UserModel;
+use Beta\Enplus\Booking\Access\Model\UserModel;
 use Bitrix\Main\DI\ServiceLocator;
 use Bitrix\Main\Type\DateTime;
 use DateTimeImmutable;
@@ -98,10 +98,10 @@ final class EventLogService
             throw new InvalidArgumentException('INVALID_DATE_RANGE');
         }
         if ($dateFrom !== null) {
-            $filter['>=TIMESTAMP'] = $dateFrom . ' 00:00:00';
+            $filter['>=TIMESTAMP'] = OrmDate::dateTime($dateFrom . ' 00:00:00');
         }
         if ($dateTo !== null) {
-            $filter['<=TIMESTAMP'] = $dateTo . ' 23:59:59';
+            $filter['<=TIMESTAMP'] = OrmDate::dateTime($dateTo . ' 23:59:59');
         }
 
         $page = $this->normalizePositiveInt($parameters['page'] ?? 1, 'INVALID_PAGE');
@@ -219,12 +219,7 @@ final class EventLogService
 
     private function formatTimestamp(mixed $value): string
     {
-        $timezone = new DateTimeZone('Europe/Moscow');
-        $timestamp = $value instanceof \DateTimeInterface
-            ? DateTimeImmutable::createFromInterface($value)
-            : new DateTimeImmutable((string)$value, $timezone);
-
-        return $timestamp->setTimezone($timezone)->format(DATE_ATOM);
+        return OrmDate::dateTimeAtom($value);
     }
 
     private function decodeJson(mixed $value): mixed
@@ -267,6 +262,9 @@ final class EventLogService
 
     private function sanitize(mixed $value): mixed
     {
+        if ($value instanceof \Bitrix\Main\Type\Date) {
+            return $value instanceof \Bitrix\Main\Type\DateTime ? $value->format('Y-m-d H:i:s') : $value->format('Y-m-d');
+        }
         if ($value instanceof \DateTimeInterface) {
             return $value->format('Y-m-d H:i:s');
         }

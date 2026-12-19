@@ -298,7 +298,7 @@ function runEventLogListUnitTests(): int
             assertTrue($route !== null);
             assertSame('GET', $route->method);
             assertSame('/booking/api/v1/events', $route->uri);
-            assertSame([EventLogController::class, 'list'], $route->controller);
+            assertSame([EventLogController::class, 'list'], $route->controllerTarget());
             assertTrue(!isset($routes->namedRoutes['enplus.booking.eventlog.export']));
             $filters = (new EventLogController())->configureActions()['list']['prefilters'];
             assertSame(3, count($filters));

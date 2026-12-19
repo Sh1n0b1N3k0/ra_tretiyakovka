@@ -187,7 +187,7 @@ function runBookingUpdateUnitTests(): int
             assertTrue($route !== null);
             assertSame('PUT', $route->method);
             assertSame('/booking/api/v1/booking/{id}', $route->uri);
-            assertSame(['POST'], (new \Beta\Enplus\Booking\Controller\BookingController())->configureActions()['update']['prefilters'][2]->methods);
+            assertSame(['POST', 'PUT'], (new \Beta\Enplus\Booking\Controller\BookingController())->configureActions()['update']['prefilters'][2]->methods);
         },
     ];
 

@@ -231,7 +231,7 @@ function runBookingRestoreUnitTests(): int
             assertSame('POST', $route->method);
             assertSame('/booking/api/v1/booking/{id}/restore', $route->uri);
             assertSame('\d+', $route->conditions['id']);
-            assertSame([AdminController::class, 'restore'], $route->controller);
+            assertSame([AdminController::class, 'restore'], $route->controllerTarget());
 
             UserModel::$administrators = [100 => true, 200 => false];
             assertTrue(AdminAccessController::can(100, ActionDictionary::ACTION_BOOKING_RESTORE));
