@@ -7,7 +7,7 @@
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/.artifacts/a-layout/a-layout.css">
     <link rel="stylesheet" href="../../../local/modules/enplus.booking/assets/domain-status.css">
-    <link rel="stylesheet" href="../../../local/components/enplus/nsi.panel/templates/default/layout.css">
+    <link rel="stylesheet" href="../../../local/components/enplus/nsi.panel/templates/.default/layout.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
 </head>
 <body>
@@ -148,7 +148,7 @@
             document.querySelector('.nsi-panel__vk-emails-save').click();
             await flush();
             assert(requests.length === 1, 'First save request is missing');
-            assert(requests[0].action === 'enplus:nsi.vkemail.update', 'Wrong production save action');
+            assert(requests[0].action === 'enplus:booking.NsiController.vkemailUpdate', 'Wrong production save action');
             assert(JSON.stringify(requests[0].options.data) === JSON.stringify({
                 emails: ['old@example.test', 'new@example.test']
             }), 'Wrong save payload');
@@ -192,7 +192,7 @@
             assertNextRun([], ['old@example.test', 'new@example.test', 'final@example.test']);
             assert(window.__navigationMarker === 'vk-email-no-reload', 'Save reloaded the page');
             assert(requests.every(function (request) {
-                return request.action === 'enplus:nsi.vkemail.update';
+                return request.action === 'enplus:booking.NsiController.vkemailUpdate';
             }), 'Other NSI settings were updated by the VK editor');
             assert(consoleErrors.length === 0, 'Console errors: ' + consoleErrors.join(' | '));
 
@@ -208,6 +208,6 @@
     });
 })();
 </script>
-<script src="../../../local/components/enplus/nsi.panel/templates/default/script.js"></script>
+<script src="../../../local/components/enplus/nsi.panel/templates/.default/script.js"></script>
 </body>
 </html>

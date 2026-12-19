@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const component = require(path.resolve(
     __dirname,
-    '../../../local/components/enplus/eventlog/templates/default/script.js'
+    '../../../local/components/enplus/eventlog/templates/.default/script.js'
 )).component;
 
 function deferred() {
@@ -114,7 +114,7 @@ test('initial load uses production eventlog.list with pagination and blocks dupl
     const pending = value.loadEvents(1);
 
     assert.equal(requests.length, 1);
-    assert.equal(requests[0].action, 'enplus:eventlog.list');
+    assert.equal(requests[0].action, 'enplus:booking.EventLogController.list');
     assert.deepEqual(requests[0].options, {data: {filters: {}, page: 1, limit: 20}});
     assert.equal(value.loading, true);
     assert.equal(value.loadEvents(2), undefined);

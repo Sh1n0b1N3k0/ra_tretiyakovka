@@ -5,7 +5,7 @@
     <title>Employee booking browser test</title>
     <link rel="stylesheet" href="/.artifacts/a-layout/a-layout.css">
     <link rel="stylesheet" href="../../../local/modules/enplus.booking/assets/domain-status.css">
-    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/layout.css">
+    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/.default/layout.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
 </head>
 <body>
@@ -26,10 +26,10 @@
         ajax: {
             runAction: function (action, options) {
                 requests.push({action: action, options: options || {}});
-                if (action === 'enplus:booking.adminList') {
+                if (action === 'enplus:booking.BookingController.adminList') {
                     return Promise.resolve({data: {new: [], issued: [], done: [], server_time: new Date().toISOString()}});
                 }
-                if (action === 'enplus:user.search') {
+                if (action === 'enplus:booking.UserController.search') {
                     if (searchMode === 'timeout') {
                         return Promise.reject({timeout: true, errors: [{message: 'Поиск временно недоступен'}]});
                     }
@@ -41,7 +41,7 @@
                         department: 'Третьяковская галерея'
                     }]}});
                 }
-                if (action === 'enplus:booking.create') {
+                if (action === 'enplus:booking.BookingController.create') {
                     return Promise.resolve({data: {bookingId: 777, status: 'new'}});
                 }
                 return Promise.reject(new Error('Unexpected action'));
@@ -86,7 +86,7 @@
             document.querySelector('.admin-board__employee-create').click();
             await flush();
             const create = requests.find(function (request) {
-                return request.action === 'enplus:booking.create';
+                return request.action === 'enplus:booking.BookingController.create';
             });
             assert(create && create.options.data.owner_id === 200, 'Numeric owner_id was not submitted');
 
@@ -102,7 +102,7 @@
             assert(name.value === 'Тест Петров' && email.value === 'testuser02@example.com',
                 'Manual fallback values were not preserved');
             assert(requests.filter(function (request) {
-                return request.action === 'enplus:booking.create';
+                return request.action === 'enplus:booking.BookingController.create';
             }).length === 1, 'Manual fallback unexpectedly created a booking');
 
             result.textContent = 'PASS employee booking browser';
@@ -117,6 +117,6 @@
     window.addEventListener('load', run);
 })();
 </script>
-<script src="../../../local/components/enplus/admin.board/templates/default/script.js"></script>
+<script src="../../../local/components/enplus/admin.board/templates/.default/script.js"></script>
 </body>
 </html>

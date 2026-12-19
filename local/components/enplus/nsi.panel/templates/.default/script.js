@@ -186,7 +186,7 @@
                 this.closedDateStatus = 'saving';
                 this.closedDateMessage = '';
 
-                return global.BX.ajax.runAction('enplus:nsi.closeddate.add', {
+                return global.BX.ajax.runAction('enplus:booking.NsiController.closeddateAdd', {
                     data: {date: date}
                 }).then(function (response) {
                     const exists = this.closedDates.some(function (item) {
@@ -230,7 +230,7 @@
                 this.closedDateStatus = 'saving';
                 this.closedDateMessage = '';
 
-                return global.BX.ajax.runAction('enplus:nsi.closeddate.delete', {
+                return global.BX.ajax.runAction('enplus:booking.NsiController.closeddateDelete', {
                     data: {date: item.date}
                 }).then(function () {
                     this.closedDates = this.closedDates.filter(function (closedDate) {
@@ -413,7 +413,7 @@
                     this._calendarRequest = request;
                     request.open(
                         'POST',
-                        '/bitrix/services/main/ajax.php?action=enplus:nsi.calendar.upload',
+                        '/bitrix/services/main/ajax.php?action=enplus:booking.NsiController.calendarUpload',
                         true
                     );
                     request.setRequestHeader('Accept', 'application/json');
@@ -549,7 +549,7 @@
                 this.archiveBusy = true;
                 this.archiveState = 'saving';
                 this.archiveMessage = '';
-                return global.BX.ajax.runAction('enplus:nsi.settings.update', {
+                return global.BX.ajax.runAction('enplus:booking.NsiController.settingsUpdate', {
                     data: {settings: {archive_days: Number(value)}}
                 }).then(function (response) {
                     this.archiveDays = String(response.data.archive_days);
@@ -618,7 +618,7 @@
                 this.vkEmailBusy = true;
                 this.vkEmailState = 'saving';
                 this.vkEmailMessage = '';
-                return global.BX.ajax.runAction('enplus:nsi.vkemail.update', {
+                return global.BX.ajax.runAction('enplus:booking.NsiController.vkemailUpdate', {
                     data: {emails: emails}
                 }).then(function (response) {
                     const saved = normalizeVkEmails(response.data.emails || response.data.vk_emails);
@@ -653,7 +653,7 @@
                 this.emailState = 'saving';
                 this.emailMessage = '';
 
-                return global.BX.ajax.runAction('enplus:nsi.settings.update', {
+                return global.BX.ajax.runAction('enplus:booking.NsiController.settingsUpdate', {
                     data: {settings: {backup_email: email}}
                 }).then(function (response) {
                     this.backupEmail = response.data.backup_email;
@@ -686,7 +686,7 @@
                 this.emailState = 'sending';
                 this.emailMessage = '';
 
-                return global.BX.ajax.runAction('enplus:nsi.testEmail', {data: {}})
+                return global.BX.ajax.runAction('enplus:booking.NsiController.testEmail', {data: {}})
                     .then(function (response) {
                         this.emailBusy = false;
                         this.emailState = 'success';
@@ -760,7 +760,7 @@
                 item.status = 'saving';
                 item.message = '';
 
-                return global.BX.ajax.runAction('enplus:nsi.stock.update', {
+                return global.BX.ajax.runAction('enplus:booking.NsiController.stockUpdate', {
                     data: {
                         date: item.date,
                         total: total
@@ -1122,6 +1122,10 @@
         `
     };
 
+    function resolveVueConstructor() {
+        return global.Vue || (global.BX && (global.BX.VueVendorV2 || global.BX.VueVendor)) || null;
+    }
+
     function mount(root) {
         const source = root.querySelector('[data-nsi-panel-items]');
         const closedDatesSource = root.querySelector('[data-nsi-panel-closed-dates]');
@@ -1130,7 +1134,7 @@
         const initialClosedDates = closedDatesSource ? JSON.parse(closedDatesSource.textContent) : [];
         const initialSettings = settingsSource ? JSON.parse(settingsSource.textContent) : {};
 
-        return new global.Vue({
+        return new (resolveVueConstructor())({
             render: function (createElement) {
                 return createElement(component, {
                     props: {
@@ -1154,13 +1158,24 @@
 
     global.EnplusNsiPanel = api;
 
-    if (global.Vue) {
-        global.Vue.component('enplus-nsi-stock-table', component);
+    function initializeComponents() {
+        const VueConstructor = resolveVueConstructor();
+        if (!VueConstructor) {
+            return;
+        }
+        VueConstructor.component('enplus-nsi-stock-table', component);
+        if (global.BX && global.document) {
+            global.BX.ready(function () {
+                Array.prototype.forEach.call(global.document.querySelectorAll('[data-nsi-panel]'), function (root) {
+                    return mount(root);
+                });
+            });
+        }
     }
 
-    if (global.BX && global.document) {
-        global.BX.ready(function () {
-            Array.prototype.forEach.call(global.document.querySelectorAll('[data-nsi-panel]'), mount);
-        });
+    if (!global.Vue && global.BX && typeof global.BX.loadExt === 'function' && !resolveVueConstructor()) {
+        global.BX.loadExt('ui.vue').then(initializeComponents);
+    } else {
+        initializeComponents();
     }
 })(typeof window !== 'undefined' ? window : globalThis);

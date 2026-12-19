@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const component = require('../../../local/components/enplus/admin.board/templates/default/script.js').component;
+const component = require('../../../local/components/enplus/admin.board/templates/.default/script.js').component;
 
 const r2Permissions = {
     admin_workspace: true,

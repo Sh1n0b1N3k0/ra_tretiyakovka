@@ -17,15 +17,15 @@ function runLayoutAssetUnitTests(): int
             createSqliteConnection();
             $service = ServiceLocator::getInstance()->get(LayoutAssetService::class);
             assertTrue($service instanceof LayoutAssetService);
-            $service->register('/local/components/enplus/booking.form/templates/default/layout.css');
-            $service->register('/local/components/enplus/booking.form/templates/default/layout.css');
-            $service->register('/local/components/enplus/booking.my/templates/default/layout.css');
+            $service->register('/local/components/enplus/booking.form/templates/.default/layout.css');
+            $service->register('/local/components/enplus/booking.form/templates/.default/layout.css');
+            $service->register('/local/components/enplus/booking.my/templates/.default/layout.css');
 
             assertSame([
                 '/local/templates/a-layout/style.css',
                 '/local/modules/enplus.booking/assets/domain-status.css',
-                '/local/components/enplus/booking.form/templates/default/layout.css',
-                '/local/components/enplus/booking.my/templates/default/layout.css',
+                '/local/components/enplus/booking.form/templates/.default/layout.css',
+                '/local/components/enplus/booking.my/templates/.default/layout.css',
             ], Asset::getInstance()->css);
         },
         'asset service is registered through module autoload and ServiceLocator settings' => static function (): void {

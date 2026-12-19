@@ -61,7 +61,7 @@ function renderRoleBookingTemplate(int $userId): string
     ];
 
     ob_start();
-    require dirname(__DIR__, 2) . '/local/components/enplus/booking.form/templates/default/template.php';
+    require dirname(__DIR__, 2) . '/local/components/enplus/booking.form/templates/.default/template.php';
 
     return ob_get_clean();
 }

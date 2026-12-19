@@ -138,7 +138,7 @@
                 this.loading = true;
                 this.error = '';
 
-                return global.BX.ajax.runAction('enplus:eventlog.list', {
+                return global.BX.ajax.runAction('enplus:booking.EventLogController.list', {
                     data: {
                         filters: this.buildFilters(),
                         page: requestedPage,
@@ -406,8 +406,12 @@
         `
     };
 
+    function resolveVueConstructor() {
+        return global.Vue || (global.BX && (global.BX.VueVendorV2 || global.BX.VueVendor)) || null;
+    }
+
     function mount(root) {
-        return new global.Vue({
+        return new (resolveVueConstructor())({
             render: function (createElement) {
                 return createElement(component);
             }
@@ -422,13 +426,24 @@
 
     global.EnplusEventLog = api;
 
-    if (global.Vue) {
-        global.Vue.component('enplus-eventlog', component);
+    function initializeComponents() {
+        const VueConstructor = resolveVueConstructor();
+        if (!VueConstructor) {
+            return;
+        }
+        VueConstructor.component('enplus-eventlog', component);
+        if (global.BX && global.document) {
+            global.BX.ready(function () {
+                Array.prototype.forEach.call(global.document.querySelectorAll('[data-eventlog]'), function (root) {
+                    return mount(root);
+                });
+            });
+        }
     }
 
-    if (global.BX && global.document) {
-        global.BX.ready(function () {
-            Array.prototype.forEach.call(global.document.querySelectorAll('[data-eventlog]'), mount);
-        });
+    if (!global.Vue && global.BX && typeof global.BX.loadExt === 'function' && !resolveVueConstructor()) {
+        global.BX.loadExt('ui.vue').then(initializeComponents);
+    } else {
+        initializeComponents();
     }
 })(typeof window !== 'undefined' ? window : globalThis);

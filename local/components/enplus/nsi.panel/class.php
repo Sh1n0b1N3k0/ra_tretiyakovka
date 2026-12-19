@@ -50,7 +50,7 @@ final class EnplusNsiPanelComponent extends CBitrixComponent
         if (!$service instanceof LayoutAssetService) {
             throw new RuntimeException('LayoutAssetService is not registered');
         }
-        $service->register('/local/components/enplus/nsi.panel/templates/default/layout.css');
+        $service->register('/local/components/enplus/nsi.panel/templates/.default/layout.css');
     }
 
     private function prepareStock(array $stock): array
@@ -98,6 +98,6 @@ final class EnplusNsiPanelComponent extends CBitrixComponent
 
         Context::getCurrent()->getResponse()->setStatus(403);
 
-        throw new AccessDeniedException('Access denied', 403);
+        throw new AccessDeniedException('Access denied');
     }
 }

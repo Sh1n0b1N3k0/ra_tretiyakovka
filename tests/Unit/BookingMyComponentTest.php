@@ -53,7 +53,7 @@ $tests['server template exposes initial JSON and visible empty state'] = static 
     define('B_PROLOG_INCLUDED', true);
     $arResult = ['CONTAINER_ID' => 'booking-my-test', 'items' => []];
     ob_start();
-    require dirname(__DIR__, 2) . '/local/components/enplus/booking.my/templates/default/template.php';
+    require dirname(__DIR__, 2) . '/local/components/enplus/booking.my/templates/.default/template.php';
     $output = ob_get_clean();
     assertSame(true, str_contains($output, 'Мои активные брони'));
     assertSame(true, str_contains($output, 'Нет активных броней'));

@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const component = require(path.resolve(
     __dirname,
-    '../../../local/components/enplus/nsi.panel/templates/default/script.js'
+    '../../../local/components/enplus/nsi.panel/templates/.default/script.js'
 )).component;
 
 function deferred() {
@@ -104,7 +104,7 @@ test('add requires confirmation and clears only availability cache after success
     assert.equal(calls.length, 0, 'AJAX must not run before confirmation');
 
     confirmCallback();
-    assert.equal(calls[0].action, 'enplus:nsi.closeddate.add');
+    assert.equal(calls[0].action, 'enplus:booking.NsiController.closeddateAdd');
     assert.deepEqual(calls[0].options, {data: {date: '2026-12-23'}});
     assert.equal(value.closedDateStatus, 'saving');
     assert.equal(global.localStorage.values['enplus.booking.availability.matrix'], 'cached');
@@ -150,7 +150,7 @@ test('every deletion asks for confirmation and success makes the date available 
     assert.equal(value.closedDates.length, 1);
 
     confirmCallback();
-    assert.equal(calls[0].action, 'enplus:nsi.closeddate.delete');
+    assert.equal(calls[0].action, 'enplus:booking.NsiController.closeddateDelete');
     assert.deepEqual(calls[0].options, {data: {date: '2026-12-23'}});
     assert.equal(item.deleting, true);
 

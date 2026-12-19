@@ -6,6 +6,7 @@ use Beta\Enplus\Booking\Access\AvailabilityAccessController;
 use Beta\Enplus\Booking\Model\AccessLogTable;
 use Beta\Enplus\Booking\Model\BookingTable;
 use Beta\Enplus\Booking\Service\AvailabilityService;
+use Beta\Enplus\Booking\Service\OrmDate;
 use Beta\Enplus\Booking\Service\UiAccessService;
 use Beta\Enplus\Booking\Service\LayoutAssetService;
 use Bitrix\Main\AccessDeniedException;
@@ -90,7 +91,7 @@ final class EnplusBookingFormComponent extends CBitrixComponent
         if (!$service instanceof LayoutAssetService) {
             throw new RuntimeException('LayoutAssetService is not registered');
         }
-        $service->register('/local/components/enplus/booking.form/templates/default/layout.css');
+        $service->register('/local/components/enplus/booking.form/templates/.default/layout.css');
     }
 
     private function getUiAccess(int $userId): array
@@ -112,10 +113,10 @@ final class EnplusBookingFormComponent extends CBitrixComponent
 
         return [
             'id' => (int)$booking['ID'],
-            'dateFrom' => (string)$booking['DATE_FROM'],
-            'dateTo' => (string)$booking['DATE_TO'],
+            'dateFrom' => OrmDate::ymd($booking['DATE_FROM']),
+            'dateTo' => OrmDate::ymd($booking['DATE_TO']),
             'cardQty' => (int)$booking['CARD_QTY'],
-            'returnDate' => (string)$booking['RETURN_DATE'],
+            'returnDate' => OrmDate::ymd($booking['RETURN_DATE']),
             'reservedDates' => $reservedDates,
             'userId' => (int)$booking['USER_ID'],
             'ownerId' => (int)$booking['OWNER_ID'],
@@ -153,6 +154,6 @@ final class EnplusBookingFormComponent extends CBitrixComponent
 
         Context::getCurrent()->getResponse()->setStatus(403);
 
-        throw new AccessDeniedException('Access denied', 403);
+        throw new AccessDeniedException('Access denied');
     }
 }

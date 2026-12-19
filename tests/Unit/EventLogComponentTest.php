@@ -68,7 +68,7 @@ $tests['Template exposes only the Vue mount point and escapes the container id']
     $arResult = ['CONTAINER_ID' => 'eventlog-<script>'];
 
     ob_start();
-    require dirname(__DIR__, 2) . '/local/components/enplus/eventlog/templates/default/template.php';
+    require dirname(__DIR__, 2) . '/local/components/enplus/eventlog/templates/.default/template.php';
     $output = ob_get_clean();
 
     assertTrue(str_contains($output, 'data-eventlog'));

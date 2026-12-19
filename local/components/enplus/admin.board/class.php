@@ -42,7 +42,7 @@ final class EnplusAdminBoardComponent extends CBitrixComponent
         if (!$service instanceof LayoutAssetService) {
             throw new RuntimeException('LayoutAssetService is not registered');
         }
-        $service->register('/local/components/enplus/admin.board/templates/default/layout.css');
+        $service->register('/local/components/enplus/admin.board/templates/.default/layout.css');
     }
 
     private function getUiAccess(int $userId): array
@@ -73,6 +73,6 @@ final class EnplusAdminBoardComponent extends CBitrixComponent
 
         Context::getCurrent()->getResponse()->setStatus(403);
 
-        throw new AccessDeniedException('Access denied', 403);
+        throw new AccessDeniedException('Access denied');
     }
 }

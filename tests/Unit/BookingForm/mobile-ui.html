@@ -22,7 +22,7 @@
     </script>
     <link rel="stylesheet" href="/.artifacts/a-layout/a-layout.css">
     <link rel="stylesheet" href="../../../local/modules/enplus.booking/assets/domain-status.css">
-    <link rel="stylesheet" href="../../../local/components/enplus/booking.form/templates/default/layout.css">
+    <link rel="stylesheet" href="../../../local/components/enplus/booking.form/templates/.default/layout.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
     <style>
         * { box-sizing: border-box; }
@@ -154,7 +154,7 @@
         assert(cell('2026-12-24').classList.contains('available'), 'Qty did not recolor the mobile matrix');
         await new Promise(function (resolve) { setTimeout(resolve, 330); });
         const availabilityRequests = requests.filter(function (request) {
-            return request.action === 'enplus:availability.get';
+            return request.action === 'enplus:booking.AvailabilityController.get';
         });
         assert(availabilityRequests.length === 1, 'Mobile qty did not send one debounced request');
         assert(availabilityRequests[0].options.data.qty === 2, 'Mobile qty API payload changed');
@@ -187,6 +187,6 @@
     });
 })();
 </script>
-<script src="../../../local/components/enplus/booking.form/templates/default/script.js"></script>
+<script src="../../../local/components/enplus/booking.form/templates/.default/script.js"></script>
 </body>
 </html>

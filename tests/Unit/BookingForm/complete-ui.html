@@ -5,7 +5,7 @@
     <title>BookingForm completion test</title>
     <link rel="stylesheet" href="/.artifacts/a-layout/a-layout.css">
     <link rel="stylesheet" href="../../../local/modules/enplus.booking/assets/domain-status.css">
-    <link rel="stylesheet" href="../../../local/components/enplus/booking.form/templates/default/layout.css">
+    <link rel="stylesheet" href="../../../local/components/enplus/booking.form/templates/.default/layout.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
 </head>
 <body>
@@ -24,7 +24,7 @@
         ready: function (callback) { window.__ready = callback; },
         ajax: {runAction: function (action, options) {
             calls.push({action: action, options: options});
-            if (action === 'enplus:booking.calcDeadline') {
+            if (action === 'enplus:booking.BookingController.calcDeadline') {
                 return Promise.resolve({data: {return_date: '2026-12-28'}});
             }
             return Promise.resolve({data: {reset: true}});
@@ -45,7 +45,7 @@
             root.querySelector('[data-date="2026-12-25"]').click();
             await Vue.nextTick();
             await new Promise(function (resolve) { setTimeout(resolve, 0); });
-            assert(calls.some(function (call) { return call.action === 'enplus:booking.calcDeadline'; }), 'Deadline API missing');
+            assert(calls.some(function (call) { return call.action === 'enplus:booking.BookingController.calcDeadline'; }), 'Deadline API missing');
             assert(root.querySelector('.booking-form__return').textContent.includes('2026-12-28'), 'Deadline not visible');
             assert(root.querySelector('[data-booking-v04]'), 'V04 warning missing');
             assert(!root.querySelector('[data-booking-create]').disabled, 'V04 blocked continuation');
@@ -53,7 +53,7 @@
             assert(activeForm.querySelector('[data-booking-active]'), 'Active limit explanation missing');
 
             await new Promise(function (resolve) { setTimeout(resolve, 2100); });
-            const reset = calls.find(function (call) { return call.action === 'enplus:booking.reset'; });
+            const reset = calls.find(function (call) { return call.action === 'enplus:booking.BookingController.reset'; });
             assert(reset, 'Production reset not called');
             assert(!('id' in reset.options.data), 'Reset attempted to cancel a booking');
             assert(localStorage.getItem('enplus.booking.form.42.complete') === null, 'Expired timestamp not cleared');
@@ -70,5 +70,5 @@
     });
 })();
 </script>
-<script src="../../../local/components/enplus/booking.form/templates/default/script.js"></script>
+<script src="../../../local/components/enplus/booking.form/templates/.default/script.js"></script>
 </body></html>

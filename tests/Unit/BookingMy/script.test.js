@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const api = require(path.resolve(__dirname, '../../../local/components/enplus/booking.my/templates/default/script.js'));
+const api = require(path.resolve(__dirname, '../../../local/components/enplus/booking.my/templates/.default/script.js'));
 const component = api.component;
 
 function context(items) {
@@ -52,7 +52,7 @@ test('successful confirm uses numeric id, prevents doubles and removes card with
     const pending = vm.confirmCancel(vm.items[0]);
     assert.equal(vm.confirmCancel(vm.items[0]), undefined);
     assert.equal(calls.length, 1);
-    assert.equal(calls[0].action, 'enplus:booking.cancel');
+    assert.equal(calls[0].action, 'enplus:booking.BookingController.cancel');
     assert.deepEqual(calls[0].options, {data: {id: 707}});
     request.resolve({data: {status: 'cancelled'}});
     await pending;
@@ -91,7 +91,7 @@ test('empty state has a clear title and actionable booking hint', () => {
 test('mobile CSS keeps full-width flex cards and 44px 16px touch controls', () => {
     const css = fs.readFileSync(path.resolve(
         __dirname,
-        '../../../local/components/enplus/booking.my/templates/default/layout.css'
+        '../../../local/components/enplus/booking.my/templates/.default/layout.css'
     ), 'utf8');
     assert.match(css, /@media \(max-width: 767px\)/);
     assert.match(css, /display: flex/);

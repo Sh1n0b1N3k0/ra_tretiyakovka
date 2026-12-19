@@ -133,7 +133,7 @@ $tests['Template renders initial cells, zero closed stock, safe JSON and Vue int
 
     ob_start();
     require dirname(__DIR__, 2)
-        . '/local/components/enplus/booking.form/templates/default/template.php';
+        . '/local/components/enplus/booking.form/templates/.default/template.php';
     $output = ob_get_clean();
 
     assertBookingFormContains('data-booking-form', $output);

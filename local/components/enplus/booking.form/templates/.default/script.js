@@ -125,7 +125,7 @@
             loadAvailability: function (quantity, requestId) {
                 this.loading = true;
 
-                return global.BX.ajax.runAction('enplus:availability.get', {
+                return global.BX.ajax.runAction('enplus:booking.AvailabilityController.get', {
                     data: {
                         qty: quantity
                     }
@@ -384,7 +384,7 @@
                 }
                 const requestId = ++this.deadlineRequestId;
 
-                return global.BX.ajax.runAction('enplus:booking.calcDeadline', {
+                return global.BX.ajax.runAction('enplus:booking.BookingController.calcDeadline', {
                     data: {date_from: this.dateFrom, date_to: this.dateTo}
                 }).then((response) => {
                     if (requestId === this.deadlineRequestId) {
@@ -412,7 +412,7 @@
                 }
                 this.saving = true;
 
-                return global.BX.ajax.runAction('enplus:booking.create', {
+                return global.BX.ajax.runAction('enplus:booking.BookingController.create', {
                     data: {date_from: this.dateFrom, date_to: this.dateTo, card_qty: this.qty}
                 }).then((response) => {
                     this.saving = false;
@@ -491,7 +491,7 @@
                 this.expired = true;
                 clearInterval(this.countdownTimer);
 
-                return global.BX.ajax.runAction('enplus:booking.reset', {
+                return global.BX.ajax.runAction('enplus:booking.BookingController.reset', {
                     data: {form_key: this.formKey}
                 }).catch(() => null).then(() => {
                     this.dateFrom = '';
@@ -515,7 +515,7 @@
                 this.updateError = '';
                 this.updateSuccess = '';
 
-                return global.BX.ajax.runAction('enplus:booking.update', {
+                return global.BX.ajax.runAction('enplus:booking.BookingController.update', {
                     data: {
                         id: this.editBooking.id,
                         date_from: this.dateFrom,
@@ -680,10 +680,14 @@
         `
     };
 
+    function resolveVueConstructor() {
+        return global.Vue || (global.BX && (global.BX.VueVendorV2 || global.BX.VueVendor)) || null;
+    }
+
     function mount(root) {
         const source = root.querySelector('[data-booking-form-config]');
         const initialConfig = JSON.parse(source.textContent);
-        const vm = new global.Vue({
+        const vm = new (resolveVueConstructor())({
             render: function (createElement) {
                 return createElement(component, {
                     props: {
@@ -710,13 +714,23 @@
 
     global.EnplusBookingForm = api;
 
-    if (global.Vue) {
-        global.Vue.component('enplus-booking-matrix', component);
+    function initializeComponents() {
+        const VueConstructor = resolveVueConstructor();
+        if (!VueConstructor) {
+            return;
+        }
+        VueConstructor.component('enplus-booking-matrix', component);
+        if (global.BX && global.document) {
+            global.BX.ready(function () {
+                Array.prototype.forEach.call(global.document.querySelectorAll('[data-booking-form]'), function (root) {
+                    return mount(root);
+                });
+            });
+        }
     }
 
-    if (global.BX && global.document && global.Vue) {
-        global.BX.ready(function () {
-            Array.prototype.forEach.call(global.document.querySelectorAll('[data-booking-form]'), mount);
-        });
-    }
-})(typeof window !== 'undefined' ? window : globalThis);
+    if (!global.Vue && global.BX && typeof global.BX.loadExt === 'function' && !resolveVueConstructor()) {
+        global.BX.loadExt('ui.vue').then(initializeComponents);
+    } else {
+        initializeComponents();
+    }})(typeof window !== 'undefined' ? window : globalThis);

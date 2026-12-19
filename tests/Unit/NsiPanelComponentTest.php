@@ -173,7 +173,7 @@ $tests['Template renders server values, safe JSON and loads Vue 2 integration'] 
 
     ob_start();
     require dirname(__DIR__, 2)
-        . '/local/components/enplus/nsi.panel/templates/default/template.php';
+        . '/local/components/enplus/nsi.panel/templates/.default/template.php';
     $output = ob_get_clean();
 
     assertPanelContains('data-nsi-panel', $output);
