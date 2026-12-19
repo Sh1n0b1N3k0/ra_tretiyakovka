@@ -59,7 +59,7 @@ final class CalendarImportService
         try {
             foreach ($result['new_dates'] as $date) {
                 $addResult = ClosedDateTable::add([
-                    'CLOSED_DATE' => $date,
+                    'CLOSED_DATE' => OrmDate::date($date),
                     'SOURCE' => 'import',
                     'NOTE' => 'Импорт производственного календаря',
                     'CREATED_AT' => new DateTime(),

@@ -128,12 +128,12 @@ class ReservationService
 
     public function lockBooking(int $bookingId): array
     {
+        $id = (int)$bookingId;
         $result = Application::getConnection()->query(
-            'SELECT ID, USER_ID, OWNER_ID, DATE_FROM, DATE_TO, RETURN_DATE, CARD_QTY, STATUS, RESERVED_DATES
+            "SELECT ID, USER_ID, OWNER_ID, DATE_FROM, DATE_TO, RETURN_DATE, CARD_QTY, STATUS, RESERVED_DATES
              FROM b_enplus_booking
-             WHERE ID = ?
-             FOR UPDATE',
-            [$bookingId]
+             WHERE ID = {$id}
+             FOR UPDATE"
         );
         $booking = $result->fetch();
 
@@ -146,13 +146,13 @@ class ReservationService
 
     public function lockNotificationBooking(int $bookingId): array
     {
+        $id = (int)$bookingId;
         $result = Application::getConnection()->query(
-            'SELECT ID, USER_ID, OWNER_ID, DATE_FROM, DATE_TO, RETURN_DATE, CARD_QTY, STATUS,
+            "SELECT ID, USER_ID, OWNER_ID, DATE_FROM, DATE_TO, RETURN_DATE, CARD_QTY, STATUS,
                     IS_OVERDUE, NOTIF_T01_DATE, NOTIF_T02_DATE, NOTIF_T03_DATE, NOTIF_T03_SCHEDULED_DATE
              FROM b_enplus_booking
-             WHERE ID = ?
-             FOR UPDATE',
-            [$bookingId]
+             WHERE ID = {$id}
+             FOR UPDATE"
         );
         $booking = $result->fetch();
         if (!is_array($booking)) {
@@ -164,13 +164,16 @@ class ReservationService
 
     public function lockStockRange(string $dateFrom, string $dateTo): array
     {
+        $helper = Application::getConnection()->getSqlHelper();
+        $fromLiteral = $helper->convertToDbDate(OrmDate::date($dateFrom));
+        $toLiteral = $helper->convertToDbDate(OrmDate::date($dateTo));
+
         $result = Application::getConnection()->query(
-            'SELECT ID, STOCK_DATE, TOTAL, RESERVED, AVAILABLE
+            "SELECT ID, STOCK_DATE, TOTAL, RESERVED, AVAILABLE
              FROM b_enplus_card_stock
-             WHERE STOCK_DATE BETWEEN ? AND ?
+             WHERE STOCK_DATE BETWEEN {$fromLiteral} AND {$toLiteral}
              ORDER BY STOCK_DATE
-             FOR UPDATE',
-            [$dateFrom, $dateTo]
+             FOR UPDATE"
         );
 
         $rows = [];
@@ -184,14 +187,18 @@ class ReservationService
     private function lockStockDates(array $dates): array
     {
         sort($dates);
-        $placeholders = implode(', ', array_fill(0, count($dates), '?'));
+        $helper = Application::getConnection()->getSqlHelper();
+        $literals = array_map(
+            static fn($date): string => $helper->convertToDbDate(OrmDate::date($date)),
+            $dates
+        );
+        $inList = implode(', ', $literals);
         $result = Application::getConnection()->query(
             "SELECT ID, STOCK_DATE, TOTAL, RESERVED, AVAILABLE
              FROM b_enplus_card_stock
-             WHERE STOCK_DATE IN ({$placeholders})
+             WHERE STOCK_DATE IN ({$inList})
              ORDER BY STOCK_DATE
-             FOR UPDATE",
-            $dates
+             FOR UPDATE"
         );
 
         $rows = [];
@@ -350,10 +357,6 @@ class ReservationService
 
     private function formatDate(mixed $value): string
     {
-        if ($value instanceof \DateTimeInterface) {
-            return $value->format('Y-m-d');
-        }
-
-        return (string)$value;
+        return OrmDate::ymd($value);
     }
 }

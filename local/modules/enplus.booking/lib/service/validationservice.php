@@ -122,8 +122,8 @@ class ValidationService
         $rows = CardStockTable::getList([
             'select' => ['STOCK_DATE', 'AVAILABLE'],
             'filter' => [
-                '>=STOCK_DATE' => $dto->dateFrom->format('Y-m-d'),
-                '<=STOCK_DATE' => $dto->dateTo->format('Y-m-d'),
+                '>=STOCK_DATE' => OrmDate::date($dto->dateFrom),
+                '<=STOCK_DATE' => OrmDate::date($dto->dateTo),
             ],
             'order' => ['STOCK_DATE' => 'ASC'],
         ])->fetchAll();
@@ -155,9 +155,9 @@ class ValidationService
         DateTimeImmutable $dateFrom,
         ?DateTimeImmutable $dateTo = null
     ): array {
-        $filter = ['>=CLOSED_DATE' => $dateFrom->format('Y-m-d')];
+        $filter = ['>=CLOSED_DATE' => OrmDate::date($dateFrom)];
         if ($dateTo !== null) {
-            $filter['<=CLOSED_DATE'] = $dateTo->format('Y-m-d');
+            $filter['<=CLOSED_DATE'] = OrmDate::date($dateTo);
         }
 
         $rows = ClosedDateTable::getList([
@@ -200,10 +200,6 @@ class ValidationService
 
     private function formatDate(mixed $value): string
     {
-        if ($value instanceof DateTimeInterface) {
-            return $value->format('Y-m-d');
-        }
-
-        return (string)$value;
+        return OrmDate::ymd($value);
     }
 }

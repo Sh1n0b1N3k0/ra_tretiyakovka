@@ -61,9 +61,9 @@ class BookingService
             $addResult = BookingTable::add([
                 'USER_ID' => $userId,
                 'OWNER_ID' => $ownerId,
-                'DATE_FROM' => $dateFrom,
-                'DATE_TO' => $dateTo,
-                'RETURN_DATE' => $returnDate,
+                'DATE_FROM' => OrmDate::date($dateFrom),
+                'DATE_TO' => OrmDate::date($dateTo),
+                'RETURN_DATE' => OrmDate::date($returnDate),
                 'CARD_QTY' => $quantity,
                 'STATUS' => BookingStatus::New->value,
                 'RESERVED_DATES' => json_encode($dates, JSON_THROW_ON_ERROR),
@@ -125,9 +125,9 @@ class BookingService
             $result = BookingTable::add([
                 'USER_ID' => $userId,
                 'OWNER_ID' => $ownerId,
-                'DATE_FROM' => $dateFrom,
-                'DATE_TO' => $dateTo,
-                'RETURN_DATE' => $returnDate,
+                'DATE_FROM' => OrmDate::date($dateFrom),
+                'DATE_TO' => OrmDate::date($dateTo),
+                'RETURN_DATE' => OrmDate::date($returnDate),
                 'CARD_QTY' => $quantity,
                 'STATUS' => BookingStatus::New->value,
                 'RESERVED_DATES' => json_encode($dates, JSON_THROW_ON_ERROR),
@@ -159,21 +159,15 @@ class BookingService
 
         $items = array_map(static function (array $row): array {
             $status = BookingStatus::from((string)$row['STATUS']);
-            $createdAt = null;
-            if (!empty($row['CREATED_AT'])) {
-                $createdAt = (new \DateTimeImmutable(
-                    (string)$row['CREATED_AT'],
-                    new \DateTimeZone('Europe/Moscow')
-                ))->format(DATE_ATOM);
-            }
+            $createdAt = !empty($row['CREATED_AT']) ? OrmDate::dateTimeAtom($row['CREATED_AT']) : null;
 
             return [
                 'id' => (int)$row['ID'],
                 'status' => $status->value,
                 'status_title' => $status === BookingStatus::New ? 'Новая' : 'Выдано',
-                'date_from' => (string)$row['DATE_FROM'],
-                'date_to' => (string)$row['DATE_TO'],
-                'return_date' => (string)$row['RETURN_DATE'],
+                'date_from' => OrmDate::ymd($row['DATE_FROM']),
+                'date_to' => OrmDate::ymd($row['DATE_TO']),
+                'return_date' => OrmDate::ymd($row['RETURN_DATE']),
                 'card_qty' => (int)$row['CARD_QTY'],
                 'can_cancel' => $status === BookingStatus::New,
                 'is_overdue' => ($row['IS_OVERDUE'] ?? 'N') === 'Y',
@@ -430,7 +424,7 @@ class BookingService
                     throw new RuntimeException("STOCK_INVARIANT_VIOLATION: {$id}");
                 }
 
-                Debug::log(json_encode([
+                Debug::writeToFile(json_encode([
                     'entity' => 'card_stock',
                     'id' => $id,
                     'stock_date' => $this->normalizeDate($stored['STOCK_DATE'], 'STOCK_DATE'),
@@ -503,6 +497,12 @@ class BookingService
 
     private function updateBooking(int $bookingId, array $fields): void
     {
+        foreach (['DATE_FROM', 'DATE_TO', 'RETURN_DATE'] as $dateField) {
+            if (isset($fields[$dateField])) {
+                $fields[$dateField] = OrmDate::date($fields[$dateField]);
+            }
+        }
+
         $result = BookingTable::update($bookingId, $fields);
         if (!$result->isSuccess()) {
             throw new RuntimeException(implode('; ', $result->getErrorMessages()));
@@ -545,7 +545,7 @@ class BookingService
 
     private function normalizeDate(mixed $value, string $field): string
     {
-        if ($value instanceof \DateTimeInterface) {
+        if ($value instanceof \DateTimeInterface || $value instanceof \Bitrix\Main\Type\Date) {
             return $value->format('Y-m-d');
         }
         if (!is_string($value) || $value === '') {
