@@ -7,7 +7,7 @@ use Bitrix\Main\ORM\Data\DataManager;
 use Bitrix\Main\ORM\Fields\BooleanField;
 use Bitrix\Main\ORM\Fields\DateField;
 use Bitrix\Main\ORM\Fields\DatetimeField;
-use Bitrix\Main\ORM\Fields\EnumerationField;
+use Bitrix\Main\ORM\Fields\EnumField;
 use Bitrix\Main\ORM\Fields\IntegerField;
 use Bitrix\Main\ORM\Fields\TextField;
 
@@ -28,7 +28,7 @@ class BookingTable extends DataManager
             new DateField('DATE_TO', ['required' => true]),
             new DateField('RETURN_DATE', ['required' => true]),
             new IntegerField('CARD_QTY', ['default_value' => 1]),
-            new EnumerationField('STATUS', [
+            new EnumField('STATUS', [
                 'values' => ['new', 'issued', 'closed', 'cancelled', 'overdue', 'archived'],
                 'default_value' => 'new',
             ]),

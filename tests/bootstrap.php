@@ -39,6 +39,21 @@ namespace Bitrix\Main\DB {
 
             return new QueryResult($statement);
         }
+
+        public function getSqlHelper(): SqlHelper
+        {
+            return new SqlHelper();
+        }
+    }
+
+    class SqlHelper
+    {
+        public function convertToDbDate(mixed $value): string
+        {
+            $date = $value instanceof \DateTimeInterface ? $value->format('Y-m-d') : (string)$value;
+
+            return "'" . $date . "'";
+        }
     }
 
     class QueryResult
@@ -83,6 +98,10 @@ namespace Bitrix\Main {
 
     class AccessDeniedException extends \RuntimeException
     {
+        public function __construct(string $message = '', int $code = 403, ?\Throwable $previous = null)
+        {
+            parent::__construct($message ?: 'Access denied.', $code ?: 403, $previous);
+        }
     }
 
     class Event
@@ -180,16 +199,54 @@ namespace Bitrix\Main\Diag {
         {
             self::$records[] = ['message' => $message, 'channel' => $channel];
         }
+
+        public static function writeToFile(mixed $var, string $varName = '', string $fileName = ''): void
+        {
+            self::$records[] = ['message' => $var, 'channel' => $varName];
+        }
     }
 }
 
 namespace Bitrix\Main\Type {
-    class DateTime extends \DateTime
-    {
-    }
-
     class Date extends \DateTime
     {
+        public function __construct($time = 'now', $format = null, ?\DateTimeZone $timezone = null)
+        {
+            if ($format instanceof \DateTimeZone) {
+                $timezone = $format;
+                $format = null;
+            }
+            $timezone ??= new \DateTimeZone('Europe/Moscow');
+            $string = (string)$time;
+            if ($string === '' || $string === 'now') {
+                parent::__construct('now', $timezone);
+
+                return;
+            }
+            if (is_string($format) && $format !== '') {
+                $parsed = \DateTimeImmutable::createFromFormat('!' . $format, $string, $timezone);
+                if ($parsed !== false) {
+                    parent::__construct($parsed->format('Y-m-d H:i:s'), $timezone);
+
+                    return;
+                }
+            }
+
+            parent::__construct($string, $timezone);
+        }
+
+        public function __toString(): string
+        {
+            return $this->format('Y-m-d');
+        }
+    }
+
+    class DateTime extends Date
+    {
+        public function __construct($time = 'now', $format = null, ?\DateTimeZone $timezone = null)
+        {
+            parent::__construct($time, $format, $timezone);
+        }
     }
 }
 
@@ -221,7 +278,11 @@ namespace Bitrix\Main\ORM\Fields {
     {
     }
 
-    class EnumerationField extends BaseField
+    class EnumField extends BaseField
+    {
+    }
+
+    class EnumerationField extends EnumField
     {
     }
 
@@ -389,9 +450,17 @@ namespace Bitrix\Main\ORM\Data {
         private static function normalizeValues(array $values): array
         {
             return array_map(
-                fn(mixed $value): mixed => $value instanceof \DateTimeInterface
-                    ? $value->format('Y-m-d H:i:s')
-                    : $value,
+                static function (mixed $value): mixed {
+                    if ($value instanceof \Bitrix\Main\Type\Date) {
+                        return $value instanceof \Bitrix\Main\Type\DateTime
+                            ? $value->format('Y-m-d H:i:s')
+                            : $value->format('Y-m-d');
+                    }
+
+                    return $value instanceof \DateTimeInterface
+                        ? $value->format('Y-m-d H:i:s')
+                        : $value;
+                },
                 $values
             );
         }
@@ -537,6 +606,9 @@ namespace Bitrix\Main\Engine {
 namespace Bitrix\Main\Engine\ActionFilter {
     abstract class Base
     {
+        public function __construct()
+        {
+        }
     }
 
     class Authentication
@@ -589,23 +661,19 @@ namespace Bitrix\Main\Access\User {
 
         public function getAccessCodes(): array;
     }
-}
 
-namespace Bitrix\Main\Access\Model {
-    use Bitrix\Main\Access\User\AccessibleUser;
-
-    class UserModel implements AccessibleUser
+    abstract class UserModel implements AccessibleUser
     {
         public static array $administrators = [];
         public static array $accessCodes = [];
 
-        public function __construct(private int $userId)
+        protected function __construct(protected int $userId)
         {
         }
 
-        public static function createFromId(int $userId): self
+        public static function createFromId(int $userId): static
         {
-            return new self($userId);
+            return new static($userId);
         }
 
         public function getId(): int
@@ -627,6 +695,12 @@ namespace Bitrix\Main\Access\Model {
         {
             return self::$administrators[$this->userId] ?? false;
         }
+    }
+}
+
+namespace Bitrix\Main\Access\Model {
+    class UserModel extends \Bitrix\Main\Access\User\UserModel
+    {
     }
 }
 
@@ -661,24 +735,24 @@ namespace Bitrix\Main\Routing {
             $group($this);
         }
 
-        public function get(string $uri, array $controller): Route
+        public function get(string $uri, mixed $controller): Route
         {
             return $this->addRoute('GET', $uri, $controller);
         }
 
-        public function put(string $uri, array $controller): Route
+        public function put(string $uri, mixed $controller): Route
         {
             return $this->addRoute('PUT', $uri, $controller);
         }
 
-        public function post(string $uri, array $controller): Route
+        public function post(string $uri, mixed $controller): Route
         {
             return $this->addRoute('POST', $uri, $controller);
         }
 
-        private function addRoute(string $method, string $uri, array $controller): Route
+        private function addRoute(string $method, string $uri, mixed $controller): Route
         {
-            $route = new Route($this, $method, '/' . $this->prefix . $uri, $controller);
+            $route = new Route($this, $method, '/' . $this->prefix . '/' . ltrim($uri, '/'), $controller);
             $this->routes[] = $route;
 
             return $route;
@@ -694,8 +768,19 @@ namespace Bitrix\Main\Routing {
             private RoutingConfigurator $configurator,
             public string $method,
             public string $uri,
-            public array $controller
+            public mixed $controller
         ) {
+        }
+
+        public function controllerTarget(): array
+        {
+            if ($this->controller instanceof \Closure) {
+                $vars = (new \ReflectionFunction($this->controller))->getStaticVariables();
+
+                return [$vars['controllerClass'], $vars['actionName']];
+            }
+
+            return [$this->controller[0], $this->controller[1]];
         }
 
         public function where(string $parameter, string $pattern): self
