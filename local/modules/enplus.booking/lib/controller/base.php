@@ -113,7 +113,7 @@ abstract class BaseController extends Controller
         }
 
         Context::getCurrent()->getResponse()->setStatus(403);
-        throw new AccessDeniedException('Access denied', 403);
+        throw new AccessDeniedException('Access denied');
     }
 
     private function discoverActionNames(): array
@@ -121,7 +121,9 @@ abstract class BaseController extends Controller
         $reflection = new ReflectionClass(static::class);
         $actions = [];
         foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
-            if ($method->getDeclaringClass()->getName() === self::class
+            $declaringClass = $method->getDeclaringClass()->getName();
+            if ($declaringClass === self::class
+                || !is_a($declaringClass, self::class, true)
                 || !str_ends_with($method->getName(), 'Action')
             ) {
                 continue;

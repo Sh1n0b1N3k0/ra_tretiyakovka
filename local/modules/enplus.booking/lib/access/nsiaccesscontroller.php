@@ -5,7 +5,7 @@ namespace Beta\Enplus\Booking\Access;
 
 use Bitrix\Main\Access\AccessibleItem;
 use Bitrix\Main\Access\BaseAccessController;
-use Bitrix\Main\Access\Model\UserModel;
+use Beta\Enplus\Booking\Access\Model\UserModel;
 use Bitrix\Main\Access\User\AccessibleUser;
 
 final class NsiAccessController extends BaseAccessController

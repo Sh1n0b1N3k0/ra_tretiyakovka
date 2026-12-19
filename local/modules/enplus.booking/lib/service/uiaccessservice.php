@@ -6,7 +6,7 @@ namespace Beta\Enplus\Booking\Service;
 use Beta\Enplus\Booking\Access\AccessPolicyInterface;
 use Beta\Enplus\Booking\Access\ActionDictionary;
 use Beta\Enplus\Booking\Access\BookingAccessPolicy;
-use Bitrix\Main\Access\Model\UserModel;
+use Beta\Enplus\Booking\Access\Model\UserModel;
 use Bitrix\Main\DI\ServiceLocator;
 use RuntimeException;
 

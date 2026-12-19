@@ -9,12 +9,13 @@ use Bitrix\Main\Event;
 
 final class Access extends Base
 {
-    public function __construct(private BaseController $controller, private string $action)
+    public function __construct(private BaseController $baseController, private string $actionName)
     {
+        parent::__construct();
     }
 
     public function onBeforeAction(Event $event): void
     {
-        $this->controller->authorizeAction($this->action);
+        $this->baseController->authorizeAction($this->actionName);
     }
 }

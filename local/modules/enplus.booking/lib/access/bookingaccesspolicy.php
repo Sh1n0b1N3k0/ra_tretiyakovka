@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Beta\Enplus\Booking\Access;
 
-use Bitrix\Main\Access\Model\UserModel;
+use Beta\Enplus\Booking\Access\Model\UserModel;
 use Bitrix\Main\Access\User\AccessibleUser;
 use Bitrix\Main\Config\Option;
 use Bitrix\Main\DI\ServiceLocator;
