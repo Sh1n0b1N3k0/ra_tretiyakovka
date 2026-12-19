@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use Bitrix\Main\Localization\Loc;
+use Bitrix\Main\Loader;
 use Bitrix\Main\ModuleManager;
 use Bitrix\Main\Application;
 use Bitrix\Main\Config\Option;
@@ -10,23 +11,25 @@ Loc::loadMessages(__FILE__);
 
 class enplus_booking extends CModule
 {
-    public string $MODULE_ID       = 'enplus.booking';
-    public string $MODULE_VERSION  = '1.0.0';
-    public string $MODULE_VERSION_DATE = '2026-12-16';
-    public string $MODULE_NAME     = 'Бронирование промо-карт';
-    public string $MODULE_DESCRIPTION = 'Модуль бронирования промо-карт Третьяковской галереи';
-    public string $PARTNER_NAME    = 'En+';
-    public string $PARTNER_URI     = '';
+    public $MODULE_ID       = 'enplus.booking';
+    public $MODULE_VERSION  = '1.0.0';
+    public $MODULE_VERSION_DATE = '2026-12-16';
+    public $MODULE_NAME     = 'Бронирование промо-карт';
+    public $MODULE_DESCRIPTION = 'Модуль бронирования промо-карт Третьяковской галереи';
+    public $PARTNER_NAME    = 'En+';
+    public $PARTNER_URI     = '';
 
     public function DoInstall(): bool
     {
-        global $APPLICATION;
+        ModuleManager::registerModule($this->MODULE_ID);
+
+        if (!Loader::includeModule($this->MODULE_ID)) {
+            throw new \RuntimeException('Cannot load module after registration: ' . $this->MODULE_ID);
+        }
 
         $this->InstallDB();
         $this->InstallAgents();
         $this->InstallMailEvents();
-
-        ModuleManager::registerModule($this->MODULE_ID);
 
         return true;
     }
@@ -43,14 +46,14 @@ class enplus_booking extends CModule
 
     public function InstallDB(): void
     {
-        global $DB;
-
         $db = Application::getConnection();
         $sql = file_get_contents(__DIR__ . '/db/mysql/install.sql');
+        if ($sql === false) {
+            throw new \RuntimeException('install.sql is not readable');
+        }
 
-        // Execute each statement
-        foreach (explode(';', $sql) as $statement) {
-            $statement = trim($statement);
+        foreach ($db->parseSqlBatch($sql) as $statement) {
+            $statement = trim((string)$statement);
             if ($statement !== '') {
                 $db->query($statement);
             }
@@ -61,8 +64,12 @@ class enplus_booking extends CModule
     {
         $db = Application::getConnection();
         $sql = file_get_contents(__DIR__ . '/db/mysql/uninstall.sql');
-        foreach (explode(';', $sql) as $statement) {
-            $statement = trim($statement);
+        if ($sql === false) {
+            throw new \RuntimeException('uninstall.sql is not readable');
+        }
+
+        foreach ($db->parseSqlBatch($sql) as $statement) {
+            $statement = trim((string)$statement);
             if ($statement !== '') {
                 $db->query($statement);
             }

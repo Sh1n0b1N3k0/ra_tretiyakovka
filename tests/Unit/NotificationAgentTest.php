@@ -135,7 +135,7 @@ function runNotificationAgentUnitTests(): int
             assertSame('Y', \CAgent::$agents[$name]['periodic']);
             assertSame(86400, \CAgent::$agents[$name]['interval']);
             assertSame('Y', \CAgent::$agents[$name]['active']);
-            assertSame('00:30:00', \CAgent::$agents[$name]['next_exec']);
+            \Enplus\Tests\assertTrue(preg_match('/^\d{2}\.\d{2}\.\d{4} 00:30:00$/', (string)\CAgent::$agents[$name]['next_exec']) === 1);
             assertSame('enplus.booking', \CAgent::$agents[$name]['module']);
 
             \CAgent::reset();
@@ -145,7 +145,7 @@ function runNotificationAgentUnitTests(): int
 
             assertSame(2, count(\CAgent::$agents));
             assertSame(86400, \CAgent::$agents[$name]['interval']);
-            assertSame('00:30:00', \CAgent::$agents[$name]['next_exec']);
+            \Enplus\Tests\assertTrue(preg_match('/^\d{2}\.\d{2}\.\d{4} 00:30:00$/', (string)\CAgent::$agents[$name]['next_exec']) === 1);
         },
     ];
 

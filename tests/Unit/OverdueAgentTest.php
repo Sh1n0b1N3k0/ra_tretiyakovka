@@ -120,7 +120,7 @@ function runOverdueAgentUnitTests(): int
             $agent = reset(\CAgent::$agents);
             assertSame('Y', $agent['periodic']);
             assertSame(86400, $agent['interval']);
-            assertSame('12:00:00', $agent['next_exec']);
+            \Enplus\Tests\assertTrue(preg_match('/^\d{2}\.\d{2}\.\d{4} 12:00:00$/', (string)$agent['next_exec']) === 1);
             assertSame('enplus.booking', $agent['module']);
             $install = file_get_contents(dirname(__DIR__, 2) . '/local/modules/enplus.booking/install/index.php');
             assertTrue(str_contains($install, 'OverdueAgent::register()'));
