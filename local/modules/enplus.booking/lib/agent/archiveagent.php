@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Beta\Enplus\Booking\Agent;
 
+use Beta\Enplus\Booking\Service\OrmDate;
+
 use Beta\Enplus\Booking\Model\BookingTable;
 use Beta\Enplus\Booking\Service\BookingService;
 use Bitrix\Main\Config\Option;
@@ -31,7 +33,7 @@ final class ArchiveAgent
             'select' => ['ID'],
             'filter' => [
                 '=STATUS' => 'new',
-                '<DATE_TO' => $threshold,
+                '<DATE_TO' => OrmDate::date($threshold),
             ],
             'order' => ['ID' => 'ASC'],
         ]);

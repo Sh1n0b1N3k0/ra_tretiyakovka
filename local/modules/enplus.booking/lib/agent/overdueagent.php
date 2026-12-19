@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Beta\Enplus\Booking\Agent;
 
+use Beta\Enplus\Booking\Service\OrmDate;
+
 use Beta\Enplus\Booking\Model\BookingTable;
 use Beta\Enplus\Booking\Service\ValidationService;
 use Bitrix\Main\DI\ServiceLocator;
@@ -20,6 +22,12 @@ final class OverdueAgent
     {
         date_default_timezone_set('Europe/Moscow');
 
+        $now = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Moscow'));
+        $next = $now->setTime(12, 0, 0);
+        if ($next <= $now) {
+            $next = $next->modify('+1 day');
+        }
+
         $result = \CAgent::AddAgent(
             self::agentName(),
             self::MODULE_ID,
@@ -27,7 +35,10 @@ final class OverdueAgent
             86400,
             '',
             'Y',
-            self::START_TIME
+            $next->format('d.m.Y H:i:s'),
+            100,
+            false,
+            false
         );
         if ($result === false) {
             throw new RuntimeException('OVERDUE_AGENT_REGISTRATION_FAILED');
@@ -50,7 +61,7 @@ final class OverdueAgent
             'filter' => [
                 '=STATUS' => 'issued',
                 '=IS_OVERDUE' => 'N',
-                '<RETURN_DATE' => $today->format('Y-m-d'),
+                '<RETURN_DATE' => OrmDate::date($today),
             ],
             'order' => ['ID' => 'ASC'],
         ]);
@@ -68,7 +79,7 @@ final class OverdueAgent
                     }
                     $nextWorkday = $validationService->calcReturnDate($today)->format('Y-m-d');
                 }
-                $fields['NOTIF_T03_SCHEDULED_DATE'] = $nextWorkday;
+                $fields['NOTIF_T03_SCHEDULED_DATE'] = OrmDate::date($nextWorkday);
             }
 
             $result = BookingTable::update((int)$booking['ID'], $fields);

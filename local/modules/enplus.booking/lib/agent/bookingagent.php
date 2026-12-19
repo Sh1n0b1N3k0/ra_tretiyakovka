@@ -19,13 +19,21 @@ final class BookingAgent
             throw new RuntimeException('INVALID_FORM_TIMEOUT_CONFIGURATION');
         }
 
+        $nextExec = (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Moscow')))
+            ->modify('+' . $timeout . ' seconds')
+            ->format('d.m.Y H:i:s');
+
         $result = \CAgent::AddAgent(
             self::agentName($bookingId),
             self::MODULE_ID,
             'N',
             $timeout,
             '',
-            'Y'
+            'Y',
+            $nextExec,
+            100,
+            false,
+            false
         );
         if ($result === false) {
             throw new RuntimeException('BOOKING_AGENT_REGISTRATION_FAILED');

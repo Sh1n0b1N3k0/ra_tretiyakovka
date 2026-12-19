@@ -18,6 +18,12 @@ use Beta\Enplus\Booking\Service\ReservationService;
 use Beta\Enplus\Booking\Service\ValidationService;
 
 return [
+    'controllers' => [
+        'value' => [
+            'defaultNamespace' => 'Beta\\Enplus\\Booking\\Controller',
+        ],
+        'readonly' => true,
+    ],
     'services' => [
         'value' => [
             BookingAccessPolicy::class => [

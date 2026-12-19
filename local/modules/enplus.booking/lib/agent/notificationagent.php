@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Beta\Enplus\Booking\Agent;
 
+use Beta\Enplus\Booking\Service\OrmDate;
+
 use Beta\Enplus\Booking\Model\BookingTable;
 use Beta\Enplus\Booking\Service\NsiService;
 use Beta\Enplus\Booking\Service\ReservationService;
@@ -26,6 +28,12 @@ final class NotificationAgent
     {
         date_default_timezone_set('Europe/Moscow');
 
+        $now = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Moscow'));
+        $next = $now->setTime(0, 30, 0);
+        if ($next <= $now) {
+            $next = $next->modify('+1 day');
+        }
+
         $result = \CAgent::AddAgent(
             self::agentName(),
             self::MODULE_ID,
@@ -33,7 +41,10 @@ final class NotificationAgent
             86400,
             '',
             'Y',
-            '00:30:00'
+            $next->format('d.m.Y H:i:s'),
+            100,
+            false,
+            false
         );
 
         if ($result === false) {
@@ -73,7 +84,7 @@ final class NotificationAgent
                 try {
                     self::processNotification((int)$booking['ID'], $eventName, $today);
                 } catch (Throwable $exception) {
-                    Debug::log(
+                    Debug::writeToFile(
                         sprintf(
                             'Notification %s failed for booking #%d: %s',
                             $eventName,
@@ -119,7 +130,7 @@ final class NotificationAgent
             }
             $sentFields = self::send($eventName, $booking, $owner);
 
-            $result = BookingTable::update($bookingId, [$marker => $today]);
+            $result = BookingTable::update($bookingId, [$marker => OrmDate::date($today)]);
             if (!$result->isSuccess()) {
                 throw new RuntimeException(implode('; ', $result->getErrorMessages()));
             }
@@ -240,7 +251,7 @@ final class NotificationAgent
             }
             $emails = $nsiService->getVkEmails();
         } catch (Throwable $exception) {
-            Debug::log(
+            Debug::writeToFile(
                 sprintf(
                     'Notification copies %s failed for booking #%d: %s',
                     $eventName,
@@ -269,7 +280,7 @@ final class NotificationAgent
                     throw new RuntimeException('Notification copy was not accepted');
                 }
             } catch (Throwable $exception) {
-                Debug::log(
+                Debug::writeToFile(
                     sprintf(
                         'Notification copy %s failed for booking #%d to %s: %s',
                         $eventName,
