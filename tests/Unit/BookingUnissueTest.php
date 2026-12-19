@@ -163,7 +163,7 @@ function runBookingUnissueUnitTests(): int
             assertSame('POST', $route->method);
             assertSame('/booking/api/v1/booking/{id}/unissue', $route->uri);
             assertSame('\d+', $route->conditions['id']);
-            assertSame([AdminController::class, 'unissue'], $route->controller);
+            assertSame([AdminController::class, 'unissue'], $route->controllerTarget());
 
             $filters = (new AdminController())->configureActions()['unissue']['prefilters'];
             assertSame(4, count($filters));

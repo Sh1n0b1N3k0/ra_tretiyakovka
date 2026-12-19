@@ -39,7 +39,11 @@ final class BookingController extends BaseController
             'update' => [
                 'permission' => ActionDictionary::ACTION_BOOKING_UPDATE_OWN,
                 'endpoint' => 'booking.update',
-                'prefilters' => $writeFilters,
+                'prefilters' => [
+                    new Authentication(),
+                    new HttpMethod(['POST', 'PUT']),
+                    new Csrf(),
+                ],
             ],
             'calcDeadline' => [
                 'permission' => ActionDictionary::ACTION_BOOKING_CREATE,
@@ -54,7 +58,11 @@ final class BookingController extends BaseController
             'myList' => [
                 'permission' => ActionDictionary::ACTION_BOOKING_VIEW_OWN,
                 'endpoint' => 'booking.myList',
-                'prefilters' => $writeFilters,
+                'prefilters' => [
+                    new Authentication(),
+                    new HttpMethod(['GET', 'POST']),
+                    new Csrf(),
+                ],
             ],
             'adminList' => [
                 'permission' => ActionDictionary::ACTION_ADMIN_WORKSPACE,

@@ -27,15 +27,15 @@ final class EventLogController extends BaseController
     }
 
     public function listAction(
-        mixed $operation = null,
-        mixed $entity_type = null,
-        mixed $entity_id = null,
-        mixed $actor_id = null,
-        mixed $date_from = null,
-        mixed $date_to = null,
-        mixed $page = 1,
-        mixed $limit = 50,
-        array $filters = []
+        $operation = null,
+        $entity_type = null,
+        $entity_id = null,
+        $actor_id = null,
+        $date_from = null,
+        $date_to = null,
+        $page = 1,
+        $limit = 50,
+        $filters = []
     ): array {
         $this->authorizeAction('list');
 

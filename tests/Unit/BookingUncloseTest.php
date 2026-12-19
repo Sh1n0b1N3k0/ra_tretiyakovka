@@ -188,7 +188,7 @@ function runBookingUncloseUnitTests(): int
             assertSame('POST', $route->method);
             assertSame('/booking/api/v1/booking/{id}/unclose', $route->uri);
             assertSame('\d+', $route->conditions['id']);
-            assertSame([AdminController::class, 'unclose'], $route->controller);
+            assertSame([AdminController::class, 'unclose'], $route->controllerTarget());
 
             $filters = (new AdminController())->configureActions()['unclose']['prefilters'];
             assertSame(4, count($filters));

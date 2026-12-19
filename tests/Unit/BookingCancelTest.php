@@ -193,7 +193,7 @@ function runBookingCancelUnitTests(): int
             assertSame('POST', $route->method);
             assertSame('/booking/api/v1/booking/{id}/cancel', $route->uri);
             assertSame('\d+', $route->conditions['id']);
-            assertSame([BookingController::class, 'cancel'], $route->controller);
+            assertSame([BookingController::class, 'cancel'], $route->controllerTarget());
 
             $filters = (new BookingController())->configureActions()['cancel']['prefilters'];
             assertSame(4, count($filters));

@@ -625,8 +625,9 @@ $tests['REST and AJAX actions are registered with the required routes and filter
     );
 
     foreach ($routes->routes as $route) {
+        [$controllerClass, $actionName] = $route->controllerTarget();
         assertTrueValue(
-            method_exists($route->controller[0], $route->controller[1] . 'Action'),
+            method_exists($controllerClass, $actionName . 'Action'),
             'Missing controller action for ' . $route->name
         );
     }
