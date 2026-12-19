@@ -27,13 +27,13 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Service\AvailabilityService'  => 'lib/service/availabilityservice.php',
         'Beta\Enplus\Booking\Service\ReservationService'   => 'lib/service/reservationservice.php',
         'Beta\Enplus\Booking\Service\ValidationService'    => 'lib/service/validationservice.php',
-        'Beta\Enplus\Booking\Service\NotificationService'  => 'lib/service/notificationservice.php',
         'Beta\Enplus\Booking\Service\EventLogService'      => 'lib/service/eventlogservice.php',
         'Beta\Enplus\Booking\Service\NsiService'           => 'lib/service/nsiservice.php',
         'Beta\Enplus\Booking\Service\CalendarImportService' => 'lib/service/calendarimportservice.php',
         'Beta\Enplus\Booking\Service\EmployeeSearchService' => 'lib/service/employeesearchservice.php',
         'Beta\Enplus\Booking\Service\UiAccessService'       => 'lib/service/uiaccessservice.php',
         'Beta\Enplus\Booking\Service\LayoutAssetService'    => 'lib/service/layoutassetservice.php',
+        'Beta\Enplus\Booking\Service\OrmDate'               => 'lib/service/ormdate.php',
 
         // Controllers
         'Beta\Enplus\Booking\Controller\BaseController'    => 'lib/controller/base.php',
@@ -42,11 +42,11 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Controller\AdminController'   => 'lib/controller/admin.php',
         'Beta\Enplus\Booking\Controller\NsiController'     => 'lib/controller/nsi.php',
         'Beta\Enplus\Booking\Controller\AvailabilityController' => 'lib/controller/availability.php',
-        'Beta\Enplus\Booking\Controller\AuthController'    => 'lib/controller/auth.php',
         'Beta\Enplus\Booking\Controller\EventLogController' => 'lib/controller/eventlog.php',
         'Beta\Enplus\Booking\Controller\UserController'    => 'lib/controller/user.php',
 
         // Access
+        'Beta\Enplus\Booking\Access\Model\UserModel'       => 'lib/access/model/usermodel.php',
         'Beta\Enplus\Booking\Access\AccessPolicyInterface' => 'lib/access/accesspolicyinterface.php',
         'Beta\Enplus\Booking\Access\ActionDictionary'      => 'lib/access/actiondictionary.php',
         'Beta\Enplus\Booking\Access\AdminAccessController' => 'lib/access/adminaccesscontroller.php',

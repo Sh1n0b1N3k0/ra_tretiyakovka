@@ -7,7 +7,7 @@ use Bitrix\Main\ORM\Data\DataManager;
 use Bitrix\Main\ORM\Data\DeleteResult;
 use Bitrix\Main\ORM\Data\UpdateResult;
 use Bitrix\Main\ORM\Fields\DatetimeField;
-use Bitrix\Main\ORM\Fields\EnumerationField;
+use Bitrix\Main\ORM\Fields\EnumField;
 use Bitrix\Main\ORM\Fields\IntegerField;
 use Bitrix\Main\ORM\Fields\StringField;
 use Bitrix\Main\ORM\Fields\TextField;
@@ -35,11 +35,11 @@ class EventLogTable extends DataManager
             new IntegerField('ID', ['primary' => true, 'autocomplete' => true]),
             new DatetimeField('TIMESTAMP', ['required' => true]),
             new IntegerField('ACTOR_ID', ['required' => true]),
-            new EnumerationField('ACTOR_ROLE', [
+            new EnumField('ACTOR_ROLE', [
                 'values' => ['R1', 'R2', 'system'],
                 'required' => true,
             ]),
-            new EnumerationField('ENTITY_TYPE', [
+            new EnumField('ENTITY_TYPE', [
                 'values' => ['booking', 'stock'],
                 'required' => true,
             ]),
