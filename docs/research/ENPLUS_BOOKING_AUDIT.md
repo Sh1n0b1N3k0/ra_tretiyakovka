@@ -35,18 +35,18 @@
 
 ### P1 — сломает сценарий, но не всю установку
 
-2. **Хардкод `s1`/`ru`.** Правка: `LID`/`SITE_ID` вынести в опцию (`mail_site_id`, `landing_site_id`), по умолчанию `SITE_ID`.
-3. **Зависимость от `window.Vue`.** Правка: свой Vue 2 в бандле `booking-admin.app.js`; не подключать `ui.vue`.
-4. **Прямые ссылки `/booking`, `/booking/{id}`.** Правка: при отсутствии валидного `view`/карточки — редирект на 404 или главную, а не бросок из `executeComponent()`.
-5. **`local/routes/routes.php` — перезапись опасна.** Сейчас: `local/routes/routes.php:9-16` — цепочка `include_once __DIR__.'/../modules/<mod>/routes.php';` (gmfy, crm_tasks, dcm, ege). **Права:** НЕ перезаписывать файл целиком, а дописать строку `include_once __DIR__.'/../modules/enplus.booking/routes.php';`. Префиксы `/booking/*` и `/api/booking/*` со `router->add()` (не `include()`) пересечений не дают.
-6. **CI/dockerignore может вынести конфиги и `.default`.** `.dockerignore:6-7` игнорирует `**/.settings.php` и `local/php_interface/.settings.php`; `.gitignore:6-10` — `/local/templates/*/.default/` и `/bitrix/*`. Критично для stage/prod, где сборка идёт rsync/docker, а не `git checkout`. **Права:** в pipeline деплоя НЕ исключать `local/modules/**/.settings.php` и `local/templates/**/.default/`; убедиться, что `enplus.booking` попадает в `rsync-include-modules.txt` (`packages/stage-docker/rsync-include-modules.txt`).
-7. **`tests/` модуля в общем PHPUnit.** В En+ нет собственного phpunit. **Права:** не регистрировать `tests/` модуля в общий прогон; оставить как standalone-тесты модуля.
+1. **Хардкод `s1`/`ru`.** Правка: `LID`/`SITE_ID` вынести в опцию (`mail_site_id`, `landing_site_id`), по умолчанию `SITE_ID`.
+2. **Зависимость от `window.Vue`.** Правка: свой Vue 2 в бандле `booking-admin.app.js`; не подключать `ui.vue`.
+3. **Прямые ссылки `/booking`, `/booking/{id}`.** Правка: при отсутствии валидного `view`/карточки — редирект на 404 или главную, а не бросок из `executeComponent()`.
+4. **`local/routes/routes.php` — перезапись опасна.** Сейчас: `local/routes/routes.php:9-16` — цепочка `include_once __DIR__.'/../modules/<mod>/routes.php';` (gmfy, crm_tasks, dcm, ege). **Права:** НЕ перезаписывать файл целиком, а дописать строку `include_once __DIR__.'/../modules/enplus.booking/routes.php';`. Префиксы `/booking/*` и `/api/booking/*` со `router->add()` (не `include()`) пересечений не дают.
+5. **CI/dockerignore может вынести конфиги и `.default`.** `.dockerignore:6-7` игнорирует `**/.settings.php` и `local/php_interface/.settings.php`; `.gitignore:6-10` — `/local/templates/*/.default/` и `/bitrix/*`. Критично для stage/prod, где сборка идёт rsync/docker, а не `git checkout`. **Права:** в pipeline деплоя НЕ исключать `local/modules/**/.settings.php` и `local/templates/**/.default/`; убедиться, что `enplus.booking` попадает в `rsync-include-modules.txt` (`packages/stage-docker/rsync-include-modules.txt`).
+6. **`tests/` модуля в общем PHPUnit.** В En+ нет собственного phpunit. **Права:** не регистрировать `tests/` модуля в общий прогон; оставить как standalone-тесты модуля.
 
 ### P2 — ухудшение, лечится конфигом
 
-8. **Группы R2 нет в БД.** `b_group` не содержит «Внутренние коммуникации»/R2. **Права:** создать группу (например `STRING_ID='ENPLUS_BOOKING_R2'`, `NAME='R2 — Внутренние коммуникации'`) и прописать её ID в `access_r2_group_ids`. Модель `G<groupId>` работает: `b_user_access` заполнен (G2≈41992, G3/4≈41991, G1=54).
-9. **`domain-status.css` по прямому URL.** На стендовом nginx (`packages/stage-docker/nginx.conf`) нет `location`-блоков `\. deny` и есть `/local/ → alias` (строки 60-66), поэтому `/local/modules/.../domain-status.css`, скорее всего, отдаётся. Но боевой nginx может резать `/local/` и иметь `\. deny` (depo.su-паттерн). **Права (надёжнее):** положить `domain-status.css` в `/local/assets/` (уже отдают CSS). Проверить боевым `curl -I`.
-10. **Опции `install.php` в stage/прод.** `COption` на мультидомене требует `SITE_ID` — убедиться, что опции пишутся с нужным `SITE_ID` (env).
+1. **Группы R2 нет в БД.** `b_group` не содержит «Внутренние коммуникации»/R2. **Права:** создать группу (например `STRING_ID='ENPLUS_BOOKING_R2'`, `NAME='R2 — Внутренние коммуникации'`) и прописать её ID в `access_r2_group_ids`. Модель `G<groupId>` работает: `b_user_access` заполнен (G2≈41992, G3/4≈41991, G1=54).
+2. **`domain-status.css` по прямому URL.** На стендовом nginx (`packages/stage-docker/nginx.conf`) нет `location`-блоков `\. deny` и есть `/local/ → alias` (строки 60-66), поэтому `/local/modules/.../domain-status.css`, скорее всего, отдаётся. Но боевой nginx может резать `/local/` и иметь `\. deny` (depo.su-паттерн). **Права (надёжнее):** положить `domain-status.css` в `/local/assets/` (уже отдают CSS). Проверить боевым `curl -I`.
+3. **Опции `install.php` в stage/прод.** `COption` на мультидомене требует `SITE_ID` — убедиться, что опции пишутся с нужным `SITE_ID` (env).
 
 ## 4. Проверенные аспекты (подтверждено репо + stage-БД)
 
