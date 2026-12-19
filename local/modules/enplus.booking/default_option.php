@@ -33,6 +33,8 @@ $enplus_booking_default_option = [
     'archive_days'          => 7,     // Days before archiving expired bookings
 
     // Agent control
+    'use_cagent_scheduler'  => 'Y',   // Y = register CAgent jobs; N = external CLI cron only
+    'mail_cron_max_batches' => 40,    // Maximum CEvent::ExecuteEvents calls per CLI run
     'agent_dry_run'         => 'N',   // Y = dry run (no actual sends/changes)
     'agent_notif_last_run'  => '',    // Heartbeat: last notification agent run
     'agent_overdue_last_run'=> '',    // Heartbeat: last overdue agent run
