@@ -44,7 +44,7 @@
                 this.cancellingId = item.id;
                 this.error = '';
 
-                return global.BX.ajax.runAction('enplus:booking.cancel', {data: {id: item.id}})
+                return global.BX.ajax.runAction('enplus:booking.BookingController.cancel', {data: {id: item.id}})
                     .then(() => {
                         this.items = this.items.filter((candidate) => candidate.id !== item.id);
                         this.confirmingId = null;
@@ -89,10 +89,14 @@
         `
     };
 
+    function resolveVueConstructor() {
+        return global.Vue || (global.BX && (global.BX.VueVendorV2 || global.BX.VueVendor)) || null;
+    }
+
     function mount(root) {
         const source = root.querySelector('[data-booking-my-items]');
         const initialItems = JSON.parse(source.textContent);
-        return new global.Vue({
+        return new (resolveVueConstructor())({
             render: function (createElement) {
                 return createElement(component, {props: {initialItems: initialItems}});
             }
@@ -104,12 +108,24 @@
         module.exports = api;
     }
     global.EnplusBookingMy = api;
-    if (global.Vue) {
-        global.Vue.component('enplus-booking-my', component);
+    function initializeComponents() {
+        const VueConstructor = resolveVueConstructor();
+        if (!VueConstructor) {
+            return;
+        }
+        VueConstructor.component('enplus-booking-my', component);
+        if (global.BX && global.document) {
+            global.BX.ready(function () {
+                Array.prototype.forEach.call(global.document.querySelectorAll('[data-booking-my]'), function (root) {
+                    return mount(root);
+                });
+            });
+        }
     }
-    if (global.BX && global.document && global.Vue) {
-        global.BX.ready(function () {
-            Array.prototype.forEach.call(global.document.querySelectorAll('[data-booking-my]'), mount);
-        });
+
+    if (!global.Vue && global.BX && typeof global.BX.loadExt === 'function' && !resolveVueConstructor()) {
+        global.BX.loadExt('ui.vue').then(initializeComponents);
+    } else {
+        initializeComponents();
     }
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -7,11 +7,11 @@
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/.artifacts/a-layout/a-layout.css">
     <link rel="stylesheet" href="/local/modules/enplus.booking/assets/domain-status.css">
-    <link rel="stylesheet" href="/local/components/enplus/booking.form/templates/default/layout.css">
-    <link rel="stylesheet" href="/local/components/enplus/booking.my/templates/default/layout.css">
-    <link rel="stylesheet" href="/local/components/enplus/admin.board/templates/default/layout.css">
-    <link rel="stylesheet" href="/local/components/enplus/nsi.panel/templates/default/layout.css">
-    <link rel="stylesheet" href="/local/components/enplus/eventlog/templates/default/layout.css">
+    <link rel="stylesheet" href="/local/components/enplus/booking.form/templates/.default/layout.css">
+    <link rel="stylesheet" href="/local/components/enplus/booking.my/templates/.default/layout.css">
+    <link rel="stylesheet" href="/local/components/enplus/admin.board/templates/.default/layout.css">
+    <link rel="stylesheet" href="/local/components/enplus/nsi.panel/templates/.default/layout.css">
+    <link rel="stylesheet" href="/local/components/enplus/eventlog/templates/.default/layout.css">
     <style>
         .visual-section { margin: 16px; max-width: calc(100% - 32px); }
         #result { margin: 16px; max-width: calc(100% - 32px); overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -91,7 +91,7 @@
         confirm: function () {},
         ajax: {
             runAction: function (action) {
-                if (action === 'enplus:booking.adminList') {
+                if (action === 'enplus:booking.BookingController.adminList') {
                     const card = (id, status) => ({
                         id, status, owner_id:10, owner_name:'Owner '+id, initiator_id:10,
                         date_from:'2026-12-18', date_to:'2026-12-18', return_date:'2026-12-18',
@@ -100,7 +100,7 @@
                     });
                     return Promise.resolve({data:{new:[card(101,'new')],issued:[card(201,'issued')],done:[card(301,'closed')],server_time:'2026-12-18T12:00:00+03:00'}});
                 }
-                if (action === 'enplus:eventlog.list') {
+                if (action === 'enplus:booking.EventLogController.list') {
                     return Promise.resolve({data:{items:[{id:1,timestamp:'2026-12-18T10:00:00+03:00',operation:'issue',entity_type:'booking',entity_id:10,actor_id:100,actor_role:'R2',old_data:{STATUS:'new'},new_data:{STATUS:'issued'}}],total:1,page:1,limit:20}});
                 }
                 return Promise.reject(new Error('Unexpected visual action: ' + action));
@@ -109,11 +109,11 @@
     };
 })();
 </script>
-<script src="/local/components/enplus/booking.form/templates/default/script.js"></script>
-<script src="/local/components/enplus/booking.my/templates/default/script.js"></script>
-<script src="/local/components/enplus/admin.board/templates/default/script.js"></script>
-<script src="/local/components/enplus/nsi.panel/templates/default/script.js"></script>
-<script src="/local/components/enplus/eventlog/templates/default/script.js"></script>
+<script src="/local/components/enplus/booking.form/templates/.default/script.js"></script>
+<script src="/local/components/enplus/booking.my/templates/.default/script.js"></script>
+<script src="/local/components/enplus/admin.board/templates/.default/script.js"></script>
+<script src="/local/components/enplus/nsi.panel/templates/.default/script.js"></script>
+<script src="/local/components/enplus/eventlog/templates/.default/script.js"></script>
 <script>
 (function () {
     const errors = window.__visualErrors;

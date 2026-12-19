@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const component = require(path.resolve(
     __dirname,
-    '../../../local/components/enplus/admin.board/templates/default/script.js'
+    '../../../local/components/enplus/admin.board/templates/.default/script.js'
 )).component;
 
 function context() {
@@ -80,13 +80,13 @@ test('close refresh moves an overdue card to done and removes the badge conditio
     const pending = value.performOperation('close', overdue);
     requests[0].resolve({data: {bookingId: 150101, status: 'closed'}});
     await flush();
-    assert.equal(requests[1].action, 'enplus:booking.adminList');
+    assert.equal(requests[1].action, 'enplus:booking.BookingController.adminList');
 
     const closed = {...overdue, status: 'closed', returned_at: '2026-12-16T12:00:00+03:00'};
     requests[1].resolve({data: {new: [], issued: [], done: [closed], server_time: '2026-12-16T12:00:00+03:00'}});
     await pending;
 
-    assert.equal(requests[0].action, 'enplus:admin.close');
+    assert.equal(requests[0].action, 'enplus:booking.AdminController.close');
     assert.equal(value.columns.issued.length, 0);
     assert.equal(value.columns.done[0].status, 'closed');
     assert.equal(value.isOverdue(value.columns.done[0]), false);

@@ -6,7 +6,7 @@
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/.artifacts/a-layout/a-layout.css">
     <link rel="stylesheet" href="../../../local/modules/enplus.booking/assets/domain-status.css">
-    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/layout.css">
+    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/.default/layout.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
 </head>
 <body>
@@ -101,13 +101,13 @@
             confirmations[1].callback();
             await flush();
             assert(requests.length === 2, 'Unclose action was not sent exactly once');
-            assert(requests[1].action === 'enplus:admin.unclose', 'Wrong production unclose action');
+            assert(requests[1].action === 'enplus:booking.AdminController.unclose', 'Wrong production unclose action');
             assert(requests[1].options.data.id === 940010, 'Wrong unclose id');
             assert(card(940010).querySelector('.admin-board__unclose').disabled, 'Unclose is not locked');
 
             requests[1].resolve({data: {bookingId: 940010, status: 'issued'}});
             await flush();
-            assert(requests.length === 3 && requests[2].action === 'enplus:booking.adminList', 'Unclose did not refresh adminList');
+            assert(requests.length === 3 && requests[2].action === 'enplus:booking.BookingController.adminList', 'Unclose did not refresh adminList');
             requests[2].resolve({data: {
                 new: [],
                 issued: [Object.assign({}, closed, {status: 'issued', returned_at: null, is_overdue: true})],
@@ -148,6 +148,6 @@
     });
 })();
 </script>
-<script src="../../../local/components/enplus/admin.board/templates/default/script.js"></script>
+<script src="../../../local/components/enplus/admin.board/templates/.default/script.js"></script>
 </body>
 </html>

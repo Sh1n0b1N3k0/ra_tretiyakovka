@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const component = require(path.resolve(
     __dirname,
-    '../../../local/components/enplus/nsi.panel/templates/default/script.js'
+    '../../../local/components/enplus/nsi.panel/templates/.default/script.js'
 )).component;
 
 class MockFormData {
@@ -129,7 +129,7 @@ test('drop accepts XML and sends multipart preview without writing closed dates'
     assert.equal(value.calendarDragActive, false);
     assert.equal(MockXHR.instances.length, 1);
     assert.equal(MockXHR.instances[0].method, 'POST');
-    assert.match(MockXHR.instances[0].url, /action=enplus:nsi\.calendar\.upload/);
+    assert.match(MockXHR.instances[0].url, /action=enplus:booking\.NsiController\.calendarUpload/);
     assert.equal(MockXHR.instances[0].formData.get('apply'), '0');
     assert.equal(MockXHR.instances[0].formData.get('sessid'), 'test-sessid');
     assert.equal(MockXHR.instances[0].formData.get('file').name, 'calendar.xml');

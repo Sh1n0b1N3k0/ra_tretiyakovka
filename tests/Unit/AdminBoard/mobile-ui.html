@@ -7,7 +7,7 @@
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/.artifacts/a-layout/a-layout.css">
     <link rel="stylesheet" href="../../../local/modules/enplus.booking/assets/domain-status.css">
-    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/layout.css">
+    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/.default/layout.css">
     <style>
         body { margin: 0; padding: 8px; }
         #result { max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -90,7 +90,7 @@
         },
         ajax: {
             runAction: function (action, options) {
-                if (action === 'enplus:user.search') {
+                if (action === 'enplus:booking.UserController.search') {
                     requests.push({action: action, options: options || {}});
                     return Promise.resolve({data: {items: [{
                         id: 200,
@@ -210,7 +210,7 @@
         requests[operationIndex].resolve({data: {bookingId: id}});
         await flush();
         assert(requests.length === operationIndex + 2, action + ' did not refresh');
-        assert(requests[operationIndex + 1].action === 'enplus:booking.adminList', action + ' refresh action is wrong');
+        assert(requests[operationIndex + 1].action === 'enplus:booking.BookingController.adminList', action + ' refresh action is wrong');
         respondList(requests[operationIndex + 1], next);
         await flush();
         current = next;
@@ -239,7 +239,7 @@
         try {
             ready();
             await flush();
-            assert(requests.length === 1 && requests[0].action === 'enplus:booking.adminList',
+            assert(requests.length === 1 && requests[0].action === 'enplus:booking.BookingController.adminList',
                 'Initial adminList request is missing');
             respondList(requests[0], current);
             await flush();
@@ -296,7 +296,7 @@
                 done: current.done,
                 server_time: current.server_time
             };
-            await operation(101, '.admin-board__issue', 'enplus:admin.issue', 'new', next);
+            await operation(101, '.admin-board__issue', 'enplus:booking.AdminController.issue', 'new', next);
             assert(card(101).closest('.board-col').dataset.status === 'issued', 'Issue did not refresh the card');
 
             next = {
@@ -305,7 +305,7 @@
                 done: [cards.unclose, cards.cancelled, Object.assign({}, cards.cancel, {status: 'cancelled'})],
                 server_time: current.server_time
             };
-            await operation(102, '.admin-board__cancel', 'enplus:booking.cancel', 'new', next);
+            await operation(102, '.admin-board__cancel', 'enplus:booking.BookingController.cancel', 'new', next);
             assert(card(102).closest('.board-col').dataset.status === 'done', 'Cancel did not refresh the card');
 
             next = {
@@ -314,7 +314,7 @@
                 done: next.done.concat([Object.assign({}, cards.close, {status: 'closed'})]),
                 server_time: current.server_time
             };
-            await operation(201, '.admin-board__close', 'enplus:admin.close', 'issued', next);
+            await operation(201, '.admin-board__close', 'enplus:booking.AdminController.close', 'issued', next);
             assert(card(201).closest('.board-col').dataset.status === 'done', 'Close did not refresh the card');
 
             next = {
@@ -323,7 +323,7 @@
                 done: next.done,
                 server_time: current.server_time
             };
-            await operation(202, '.admin-board__unissue', 'enplus:admin.unissue', 'issued', next);
+            await operation(202, '.admin-board__unissue', 'enplus:booking.AdminController.unissue', 'issued', next);
             assert(card(202).closest('.board-col').dataset.status === 'new', 'Unissue did not refresh the card');
 
             next = {
@@ -332,7 +332,7 @@
                 done: next.done.filter(function (item) { return item.id !== 301; }),
                 server_time: current.server_time
             };
-            await operation(301, '.admin-board__unclose', 'enplus:admin.unclose', 'done', next);
+            await operation(301, '.admin-board__unclose', 'enplus:booking.AdminController.unclose', 'done', next);
             assert(card(301).closest('.board-col').dataset.status === 'issued', 'Unclose did not refresh the card');
             assert(card(203).classList.contains('return-today') && card(203).querySelector('.overdue-badge'),
                 'Indicators were lost after all refreshes');
@@ -344,11 +344,11 @@
             const createIndex = requests.length;
             document.querySelector('.admin-board__employee-create').click();
             await flush();
-            assert(requests[createIndex].action === 'enplus:booking.create', 'Employee create action is missing');
+            assert(requests[createIndex].action === 'enplus:booking.BookingController.create', 'Employee create action is missing');
             assert(requests[createIndex].options.data.owner_id === 200, 'Employee owner_id is wrong');
             requests[createIndex].resolve({data: {bookingId: 777}});
             await flush();
-            assert(requests[createIndex + 1].action === 'enplus:booking.adminList', 'Employee create did not refresh');
+            assert(requests[createIndex + 1].action === 'enplus:booking.BookingController.adminList', 'Employee create did not refresh');
             respondList(requests[createIndex + 1], current);
             await flush();
             assert(document.querySelector('[data-state="success"]').textContent.includes('#777'),
@@ -363,13 +363,13 @@
             assert(vm._slaTimer === null && vm._returnTodayTimer === null, 'Timers were not cleaned up');
 
             const expectedActions = [
-                'enplus:admin.issue',
-                'enplus:booking.cancel',
-                'enplus:admin.close',
-                'enplus:admin.unissue',
-                'enplus:admin.unclose',
-                'enplus:user.search',
-                'enplus:booking.create'
+                'enplus:booking.AdminController.issue',
+                'enplus:booking.BookingController.cancel',
+                'enplus:booking.AdminController.close',
+                'enplus:booking.AdminController.unissue',
+                'enplus:booking.AdminController.unclose',
+                'enplus:booking.UserController.search',
+                'enplus:booking.BookingController.create'
             ];
             expectedActions.forEach(function (action) {
                 assert(requests.some(function (request) { return request.action === action; }), action + ' was not exercised');
@@ -397,6 +397,6 @@
     window.addEventListener('load', run);
 })();
 </script>
-<script src="../../../local/components/enplus/admin.board/templates/default/script.js"></script>
+<script src="../../../local/components/enplus/admin.board/templates/.default/script.js"></script>
 </body>
 </html>

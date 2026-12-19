@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const api = require(path.resolve(
     __dirname,
-    '../../../local/components/enplus/nsi.panel/templates/default/script.js'
+    '../../../local/components/enplus/nsi.panel/templates/.default/script.js'
 ));
 const component = api.component;
 
@@ -83,7 +83,7 @@ test('input and blur keep the changed state until the AJAX response', async () =
 
     const saving = component.methods.onTotalBlur.call(createContext(), item, {target: cell});
 
-    assert.equal(call.action, 'enplus:nsi.stock.update');
+    assert.equal(call.action, 'enplus:booking.NsiController.stockUpdate');
     assert.deepEqual(call.options, {data: {date: '2026-12-20', total: 12}});
     assert.equal(item.saving, true);
     assert.equal(item.dirty, true);

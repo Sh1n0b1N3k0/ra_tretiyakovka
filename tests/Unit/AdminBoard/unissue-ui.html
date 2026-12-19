@@ -6,7 +6,7 @@
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/.artifacts/a-layout/a-layout.css">
     <link rel="stylesheet" href="../../../local/modules/enplus.booking/assets/domain-status.css">
-    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/layout.css">
+    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/.default/layout.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
 </head>
 <body>
@@ -106,13 +106,13 @@
             confirmations[1].callback();
             await flush();
             assert(requests.length === 2, 'Unissue action was not sent exactly once');
-            assert(requests[1].action === 'enplus:admin.unissue', 'Wrong production unissue action');
+            assert(requests[1].action === 'enplus:booking.AdminController.unissue', 'Wrong production unissue action');
             assert(requests[1].options.data.id === 920010, 'Wrong unissue id');
             assert(card(920010).querySelector('.admin-board__unissue').disabled, 'Unissue is not locked');
 
             requests[1].resolve({data: {bookingId: 920010, status: 'new'}});
             await flush();
-            assert(requests.length === 3 && requests[2].action === 'enplus:booking.adminList', 'Unissue did not refresh adminList');
+            assert(requests.length === 3 && requests[2].action === 'enplus:booking.BookingController.adminList', 'Unissue did not refresh adminList');
             requests[2].resolve({data: {
                 new: [existingNew, Object.assign({}, issued, {status: 'new', issued_at: null})],
                 issued: [errorCard],
@@ -151,6 +151,6 @@
     });
 })();
 </script>
-<script src="../../../local/components/enplus/admin.board/templates/default/script.js"></script>
+<script src="../../../local/components/enplus/admin.board/templates/.default/script.js"></script>
 </body>
 </html>

@@ -69,7 +69,7 @@ $tests['Template exposes the Vue mount point and extensions'] = static function 
     ];
 
     ob_start();
-    require dirname(__DIR__, 2) . '/local/components/enplus/admin.board/templates/default/template.php';
+    require dirname(__DIR__, 2) . '/local/components/enplus/admin.board/templates/.default/template.php';
     $output = ob_get_clean();
 
     assertTrue(str_contains($output, 'data-admin-board'));

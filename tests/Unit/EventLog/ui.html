@@ -7,7 +7,7 @@
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/.artifacts/a-layout/a-layout.css">
     <link rel="stylesheet" href="../../../local/modules/enplus.booking/assets/domain-status.css">
-    <link rel="stylesheet" href="../../../local/components/enplus/eventlog/templates/default/layout.css">
+    <link rel="stylesheet" href="../../../local/components/enplus/eventlog/templates/.default/layout.css">
     <style>
         body { margin: 0; padding: 16px; }
         #result { max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -121,7 +121,7 @@
     }
 
     function assertRequest(index, page, filters) {
-        assert(requests[index].action === 'enplus:eventlog.list', 'Wrong production action');
+        assert(requests[index].action === 'enplus:booking.EventLogController.list', 'Wrong production action');
         assert(requests[index].options.data.page === page, 'Wrong requested page');
         assert(requests[index].options.data.limit === 20, 'Wrong requested limit');
         assert(JSON.stringify(requests[index].options.data.filters) === JSON.stringify(filters || {}),
@@ -246,7 +246,7 @@
             assert(rows().length === 2 && currentPage() === 1, 'Retry did not restore rows and pagination');
             assert(window.__navigationMarker === 'eventlog-no-reload', 'Filters or pagination reloaded the page');
             assert(requests.every(function (request) {
-                return request.action === 'enplus:eventlog.list';
+                return request.action === 'enplus:booking.EventLogController.list';
             }), 'Unexpected API action was requested');
             assert(!document.querySelector('.eventlog').textContent.includes('CSV') && !document.querySelector('.eventlog').textContent.includes('XLS'),
                 'Out-of-scope export controls were rendered');
@@ -266,6 +266,6 @@
     window.addEventListener('load', run);
 })();
 </script>
-<script src="../../../local/components/enplus/eventlog/templates/default/script.js"></script>
+<script src="../../../local/components/enplus/eventlog/templates/.default/script.js"></script>
 </body>
 </html>

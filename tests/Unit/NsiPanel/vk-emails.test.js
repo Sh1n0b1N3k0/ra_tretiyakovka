@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const scriptPath = path.resolve(
     __dirname,
-    '../../../local/components/enplus/nsi.panel/templates/default/script.js'
+    '../../../local/components/enplus/nsi.panel/templates/.default/script.js'
 );
 const component = require(scriptPath).component;
 
@@ -79,7 +79,7 @@ test('save uses production vkemail.update with pending, canonical success and an
     assert.equal(vm.vkEmailState, 'saving');
     assert.equal(vm.vkEmailBusy, true);
     assert.equal(calls.length, 1);
-    assert.equal(calls[0].action, 'enplus:nsi.vkemail.update');
+    assert.equal(calls[0].action, 'enplus:booking.NsiController.vkemailUpdate');
     assert.deepEqual(calls[0].options.data, {
         emails: ['second@example.test', 'first@example.test']
     });
@@ -111,7 +111,7 @@ test('server errors keep the attempted list editable and preserve the last saved
     assert.deepEqual(vm.savedVkEmails, ['old@example.test']);
 
     global.BX = {ajax: {runAction: function (action, options) {
-        assert.equal(action, 'enplus:nsi.vkemail.update');
+        assert.equal(action, 'enplus:booking.NsiController.vkemailUpdate');
         return Promise.resolve({data: {emails: options.data.emails}});
     }}};
     await vm.saveVkEmails();
@@ -128,5 +128,5 @@ test('template exposes accessible add/remove list and empty state without textar
     assert.match(component.template, /vkEmailMessage/);
     assert.doesNotMatch(component.template, /textarea/);
     assert.doesNotMatch(component.template, /v-html/);
-    assert.ok(fs.readFileSync(scriptPath, 'utf8').includes('enplus:nsi.vkemail.update'));
+    assert.ok(fs.readFileSync(scriptPath, 'utf8').includes('enplus:booking.NsiController.vkemailUpdate'));
 });

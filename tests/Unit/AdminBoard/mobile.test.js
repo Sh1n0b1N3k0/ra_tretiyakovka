@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const scriptPath = path.resolve(
     __dirname,
-    '../../../local/components/enplus/admin.board/templates/default/script.js'
+    '../../../local/components/enplus/admin.board/templates/.default/script.js'
 );
 const component = require(scriptPath).component;
 
@@ -45,13 +45,13 @@ test('mobile template exposes accessible tabs, linked panels and every productio
 
     const source = fs.readFileSync(scriptPath, 'utf8');
     for (const action of [
-        'enplus:admin.issue',
-        'enplus:admin.close',
-        'enplus:booking.cancel',
-        'enplus:admin.unissue',
-        'enplus:admin.unclose',
-        'enplus:user.search',
-        'enplus:booking.create'
+        'enplus:booking.AdminController.issue',
+        'enplus:booking.AdminController.close',
+        'enplus:booking.BookingController.cancel',
+        'enplus:booking.AdminController.unissue',
+        'enplus:booking.AdminController.unclose',
+        'enplus:booking.UserController.search',
+        'enplus:booking.BookingController.create'
     ]) {
         assert.ok(source.includes(action), action + ' is missing');
     }
@@ -60,7 +60,7 @@ test('mobile template exposes accessible tabs, linked panels and every productio
 test('responsive CSS has mobile tabs, two tablet columns and 44px action targets', () => {
     const css = fs.readFileSync(path.resolve(
         __dirname,
-        '../../../local/components/enplus/admin.board/templates/default/layout.css'
+        '../../../local/components/enplus/admin.board/templates/.default/layout.css'
     ), 'utf8');
 
     assert.match(css, /@media \(max-width: 767px\)/);

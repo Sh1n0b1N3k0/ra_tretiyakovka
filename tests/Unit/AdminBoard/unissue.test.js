@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const component = require(path.resolve(
     __dirname,
-    '../../../local/components/enplus/admin.board/templates/default/script.js'
+    '../../../local/components/enplus/admin.board/templates/.default/script.js'
 )).component;
 
 function deferred() {
@@ -76,7 +76,7 @@ test('unissue asks for confirmation, prevents doubles and refreshes into new', a
 
     confirmCallback();
     await flush();
-    assert.equal(requests[0].action, 'enplus:admin.unissue');
+    assert.equal(requests[0].action, 'enplus:booking.AdminController.unissue');
     assert.deepEqual(requests[0].options, {data: {id: 920010}});
     assert.equal(value.operationId, 920010);
     assert.equal(value.performOperation('unissue', card), undefined);
@@ -84,7 +84,7 @@ test('unissue asks for confirmation, prevents doubles and refreshes into new', a
 
     requests[0].resolve({data: {bookingId: 920010, status: 'new'}});
     await flush();
-    assert.equal(requests[1].action, 'enplus:booking.adminList');
+    assert.equal(requests[1].action, 'enplus:booking.BookingController.adminList');
     const returned = {...card, status: 'new', issued_at: null};
     requests[1].resolve({data: {new: [returned], issued: [], done: [], server_time: '2026-12-16T15:00:00+03:00'}});
     await flush();

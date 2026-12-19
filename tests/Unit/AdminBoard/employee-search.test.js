@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const component = require('../../../local/components/enplus/admin.board/templates/default/script.js').component;
+const component = require('../../../local/components/enplus/admin.board/templates/.default/script.js').component;
 
 function createVm() {
     const vm = {};
@@ -42,7 +42,7 @@ test('employee search uses exactly 400 ms debounce and sends production action',
     scheduled.callback();
     await Promise.resolve();
     await Promise.resolve();
-    assert.equal(calls[0].action, 'enplus:user.search');
+    assert.equal(calls[0].action, 'enplus:booking.UserController.search');
     assert.deepEqual(calls[0].options.data, {q: 'Тест'});
     assert.equal(vm.employeeResults.length, 1);
 });
@@ -82,7 +82,7 @@ test('selected employee is submitted as numeric owner_id with distinct initiator
     vm.employeeCardQty = 4;
 
     await vm.createForEmployee();
-    assert.equal(calls[0].action, 'enplus:booking.create');
+    assert.equal(calls[0].action, 'enplus:booking.BookingController.create');
     assert.equal(calls[0].options.data.owner_id, 200);
     assert.equal(calls[0].options.data.card_qty, 4);
     assert.equal(vm.employeeCreateState, 'success');

@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const scriptPath = path.resolve(
     __dirname,
-    '../../../local/components/enplus/admin.board/templates/default/script.js'
+    '../../../local/components/enplus/admin.board/templates/.default/script.js'
 );
 const component = require(scriptPath).component;
 
@@ -82,7 +82,7 @@ test('adminList loads full data and columns are sorted by their business dates',
     }});
     await loading;
 
-    assert.equal(requests[0].action, 'enplus:booking.adminList');
+    assert.equal(requests[0].action, 'enplus:booking.BookingController.adminList');
     assert.deepEqual(value.columnItems('new').map(card => card.id), [1, 2]);
     assert.deepEqual(value.columnItems('issued').map(card => card.id), [3, 4]);
     assert.deepEqual(value.columnItems('done').map(card => card.id), [6, 5]);
@@ -115,7 +115,7 @@ async function verifyOperation(action, initialColumns, updatedColumns, expectedA
 
     requests[0].resolve({data: {bookingId: card.id}});
     await flush();
-    assert.equal(requests[1].action, 'enplus:booking.adminList');
+    assert.equal(requests[1].action, 'enplus:booking.BookingController.adminList');
 
     requests[1].resolve({data: updatedColumns});
     await flush();
@@ -131,7 +131,7 @@ test('issue confirmation moves a card through production action and authoritativ
         'issue',
         {new: [newCard], issued: [], done: []},
         {new: [], issued: [{...newCard, status: 'issued'}], done: []},
-        'enplus:admin.issue'
+        'enplus:booking.AdminController.issue'
     );
 });
 
@@ -141,7 +141,7 @@ test('close moves an issued card to done without optimistic mutation', async () 
         'close',
         {new: [], issued: [issued], done: []},
         {new: [], issued: [], done: [{...issued, status: 'closed'}]},
-        'enplus:admin.close'
+        'enplus:booking.AdminController.close'
     );
 });
 
@@ -151,7 +151,7 @@ test('cancel uses booking.cancel and refreshes the done column', async () => {
         'cancel',
         {new: [newCard], issued: [], done: []},
         {new: [], issued: [], done: [{...newCard, status: 'cancelled'}]},
-        'enplus:booking.cancel'
+        'enplus:booking.BookingController.cancel'
     );
 });
 

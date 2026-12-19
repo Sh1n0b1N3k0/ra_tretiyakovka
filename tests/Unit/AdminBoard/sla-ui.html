@@ -6,7 +6,7 @@
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/.artifacts/a-layout/a-layout.css">
     <link rel="stylesheet" href="../../../local/modules/enplus.booking/assets/domain-status.css">
-    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/default/layout.css">
+    <link rel="stylesheet" href="../../../local/components/enplus/admin.board/templates/.default/layout.css">
     <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
 </head>
 <body>
@@ -138,7 +138,7 @@
             card(910210).querySelector('.admin-board__issue').click();
             confirmations[0].callback();
             await flush();
-            assert(requests[1].action === 'enplus:admin.issue', 'Issue action is missing');
+            assert(requests[1].action === 'enplus:booking.AdminController.issue', 'Issue action is missing');
             requests[1].resolve({data: {bookingId: 910210, status: 'issued'}});
             await flush();
             requests[2].resolve({data: board(
@@ -155,7 +155,7 @@
             card(910213).querySelector('.admin-board__cancel').click();
             confirmations[1].callback();
             await flush();
-            assert(requests[3].action === 'enplus:booking.cancel', 'Cancel action is missing');
+            assert(requests[3].action === 'enplus:booking.BookingController.cancel', 'Cancel action is missing');
             requests[3].resolve({data: {bookingId: 910213, status: 'cancelled'}});
             await flush();
             requests[4].resolve({data: board(
@@ -180,6 +180,6 @@
     });
 })();
 </script>
-<script src="../../../local/components/enplus/admin.board/templates/default/script.js"></script>
+<script src="../../../local/components/enplus/admin.board/templates/.default/script.js"></script>
 </body>
 </html>

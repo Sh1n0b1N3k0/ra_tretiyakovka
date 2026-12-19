@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const component = require('../../../local/components/enplus/nsi.panel/templates/default/script.js').component;
+const component = require('../../../local/components/enplus/nsi.panel/templates/.default/script.js').component;
 
 function createVm(settings) {
     const vm = {
@@ -40,7 +40,7 @@ test('backup email save sends settings update and exposes pending/success states
     const pending = vm.saveBackupEmail();
     assert.equal(vm.emailState, 'saving');
     assert.equal(vm.emailBusy, true);
-    assert.equal(calls[0].action, 'enplus:nsi.settings.update');
+    assert.equal(calls[0].action, 'enplus:booking.NsiController.settingsUpdate');
     assert.deepEqual(calls[0].options.data.settings, {backup_email: 'admin@example.com'});
 
     request.resolve({data: {backup_email: 'admin@example.com'}});
@@ -76,7 +76,7 @@ test('test email action reports queued success', async function () {
 
     const pending = vm.sendTestEmail();
     assert.equal(vm.emailState, 'sending');
-    assert.equal(calls[0].action, 'enplus:nsi.testEmail');
+    assert.equal(calls[0].action, 'enplus:booking.NsiController.testEmail');
     request.resolve({data: {message: 'Тестовое письмо поставлено в очередь'}});
     await pending;
     assert.equal(vm.emailState, 'success');
@@ -124,7 +124,7 @@ test('archive days saves through NSI settings and rejects negative/non-numeric v
     vm.archiveDays = '3';
 
     await vm.saveArchiveDays();
-    assert.equal(calls[0].action, 'enplus:nsi.settings.update');
+    assert.equal(calls[0].action, 'enplus:booking.NsiController.settingsUpdate');
     assert.deepEqual(calls[0].options.data.settings, {archive_days: 3});
     assert.equal(vm.archiveState, 'saved');
     assert.equal(vm.savedArchiveDays, '3');

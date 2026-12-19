@@ -247,7 +247,7 @@
                 this.employeeSearchState = 'loading';
                 this.employeeSearchError = '';
 
-                return global.BX.ajax.runAction('enplus:user.search', {data: {q: query}})
+                return global.BX.ajax.runAction('enplus:booking.UserController.search', {data: {q: query}})
                     .then(function (response) {
                         if (serial !== this._employeeSearchSerial) {
                             return;
@@ -290,7 +290,7 @@
 
                 this.employeeCreateState = 'saving';
                 this.employeeCreateMessage = '';
-                return global.BX.ajax.runAction('enplus:booking.create', {
+                return global.BX.ajax.runAction('enplus:booking.BookingController.create', {
                     data: {
                         date_from: this.employeeDateFrom,
                         date_to: this.employeeDateTo,
@@ -313,7 +313,7 @@
                 this.loading = true;
                 this.error = '';
 
-                return global.BX.ajax.runAction('enplus:booking.adminList').then(function (response) {
+                return global.BX.ajax.runAction('enplus:booking.BookingController.adminList').then(function (response) {
                     if (serial !== this._requestSerial) {
                         return;
                     }
@@ -431,11 +431,11 @@
                 }
 
                 const actions = {
-                    issue: 'enplus:admin.issue',
-                    close: 'enplus:admin.close',
-                    cancel: 'enplus:booking.cancel',
-                    unissue: 'enplus:admin.unissue',
-                    unclose: 'enplus:admin.unclose'
+                    issue: 'enplus:booking.AdminController.issue',
+                    close: 'enplus:booking.AdminController.close',
+                    cancel: 'enplus:booking.BookingController.cancel',
+                    unissue: 'enplus:booking.AdminController.unissue',
+                    unclose: 'enplus:booking.AdminController.unclose'
                 };
 
                 if (!actions[action]) {
@@ -805,13 +805,17 @@
         `
     };
 
+    function resolveVueConstructor() {
+        return global.Vue || (global.BX && (global.BX.VueVendorV2 || global.BX.VueVendor)) || null;
+    }
+
     function mount(root) {
         const source = root.querySelector('[data-admin-board-config]');
         const initialAccess = source
             ? JSON.parse(source.textContent)
             : {role: 'anonymous', userId: 0, permissions: {}};
 
-        return new global.Vue({
+        return new (resolveVueConstructor())({
             render: function (createElement) {
                 return createElement(component, {
                     props: {initialAccess: initialAccess}
@@ -828,13 +832,24 @@
 
     global.EnplusAdminBoard = api;
 
-    if (global.Vue) {
-        global.Vue.component('enplus-admin-board', component);
+    function initializeComponents() {
+        const VueConstructor = resolveVueConstructor();
+        if (!VueConstructor) {
+            return;
+        }
+        VueConstructor.component('enplus-admin-board', component);
+        if (global.BX && global.document) {
+            global.BX.ready(function () {
+                Array.prototype.forEach.call(global.document.querySelectorAll('[data-admin-board]'), function (root) {
+                    return mount(root);
+                });
+            });
+        }
     }
 
-    if (global.BX && global.document) {
-        global.BX.ready(function () {
-            Array.prototype.forEach.call(global.document.querySelectorAll('[data-admin-board]'), mount);
-        });
+    if (!global.Vue && global.BX && typeof global.BX.loadExt === 'function' && !resolveVueConstructor()) {
+        global.BX.loadExt('ui.vue').then(initializeComponents);
+    } else {
+        initializeComponents();
     }
 })(typeof window !== 'undefined' ? window : globalThis);

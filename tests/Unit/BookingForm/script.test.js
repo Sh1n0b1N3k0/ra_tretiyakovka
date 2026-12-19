@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const scriptPath = path.resolve(
     __dirname,
-    '../../../local/components/enplus/booking.form/templates/default/script.js'
+    '../../../local/components/enplus/booking.form/templates/.default/script.js'
 );
 const api = require(scriptPath);
 const component = api.component;
@@ -108,7 +108,7 @@ test('quantity recolors the entire matrix immediately and sends only the trailin
 
     await wait(320);
     assert.equal(calls.length, 1);
-    assert.equal(calls[0].action, 'enplus:availability.get');
+    assert.equal(calls[0].action, 'enplus:booking.AvailabilityController.get');
     assert.deepEqual(calls[0].options, {data: {qty: 2}});
 
     request.resolve({data: {dates: entries(), return_date_preview: '2026-12-23'}});
@@ -304,7 +304,7 @@ test('template exposes mouse, click, disabled and accessible status bindings', (
 test('CSS defines all required colors and not-allowed unavailable cursors', () => {
     const css = fs.readFileSync(path.resolve(
         __dirname,
-        '../../../local/components/enplus/booking.form/templates/default/layout.css'
+        '../../../local/components/enplus/booking.form/templates/.default/layout.css'
     ), 'utf8');
 
     for (const className of ['available', 'insufficient', 'closed', 'selected']) {
@@ -400,7 +400,7 @@ test('template binds touch tap, cancel, numeric input and accessible native butt
 test('mobile CSS provides a vertical form and matrix with 44px minimum targets at 767px', () => {
     const css = fs.readFileSync(path.resolve(
         __dirname,
-        '../../../local/components/enplus/booking.form/templates/default/layout.css'
+        '../../../local/components/enplus/booking.form/templates/.default/layout.css'
     ), 'utf8');
 
     assert.match(css, /@media \(max-width: 767px\)/);
@@ -456,7 +456,7 @@ test('old/new confirmation saves the same booking without USER_ID or OWNER_ID pa
     context.draftQty = '4';
 
     const saving = context.saveUpdate();
-    assert.equal(call.action, 'enplus:booking.update');
+    assert.equal(call.action, 'enplus:booking.BookingController.update');
     assert.deepEqual(call.options, {data: {
         id: 707,
         date_from: '2026-12-22',
@@ -517,7 +517,7 @@ test('production calcDeadline runs before confirmation and V04 closed internal d
     context.recalculateLocal();
 
     assert.equal(context.commitRange('2026-12-21', '2026-12-25'), true);
-    assert.equal(call.action, 'enplus:booking.calcDeadline');
+    assert.equal(call.action, 'enplus:booking.BookingController.calcDeadline');
     assert.deepEqual(call.options, {data: {date_from: '2026-12-21', date_to: '2026-12-25'}});
     assert.equal(context.closedDatesInRange().length, 1);
     assert.equal(context.submitDisabled(), false);
@@ -582,7 +582,7 @@ test('countdown uses configured timeout, isolated localStorage and production re
     context.updateCountdown();
     await wait(0);
 
-    assert.equal(calls[0].action, 'enplus:booking.reset');
+    assert.equal(calls[0].action, 'enplus:booking.BookingController.reset');
     assert.deepEqual(calls[0].options, {data: {form_key: 'form-A'}});
     assert.equal('id' in calls[0].options.data, false);
     assert.equal(context.dateFrom, '');
@@ -603,7 +603,7 @@ test('create action is sent only for a valid form and active limit disables subs
     context.recalculateLocal();
 
     const saving = context.submitBooking();
-    assert.equal(call.action, 'enplus:booking.create');
+    assert.equal(call.action, 'enplus:booking.BookingController.create');
     request.resolve({data: {bookingId: 900}});
     await saving;
     assert.equal(context.hasActiveBooking, true);

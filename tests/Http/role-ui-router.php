@@ -25,14 +25,14 @@ $adminTemplate = '';
 if ($role === 'R2') {
     $arResult = ['CONTAINER_ID' => 'role-r2-admin', 'UI_ACCESS' => roleUiAccess(100)];
     ob_start();
-    require dirname(__DIR__, 2) . '/local/components/enplus/admin.board/templates/default/template.php';
+    require dirname(__DIR__, 2) . '/local/components/enplus/admin.board/templates/.default/template.php';
     $adminTemplate = ob_get_clean();
 }
 $root = dirname(__DIR__, 2);
-$bookingCss = file_get_contents($root . '/local/components/enplus/booking.form/templates/default/layout.css');
-$adminCss = file_get_contents($root . '/local/components/enplus/admin.board/templates/default/layout.css');
+$bookingCss = file_get_contents($root . '/local/components/enplus/booking.form/templates/.default/layout.css');
+$adminCss = file_get_contents($root . '/local/components/enplus/admin.board/templates/.default/layout.css');
 $adminScript = $role === 'R2'
-    ? file_get_contents($root . '/local/components/enplus/admin.board/templates/default/script.js')
+    ? file_get_contents($root . '/local/components/enplus/admin.board/templates/.default/script.js')
     : '';
 header('Content-Type: text/html; charset=utf-8');
 ?>
@@ -107,7 +107,7 @@ header('Content-Type: text/html; charset=utf-8');
         ajax: {
             runAction: function (action) {
                 window.__roleRequests.push(action);
-                if (action === 'enplus:booking.adminList') {
+                if (action === 'enplus:booking.BookingController.adminList') {
                     return Promise.resolve({data: {
                         new: [card(101, 'new')],
                         issued: [card(201, 'issued')],
@@ -148,7 +148,7 @@ header('Content-Type: text/html; charset=utf-8');
                     const control = document.querySelector(selector);
                     assert(control && control.getClientRects().length, 'R2 control is missing: ' + selector);
                 }
-                assert(window.__roleRequests.join(',') === 'enplus:booking.adminList',
+                assert(window.__roleRequests.join(',') === 'enplus:booking.BookingController.adminList',
                     'Unexpected R2 network trace: ' + window.__roleRequests.join(','));
             <?php else: ?>
                 assert(!document.querySelector('[data-role-required="R2"]'), 'R2 element exists in R1 DOM');

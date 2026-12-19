@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const component = require(path.resolve(
     __dirname,
-    '../../../local/components/enplus/admin.board/templates/default/script.js'
+    '../../../local/components/enplus/admin.board/templates/.default/script.js'
 )).component;
 
 function deferred() {
@@ -74,7 +74,7 @@ test('unclose confirms, prevents doubles and refreshes issued indicators from se
 
     confirmCallback();
     await flush();
-    assert.equal(requests[0].action, 'enplus:admin.unclose');
+    assert.equal(requests[0].action, 'enplus:booking.AdminController.unclose');
     assert.deepEqual(requests[0].options, {data: {id: 940010}});
     assert.equal(value.operationId, 940010);
     assert.equal(value.performOperation('unclose', closed), undefined);
@@ -82,7 +82,7 @@ test('unclose confirms, prevents doubles and refreshes issued indicators from se
 
     requests[0].resolve({data: {bookingId: 940010, status: 'issued'}});
     await flush();
-    assert.equal(requests[1].action, 'enplus:booking.adminList');
+    assert.equal(requests[1].action, 'enplus:booking.BookingController.adminList');
     const restored = {...closed, status: 'issued', returned_at: null, is_overdue: true};
     requests[1].resolve({data: {new: [], issued: [restored], done: [], server_time: '2026-12-21T12:00:00+03:00'}});
     await flush();

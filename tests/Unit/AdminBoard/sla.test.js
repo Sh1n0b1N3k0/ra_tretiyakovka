@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const component = require(path.resolve(
     __dirname,
-    '../../../local/components/enplus/admin.board/templates/default/script.js'
+    '../../../local/components/enplus/admin.board/templates/.default/script.js'
 )).component;
 
 function context() {
@@ -88,7 +88,7 @@ test('SLA template and CSS expose accessible text, clock and exact orange border
 
     const css = fs.readFileSync(path.resolve(
         __dirname,
-        '../../../local/components/enplus/admin.board/templates/default/layout.css'
+        '../../../local/components/enplus/admin.board/templates/.default/layout.css'
     ), 'utf8');
     assert.match(css, /\.board-card\.sla-overdue\s*\{\s*border: 1px solid var\(--enplus-sla\);/);
 });
