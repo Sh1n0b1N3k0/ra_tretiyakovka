@@ -42,18 +42,20 @@ final class NsiService
     public function getStock(?string $dateFrom = null, ?string $dateTo = null): array
     {
         $filter = [];
+        $dateFromValue = null;
+        $dateToValue = null;
 
         if ($dateFrom !== null && $dateFrom !== '') {
-            $filter['>=STOCK_DATE'] = $this->validateDate($dateFrom);
+            $dateFromValue = $this->validateDate($dateFrom);
+            $filter['>=STOCK_DATE'] = OrmDate::date($dateFromValue);
         }
 
         if ($dateTo !== null && $dateTo !== '') {
-            $filter['<=STOCK_DATE'] = $this->validateDate($dateTo);
+            $dateToValue = $this->validateDate($dateTo);
+            $filter['<=STOCK_DATE'] = OrmDate::date($dateToValue);
         }
 
-        if (isset($filter['>=STOCK_DATE'], $filter['<=STOCK_DATE'])
-            && $filter['>=STOCK_DATE'] > $filter['<=STOCK_DATE']
-        ) {
+        if ($dateFromValue !== null && $dateToValue !== null && $dateFromValue > $dateToValue) {
             throw new InvalidArgumentException('INVALID_DATE_RANGE');
         }
 
@@ -93,7 +95,7 @@ final class NsiService
         try {
             $row = CardStockTable::getRow([
                 'select' => ['ID', 'STOCK_DATE', 'TOTAL', 'RESERVED', 'AVAILABLE'],
-                'filter' => ['=STOCK_DATE' => $date],
+                'filter' => ['=STOCK_DATE' => OrmDate::date($date)],
             ]);
 
             $reserved = (int)($row['RESERVED'] ?? 0);
@@ -110,7 +112,7 @@ final class NsiService
             ];
 
             if ($row === null) {
-                $fields['STOCK_DATE'] = $date;
+                $fields['STOCK_DATE'] = OrmDate::date($date);
                 $result = CardStockTable::add($fields);
             } else {
                 $result = CardStockTable::update((int)$row['ID'], $fields);
@@ -119,7 +121,7 @@ final class NsiService
             $this->assertSuccess($result);
             $stored = CardStockTable::getRow([
                 'select' => ['ID', 'STOCK_DATE', 'TOTAL', 'RESERVED', 'AVAILABLE', 'UPDATED_AT'],
-                'filter' => ['=STOCK_DATE' => $date],
+                'filter' => ['=STOCK_DATE' => OrmDate::date($date)],
             ]);
             if ($stored === null) {
                 throw new RuntimeException('STOCK_NOT_FOUND_AFTER_UPDATE');
@@ -163,7 +165,7 @@ final class NsiService
         }
 
         $result = ClosedDateTable::add([
-            'CLOSED_DATE' => $date,
+            'CLOSED_DATE' => OrmDate::date($date),
             'SOURCE' => 'manual',
             'CREATED_AT' => new DateTime(),
         ]);
@@ -317,7 +319,7 @@ final class NsiService
     {
         return ClosedDateTable::getRow([
             'select' => ['ID', 'CLOSED_DATE', 'SOURCE', 'NOTE'],
-            'filter' => ['=CLOSED_DATE' => $date],
+            'filter' => ['=CLOSED_DATE' => OrmDate::date($date)],
         ]);
     }
 

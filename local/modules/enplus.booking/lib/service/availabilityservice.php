@@ -113,8 +113,8 @@ class AvailabilityService
         $rows = CardStockTable::getList([
             'select' => ['STOCK_DATE', 'AVAILABLE'],
             'filter' => [
-                '>=STOCK_DATE' => $dateFrom->format('Y-m-d'),
-                '<=STOCK_DATE' => $dateTo->format('Y-m-d'),
+                '>=STOCK_DATE' => OrmDate::date($dateFrom),
+                '<=STOCK_DATE' => OrmDate::date($dateTo),
             ],
             'order' => ['STOCK_DATE' => 'ASC'],
         ])->fetchAll();
@@ -131,9 +131,9 @@ class AvailabilityService
         DateTimeImmutable $dateFrom,
         ?DateTimeImmutable $dateTo = null
     ): array {
-        $filter = ['>=CLOSED_DATE' => $dateFrom->format('Y-m-d')];
+        $filter = ['>=CLOSED_DATE' => OrmDate::date($dateFrom)];
         if ($dateTo !== null) {
-            $filter['<=CLOSED_DATE'] = $dateTo->format('Y-m-d');
+            $filter['<=CLOSED_DATE'] = OrmDate::date($dateTo);
         }
 
         $rows = ClosedDateTable::getList([
@@ -175,10 +175,6 @@ class AvailabilityService
 
     private function formatDate(mixed $value): string
     {
-        if ($value instanceof DateTimeInterface) {
-            return $value->format('Y-m-d');
-        }
-
-        return (string)$value;
+        return OrmDate::ymd($value);
     }
 }
