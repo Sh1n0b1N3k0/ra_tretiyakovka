@@ -28,6 +28,10 @@ final class NotificationAgent
     {
         date_default_timezone_set('Europe/Moscow');
 
+        if (Option::get(self::MODULE_ID, 'use_cagent_scheduler', 'Y') === 'N') {
+            return;
+        }
+
         $now = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Moscow'));
         $next = $now->setTime(0, 30, 0);
         if ($next <= $now) {

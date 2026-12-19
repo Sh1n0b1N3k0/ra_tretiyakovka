@@ -84,6 +84,7 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Agent\ArchiveAgent'           => 'lib/agent/archiveagent.php',
         'Beta\Enplus\Booking\Agent\OverdueAgent'           => 'lib/agent/overdueagent.php',
         'Beta\Enplus\Booking\Agent\BookingAgent'           => 'lib/agent/bookingagent.php',
+        'Beta\Enplus\Booking\Agent\CronRunner'             => 'lib/agent/cronrunner.php',
 
         // DTO
         'Beta\Enplus\Booking\Dto\BookingDto'               => 'lib/dto/bookingdto.php',

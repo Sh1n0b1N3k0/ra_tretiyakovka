@@ -14,6 +14,10 @@ final class BookingAgent
     {
         date_default_timezone_set('Europe/Moscow');
 
+        if (Option::get(self::MODULE_ID, 'use_cagent_scheduler', 'Y') === 'N') {
+            return;
+        }
+
         $timeout = (int)Option::get(self::MODULE_ID, 'limit_form_timeout');
         if ($timeout < 1) {
             throw new RuntimeException('INVALID_FORM_TIMEOUT_CONFIGURATION');

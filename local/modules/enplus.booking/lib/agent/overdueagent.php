@@ -22,6 +22,10 @@ final class OverdueAgent
     {
         date_default_timezone_set('Europe/Moscow');
 
+        if (\Bitrix\Main\Config\Option::get(self::MODULE_ID, 'use_cagent_scheduler', 'Y') === 'N') {
+            return;
+        }
+
         $now = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Moscow'));
         $next = $now->setTime(12, 0, 0);
         if ($next <= $now) {

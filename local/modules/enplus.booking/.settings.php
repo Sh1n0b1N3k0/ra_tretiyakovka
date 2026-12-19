@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use Beta\Enplus\Booking\Access\BookingAccessPolicy;
+use Beta\Enplus\Booking\Agent\CronRunner;
 use Beta\Enplus\Booking\Import\IcalParser;
 use Beta\Enplus\Booking\Import\JsonCalendarParser;
 use Beta\Enplus\Booking\Import\XmlCalendarParser;
@@ -28,6 +29,9 @@ return [
         'value' => [
             BookingAccessPolicy::class => [
                 'className' => BookingAccessPolicy::class,
+            ],
+            CronRunner::class => [
+                'className' => CronRunner::class,
             ],
             BookingService::class => [
                 'className' => BookingService::class,

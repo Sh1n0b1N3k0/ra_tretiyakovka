@@ -1025,6 +1025,8 @@ namespace Enplus\Tests {
             'backup_email' => '',
             'issue_location' => '',
             'return_location' => '',
+            'use_cagent_scheduler' => 'Y',
+            'mail_cron_max_batches' => 40,
             'vk_emails' => '[]',
             'archive_days' => 7,
         ]);
