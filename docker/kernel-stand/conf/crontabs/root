@@ -1,0 +1,1 @@
+* * * * * su -m bitrix -c 'cd /opt/www && php -f /opt/www/bitrix/modules/main/tools/cron_events.php' >> /proc/1/fd/1 2>&1
