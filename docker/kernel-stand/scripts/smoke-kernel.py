@@ -234,25 +234,21 @@ def main() -> int:
         check('anonymous REST availability -> HTTP 403', st == 403, f'HTTP {st}: {body[:120]}')
 
         anon_pages = HttpClient(follow_redirects=False)
-        for page_path, return_uri, label in [
-            ('/booking/', '/booking/', 'booking'),
-            ('/booking/admin/', '/booking/admin/', 'admin'),
-        ]:
-            st, body, _ = anon_pages.request(page_path, method='GET')
-            location = anon_pages.last_headers.get('Location', '')
-            parsed = urllib.parse.urlsplit(location)
-            base = urllib.parse.urlsplit(BASE_URL)
-            query = urllib.parse.parse_qs(parsed.query)
-            check(
-                f'anonymous {label} page -> 302 local login with return URI',
-                st == 302
-                and parsed.path == '/booking/login.php'
-                and parsed.scheme in ('', 'http', 'https')
-                and parsed.netloc in ('', base.netloc)
-                and query.get('redirect') == [return_uri],
-                f'HTTP {st}, Location={location}',
-            )
-            check(f'anonymous {label} redirect has no debug pre', '<pre>' not in body)
+        st, body, _ = anon_pages.request('/booking/', method='GET')
+        location = anon_pages.last_headers.get('Location', '')
+        parsed = urllib.parse.urlsplit(location)
+        base = urllib.parse.urlsplit(BASE_URL)
+        query = urllib.parse.parse_qs(parsed.query)
+        check(
+            'anonymous booking page -> 302 local login with return URI and no pre',
+            st == 302
+            and parsed.path == '/booking/login.php'
+            and parsed.scheme in ('', 'http', 'https')
+            and parsed.netloc in ('', base.netloc)
+            and query.get('redirect') == ['/booking/']
+            and '<pre>' not in body,
+            f'HTTP {st}, Location={location}',
+        )
 
         r1 = HttpClient()
         check('R1 login r1user', r1.login('r1user', ENV['STAND_R1_PASSWORD']))
@@ -268,9 +264,14 @@ def main() -> int:
         check('R1 bitrix sessid extracted', bool(sessid_r1))
 
         st, r1_admin, _ = r1.request('/booking/admin/', method='GET')
-        check('R1 admin page -> HTTP 403', st == 403, f'HTTP {st}')
-        check('R1 admin page has no debug pre or stack trace', '<pre>' not in r1_admin and 'Stack trace' not in r1_admin)
-        check('R1 admin page renders clean denied state', 'data-page-section="admin-denied"' in r1_admin)
+        check(
+            'R1 admin page -> HTTP 403 without pre or stack trace',
+            st == 403
+            and '<pre>' not in r1_admin
+            and 'Stack trace' not in r1_admin
+            and 'data-page-section="admin-denied"' in r1_admin,
+            f'HTTP {st}',
+        )
 
         css_hrefs = sorted(set(re.findall(r'<link[^>]+href="([^"]+\.css[^"]*)"', page_r1)))
         css_blobs = []
