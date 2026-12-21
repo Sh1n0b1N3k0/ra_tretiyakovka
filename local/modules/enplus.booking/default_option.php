@@ -32,6 +32,10 @@ $enplus_booking_default_option = [
     'vk_emails'             => '[]',  // JSON array of VK group emails
     'archive_days'          => 7,     // Days before archiving expired bookings
 
+    // Mail localization
+    'mail_site_id'          => 's1',  // Bitrix site LID used by mail events and templates
+    'mail_language_id'      => 'ru',  // Bitrix LANGUAGE_ID used by mail event types and queue
+
     // Agent control
     'use_cagent_scheduler'  => 'Y',   // Y = register CAgent jobs; N = external CLI cron only
     'mail_cron_max_batches' => 40,    // Maximum CEvent::ExecuteEvents calls per CLI run

@@ -690,6 +690,7 @@ namespace {
     require $root . '/local/modules/enplus.booking/lib/model/closeddate.php';
     require $root . '/local/modules/enplus.booking/lib/model/accesslog.php';
     require $root . '/local/modules/enplus.booking/lib/service/eventlogservice.php';
+    require $root . '/local/modules/enplus.booking/lib/mail/mailsettings.php';
     require $root . '/local/modules/enplus.booking/lib/service/nsiservice.php';
     require $root . '/local/modules/enplus.booking/lib/service/layoutassetservice.php';
     require $root . '/local/modules/enplus.booking/lib/service/ormdate.php';

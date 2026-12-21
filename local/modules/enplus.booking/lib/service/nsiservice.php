@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Beta\Enplus\Booking\Service;
 
 use Beta\Enplus\Booking\Model\CardStockTable;
+use Beta\Enplus\Booking\Mail\MailSettings;
 use Beta\Enplus\Booking\Model\ClosedDateTable;
 use Bitrix\Main\Application;
 use Bitrix\Main\Config\Option;
@@ -281,7 +282,8 @@ final class NsiService
 
         $result = Event::send([
             'EVENT_NAME' => 'ENPLUS_TEST',
-            'LID' => defined('SITE_ID') ? SITE_ID : 's1',
+            'LID' => MailSettings::siteId(),
+            'LANGUAGE_ID' => MailSettings::languageId(),
             'C_FIELDS' => [
                 'EMAIL' => $email,
                 'EMAIL_TO' => $email,

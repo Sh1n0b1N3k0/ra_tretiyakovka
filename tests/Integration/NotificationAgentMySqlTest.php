@@ -50,6 +50,8 @@ function runNotificationAgentIntegrationTests(): int
             Option::set('enplus.booking', 'contact_name', 'MySQL ответственный');
             Option::set('enplus.booking', 'contact_email', 'mysql-responsible@example.test');
             Option::set('enplus.booking', 'backup_email', 'mysql-backup@example.test');
+            Option::set('enplus.booking', 'mail_site_id', ' s2 ');
+            Option::set('enplus.booking', 'mail_language_id', ' en ');
 
             NotificationAgent::run();
 
@@ -63,6 +65,10 @@ function runNotificationAgentIntegrationTests(): int
             assertSame('MySQL тестовое место возврата', Event::$sent[1]['C_FIELDS']['RETURN_LOCATION']);
             assertSame('mysql-responsible@example.test', Event::$sent[0]['C_FIELDS']['CONTACT_EMAIL']);
             assertSame('mysql-backup@example.test', Event::$sent[0]['C_FIELDS']['ADMIN_EMAIL']);
+            assertSame('s2', Event::$sent[0]['LID']);
+            assertSame('en', Event::$sent[0]['LANGUAGE_ID']);
+            assertSame('s2', Event::$sent[1]['LID']);
+            assertSame('en', Event::$sent[1]['LANGUAGE_ID']);
         },
         'MySQL transport exception is logged and does not block later bookings' => static function (): void {
             $pdo = createMysqlConnection();

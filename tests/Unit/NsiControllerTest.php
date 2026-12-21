@@ -554,6 +554,20 @@ $tests['R2 test email uses Bitrix Event transport and returns queued state'] = s
     assertSameValue('backup@example.com', Event::$events[0]['C_FIELDS']['EMAIL_TO']);
 };
 
+$tests['Test email sends configured mail site and language without changing the recipient'] = static function (): void {
+    resetEnvironment();
+    Option::set(MODULE_ID, 'backup_email', 'backup@example.com');
+    Option::set(MODULE_ID, 'mail_site_id', ' s2 ');
+    Option::set(MODULE_ID, 'mail_language_id', ' en ');
+
+    $response = controllerFor(100)->testEmailAction();
+
+    assertSameValue('queued', $response['status']);
+    assertSameValue('s2', Event::$events[0]['LID']);
+    assertSameValue('en', Event::$events[0]['LANGUAGE_ID']);
+    assertSameValue('backup@example.com', Event::$events[0]['C_FIELDS']['EMAIL_TO']);
+};
+
 $tests['Transport errors propagate and R1 test email is denied with AccessLog'] = static function (): void {
     resetEnvironment();
     Option::set(MODULE_ID, 'backup_email', 'backup@example.com');

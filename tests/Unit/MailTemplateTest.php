@@ -51,6 +51,9 @@ function runMailTemplateUnitTests(): int
     $tests = [
         'installer double registers ENPLUS types and s1 HTML templates idempotently including ENPLUS_TEST' => static function (): void {
             createSqliteConnection();
+            require dirname(__DIR__, 2) . '/local/modules/enplus.booking/default_option.php';
+            assertSame('s1', $enplus_booking_default_option['mail_site_id']);
+            assertSame('ru', $enplus_booking_default_option['mail_language_id']);
             installMailTemplateDoubles();
             installMailTemplateDoubles();
 
@@ -91,6 +94,41 @@ function runMailTemplateUnitTests(): int
             assertTrue(str_contains($t03['MESSAGE'], 'Просрочен возврат'));
             assertSame('#EMAIL_TO#', mailTemplateByName('ENPLUS_TEST')['EMAIL_TO']);
             assertTrue(!str_contains(json_encode(\CEventMessage::$templates, JSON_THROW_ON_ERROR), 'TRETYAKOVKA_'));
+        },
+        'site and language options are normalized and template identity is scoped by event and LID' => static function (): void {
+            createSqliteConnection();
+            Option::set('enplus.booking', 'mail_site_id', ' bad, ');
+            Option::set('enplus.booking', 'mail_language_id', '');
+            installMailTemplateDoubles();
+            assertSame(4, count(\CEventMessage::$templates));
+            foreach (\CEventMessage::$templates as $template) {
+                assertSame(['s1'], $template['LID']);
+            }
+            foreach (\CEventType::$types as $type) {
+                assertSame('ru', $type['LID']);
+            }
+            $firstIds = array_column(\CEventMessage::$templates, 'ID');
+
+            Option::set('enplus.booking', 'mail_site_id', ' s2 ');
+            Option::set('enplus.booking', 'mail_language_id', ' en ');
+            installMailTemplateDoubles();
+            installMailTemplateDoubles();
+
+            assertSame(8, count(\CEventMessage::$templates));
+            assertSame(8, count(\CEventType::$types));
+            assertSame($firstIds, array_slice(array_column(\CEventMessage::$templates, 'ID'), 0, 4));
+            foreach (array_slice(\CEventMessage::$templates, 4) as $template) {
+                assertSame(['s2'], $template['LID']);
+            }
+            foreach (array_slice(\CEventType::$types, 4) as $type) {
+                assertSame('en', $type['LID']);
+            }
+            assertSame(4, count(array_filter(\CEventMessage::$templates, static fn(array $template): bool =>
+                $template['LID'] === ['s1']
+            )));
+            assertSame(4, count(array_filter(\CEventMessage::$templates, static fn(array $template): bool =>
+                $template['LID'] === ['s2']
+            )));
         },
         'current T-01/T-02 calls use configured contacts and Russian dates while HTML macros escape content' => static function (): void {
             createSqliteConnection();
