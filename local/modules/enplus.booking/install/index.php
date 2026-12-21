@@ -95,4 +95,13 @@ class enplus_booking extends CModule
         require_once __DIR__ . '/../lib/mail/mailtemplateinstaller.php';
         \Beta\Enplus\Booking\Mail\MailTemplateInstaller::install();
     }
+
+    public function InstallPublicPages(): array
+    {
+        require_once __DIR__ . '/../lib/install/publicpagesinstaller.php';
+
+        return \Beta\Enplus\Booking\Install\PublicPagesInstaller::install(
+            (string)($_SERVER['DOCUMENT_ROOT'] ?? '')
+        );
+    }
 }

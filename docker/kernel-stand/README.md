@@ -40,7 +40,7 @@ Compose-проект называется `enplus-kernel-stand` (задано `n
 # Повторный запуск идемпотентен: уже установленное ядро не скачивается заново.
 make -C docker/kernel-stand install
 
-# Повторяемый smoke на реальном ядре (33 проверки, exit code != 0 при провале)
+# Повторяемый smoke на реальном ядре (35 проверок, exit code != 0 при провале)
 make -C docker/kernel-stand smoke
 ```
 

@@ -36,6 +36,10 @@ $enplus_booking_default_option = [
     'mail_site_id'          => 's1',  // Bitrix site LID used by mail events and templates
     'mail_language_id'      => 'ru',  // Bitrix LANGUAGE_ID used by mail event types and queue
 
+    // Public page authentication
+    'login_page_url'         => '/auth/', // Local login path; absolute and protocol-relative URLs are rejected
+    'login_redirect_param'   => 'redirect', // Query parameter containing the encoded local return URI
+
     // Agent control
     'use_cagent_scheduler'  => 'Y',   // Y = register CAgent jobs; N = external CLI cron only
     'mail_cron_max_batches' => 40,    // Maximum CEvent::ExecuteEvents calls per CLI run

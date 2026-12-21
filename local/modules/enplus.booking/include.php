@@ -33,7 +33,11 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Service\EmployeeSearchService' => 'lib/service/employeesearchservice.php',
         'Beta\Enplus\Booking\Service\UiAccessService'       => 'lib/service/uiaccessservice.php',
         'Beta\Enplus\Booking\Service\LayoutAssetService'    => 'lib/service/layoutassetservice.php',
+        'Beta\Enplus\Booking\Service\PublicPageUrl'         => 'lib/service/publicpageurl.php',
         'Beta\Enplus\Booking\Service\OrmDate'               => 'lib/service/ormdate.php',
+
+        // Installation
+        'Beta\Enplus\Booking\Install\PublicPagesInstaller' => 'lib/install/publicpagesinstaller.php',
 
         // Controllers
         'Beta\Enplus\Booking\Controller\BaseController'    => 'lib/controller/base.php',

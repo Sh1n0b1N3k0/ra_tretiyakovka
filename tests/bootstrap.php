@@ -187,6 +187,11 @@ namespace Bitrix\Main\DI {
         {
             $this->services = [];
         }
+
+        public function set(string $class, object $service): void
+        {
+            $this->services[$class] = $service;
+        }
     }
 }
 
