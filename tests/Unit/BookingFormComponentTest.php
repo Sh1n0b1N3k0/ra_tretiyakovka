@@ -4,15 +4,25 @@ declare(strict_types=1);
 require_once __DIR__ . '/BookingForm/bootstrap.php';
 
 use Beta\Enplus\Booking\Model\AccessLogTable;
+use Beta\Enplus\Booking\Service\AvailabilityService;
 use Bitrix\Main\AccessDeniedException;
 use Bitrix\Main\Context;
 use Bitrix\Main\Config\Option;
+use Bitrix\Main\DI\ServiceLocator;
 use Bitrix\Main\UI\Extension;
 use function Enplus\Tests\assertSame;
 use function Enplus\Tests\assertTrue;
 use function Enplus\Tests\createSqliteConnection;
 use function Enplus\Tests\insertClosedDate;
 use function Enplus\Tests\insertStock;
+
+class FixedBookingFormAvailabilityService extends AvailabilityService
+{
+    protected function now(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('2026-12-21 12:00:00', new DateTimeZone('Europe/Moscow'));
+    }
+}
 
 function assertBookingFormContains(string $needle, string $haystack): void
 {
@@ -24,6 +34,10 @@ function assertBookingFormContains(string $needle, string $haystack): void
 function resetBookingFormEnvironment(int $userId): PDO
 {
     $pdo = createSqliteConnection();
+    ServiceLocator::getInstance()->set(
+        AvailabilityService::class,
+        new FixedBookingFormAvailabilityService()
+    );
     Extension::$loaded = [];
     $_SERVER['REMOTE_ADDR'] = '192.0.2.30';
     $_SERVER['HTTP_USER_AGENT'] = 'BookingFormComponentTest/1.0';

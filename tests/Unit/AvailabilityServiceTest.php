@@ -155,6 +155,10 @@ function runAvailabilityUnitTests(): int
         },
         'AJAX returns matrix for R1/R2 and logs anonymous 403' => static function (): void {
             $pdo = createSqliteConnection();
+            ServiceLocator::getInstance()->set(
+                AvailabilityService::class,
+                availabilityService('2026-12-21 12:00:00')
+            );
             insertStock($pdo, '2026-12-21', 6, 0, 6);
 
             $response = availabilityController(10)->getAction(6, '2026-12-21');

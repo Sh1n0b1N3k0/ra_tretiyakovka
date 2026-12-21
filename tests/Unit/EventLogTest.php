@@ -77,6 +77,10 @@ function exerciseEventLogLifecycle(PDO $pdo): void
 {
     insertStock($pdo, '2026-12-20', 50, 0, 50);
     insertStock($pdo, '2026-12-21', 50, 0, 50);
+    ServiceLocator::getInstance()->set(
+        \Beta\Enplus\Booking\Service\ValidationService::class,
+        validationService('2026-12-19 12:00:00')
+    );
     UserModel::$administrators = [100 => true, 10 => false, 200 => false];
     UserModel::$accessCodes = [];
     $count = 0;

@@ -5,15 +5,26 @@ namespace Enplus\Tests\Integration;
 
 use Beta\Enplus\Booking\Controller\AvailabilityController;
 use Beta\Enplus\Booking\Service\AvailabilityService;
+use Bitrix\Main\DI\ServiceLocator;
 use Bitrix\Main\Engine\CurrentUser;
 use DateTimeImmutable;
+use DateTimeZone;
 use function Enplus\Tests\assertSame;
 use function Enplus\Tests\assertTrue;
 use function Enplus\Tests\insertClosedDate;
 use function Enplus\Tests\insertStock;
 
+final class FixedAvailabilityMysqlService extends AvailabilityService
+{
+    protected function now(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('2026-12-21 12:00:00', new DateTimeZone('Europe/Moscow'));
+    }
+}
+
 function availabilityMysqlController(int $userId = 10): AvailabilityController
 {
+    ServiceLocator::getInstance()->set(AvailabilityService::class, new FixedAvailabilityMysqlService());
     $controller = new AvailabilityController();
     $controller->setCurrentUser(new CurrentUser($userId));
 
