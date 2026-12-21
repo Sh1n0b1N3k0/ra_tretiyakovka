@@ -297,7 +297,7 @@ def main() -> int:
 
         open_dates = [
             d['date'] for d in dates
-            if d.get('status') != 'closed' and int(d.get('available', 0)) >= 2
+            if d.get('status') == 'available' and int(d.get('available', 0)) >= 2
         ]
         check('at least 2 open dates with >=2 cards available', len(open_dates) >= 2, f'open={open_dates}')
         if len(open_dates) < 2:
