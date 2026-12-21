@@ -129,10 +129,17 @@ def extract_sessid(html: str) -> str | None:
 
 
 class HttpClient:
-    def __init__(self) -> None:
+    def __init__(self, follow_redirects: bool = True) -> None:
         self.cj = http.cookiejar.CookieJar()
-        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.cj))
+        handlers = [urllib.request.HTTPCookieProcessor(self.cj)]
+        if not follow_redirects:
+            class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+                def redirect_request(self, req, fp, code, msg, headers, newurl):
+                    return None
+            handlers.append(NoRedirectHandler())
+        self.opener = urllib.request.build_opener(*handlers)
         self.opener.addheaders = [('User-Agent', 'Mozilla/5.0 enplus-kernel-smoke')]
+        self.last_headers = {}
 
     def request(
         self,
@@ -153,8 +160,10 @@ class HttpClient:
         req = urllib.request.Request(BASE_URL + path, data=body, headers=headers, method=method)
         try:
             with self.opener.open(req, timeout=60) as resp:
+                self.last_headers = dict(resp.headers.items())
                 return resp.status, resp.read().decode('utf-8', errors='replace'), resp.headers.get('Content-Type', '')
         except urllib.error.HTTPError as exc:
+            self.last_headers = dict(exc.headers.items()) if exc.headers else {}
             return exc.code, exc.read().decode('utf-8', errors='replace'), exc.headers.get('Content-Type', '')
 
     def ajax(self, action: str, data: dict | None = None, sessid: str | None = None, method: str = 'POST') -> tuple[int, dict, str]:
@@ -184,7 +193,14 @@ class HttpClient:
         if f'Вы вошли: {username}' in after:
             return True
         _, page, _ = self.request('/booking/', method='GET')
-        return f'Вы вошли: {username}' in page
+        return (
+            f'Вы вошли: {username}' in page
+            or (
+                'data-page-section="booking-form"' in page
+                and 'data-page-section="booking-my"' in page
+                and 'Вход на локальный стенд' not in page
+            )
+        )
 
 
 def main() -> int:
@@ -217,6 +233,27 @@ def main() -> int:
         st, body, _ = anon.request('/booking/api/v1/availability?qty=1', method='GET')
         check('anonymous REST availability -> HTTP 403', st == 403, f'HTTP {st}: {body[:120]}')
 
+        anon_pages = HttpClient(follow_redirects=False)
+        for page_path, return_uri, label in [
+            ('/booking/', '/booking/', 'booking'),
+            ('/booking/admin/', '/booking/admin/', 'admin'),
+        ]:
+            st, body, _ = anon_pages.request(page_path, method='GET')
+            location = anon_pages.last_headers.get('Location', '')
+            parsed = urllib.parse.urlsplit(location)
+            base = urllib.parse.urlsplit(BASE_URL)
+            query = urllib.parse.parse_qs(parsed.query)
+            check(
+                f'anonymous {label} page -> 302 local login with return URI',
+                st == 302
+                and parsed.path == '/booking/login.php'
+                and parsed.scheme in ('', 'http', 'https')
+                and parsed.netloc in ('', base.netloc)
+                and query.get('redirect') == [return_uri],
+                f'HTTP {st}, Location={location}',
+            )
+            check(f'anonymous {label} redirect has no debug pre', '<pre>' not in body)
+
         r1 = HttpClient()
         check('R1 login r1user', r1.login('r1user', ENV['STAND_R1_PASSWORD']))
         _, page_r1, _ = r1.request('/booking/', method='GET')
@@ -229,6 +266,11 @@ def main() -> int:
         )
         sessid_r1 = extract_sessid(page_r1) or extract_sessid(r1.request('/booking/login.php', method='GET')[1])
         check('R1 bitrix sessid extracted', bool(sessid_r1))
+
+        st, r1_admin, _ = r1.request('/booking/admin/', method='GET')
+        check('R1 admin page -> HTTP 403', st == 403, f'HTTP {st}')
+        check('R1 admin page has no debug pre or stack trace', '<pre>' not in r1_admin and 'Stack trace' not in r1_admin)
+        check('R1 admin page renders clean denied state', 'data-page-section="admin-denied"' in r1_admin)
 
         css_hrefs = sorted(set(re.findall(r'<link[^>]+href="([^"]+\.css[^"]*)"', page_r1)))
         css_blobs = []
