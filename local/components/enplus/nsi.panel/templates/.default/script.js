@@ -1123,7 +1123,12 @@
     };
 
     function resolveVueConstructor() {
-        return global.Vue || (global.BX && (global.BX.VueVendorV2 || global.BX.VueVendor)) || null;
+        const globalVue = global.Vue;
+        const globalVueIsCompatible = globalVue && (
+            typeof globalVue.version === 'undefined'
+            || (typeof globalVue.version === 'string' && globalVue.version.startsWith('2.'))
+        );
+        return globalVueIsCompatible ? globalVue : (global.BX && (global.BX.VueVendorV2 || global.BX.VueVendor)) || null;
     }
 
     function mount(root) {
@@ -1149,7 +1154,8 @@
 
     const api = {
         component: component,
-        mount: mount
+        mount: mount,
+        resolveVueConstructor: resolveVueConstructor
     };
 
     if (typeof module !== 'undefined' && module.exports) {
@@ -1173,7 +1179,7 @@
         }
     }
 
-    if (!global.Vue && global.BX && typeof global.BX.loadExt === 'function' && !resolveVueConstructor()) {
+    if (!resolveVueConstructor() && global.BX && typeof global.BX.loadExt === 'function') {
         global.BX.loadExt('ui.vue').then(initializeComponents);
     } else {
         initializeComponents();

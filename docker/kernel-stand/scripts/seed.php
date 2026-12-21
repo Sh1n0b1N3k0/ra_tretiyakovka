@@ -176,6 +176,8 @@ $r2Id = $createOrUpdateUser('r2admin', 'r2@example.test', $passwordR2, 'Анна
 Option::set('statistic', 'DEFENCE_ON', 'N');
 Option::set('main', 'agents_use_crontab', 'Y');
 Option::set($moduleId, 'access_r2_group_ids', (string)$r2GroupId);
+Option::set($moduleId, 'login_page_url', '/booking/login.php');
+Option::set($moduleId, 'login_redirect_param', 'redirect');
 Option::set($moduleId, 'contact_name', 'Ответственный Тестовый');
 Option::set($moduleId, 'contact_email', 'contact@example.test');
 Option::set($moduleId, 'backup_email', 'backup@example.test');
