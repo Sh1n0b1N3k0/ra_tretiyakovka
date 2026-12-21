@@ -5,6 +5,7 @@ namespace Enplus\Tests\Unit;
 
 use Beta\Enplus\Booking\Agent\NotificationAgent;
 use Beta\Enplus\Booking\Model\BookingTable;
+use Bitrix\Main\Config\Option;
 use Bitrix\Main\Diag\Debug;
 use Bitrix\Main\Mail\Event;
 use Bitrix\Main\UserTable;
@@ -126,6 +127,23 @@ function runNotificationAgentUnitTests(): int
             assertSame(1, count(Debug::$records));
             assertTrue(str_contains(Debug::$records[0]['message'], 'booking #201'));
             assertSame('enplus_booking_errors', Debug::$records[0]['channel']);
+        },
+        'notification primary event uses configured mail site and language without changing recipient or marker' => static function (): void {
+            $pdo = createSqliteConnection();
+            $today = notificationToday();
+            $tomorrow = (new DateTimeImmutable($today))->modify('+1 day')->format('Y-m-d');
+            Option::set('enplus.booking', 'mail_site_id', ' s2 ');
+            Option::set('enplus.booking', 'mail_language_id', ' en ');
+            addNotificationUser(1, 'owner1@example.test');
+            addNotificationBooking(151, 1, 'new', $today, $tomorrow);
+
+            NotificationAgent::run();
+
+            assertSame(1, count(Event::$sent));
+            assertSame('s2', Event::$sent[0]['LID']);
+            assertSame('en', Event::$sent[0]['LANGUAGE_ID']);
+            assertSame('owner1@example.test', Event::$sent[0]['C_FIELDS']['EMAIL']);
+            assertSame($today, $pdo->query('SELECT NOTIF_T01_DATE FROM b_enplus_booking WHERE ID = 151')->fetchColumn());
         },
         'Registration and module installer configure the daily 00:30 MSK agent' => static function (): void {
             createSqliteConnection();

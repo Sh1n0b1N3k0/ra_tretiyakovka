@@ -1027,6 +1027,8 @@ namespace Enplus\Tests {
             'return_location' => '',
             'use_cagent_scheduler' => 'Y',
             'mail_cron_max_batches' => 40,
+            'mail_site_id' => 's1',
+            'mail_language_id' => 'ru',
             'vk_emails' => '[]',
             'archive_days' => 7,
         ]);

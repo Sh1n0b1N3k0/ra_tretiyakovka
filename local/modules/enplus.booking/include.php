@@ -99,6 +99,7 @@ Loader::registerAutoLoadClasses(
         'Beta\Enplus\Booking\Import\IcalParser'            => 'lib/import/icalparser.php',
 
         // Mail installation
+        'Beta\Enplus\Booking\Mail\MailSettings'            => 'lib/mail/mailsettings.php',
         'Beta\Enplus\Booking\Mail\MailTemplateInstaller'   => 'lib/mail/mailtemplateinstaller.php',
     ]
 );

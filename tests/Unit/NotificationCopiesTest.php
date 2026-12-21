@@ -27,6 +27,8 @@ function notificationRecipients(): array
 function exerciseNotificationCopiesLifecycle(PDO $pdo): void
 {
     Option::set('enplus.booking', 'vk_emails', '["vk1@example.test","vk2@example.test"]');
+    Option::set('enplus.booking', 'mail_site_id', ' s2 ');
+    Option::set('enplus.booking', 'mail_language_id', ' en ');
     addNotificationUser(90, 'owner90@example.test');
     addNotificationBooking(801, 90, 'new', '2026-12-20', '2026-12-20');
 
@@ -42,6 +44,10 @@ function exerciseNotificationCopiesLifecycle(PDO $pdo): void
     ], notificationRecipients());
     assertSame('2026-12-20', notificationMarkers($pdo, 801)['NOTIF_T01_DATE']);
     assertSame('2026-12-20', notificationMarkers($pdo, 801)['NOTIF_T02_DATE']);
+    foreach (Event::$sent as $event) {
+        assertSame('s2', $event['LID']);
+        assertSame('en', $event['LANGUAGE_ID']);
+    }
 
     Event::$sent = [];
     NotificationAgent::run(notificationRunNow('2026-12-20 01:00:00'));

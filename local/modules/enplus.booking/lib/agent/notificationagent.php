@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Beta\Enplus\Booking\Agent;
 
 use Beta\Enplus\Booking\Service\OrmDate;
+use Beta\Enplus\Booking\Mail\MailSettings;
 
 use Beta\Enplus\Booking\Model\BookingTable;
 use Beta\Enplus\Booking\Service\NsiService;
@@ -233,7 +234,8 @@ final class NotificationAgent
         ];
         $result = Event::send([
             'EVENT_NAME' => $eventName,
-            'LID' => defined('SITE_ID') ? SITE_ID : 's1',
+            'LID' => MailSettings::siteId(),
+            'LANGUAGE_ID' => MailSettings::languageId(),
             'C_FIELDS' => $fields,
         ]);
 
@@ -275,7 +277,8 @@ final class NotificationAgent
                 $copyFields['USER_EMAIL'] = $email;
                 $result = Event::send([
                     'EVENT_NAME' => $eventName,
-                    'LID' => defined('SITE_ID') ? SITE_ID : 's1',
+                    'LID' => MailSettings::siteId(),
+            'LANGUAGE_ID' => MailSettings::languageId(),
                     'C_FIELDS' => $copyFields,
                 ]);
                 if ($result === false
