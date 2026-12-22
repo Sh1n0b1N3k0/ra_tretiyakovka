@@ -325,6 +325,19 @@ def main() -> int:
             f'HTTP {st}: {raw_csrf[:160]}',
         )
 
+        # Контракт ошибок (docs/specs/api.md, §1.4): строковый errors[].code, HTTP 200.
+        st, invalid_qty, raw_invalid_qty = r1.ajax(
+            'enplus:booking.BookingController.create',
+            {'date_from': d1, 'date_to': d1, 'card_qty': 0},
+            sessid=sessid_r1,
+        )
+        invalid_errors = invalid_qty.get('errors') or [{}]
+        check(
+            'errors: create with card_qty=0 -> HTTP 200, errors[0].code=INVALID_QTY',
+            st == 200 and invalid_qty.get('status') == 'error' and invalid_errors[0].get('code') == 'INVALID_QTY',
+            f'HTTP {st}: {raw_invalid_qty[:200]}',
+        )
+
         access_before = int(sql('SELECT COUNT(*) FROM b_enplus_access_log').strip())
         st, denied, raw_denied = r1.ajax('enplus:booking.AdminController.issue', {'id': 1}, sessid=sessid_r1)
         time.sleep(0.2)

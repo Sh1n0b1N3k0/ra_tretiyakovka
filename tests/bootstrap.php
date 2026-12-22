@@ -595,6 +595,8 @@ namespace Bitrix\Main\Engine {
     class Controller
     {
         private CurrentUser $currentUser;
+        /** @var list<\Bitrix\Main\Error> */
+        private array $errors = [];
 
         public function setCurrentUser(CurrentUser $user): void
         {
@@ -604,6 +606,58 @@ namespace Bitrix\Main\Engine {
         public function getCurrentUser(): CurrentUser
         {
             return $this->currentUser;
+        }
+
+        /** Как в ядре: ошибка из исключения с числовым кодом исключения. */
+        protected function runProcessingException(\Exception $e)
+        {
+            $this->errors[] = new \Bitrix\Main\Error($e->getMessage(), $e->getCode());
+        }
+
+        protected function addError(\Bitrix\Main\Error $error)
+        {
+            $this->errors[] = $error;
+
+            return $this;
+        }
+
+        /** @return list<\Bitrix\Main\Error> */
+        public function getErrors(): array
+        {
+            return $this->errors;
+        }
+
+        /** Тестовый аналог перехвата исключения ядром в Controller::run(). */
+        public function processExceptionForTest(\Throwable $e): void
+        {
+            $this->runProcessingException($e);
+        }
+    }
+}
+
+namespace Bitrix\Main {
+    class Error
+    {
+        public function __construct(
+            private string $message,
+            private int|string $code = 0,
+            private mixed $customData = null
+        ) {
+        }
+
+        public function getMessage(): string
+        {
+            return $this->message;
+        }
+
+        public function getCode(): int|string
+        {
+            return $this->code;
+        }
+
+        public function getCustomData(): mixed
+        {
+            return $this->customData;
         }
     }
 }

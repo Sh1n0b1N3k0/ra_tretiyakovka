@@ -32,6 +32,7 @@ require_once __DIR__ . '/Unit/RoleUiAccessTest.php';
 require_once __DIR__ . '/Unit/LayoutAssetTest.php';
 require_once __DIR__ . '/Unit/PublicPagesTest.php';
 require_once __DIR__ . '/Unit/EmployeeSearchTest.php';
+require_once __DIR__ . '/Unit/ErrorMapperTest.php';
 
 $count = Enplus\Tests\Unit\runUnitTests();
 $count += Enplus\Tests\Unit\runAvailabilityUnitTests();
@@ -63,6 +64,7 @@ $count += Enplus\Tests\Unit\runRoleUiAccessUnitTests();
 $count += Enplus\Tests\Unit\runLayoutAssetUnitTests();
 $count += Enplus\Tests\Unit\runPublicPagesUnitTests();
 $count += Enplus\Tests\Unit\runEmployeeSearchUnitTests();
+$count += Enplus\Tests\Unit\runErrorMapperUnitTests();
 
 if (getenv('TEST_MYSQL_DSN')) {
     require_once __DIR__ . '/Integration/BookingServiceMySqlTest.php';
