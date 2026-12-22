@@ -39,6 +39,7 @@
   - основной транспорт — `BX.ajax.runAction('enplus:booking.<Controller>.<method>')` с сессией Битрикса и `sessid`;
   - дублирующие REST-маршруты — `routes.php`, префикс `booking/api/v1`, имена `enplus.booking.<resource>.<action>`, подключаются строкой `include_once` в существующий `local/routes/routes.php` En+;
   - **JWT (`X-API-Key`, `AuthJWT`) не реализован** — вход через SSO En+ (`bx.rusal.openid`) создаёт обычную сессию.
+  - **ошибки** — `errors[]` со строковым `code`, `message` и `customData`; все причины валидации сразу; HTTP 200 + `status=error`, отказ в доступе — 403 (`BaseController::runProcessingException()` → `Controller\ErrorMapper`, api.md §1.4).
 - **Права:** фильтр `Access` в `BaseController` → `BookingAccessController::can()` + `BookingAccessPolicy`. R1 — любой авторизованный, R2 — администраторы и группы из опции `access_r2_group_ids`. Отказ — HTTP 403 + запись в `b_enplus_access_log`.
 - **Лимиты L-01…L-07** и прочие настройки — опции модуля в `b_option` (`default_option.php`), чтение через `Option::get`.
 - **Периодические задачи** (уведомления, просрочка, архив):

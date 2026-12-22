@@ -10,6 +10,7 @@ use Beta\Enplus\Booking\Model\AccessLogTable;
 use Bitrix\Main\AccessDeniedException;
 use Bitrix\Main\Context;
 use Bitrix\Main\Engine\Controller;
+use Bitrix\Main\Error;
 use Bitrix\Main\Type\DateTime;
 use LogicException;
 use ReflectionClass;
@@ -22,6 +23,32 @@ abstract class BaseController extends Controller
     private array $authorizedActions = [];
 
     abstract protected function actionDefinitions(): array;
+
+    /**
+     * Ядро Битрикса вызывает этот метод для исключения, выброшенного из action.
+     * Штатная реализация кладёт в ответ `Error($message, $exceptionCode)` с числовым кодом 0.
+     * Здесь исключения модуля превращаются в ошибки со строковым машинным `code`,
+     * деталями в `customData` и всеми причинами валидации (docs/specs/api.md, §1.4).
+     * HTTP-статус не меняется: бизнес-ошибки — 200 + `status=error`, отказ в доступе — 403
+     * (выставляется в deny()).
+     */
+    protected function runProcessingException(\Throwable $e): void
+    {
+        $errors = ErrorMapper::map($e);
+        if ($errors === null) {
+            if (method_exists(parent::class, 'runProcessingException')) {
+                parent::runProcessingException($e);
+            } else {
+                $this->addError(new Error($e->getMessage(), $e->getCode()));
+            }
+
+            return;
+        }
+
+        foreach ($errors as $error) {
+            $this->addError(new Error($error['message'], $error['code'], $error['customData'] ?: null));
+        }
+    }
 
     final public function configureActions(): array
     {

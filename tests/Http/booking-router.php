@@ -3,10 +3,9 @@ declare(strict_types=1);
 
 use Beta\Enplus\Booking\Controller\AdminController;
 use Beta\Enplus\Booking\Controller\BookingController;
+use Beta\Enplus\Booking\Controller\ErrorMapper;
 use Beta\Enplus\Booking\Controller\EventLogController;
 use Beta\Enplus\Booking\Controller\UserController;
-use Beta\Enplus\Booking\Exception\BookingValidationException;
-use Beta\Enplus\Booking\Exception\InsufficientCardsException;
 use Bitrix\Main\Access\Model\UserModel;
 use Bitrix\Main\AccessDeniedException;
 use Bitrix\Main\Engine\CurrentUser;
@@ -144,41 +143,18 @@ try {
         }
     }
     httpResponse(200, ['status' => 'success', 'data' => $result]);
-} catch (BookingValidationException $exception) {
-    httpResponse(422, [
-        'status' => 'error',
-        'error' => $exception->getMessage(),
-        'errors' => $exception->getValidationResult()->errors,
-        'warnings' => $exception->getValidationResult()->warnings,
-    ]);
-} catch (InsufficientCardsException $exception) {
-    httpResponse(409, [
-        'status' => 'error',
-        'error' => 'INSUFFICIENT_CARDS',
-        'date' => $exception->stockDate,
-        'available' => $exception->available,
-        'requested' => $exception->requested,
-    ]);
-} catch (AccessDeniedException $exception) {
-    httpResponse(403, [
-        'status' => 'error',
-        'error' => 'ACCESS_DENIED',
-        'errors' => [['code' => 'ACCESS_DENIED', 'message' => 'Access denied']],
-    ]);
-} catch (DomainException $exception) {
-    $message = $exception->getMessage();
-    $code = str_starts_with($message, 'WRONG_STATUS') ? 'WRONG_STATUS' : $message;
-    $status = $message === 'BOOKING_LIMIT_EXCEEDED' || ($cancelId !== null && $code === 'WRONG_STATUS')
-        ? 409
-        : 422;
-    httpResponse($status, [
-        'status' => 'error',
-        'error' => $code,
-        'detail' => $message,
-        'errors' => [['code' => $code, 'message' => $message]],
-    ]);
-} catch (InvalidArgumentException $exception) {
-    httpResponse(400, ['status' => 'error', 'error' => $exception->getMessage()]);
 } catch (Throwable $exception) {
-    httpResponse(500, ['status' => 'error', 'error' => $exception->getMessage()]);
+    // Тот же контракт, что у BaseController::runProcessingException() на ядре
+    // (docs/specs/api.md, §1.4): бизнес-ошибки — HTTP 200 + status=error, отказ в доступе — 403.
+    // Поле `error` — удобный дубль errors[0].code для тестов.
+    $errors = ErrorMapper::map($exception);
+    if ($errors === null) {
+        httpResponse(500, ['status' => 'error', 'error' => $exception->getMessage()]);
+    } else {
+        httpResponse($exception instanceof AccessDeniedException ? 403 : 200, [
+            'status' => 'error',
+            'error' => $errors[0]['code'],
+            'errors' => $errors,
+        ]);
+    }
 }

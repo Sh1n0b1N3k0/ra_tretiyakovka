@@ -323,7 +323,7 @@ function runBookingHttpIntegrationTests(): int
                     'date_to' => $date,
                     'card_qty' => 1,
                 ]);
-                assertSame(409, $activeStatus);
+                assertSame(200, $activeStatus);
                 assertSame('BOOKING_LIMIT_EXCEEDED', $active['error']);
 
                 $outside = (new \DateTimeImmutable('today', new \DateTimeZone('Europe/Moscow')))
@@ -333,7 +333,7 @@ function runBookingHttpIntegrationTests(): int
                     'date_to' => $outside,
                     'card_qty' => 1,
                 ]);
-                assertSame(422, $horizonStatus);
+                assertSame(200, $horizonStatus);
                 assertSame('DATE_OUT_OF_HORIZON', $horizon['error']);
                 assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM b_enplus_booking')->fetchColumn());
             },
@@ -366,7 +366,7 @@ function runBookingHttpIntegrationTests(): int
                 assertSame(10, (int)$stock['AVAILABLE']);
 
                 [$repeatStatus, $repeat] = postBookingCancel($base, 10, $bookingId);
-                assertSame(409, $repeatStatus);
+                assertSame(200, $repeatStatus);
                 assertSame('WRONG_STATUS', $repeat['errors'][0]['code']);
                 $afterRepeat = $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch();
                 assertSame($stock, $afterRepeat);
@@ -401,7 +401,7 @@ function runBookingHttpIntegrationTests(): int
 
                 [$status, $response] = postBookingCancel($base, 10, $bookingId);
 
-                assertSame(409, $status);
+                assertSame(200, $status);
                 assertSame('WRONG_STATUS', $response['errors'][0]['code']);
                 assertSame('issued', $pdo->query(
                     'SELECT STATUS FROM b_enplus_booking WHERE ID = ' . $bookingId
@@ -452,7 +452,7 @@ function runBookingHttpIntegrationTests(): int
                 );
 
                 [$wrongStatusHttp, $wrongStatus] = postIssue($base, 100, $bookingId, true);
-                assertSame(422, $wrongStatusHttp);
+                assertSame(200, $wrongStatusHttp);
                 assertSame('WRONG_STATUS', $wrongStatus['error']);
                 $afterRepeat = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
                 assertSame($booking['ISSUED_AT'], $afterRepeat['ISSUED_AT']);
@@ -498,7 +498,7 @@ function runBookingHttpIntegrationTests(): int
                 assertSame($beforeStock, $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch());
 
                 [$repeatStatus, $repeat] = postUnissue($base, 100, $bookingId, true);
-                assertSame(422, $repeatStatus);
+                assertSame(200, $repeatStatus);
                 assertSame('WRONG_STATUS', $repeat['error']);
                 assertSame($afterBooking, $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch());
                 assertSame($beforeStock, $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch());
@@ -536,7 +536,7 @@ function runBookingHttpIntegrationTests(): int
                 }
 
                 [$repeatStatus, $repeat] = postClose($base, 100, $bookingId, true);
-                assertSame(422, $repeatStatus);
+                assertSame(200, $repeatStatus);
                 assertSame('WRONG_STATUS', $repeat['error']);
                 $afterRepeat = $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch();
                 assertSame($booking['RETURNED_AT'], $afterRepeat['RETURNED_AT']);
@@ -600,7 +600,7 @@ function runBookingHttpIntegrationTests(): int
                 }
 
                 [$repeatStatus, $repeat] = postUnclose($base, 100, $bookingId, true);
-                assertSame(422, $repeatStatus);
+                assertSame(200, $repeatStatus);
                 assertSame('WRONG_STATUS', $repeat['error']);
                 assertSame($afterBooking, $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch());
                 assertSame($afterStock, $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll());
@@ -625,7 +625,7 @@ function runBookingHttpIntegrationTests(): int
 
                 [$status, $response] = postUnclose($base, 100, $bookingId, true);
 
-                assertSame(422, $status);
+                assertSame(200, $status);
                 assertSame('OPERATION_NOT_ALLOWED', $response['error']);
                 assertSame($beforeBooking, $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch());
                 assertSame($beforeStock, $pdo->query('SELECT * FROM b_enplus_card_stock')->fetch());
@@ -644,7 +644,7 @@ function runBookingHttpIntegrationTests(): int
 
                 [$status, $response] = postUnclose($base, 100, $bookingId, true);
 
-                assertSame(409, $status);
+                assertSame(200, $status);
                 assertSame('INSUFFICIENT_CARDS', $response['error']);
                 assertSame($beforeBooking, $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch());
                 assertSame($beforeStock, $pdo->query('SELECT * FROM b_enplus_card_stock ORDER BY STOCK_DATE')->fetchAll());
@@ -682,7 +682,7 @@ function runBookingHttpIntegrationTests(): int
                 )->fetchColumn());
 
                 [$repeatStatus, $repeat] = postRestore($base, 100, $bookingId, true);
-                assertSame(422, $repeatStatus);
+                assertSame(200, $repeatStatus);
                 assertSame('WRONG_STATUS', $repeat['error']);
                 assertSame($after, restoreState($pdo, $bookingId));
                 assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM b_enplus_event_log')->fetchColumn());
@@ -747,12 +747,12 @@ function runBookingHttpIntegrationTests(): int
                 assertSame('[redacted]', $created['data']['items'][0]['new_data']['nested']['api_token']);
 
                 [$limitStatus, $limitError] = getEventLog($base, 100, ['limit' => 101], true);
-                assertSame(400, $limitStatus);
+                assertSame(200, $limitStatus);
                 assertSame('INVALID_LIMIT', $limitError['error']);
                 [$rangeStatus, $rangeError] = getEventLog($base, 100, [
                     'date_from' => '2026-12-17', 'date_to' => '2026-12-16',
                 ], true);
-                assertSame(400, $rangeStatus);
+                assertSame(200, $rangeStatus);
                 assertSame('INVALID_DATE_RANGE', $rangeError['error']);
                 assertSame(1, (int)$pdo->query(
                     "SELECT COUNT(*) FROM b_enplus_access_log WHERE ENDPOINT = 'eventlog.list'"
@@ -866,7 +866,7 @@ function runBookingHttpIntegrationTests(): int
                     'date_from' => $oldDate, 'date_to' => $newDate, 'card_qty' => 2,
                 ]);
 
-                assertSame(422, $status);
+                assertSame(200, $status);
                 assertSame('VALIDATION_V03', $response['error']);
                 assertSame($before, $pdo->query('SELECT * FROM b_enplus_booking WHERE ID = ' . $bookingId)->fetch());
                 assertSame(2, (int)$pdo->query('SELECT RESERVED FROM b_enplus_card_stock WHERE STOCK_DATE = ' . $pdo->quote($oldDate))->fetchColumn());
@@ -927,15 +927,15 @@ function runBookingHttpIntegrationTests(): int
                 $validationFailures = 0;
                 $raceFailures = 0;
                 foreach ($responses as $response) {
-                    if ($response['status'] === 200) {
+                    if ($response['status'] === 200 && ($response['body']['status'] ?? null) === 'success') {
                         $successful++;
                         assertSame('new', $response['body']['data']['status']);
                         continue;
                     }
                     $error = $response['body']['error'] ?? '';
-                    if ($response['status'] === 409 && $error === 'INSUFFICIENT_CARDS') {
+                    if ($response['status'] === 200 && $error === 'INSUFFICIENT_CARDS') {
                         $raceFailures++;
-                    } elseif ($response['status'] === 422 && $error === 'VALIDATION_V03') {
+                    } elseif ($response['status'] === 200 && $error === 'VALIDATION_V03') {
                         $validationFailures++;
                     } else {
                         throw new \RuntimeException('Unexpected concurrent response: ' . json_encode($response));

@@ -42,6 +42,7 @@ Loader::registerAutoLoadClasses(
         // Controllers
         'Beta\Enplus\Booking\Controller\BaseController'    => 'lib/controller/base.php',
         'Beta\Enplus\Booking\Controller\Filter\Access'     => 'lib/controller/filter/access.php',
+        'Beta\Enplus\Booking\Controller\ErrorMapper'      => 'lib/controller/errormapper.php',
         'Beta\Enplus\Booking\Controller\BookingController' => 'lib/controller/booking.php',
         'Beta\Enplus\Booking\Controller\AdminController'   => 'lib/controller/admin.php',
         'Beta\Enplus\Booking\Controller\NsiController'     => 'lib/controller/nsi.php',

@@ -41,7 +41,7 @@ BX.ajax.runAction('enplus:booking.BookingController.create', {
 }
 ```
 
-Ошибка имеет конверт `status=error` и массив `errors`; сообщения исключений контроллеров и сервисов попадают в `errors[].message`. Пример:
+Ошибка имеет конверт `status=error` и массив `errors`. Подробно — в §1.4. Пример:
 
 ```json
 {
@@ -50,7 +50,8 @@ BX.ajax.runAction('enplus:booking.BookingController.create', {
   "errors": [
     {
       "message": "WRONG_STATUS",
-      "code": 0
+      "code": "WRONG_STATUS",
+      "customData": null
     }
   ]
 }
@@ -73,6 +74,27 @@ BX.ajax.runAction('enplus:booking.BookingController.create', {
 - Скрытие кнопок не заменяет серверную проверку. Роль для UI не запрашивается отдельным API: `UiAccessService::forUser()` формирует `{role, userId, permissions}`, а серверный код компонентов передаёт это в `$arResult['UI_ACCESS']`.
 
 Действия `auth.role` и `AuthController` не существуют. Внутренний метод `BaseController::authorizeAction()` также не является HTTP-действием. Ниже перечислены все 25 публичных API-действий.
+
+### 1.4 Ошибки
+
+Исключения действий преобразует `BaseController::runProcessingException()` через `Controller\ErrorMapper`. Каждый элемент `errors[]`:
+
+| Поле | Содержимое |
+|------|-----------|
+| `code` | Строковый машинный код, по нему клиент принимает решения |
+| `message` | Текст для пользователя или технический текст исключения |
+| `customData` | Детали ошибки или `null` |
+
+Правила:
+
+- **Валидация брони** (`create`, `update`): по одному элементу на **каждую** причину в порядке проверки — `INVALID_QTY`, `DATE_OUT_OF_HORIZON`, `VALIDATION_V01`, `VALIDATION_V02`, `VALIDATION_V03`. Детали причины в `customData`: `max_date` у `DATE_OUT_OF_HORIZON`, `dates` у V-02, `dates` и `shortages[] = {date, available, requested}` у V-03.
+- **Гонка за остаток**: `INSUFFICIENT_CARDS`, `customData = {date, available, requested}`.
+- **Отказ в доступе**: `ACCESS_DENIED`, HTTP 403, запись в `b_enplus_access_log`.
+- **Неверный файл календаря**: `UNSUPPORTED_CALENDAR_FORMAT`, `message` — текст для пользователя.
+- **Остальные исключения модуля** несут код в начале сообщения (`WRONG_STATUS`, `OPERATION_NOT_ALLOWED`, `BOOKING_LIMIT_EXCEEDED`, `BOOKING_NOT_FOUND: 15`): `code` — часть до двоеточия, `message` — полное сообщение, хвост после двоеточия — `customData.detail`.
+- Исключения, не относящиеся к модулю, обрабатывает ядро штатно: `message` из исключения, числовой `code`.
+
+HTTP-статус бизнес-ошибок — **200** с `status=error`, как принято в `BX.ajax`; 403 — только при отказе в доступе. REST-маршруты `booking/api/v1` возвращают тот же формат `errors[]`.
 
 ## 2. Сводная карта AJAX-действий
 
