@@ -64,19 +64,24 @@
 - Прямое создание экземпляров (`new ServiceName()`) внутри бизнес-логики **запрещено**.
 
 ### I-10. Авторизация API
-- Заголовок авторизации: `X-API-Key: Bearer <token>`.
-- Middleware: `BX\Router\Middlewares\AuthJWT`.
-- Текущий пользователь: `$request->getAttribute('user')` (тип `UserContextInterface`).
-- Проверка прав: `AccessStrategyInterface::checkAccess($user, $operationId)`.
+- Модуль использует сессию Битрикса, которую на En+ создаёт SSO (`bx.rusal.openid`). Собственного входа и JWT нет: `X-API-Key`/`AuthJWT` **не используются**.
+- Действия — контроллеры `Bitrix\Main\Engine\Controller`, наследники `BaseController`. Фильтры: собственный `Access` (всегда первый), затем `Authentication`, `HttpMethod`, для изменяющих действий — `Csrf` (`sessid`).
+- Текущий пользователь — `$this->getCurrentUser()` контроллера.
+- Проверка прав: `BookingAccessController::can()` + `BookingAccessPolicy`; каждое action обязано быть описано в `actionDefinitions()` с правом из `ActionDictionary`.
+- Источник истины по API — `docs/specs/api.md`.
 
 ### I-11. PHP 8.2 enum для статусов
 - Статусы бронирования описываются как `enum BookingStatus: string`, не как строковые константы.
 - Аналогично для всех доменных статусов (статус карты, статус уведомления и др.).
 
 ### I-12. Роутинг
-- Создать `local/modules/enplus.booking/routes.php` с `$routes->prefix('booking/api/v1')->group(...)`.
-- Включить через `include_once` в `local/routes/routes.php`.
-- Имена маршрутов — `enplus.booking.<resource>.<action>`.
+- Основной транспорт компонентов — `BX.ajax.runAction('enplus:booking.<Controller>.<method>')`.
+- Дублирующие REST-маршруты — `local/modules/enplus.booking/routes.php`, `$routes->prefix('booking/api/v1')->group(...)`, имена `enplus.booking.<resource>.<action>`.
+- На En+ `routes.php` модуля подключается **одной строкой** `include_once` в существующий `local/routes/routes.php`; перезаписывать файл En+ целиком запрещено.
+
+### I-13. Тесты перед PR
+- `php tests/run-all.php` с заданным `TEST_MYSQL_DSN` должен завершаться с кодом 0 (см. `tests/README.md`). Тот же прогон выполняет CI.
+- Новый standalone-тест (`tests/Unit/*Test.php` со своим bootstrap) подхватывается автоматически; тест на общем `tests/bootstrap.php` регистрируется в `tests/run.php`.
 
 ---
 
@@ -108,25 +113,36 @@ tasks/task-NNN.md  — спека + DoD + зависимости
 ra_tretiyakovka/
 ├── AGENTS.md                       ← этот файл
 ├── tasks/                          ← очередь задач (Phase 1–3)
+├── HANDOFF.md                      ← текущее состояние проекта
 ├── docs/
 │   ├── specs/                      ← arch.md, db-schema.md, api.md, business-logic.md, notifications.md
 │   ├── requirements/               ← bp-NN.md (BP-101..BP-119), us-NN.md (US-0101..US-0122)
 │   ├── test-cases/                 ← tc-XXYY.md
-│   ├── user-guides/                ← guide-employee.md, guide-admin.md
+│   ├── user-guides/                ← guide-employee.md, guide-admin.md (после QA)
+│   ├── agents/                     ← протоколы и задачи для агентов и людей
+│   ├── research/                   ← исследования окружения En+
+│   ├── enplus-deployment.md        ← инструкция установки на En+
+│   ├── access-roles.md             ← настройка ролей R1/R2
 │   └── design/
 │       ├── tz/                     ← техническое задание
 │       ├── prototype/              ← прототипы
-│       └── sketches/               ← эскизы
-├── docker/                         ← Docker-окружение
-├── migrations/                     ← миграции БД
+│       ├── sketches/               ← эскизы
+│       └── a-layout-kit/           ← дизайн-система En+
+├── docker/
+│   └── kernel-stand/               ← локальный стенд на реальном ядре Битрикса
 ├── tests/
-│   ├── Unit/                       ← юнит-тесты
-│   └── Integration/                ← интеграционные тесты
+│   ├── run-all.php                 ← единый запуск всех тестов (README.md рядом)
+│   ├── run.php                     ← unit + интеграционные на MySQL
+│   ├── Unit/                       ← юнит-тесты PHP и JS
+│   ├── Integration/                ← интеграционные тесты на MySQL
+│   └── Http/                       ← HTTP-харнессы для интеграционных тестов
 └── local/
     ├── modules/
-    │   └── enplus.booking/         ← код модуля
-    └── components/
-        └── enplus/                 ← Bitrix-компоненты
+    │   └── enplus.booking/         ← код модуля (таблицы — install/db/mysql/install.sql)
+    │       └── cron/               ← CLI-скрипты для внешнего cron En+
+    ├── components/
+    │   └── enplus/                 ← Bitrix-компоненты
+    └── routes/                     ← подключение routes.php модуля (на стенде)
 ```
 
 ---

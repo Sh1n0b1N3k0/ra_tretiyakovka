@@ -1,103 +1,69 @@
 # HANDOFF — модуль бронирования промо-карт (En+)
 
-Дата: 2026-12-17. Репозиторий: https://github.com/Sh1n0b1N3k0/ra_tretiyakovka (ветка `main`).
+**Актуально на:** 2026-12-22, `develop` @ `9fe61b1`.
+**Репозиторий:** <https://github.com/Sh1n0b1N3k0/ra_tretiyakovka>, рабочая ветка `develop`.
 
----
-
-## Handoff для Kimi K3.1 Pro (сессия 17.12.2026, агент Kimi Code)
-
-### Состояние на момент передачи
-
-- **PR #10** (мерж в `develop`): переименование каркаса `tretyakovka.booking` → `enplus.booking` (модуль, компоненты, префикс таблиц `b_enplus_*`, namespace `Beta\Enplus\Booking\`, AJAX-префикс `enplus:`); README актуализирован (платформа «Управление сайтом», PHP 8.2, Третьяковская галерея); ТЗ v2.3 дополнено нормативной таблицей лимитов L-01…L-07 (п. 6.1); скетчи и прототип v2.18 приведены к нотации и слиты с правками ревью v2.13.1 (G4/G6/G8, W-01 без блокировки, C-01 = пред. рабочий день, восстановление через M4).
-- **PR #11** (мерж в `develop`): **task-100 Done** — ORM-сущности D7 `CardStockTable`, `ClosedDateTable` (`local/modules/enplus.booking/lib/model/`); DDL проверен на MySQL 8.0 (5 таблиц создаются/удаляются), EXPLAIN подтвердил `idx_avail`.
-- **Очередь:** 45 задач, выполнена 1. Следующие разблокированные: **task-101, task-102** (NSI API + recalc остатков). Критический путь — `tasks/README.md`.
-
-### Принятые решения (не переоткрывать без причины)
-
-- `BookingLimitTable` не существует: лимиты L-01…L-07 — опции модуля в `b_option` (db-schema §5, ТЗ v2.3 п. 6.1, инвариант I-04). Запись удалена из autoload `include.php`.
-- Миграции БД — через `install/db/mysql/install.sql` при установке модуля (решение заказчика), НЕ через sprint.migration.
-- Спецификации писать по версии в репозитории (`docs/specs/`); перенос актуальных specs из Cursor Library — отдельная отложенная задача (см. «Не опубликовано» ниже).
-- Дизайн-документы актуальны в `docs/design/`: ТЗ v2.3, прототип v2.18, скетчи v2.18 (старые корневые файлы удалены реструктуризацией).
-
-### Окружение рабочей машины (macOS, уже настроено)
-
-- PHP 8.2.36: **`/opt/homebrew/opt/php@8.2/bin/php`** (keg-only; `/opt/homebrew/bin/php` — это 8.6, для проекта использовать 8.2). Composer 2.11.4.
-- Docker Desktop запускается `open -a Docker`. Проверка DDL без Битрикса: `docker run -d -e MYSQL_ROOT_PASSWORD=testpass -e MYSQL_DATABASE=enplus_test mysql:8.0` → `docker exec -i <c> mysql -uroot -ptestpass enplus_test < install.sql`.
-- **GitHub:** `gh` НЕ авторизован. Git push/PR работают по HTTPS через osxkeychain; PR и мержи создавать REST API с токеном из `printf "protocol=https\nhost=github.com\n\n" | git credential fill` (endpoint `POST/PUT /repos/Sh1n0b1N3k0/ra_tretiyakovka/pulls`).
-- Ядро Битрикс локально недоступно (`BITRIX_IMAGE` лицензионный) — верификация кода: `php -l` + unit-тесты + MySQL в контейнере; интеграция — на демостенде.
-
-### Напоминания по процессу
-
-- Полный цикл тика: claim (`Статус: In Progress`, коммит `claim: task-NNN`) → код → `done: task-NNN` → PR в `develop` → слить немедленно → уведомление `✅ task-NNN → develop` + список тест-кейсов.
-- Инварианты I-01…I-12 — в `AGENTS.md`, нарушение = инцидент. Ключевые для следующих задач: I-01 (только D7 ORM), I-02 (МСК в каждом методе со временем), I-04 (лимиты через `Option::get`), I-05 (`AVAILABLE = TOTAL − RESERVED` в той же транзакции).
-
----
+Этот файл описывает **текущее** состояние. Подробный исторический handoff предыдущего агента с пошаговыми инструкциями — в [`docs/agents/en-plus-kimi-k31-handoff.md`](docs/agents/en-plus-kimi-k31-handoff.md). Если он расходится с этим файлом или с кодом, верен код и этот файл.
 
 ## Что это
 
-Модуль бронирования промо-карт Третьяковской галереи для интранета En+ на 1С-Битрикс: Управление сайтом 26.800.0. Разработка агентская, человек ревьюит PR и тестирует пакет задач на демостенде после релиза на `develop`.
+Модуль `enplus.booking` для интранета En+ (`online.enplusgroup.com`) на 1С-Битрикс «Управление сайтом» 26.800.0: сотрудники бронируют промо-карты Третьяковской галереи, администратор выдаёт и принимает их. Разработка агентская, человек ревьюит PR и тестирует пакет задач.
 
-## Стек и контракты (актуальные)
+## Состояние
 
-- PHP 8.2, MySQL 8.0, Vue 2.6.12, PSR-12 / PSR-1, `declare(strict_types=1)`.
-- Модуль: `local/modules/enplus.booking/`. Namespace: `Beta\Enplus\Booking\` (PSR-4 в собственном `composer.json` модуля).
-- Компоненты: `local/components/enplus/`.
-- Таблицы: `b_enplus_booking`, `b_enplus_card_stock`, `b_enplus_calendar`. Создаются миграцией `sprint.migration` в `local/php_interface/migrations/`. В проекте En+ своих `b_enplus_*` пока нет.
-- Site ID `s1`, UTF-8.
-- Роуты: `local/modules/enplus.booking/routes.php`, подключение `include_once` в `local/routes/routes.php`, префикс `booking/api/v1`.
-- Авторизация API: заголовок `X-API-Key: Bearer <token>`, middleware `BX\Router\Middlewares\AuthJWT`. Пользователь в контроллере — `$request->getAttribute('user')`. Права — `AccessStrategyInterface::checkAccess`.
-- PHP → Vue: `VueDataProvider->push()` + eventBus + base64-JSON. Шаблон — пустой `<div id="...">`. Бандлы через `Bitrix\Main\Page\Asset`. CSS-атомы `.a-button`, `.a-input`, `.a-tag` из `local/templates/a-layout`.
-- Почтовые типы в проекте не зарегистрированы. Создавать миграцией, отправка `\CEvent::Send('ENPLUS_T0x', 's1', $arFields)`.
-- Агенты Битрикс: класс `lib/Agents/...::run()` + `CAgent::AddAgent`, снятие `CAgent::RemoveModuleAgents('enplus.booking')`.
-- Статусы брони — PHP 8.2 `enum BookingStatus: string`.
-- DI: `local/modules/enplus.booking/.settings.php`, получение через `ServiceLocator`.
+- Очередь: **46 задач (task-100…145), Done — 38, Blocked — 8, To Do — 0.** Код Phase 1–3 написан.
+- Автотесты: 143 группы PHP unit, 53 standalone PHP-теста, 125 JS, 75 групп интеграционных на MySQL 8.0 (вместе с unit — 218). Все проходят. С 2026-12-22 запускаются в CI.
+- Модуль на En+ ещё **не устанавливался** ни на stage, ни на prod.
 
-Бизнес-правила: горизонт T+7, не больше 6 карт, таймаут 30 минут, одна активная бронь на пользователя. Состояния: Новая → Выдана → Закрыта, плюс Отменена и Просрочена. Часовой пояс МСК.
+### Blocked — что нужно для снятия
 
-## Что уже в `main`
+| Задача | Чего ждёт |
+|--------|-----------|
+| 108 | QA календаря-матрицы в Firefox и Edge |
+| 126, 127 | проверка агентов и почтовых шаблонов на реальном ядре / демостенде |
+| 129 | реальный SMTP и доставка писем |
+| 139 | серверная настройка группы R2 по [`docs/access-roles.md`](docs/access-roles.md) |
+| 142, 144 | проверка вёрстки на физических устройствах (<768px) |
+| 145 | демостенд с ядром 26.800.0 и host middleware En+ |
 
-- `tasks/task-100.md` … `task-144.md` и `tasks/README.md` — очередь из 45 задач.
-- `docs/requirements/` — 40 BP/US (BP-101..BP-119, US-0101..US-0122).
-- `docs/test-cases/` — 49 тест-кейсов + README.
-- `docs/specs/` — arch, db-schema, api, business-logic, notifications. Версия в репозитории может отставать от Library, см. «Не опубликовано».
-- `docs/design/` — ТЗ интерактив v2.18, процессы и бизнес-требования v2.3, прототип v2.18, скетчи v2.18.
-- `docs/agents/review-protocol.md`, `docs/user-guides/README.md` (заглушка).
-- Docker: `docker-compose.yml`, `.env.example`, `Makefile`, `docker/nginx.conf`, `docker/README.md`. Образ Битрикс задаётся `BITRIX_IMAGE`.
-- CI: `.github/workflows/ci.yml` (markdownlint, check-links, validate-tasks, concurrency), `.markdownlint.json`, `.mlc_config.json`, PR-шаблон.
-- Каркас модуля в `local/modules/enplus.booking/` и компонентов в `local/components/enplus/` — переименовано из `tretyakovka.*`, префикс таблиц `b_enplus_*`, namespace `Beta\Enplus\Booking\`, AJAX-префикс `enplus:`.
+### Главный блокер установки
 
-## Открыто
+Не проведены read-only проверки stage En+ **S0–S8** — задача для человека с доступом: [`docs/agents/en-plus-stage-checks-task.md`](docs/agents/en-plus-stage-checks-task.md). Без них инструкция [`docs/enplus-deployment.md`](docs/enplus-deployment.md) требует остановиться (версия ядра и сигнатуры классов, master/replica для `SELECT … FOR UPDATE`, путь почты, cron, `window.Vue`, CI/rsync En+). На 2026-12-22 провести их нет возможности.
 
-Открытых PR по документации нет. PR #7 (обновление `AGENTS.md`: namespace `Beta\Enplus\Booking`, стек, инварианты I-09..I-12, многоагентный workflow, игнор `http://localhost` в link-check) смержен в `main`: https://github.com/Sh1n0b1N3k0/ra_tretiyakovka/pull/7.
+## Контракты (как в коде)
 
-## Не опубликовано (следующий PR, когда заработают воркеры)
+- PHP 8.2, MySQL 8.0, Vue 2.6, PSR-12, `declare(strict_types=1)`.
+- Модуль `local/modules/enplus.booking/`, namespace `Beta\Enplus\Booking\`, компоненты `local/components/enplus/` (`booking.form`, `booking.my`, `admin.board`, `nsi.panel`, `eventlog`).
+- **Таблицы** создаёт `install/db/mysql/install.sql` в `DoInstall()`: `b_enplus_booking`, `b_enplus_card_stock`, `b_enplus_closed_date`, `b_enplus_access_log`, `b_enplus_event_log`. `sprint.migration` и каталог `migrations/` не используются.
+- **API** — [`docs/specs/api.md`](docs/specs/api.md), 25 действий:
+  - основной транспорт — `BX.ajax.runAction('enplus:booking.<Controller>.<method>')` с сессией Битрикса и `sessid`;
+  - дублирующие REST-маршруты — `routes.php`, префикс `booking/api/v1`, имена `enplus.booking.<resource>.<action>`, подключаются строкой `include_once` в существующий `local/routes/routes.php` En+;
+  - **JWT (`X-API-Key`, `AuthJWT`) не реализован** — вход через SSO En+ (`bx.rusal.openid`) создаёт обычную сессию.
+- **Права:** фильтр `Access` в `BaseController` → `BookingAccessController::can()` + `BookingAccessPolicy`. R1 — любой авторизованный, R2 — администраторы и группы из опции `access_r2_group_ids`. Отказ — HTTP 403 + запись в `b_enplus_access_log`.
+- **Лимиты L-01…L-07** и прочие настройки — опции модуля в `b_option` (`default_option.php`), чтение через `Option::get`.
+- **Периодические задачи** (уведомления, просрочка, архив):
+  - `use_cagent_scheduler='Y'` (по умолчанию, так работает локальный стенд) — агенты Битрикса в `b_agent`;
+  - `'N'` — внешний cron на `local/modules/enplus.booking/cron/{run_notifications,run_overdue,drain_mail}.php`. **На En+ обязательно `'N'`**, выставляется до `DoInstall` (deployment §5.3), потому что En+ не использует `b_agent`.
+- **Почта:** `CEvent::Send` с типами `ENPLUS_T01/T02/T03/TEST`, установщик `MailTemplateInstaller`, сайт и язык — опции `mail_site_id`/`mail_language_id`.
+- **DI:** сервисы зарегистрированы в `.settings.php`, получение через `ServiceLocator`.
+- **Время:** инвариант I-02 — методы, работающие со временем, вызывают `date_default_timezone_set('Europe/Moscow')`. Тесты проверяют, что после вызова пояс — МСК.
 
-Лимит использования команды исчерпан до 26.12.2026 (или раньше, если администратор поднимет лимит). Из-за этого не сделано:
+## Окружение разработки
 
-1. Перенос актуальных `docs/specs/` из Library (`/cursor/stores/bc-ca7c607b-9ad8-413f-a15c-e7eb826c3955/docs/specs/`) поверх версий в репозитории. В Library уже есть JWT, роутинг, VueDataProvider, AccessStrategy, sprint.migration, PHP 8.2 enum.
-2. Исследования En+ в `docs/research/`:
-   - `/cursor/stores/self/uploads/enplus_repo_audit (2).md`
-   - `/cursor/stores/self/uploads/enplus_booking_research.md`
-   - `/cursor/stores/self/uploads/enplus_booking_frontend_research.md`
-3. Skill-файлы `docs/agents/req-agent.md`, `spec-agent.md`, `arch-agent.md` и строка в таблице ролей `AGENTS.md`.
-4. JSON как источник истины для отчётов агентов: схемы вывести из существующих MD (review-protocol, тест-кейсы, task/BP/US), `scripts/render-reports.py` генерирует MD, CI проверяет соответствие. Очередь `tasks/*.md` остаётся ручной.
+- **Автотесты без Битрикса:** `php tests/run-all.php` или `make test-local`. Подробно и про MySQL для интеграционных — [`tests/README.md`](tests/README.md).
+- **Стенд на реальном ядре:** [`docker/kernel-stand/`](docker/kernel-stand/README.md) — бесплатная демо-редакция «Бизнес», PHP 8.2, nginx, MySQL 8.0, cron, Mailpit. `make -C docker/kernel-stand install`, затем `make -C docker/kernel-stand smoke`. Нужен доступ к `quay.io`, Docker Hub и `www.1c-bitrix.ru`.
+- Корневые `docker-compose.yml` и `Makefile` (`up`, `migrate`, `test`, `lint`) рассчитаны на лицензионный `BITRIX_IMAGE` и `sprint.migration`. Они устарели; для работы используйте `kernel-stand` и `make test-local`.
+- **CI** (`.github/workflows/ci.yml`): `php -l`, все тесты с MySQL 8.0, markdownlint, проверка ссылок, валидация task-файлов.
 
-~~Переименование каркаса `tretyakovka.booking` → `enplus.booking`~~ — выполнено (модуль, компоненты, префикс таблиц `b_enplus_*`, namespace `Beta\Enplus\Booking\`, AJAX-префикс `enplus:`).
+## Процесс
 
-## Как устроен конвейер
+Ветки задач `cursor/task-NNN-*` или `agent/*` → PR в `develop` → пакетная проверка человеком → `main` после UAT. В `main` напрямую не пишут. Цикл claim → implement → done описан в [`AGENTS.md`](AGENTS.md).
 
-Ветки: `agent/task-NNN-slug` или `cursor/task-NNN-*` → PR в `develop` → пакетная проверка человеком на демостенде → тег → `main` → прод. В `main` и `develop` агенты напрямую не пишут.
+Перед PR: `php tests/run-all.php` с `TEST_MYSQL_DSN` — exit 0.
 
-Один тик: claim (`Статус: In Progress`, коммит `claim: task-NNN`) → код и unit-тесты → `done: task-NNN` → мерж в `develop` без ожидания QA → короткое уведомление со списком тест-кейсов. После пачки успешных проверок агент спрашивает, обновлять ли `docs/user-guides/`. Руководства заранее не пишутся.
+## Открытые вопросы
 
-Роли, которые уже описаны или согласованы: Dev, Review (`docs/agents/review-protocol.md`), Fix, REQ, SPEC, ARCH. State между агентами — git: каждый пишет свой файл, claim защищён от гонки отказом push (not fast-forward).
-
-Автотесты пишет Dev-агент вместе с кодом. `phpcs` / `phpstan` / `phpunit` в CI добавлять вместе с первым PHP-файлом, не раньше.
-
-## Локальный запуск
-
-Скопировать `.env.example` в `.env`, прописать лицензионный `BITRIX_IMAGE` и `DB_PASSWORD`, затем `make up`, `make migrate`. Команды: `make test`, `make lint`, `make shell`.
-
-## Группы доступа En+ (из `.access.php`, уточнить на сервере)
-
-Group 1 — администраторы. Groups 3/4 — основные сотрудники (кандидаты в R1). Groups 6/9/10 — раздел `/meeting`, ближайший аналог бронирования. Group 8 — редакторы контента.
+1. Результаты S0–S8 со stage En+ (см. выше).
+2. Пользовательские руководства `docs/user-guides/` не написаны: по правилу `AGENTS.md` они пишутся после QA-раунда.
+3. Возможный перенос репозитория в корпоративный GitLab (`gitlab.rusal.ru`). Тогда CI нужно перевести в `.gitlab-ci.yml`.
+4. Невлитые ветки на GitHub: `agent/handoff-kimi-k31` (аудит тест-кейсов от 18.12 — проверить, нужно ли что-то перенести), остальные (`agent/add-handoff`, `agent/docker-setup`, `agent/fix-readme-stack`) устарели.
