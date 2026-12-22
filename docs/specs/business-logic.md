@@ -290,10 +290,12 @@ public function calcReturnDate(\DateTime $dateTo): \DateTime
 
 | DATE_FROM | DATE_TO | Результат RETURN_DATE | Правило |
 |-----------|---------|----------------------|---------|
-| 18.12 Чт | 18.12 Чт | 19.12 Пт | C-01 (+1 день) |
-| 19.12 Пт | 19.12 Пт | 22.12 Пн | C-03 (Пт→Пн) |
-| 23.12 Пн | 24.12 Вт | 25.12 Ср | C-01 |
-| 24.12 Вт | 25.12 Ср | 26.12 Чт (если 26 выходной → 27) | Общее правило |
+| 17.12 Чт | 17.12 Чт | 18.12 Пт | C-01 (+1 день) |
+| 18.12 Пт | 18.12 Пт | 21.12 Пн | C-03 (Пт→Пн) |
+| 23.12 Ср | 24.12 Чт | 25.12 Пт | C-01 |
+| 24.12 Чт | 25.12 Пт | 28.12 Пн (26–27.12 — выходные) | Общее правило |
+
+Даты — 2026 год, закрытых дат в примерах нет; закрытая дата сдвигает срок так же, как выходной.
 
 ---
 
@@ -475,15 +477,19 @@ public static function run(): string
         ],
     ]);
 
-    while ($booking = $bookings->fetch()) {
-        // Пометить как просроченную
-        BookingTable::update($booking['ID'], ['IS_OVERDUE' => 'Y']);
+    $validationService = ServiceLocator::getInstance()->get(ValidationService::class);
 
-        // T-03 отправляется на следующий рабочий день
-        $nextWorkday = ValidationService::nextWorkday(new \DateTime('tomorrow'));
-        BookingTable::update($booking['ID'], [
-            'NOTIF_T03_DATE' => $nextWorkday, // флаг "отправить завтра"
-        ]);
+    while ($booking = $bookings->fetch()) {
+        $fields = ['IS_OVERDUE' => 'Y'];
+
+        // T-03 планируется на следующий рабочий день после сегодняшнего.
+        // Расписание и факт отправки хранятся в разных полях:
+        //   NOTIF_T03_SCHEDULED_DATE — когда отправить (пишет OverdueAgent),
+        //   NOTIF_T03_DATE           — когда отправлено (пишет NotificationAgent, дедупликация).
+        if (empty($booking['NOTIF_T03_SCHEDULED_DATE']) && empty($booking['NOTIF_T03_DATE'])) {
+            $fields['NOTIF_T03_SCHEDULED_DATE'] = $validationService->calcReturnDate($today);
+        }
+        BookingTable::update($booking['ID'], $fields);
     }
 
     return '\\Beta\\Enplus\\Booking\\Agent\\OverdueAgent::run();';
