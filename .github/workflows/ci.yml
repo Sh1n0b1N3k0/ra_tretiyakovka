@@ -9,6 +9,73 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  php-lint:
+    name: PHP syntax (8.2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: php -l
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            php -l "$file" > /dev/null || status=1
+          done < <(find local tests -name '*.php' -print0)
+          exit $status
+
+  tests:
+    name: Tests (PHP 8.2 + MySQL 8.0 + Node)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TEST_MYSQL_DSN: 'mysql:host=127.0.0.1;port=3306;dbname=enplus_test_ci;charset=utf8mb4'
+      TEST_MYSQL_USER: root
+      TEST_MYSQL_PASSWORD: ci-root
+    steps:
+      - uses: actions/checkout@v4
+
+      # MySQL запускается через docker run, а не services: нужны аргументы mysqld
+      # (как у локальной инструкции в docs/agents/en-plus-kimi-k31-handoff.md §6.1):
+      # без --disable-log-bin создание триггеров требует SUPER, а нагрузочные
+      # тесты поднимают ~100 параллельных соединений.
+      - name: Start MySQL 8.0
+        run: |
+          docker run -d --name ci-mysql \
+            -e MYSQL_ROOT_PASSWORD=ci-root -e MYSQL_DATABASE=enplus_test_ci \
+            -p 127.0.0.1:3306:3306 mysql:8.0 \
+            mysqld --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci \
+              --default-time-zone=+03:00 --default-storage-engine=InnoDB \
+              --transaction-isolation=READ-COMMITTED --sql-mode= --disable-log-bin \
+              --max-connections=300 --performance-schema=OFF
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_mysql, pdo_sqlite, mbstring, intl, simplexml, dom
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Wait for MySQL
+        run: |
+          for i in $(seq 1 60); do
+            if docker exec ci-mysql mysqladmin ping -h 127.0.0.1 -uroot -pci-root --silent 2>/dev/null; then
+              echo "MySQL ready"; exit 0
+            fi
+            sleep 2
+          done
+          docker logs ci-mysql; exit 1
+
+      - name: Run all tests
+        run: php tests/run-all.php
+
   lint-markdown:
     name: Lint Markdown
     runs-on: ubuntu-latest

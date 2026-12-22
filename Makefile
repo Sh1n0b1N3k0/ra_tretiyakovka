@@ -1,4 +1,9 @@
-.PHONY: up down migrate test lint shell
+.PHONY: up down migrate test test-local lint shell
+
+# Автотесты без Битрикса и Docker: PHP unit + standalone + JS (см. tests/README.md).
+# Интеграционные на MySQL включаются переменной TEST_MYSQL_DSN.
+test-local:
+	php tests/run-all.php
 
 up:
 	docker compose up -d
