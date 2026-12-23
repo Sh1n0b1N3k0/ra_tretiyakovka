@@ -122,12 +122,15 @@
         const fields = Array.from(document.querySelectorAll('.booking-form__fields > .a-control'));
         const controls = Array.from(document.querySelectorAll('.booking-form button, .booking-form input'));
         assert(form && matrix, 'Mobile form did not mount');
-        assert(matrix.children.length === 8, 'Mobile T+7 matrix is incomplete');
+        const days = Array.from(matrix.querySelectorAll('.booking-form__cell'));
+        assert(days.length === 31, 'Mobile month grid is incomplete');
+        assert(matrix.querySelectorAll('.booking-form__cell:not(.past):not(.horizon)').length === 8, 'Mobile T+7 horizon is incomplete');
         assert(fields.length === 3, 'Vertical form fields are missing');
         assert(fields[1].getBoundingClientRect().top >= fields[0].getBoundingClientRect().bottom,
             'Form fields are not stacked vertically');
-        assert(matrix.children[1].getBoundingClientRect().top > matrix.children[0].getBoundingClientRect().top,
-            'Matrix is not a vertical mobile list');
+        assert(matrix.children[6].getBoundingClientRect().top === matrix.children[0].getBoundingClientRect().top
+            && matrix.children[7].getBoundingClientRect().top > matrix.children[0].getBoundingClientRect().top,
+            'Month grid does not keep seven columns on mobile');
 
         for (const control of controls) {
             const rect = control.getBoundingClientRect();
@@ -139,11 +142,11 @@
         assert(document.body.scrollWidth <= 375, 'Body horizontal overflow: ' + document.body.scrollWidth);
 
         await tap('2026-12-21');
-        assert(document.querySelector('[name="date_from"]').value === '2026-12-21', 'First touch tap did not select start');
+        assert(document.querySelector('[name="date_from"]').value === '21.12.2026', 'First touch tap did not select start');
         assert(document.querySelector('[name="date_to"]').value === '', 'Synthetic click duplicated the first tap');
         await tap('2026-12-22');
-        assert(document.querySelector('[name="date_from"]').value === '2026-12-21', 'Touch range start changed');
-        assert(document.querySelector('[name="date_to"]').value === '2026-12-22', 'Second touch tap did not finish range');
+        assert(document.querySelector('[name="date_from"]').value === '21.12.2026', 'Touch range start changed');
+        assert(document.querySelector('[name="date_to"]').value === '22.12.2026', 'Second touch tap did not finish range');
         assert(cell('2026-12-21').classList.contains('selected'), 'Touch-selected start is not highlighted');
         assert(cell('2026-12-22').classList.contains('selected'), 'Touch-selected end is not highlighted');
 
@@ -161,7 +164,7 @@
         availabilityRequests[0].resolve({data: {dates: responseDates(), return_date_preview: '2026-12-23'}});
         await new Promise(function (resolve) { setTimeout(resolve, 0); });
         await Vue.nextTick();
-        assert(document.querySelector('[name="date_from"]').value === '2026-12-21', 'Qty/API behavior did not preserve valid range');
+        assert(document.querySelector('[name="date_from"]').value === '21.12.2026', 'Qty/API behavior did not preserve valid range');
 
         assert(document.documentElement.scrollWidth <= 375, 'Horizontal overflow appeared after interaction');
         assert(document.body.scrollWidth <= 375, 'Body overflow appeared after interaction');

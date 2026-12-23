@@ -97,13 +97,16 @@
             await Vue.nextTick();
 
             const cells = document.querySelectorAll('.booking-form__cell');
-            assert(cells.length === 8, 'Initial T+7 matrix did not render on page load');
+            assert(cells.length === 31, 'Month grid did not render on page load');
+            assert(document.querySelectorAll('.booking-form__cell:not(.past):not(.horizon)').length === 8, 'T+7 horizon is not highlighted in the month grid');
             assert(cell('2026-12-21').classList.contains('available'), 'Available cell is not green');
-            assert(cell('2026-12-21').textContent.includes('Доступно: 6'), 'Initial stock is not rendered');
+            assert(cell('2026-12-21').textContent.includes('Осталось карт: 6'), 'Initial stock is not rendered');
             assert(cell('2026-12-24').classList.contains('insufficient'), 'Insufficient cell is not red');
             assert(cell('2026-12-24').disabled, 'Insufficient cell is not disabled');
             assert(cell('2026-12-23').classList.contains('closed'), 'Closed cell is not gray');
-            assert(cell('2026-12-23').textContent.includes('0'), 'Closed cell does not show zero');
+            assert(cell('2026-12-23').textContent.includes('закрыто'), 'Closed cell is not labelled');
+            assert(cell('2026-12-21').querySelector('.booking-form__monday-badge'), 'Monday badge is missing');
+            assert(document.querySelector('[data-booking-monday-notice]').textContent.includes('не работает по понедельникам'), 'Monday notice is missing')
             assert(cell('2026-12-23').disabled, 'Closed cell is not disabled');
             assert(getComputedStyle(cell('2026-12-23')).cursor === 'not-allowed', 'Closed cursor is not not-allowed');
 
@@ -136,12 +139,12 @@
             await Vue.nextTick();
             assert(cell('2026-12-21').classList.contains('selected'), 'Range start lost selected class');
             assert(cell('2026-12-22').classList.contains('selected'), 'Range end is not selected');
-            assert(document.querySelector('[name="date_from"]').value === '2026-12-21', 'Wrong selected start field');
-            assert(document.querySelector('[name="date_to"]').value === '2026-12-22', 'Wrong selected end field');
+            assert(document.querySelector('[name="date_from"]').value === '21.12.2026', 'Wrong selected start field');
+            assert(document.querySelector('[name="date_to"]').value === '22.12.2026', 'Wrong selected end field');
 
             cell('2026-12-23').click();
             await Vue.nextTick();
-            assert(document.querySelector('[name="date_from"]').value === '2026-12-21', 'Disabled closed cell changed selection');
+            assert(document.querySelector('[name="date_from"]').value === '21.12.2026', 'Disabled closed cell changed selection');
 
             mouse(cell('2026-12-24'), 'mousedown');
             mouse(cell('2026-12-25'), 'mouseover');
@@ -150,15 +153,15 @@
             assert(cell('2026-12-25').classList.contains('selecting'), 'Drag preview end is missing');
             mouse(cell('2026-12-25'), 'mouseup');
             await Vue.nextTick();
-            assert(document.querySelector('[name="date_from"]').value === '2026-12-24', 'Drag did not select start');
-            assert(document.querySelector('[name="date_to"]').value === '2026-12-25', 'Drag did not select end');
+            assert(document.querySelector('[name="date_from"]').value === '24.12.2026', 'Drag did not select start');
+            assert(document.querySelector('[name="date_to"]').value === '25.12.2026', 'Drag did not select end');
 
             mouse(cell('2026-12-21'), 'mousedown');
             mouse(cell('2026-12-25'), 'mouseover');
             mouse(cell('2026-12-25'), 'mouseup');
             await Vue.nextTick();
-            assert(document.querySelector('[name="date_from"]').value === '2026-12-21', 'Closed internal day incorrectly blocked range');
-            assert(document.querySelector('[name="date_to"]').value === '2026-12-25', 'Closed internal range end missing');
+            assert(document.querySelector('[name="date_from"]').value === '21.12.2026', 'Closed internal day incorrectly blocked range');
+            assert(document.querySelector('[name="date_to"]').value === '25.12.2026', 'Closed internal range end missing');
             assert(document.querySelector('[data-booking-v04]').textContent.includes('не блокирует'), 'V04 warning is missing');
             assert(!document.querySelector('[data-booking-create]').disabled, 'V04 incorrectly blocked continuation');
 

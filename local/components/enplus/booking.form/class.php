@@ -55,6 +55,7 @@ final class EnplusBookingFormComponent extends CBitrixComponent
             throw new RuntimeException('INVALID_FORM_TIMEOUT_CONFIGURATION');
         }
         $horizon = (int)Option::get(self::MODULE_ID, 'limit_horizon_days', 7);
+        $deadlineHour = (int)Option::get(self::MODULE_ID, 'limit_deadline_hour', 16);
         $today = new DateTimeImmutable('today');
         $containerId = 'enplus-booking-form-' . spl_object_id($this);
         $activeCount = $editBooking === null ? BookingTable::getCount([
@@ -79,6 +80,7 @@ final class EnplusBookingFormComponent extends CBitrixComponent
             'HAS_ACTIVE_BOOKING' => $activeCount > 0,
             'TODAY' => $today->format('Y-m-d'),
             'MAX_DATE' => $today->modify("+{$horizon} days")->format('Y-m-d'),
+            'DEADLINE_HOUR' => $deadlineHour,
             'UI_ACCESS' => $this->getUiAccess($userId),
         ];
 

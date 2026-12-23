@@ -46,7 +46,7 @@
             await Vue.nextTick();
             await new Promise(function (resolve) { setTimeout(resolve, 0); });
             assert(calls.some(function (call) { return call.action === 'enplus:booking.BookingController.calcDeadline'; }), 'Deadline API missing');
-            assert(root.querySelector('.booking-form__return').textContent.includes('2026-12-28'), 'Deadline not visible');
+            assert(root.querySelector('.booking-form__return').textContent.includes('28.12.2026 (понедельник)'), 'Deadline not visible');
             assert(root.querySelector('[data-booking-v04]'), 'V04 warning missing');
             assert(!root.querySelector('[data-booking-create]').disabled, 'V04 blocked continuation');
             assert(activeForm.querySelector('[data-booking-create]').disabled, 'Active limit did not disable button');

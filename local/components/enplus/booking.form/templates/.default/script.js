@@ -2,6 +2,69 @@
     'use strict';
 
     const DEFAULT_DEBOUNCE_DELAY = 300;
+    const MONTH_NAMES = [
+        'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+        'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+    ];
+    const WEEKDAY_SHORT = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    const WEEKDAY_LONG = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'];
+    const MONDAY_NOTICE = 'Обратите внимание! Третьяковская галерея не работает по понедельникам.';
+
+    function pad2(value) {
+        return String(value).padStart(2, '0');
+    }
+
+    function toYmd(year, month, day) {
+        return year + '-' + pad2(month) + '-' + pad2(day);
+    }
+
+    /** ISO-день недели 1 (Пн) … 7 (Вс) для даты Y-m-d без учёта часового пояса браузера. */
+    function isoWeekday(ymd) {
+        const parts = ymd.split('-').map(Number);
+        const day = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])).getUTCDay();
+
+        return day === 0 ? 7 : day;
+    }
+
+    function daysInMonth(year, month) {
+        return new Date(Date.UTC(year, month, 0)).getUTCDate();
+    }
+
+    function formatDate(ymd) {
+        if (!ymd) {
+            return '';
+        }
+        const parts = ymd.split('-');
+
+        return parts[2] + '.' + parts[1] + '.' + parts[0];
+    }
+
+    /** Разбирает ДД.ММ.ГГГГ (или Y-m-d) и возвращает Y-m-d либо null для несуществующей даты. */
+    function parseInputDate(text) {
+        const value = String(text || '').trim();
+        let match = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(value);
+        let year;
+        let month;
+        let day;
+        if (match) {
+            day = Number(match[1]);
+            month = Number(match[2]);
+            year = Number(match[3]);
+        } else {
+            match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+            if (!match) {
+                return null;
+            }
+            year = Number(match[1]);
+            month = Number(match[2]);
+            day = Number(match[3]);
+        }
+        if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) {
+            return null;
+        }
+
+        return toYmd(year, month, day);
+    }
 
     const component = {
         name: 'EnplusBookingMatrix',
@@ -49,7 +112,14 @@
                 formStartedAt: 0,
                 expired: false,
                 createSuccess: '',
-                deadlineRequestId: 0
+                deadlineRequestId: 0,
+                today: this.initialConfig.today
+                    || (this.initialConfig.dates[0] ? this.initialConfig.dates[0].date : ''),
+                visibleMonth: '',
+                fromText: formatDate(editBooking ? editBooking.dateFrom : ''),
+                toText: formatDate(editBooking ? editBooking.dateTo : ''),
+                dateInputError: '',
+                mondayNotice: MONDAY_NOTICE
             };
         },
         methods: {
@@ -196,6 +266,7 @@
                 this.dateFrom = start < end ? start : end;
                 this.dateTo = start < end ? end : start;
                 this.selectionError = '';
+                this.syncDateTexts();
                 this.touchDraft();
                 this.loadReturnDate();
 
@@ -225,6 +296,7 @@
                     this.dateFrom = date.date;
                     this.dateTo = '';
                     this.selectionError = '';
+                    this.syncDateTexts();
                     return;
                 }
 
@@ -327,6 +399,7 @@
                 if (!this.isRangeAvailable(this.dateFrom, end)) {
                     this.dateFrom = '';
                     this.dateTo = '';
+                    this.syncDateTexts();
                     this.selectionError = 'Выбор сброшен: доступность изменилась';
                 }
             },
@@ -358,25 +431,244 @@
                     'a-card': true,
                     'a-card--main-page': true,
                     'booking-form__cell': true,
+                    'booking-form__cell--today': date.date === this.today,
+                    'booking-form__cell--monday': this.isMonday(date.date),
                     selected: this.isSelected(date),
                     selecting: this.isPreviewed(date),
                     'enplus-state--selected': this.isSelected(date) || this.isPreviewed(date),
-                    'enplus-state--muted': date.status === 'closed' || date.status === 'blocked_v01',
+                    'enplus-state--muted': ['closed', 'blocked_v01', 'past', 'horizon'].indexOf(date.status) !== -1,
                     'enplus-state--warning': date.status === 'insufficient'
                 };
                 classes[date.status] = true;
 
                 return classes;
             },
+            hasStock: function (date) {
+                return date.status === 'available' || date.status === 'insufficient';
+            },
+            /** Подпись ячейки по ТЗ (US-02 AC-1): «Осталось карт» и число. */
             availabilityText: function (date) {
+                if (this.hasStock(date)) {
+                    return 'Осталось карт: ' + date.available;
+                }
                 if (date.status === 'closed') {
-                    return 'Закрыто · 0';
+                    return 'Закрыто';
                 }
                 if (date.status === 'blocked_v01') {
-                    return 'Недоступно · ' + date.available;
+                    return 'Недоступно после ' + this.deadlineLabel();
+                }
+                if (date.status === 'horizon') {
+                    return 'За горизонтом бронирования';
                 }
 
-                return 'Доступно: ' + date.available;
+                return 'Дата прошла';
+            },
+            shortNote: function (date) {
+                if (date.status === 'closed') {
+                    return 'закрыто';
+                }
+                if (date.status === 'blocked_v01') {
+                    return 'недоступно';
+                }
+                if (date.status === 'horizon') {
+                    return 'горизонт';
+                }
+
+                return '';
+            },
+            deadlineLabel: function () {
+                return (this.initialConfig.deadlineHour || 16) + ':00 мск';
+            },
+            cellTitle: function (date) {
+                const parts = [this.formatDateLong(date.date) + ': ' + this.availabilityText(date)];
+                if (date.status === 'horizon') {
+                    parts.push(this.horizonMessage());
+                }
+                if (this.isMonday(date.date)) {
+                    parts.push(MONDAY_NOTICE);
+                }
+
+                return parts.join('. ');
+            },
+            isMonday: function (ymd) {
+                return isoWeekday(ymd) === 1;
+            },
+            formatDate: function (ymd) {
+                return formatDate(ymd);
+            },
+            formatDateLong: function (ymd) {
+                return ymd ? formatDate(ymd) + ' (' + WEEKDAY_LONG[isoWeekday(ymd) - 1] + ')' : '';
+            },
+            horizonDays: function () {
+                if (!this.today || !this.maxDate) {
+                    return 7;
+                }
+
+                return Math.round((Date.parse(this.maxDate + 'T00:00:00Z') - Date.parse(this.today + 'T00:00:00Z')) / 86400000);
+            },
+            horizonMessage: function () {
+                return 'Бронирование не далее ' + this.horizonDays() + ' календарных дней от сегодня'
+                    + (this.maxDate ? ' (до ' + formatDate(this.maxDate) + ')' : '');
+            },
+            /* ---------- месячная сетка ---------- */
+            initialMonth: function () {
+                const anchor = this.dateFrom && (!this.today || this.dateFrom >= this.today) ? this.dateFrom : this.today;
+
+                return anchor ? anchor.slice(0, 7) : '';
+            },
+            displayMonth: function () {
+                return this.visibleMonth || this.initialMonth();
+            },
+            minMonth: function () {
+                return this.today ? this.today.slice(0, 7) : this.displayMonth();
+            },
+            maxMonth: function () {
+                const last = this.maxDate || (this.dates.length ? this.dates[this.dates.length - 1].date : '');
+
+                return last ? last.slice(0, 7) : this.displayMonth();
+            },
+            canShiftMonth: function (step) {
+                const month = this.displayMonth();
+
+                return step < 0 ? month > this.minMonth() : month < this.maxMonth();
+            },
+            shiftMonth: function (step) {
+                if (!this.canShiftMonth(step)) {
+                    return;
+                }
+                const parts = this.displayMonth().split('-').map(Number);
+                const index = parts[0] * 12 + (parts[1] - 1) + step;
+                this.visibleMonth = Math.floor(index / 12) + '-' + pad2(index % 12 + 1);
+            },
+            monthTitle: function () {
+                const parts = this.displayMonth().split('-').map(Number);
+
+                return MONTH_NAMES[parts[1] - 1] + ' ' + parts[0];
+            },
+            weekdayHeaders: function () {
+                return WEEKDAY_SHORT;
+            },
+            /**
+             * Ячейки видимого месяца: пустые до первого числа и после последнего (до полной недели),
+             * даты горизонта T…T+7 — объекты из `dates` (с остатком и статусом), прочие — заглушки
+             * со статусом past/horizon, которые нельзя выбрать.
+             */
+            calendarCells: function () {
+                const month = this.displayMonth();
+                if (!month) {
+                    return [];
+                }
+                const parts = month.split('-').map(Number);
+                const total = daysInMonth(parts[0], parts[1]);
+                const lead = isoWeekday(month + '-01') - 1;
+                const byDate = {};
+                this.dates.forEach(function (date) {
+                    byDate[date.date] = date;
+                });
+                const cells = [];
+                for (let i = 0; i < lead; i++) {
+                    cells.push({key: 'lead-' + i, blank: true});
+                }
+                for (let day = 1; day <= total; day++) {
+                    const ymd = toYmd(parts[0], parts[1], day);
+                    const date = byDate[ymd] || {
+                        date: ymd,
+                        available: 0,
+                        status: this.today && ymd < this.today ? 'past' : 'horizon',
+                        baseStatus: null,
+                        placeholder: true
+                    };
+                    cells.push({key: ymd, blank: false, date: date, day: day});
+                }
+                while (cells.length % 7 !== 0) {
+                    cells.push({key: 'tail-' + cells.length, blank: true});
+                }
+
+                return cells;
+            },
+            /* ---------- ручной ввод дат (US-01 AC-2) ---------- */
+            syncDateTexts: function () {
+                this.fromText = formatDate(this.dateFrom);
+                this.toText = formatDate(this.dateTo);
+                this.dateInputError = '';
+            },
+            onDateText: function (field, event) {
+                if (field === 'from') {
+                    this.fromText = event.target.value;
+                } else {
+                    this.toText = event.target.value;
+                }
+            },
+            checkInputDate: function (text, label) {
+                const ymd = parseInputDate(text);
+                if (ymd === null) {
+                    return {error: label + ': введите дату в формате ДД.ММ.ГГГГ'};
+                }
+                if (this.today && ymd < this.today) {
+                    return {error: label + ': дата уже прошла'};
+                }
+                if (this.maxDate && ymd > this.maxDate) {
+                    return {error: label + ' превышает горизонт. ' + this.horizonMessage()};
+                }
+
+                return {date: ymd};
+            },
+            applyDateTexts: function () {
+                this.touchDraft();
+                this.selectionError = '';
+                this.dateInputError = '';
+                const fromText = String(this.fromText || '').trim();
+                const toText = String(this.toText || '').trim();
+                if (!fromText) {
+                    this.dateFrom = '';
+                    this.dateTo = '';
+                    if (toText) {
+                        this.dateInputError = 'Укажите дату начала';
+                    }
+                    return false;
+                }
+                const from = this.checkInputDate(fromText, 'Дата начала');
+                if (from.error) {
+                    this.dateFrom = '';
+                    this.dateTo = '';
+                    this.dateInputError = from.error;
+                    return false;
+                }
+                this.visibleMonth = from.date.slice(0, 7);
+                if (!toText) {
+                    const start = this.dates.find(function (date) {
+                        return date.date === from.date;
+                    });
+                    this.dateFrom = start && this.isSelectable(start) ? from.date : '';
+                    this.dateTo = '';
+                    if (!this.dateFrom) {
+                        this.dateInputError = 'Дата начала недоступна для выбора';
+                    }
+                    return Boolean(this.dateFrom);
+                }
+                const to = this.checkInputDate(toText, 'Дата окончания');
+                if (to.error) {
+                    this.dateFrom = '';
+                    this.dateTo = '';
+                    this.dateInputError = to.error;
+                    return false;
+                }
+                if (to.date < from.date) {
+                    this.dateFrom = '';
+                    this.dateTo = '';
+                    this.dateInputError = 'Дата окончания раньше даты начала';
+                    return false;
+                }
+                if (!this.commitRange(from.date, to.date)) {
+                    this.dateFrom = '';
+                    this.dateTo = '';
+                    this.dateInputError = this.selectionError;
+                    this.selectionError = '';
+                    return false;
+                }
+                this.syncDateTexts();
+
+                return true;
             },
             loadReturnDate: function () {
                 if (!this.dateFrom || !this.dateTo) {
@@ -402,6 +694,7 @@
                     || this.readQuantity(this.draftQty) === null
                     || !this.dateFrom
                     || !this.dateTo
+                    || Boolean(this.dateInputError)
                     || (this.maxDate && this.dateTo > this.maxDate)
                     || (!this.editBooking && this.hasActiveBooking)
                     || !this.isRangeAvailable(this.dateFrom, this.dateTo);
@@ -496,6 +789,7 @@
                 }).catch(() => null).then(() => {
                     this.dateFrom = '';
                     this.dateTo = '';
+                    this.syncDateTexts();
                     this.draftQty = '1';
                     this.qty = 1;
                     this.returnDatePreview = '';
@@ -551,6 +845,9 @@
                 if (this.validationError) {
                     return this.validationError;
                 }
+                if (this.dateInputError) {
+                    return this.dateInputError;
+                }
                 if (this.requestError) {
                     return this.requestError;
                 }
@@ -587,95 +884,119 @@
                 <div class="a-tag a-tag--stroke-accent booking-form__countdown" v-if="formTimeout > 0" data-booking-countdown>
                     <span class="a-tag__label">До сброса формы: <strong>{{ countdownText() }}</strong></span>
                 </div>
-                <div class="booking-form__fields">
-                    <div class="a-control a-control--default booking-form__control" :class="{'a-control--error': validationError}">
-                        <span class="a-control__label">Количество карт</span>
-                        <label class="a-control__inner-wrapper">
-                            <input
-                                class="a-input a-input__target booking-form__quantity"
-                                type="number"
-                                inputmode="numeric"
-                                name="card_qty"
-                                min="1"
-                                :max="maxQuantity"
-                                :value="draftQty"
-                                :aria-invalid="validationError ? 'true' : 'false'"
-                                data-booking-qty
-                                @input="onQtyInput"
-                            >
-                        </label>
-                        <span class="a-control__error" v-if="validationError">{{ validationError }}</span>
-                    </div>
-                    <div class="a-control a-control--default booking-form__control">
-                        <span class="a-control__label">Дата начала</span>
-                        <label class="a-control__inner-wrapper">
-                            <input class="a-input a-input__target booking-form__date-field" type="text" name="date_from" :value="dateFrom" readonly>
-                        </label>
-                    </div>
-                    <div class="a-control a-control--default booking-form__control">
-                        <span class="a-control__label">Дата окончания</span>
-                        <label class="a-control__inner-wrapper">
-                            <input class="a-input a-input__target booking-form__date-field" type="text" name="date_to" :value="dateTo" readonly>
-                        </label>
+                <div class="booking-form__layout">
+                    <section class="booking-form__calendar" aria-label="Календарь бронирования">
+                        <p class="booking-form__hint enplus-state--muted">Выберите начало и конец двумя кликами или тапами либо введите даты в поля формы. На компьютере можно протянуть указатель по датам.</p>
+                        <div class="booking-form__legend" aria-label="Легенда">
+                            <span class="a-tag a-tag--mini enplus-status--success"><i class="available"></i><span class="a-tag__label">Доступно</span></span>
+                            <span class="a-tag a-tag--mini enplus-status--warning"><i class="insufficient"></i><span class="a-tag__label">Недостаточно карт</span></span>
+                            <span class="a-tag a-tag--mini enplus-status--muted"><i class="closed"></i><span class="a-tag__label">Закрыто</span></span>
+                            <span class="a-tag a-tag--mini enplus-status--selected"><i class="selected"></i><span class="a-tag__label">Выбрано</span></span>
+                            <span class="a-tag a-tag--mini enplus-status--muted"><i class="horizon"></i><span class="a-tag__label">За горизонтом T+{{ horizonDays() }}</span></span>
+                        </div>
+                        <div class="booking-form__month-nav" data-booking-month-nav>
+                            <button class="a-button a-button--stroke a-button--medium booking-form__month-button" type="button" :disabled="!canShiftMonth(-1)" @click="shiftMonth(-1)" aria-label="Предыдущий месяц" data-booking-month-prev>
+                                <span class="a-button__label">‹</span>
+                            </button>
+                            <h3 class="h5 booking-form__month-title" aria-live="polite" data-booking-month-title>{{ monthTitle() }}</h3>
+                            <button class="a-button a-button--stroke a-button--medium booking-form__month-button" type="button" :disabled="!canShiftMonth(1)" @click="shiftMonth(1)" aria-label="Следующий месяц" data-booking-month-next>
+                                <span class="a-button__label">›</span>
+                            </button>
+                        </div>
+                        <div class="booking-form__weekdays" aria-hidden="true">
+                            <span v-for="weekday in weekdayHeaders()" :key="weekday" class="booking-form__weekday-head">{{ weekday }}</span>
+                        </div>
+                        <div class="booking-form__matrix" role="group" aria-label="Доступность карт по датам" data-booking-month-grid>
+                            <template v-for="cell in calendarCells()">
+                                <span v-if="cell.blank" :key="cell.key" class="booking-form__blank" aria-hidden="true"></span>
+                                <button
+                                    v-else
+                                    :key="cell.key"
+                                    type="button"
+                                    :class="cellClass(cell.date)"
+                                    :data-date="cell.date.date"
+                                    :disabled="!isSelectable(cell.date)"
+                                    :aria-pressed="isSelected(cell.date) ? 'true' : 'false'"
+                                    :aria-label="cellTitle(cell.date)"
+                                    :title="cellTitle(cell.date)"
+                                    @click="onCellClick(cell.date)"
+                                    @mousedown="startDrag(cell.date, $event)"
+                                    @mouseover="enterDrag(cell.date)"
+                                    @mouseup="finishDrag(cell.date)"
+                                    @touchstart="startTouch(cell.date, $event)"
+                                    @touchmove="moveTouch"
+                                    @touchend="finishTouch(cell.date, $event)"
+                                    @touchcancel="cancelTouch"
+                                >
+                                    <span class="booking-form__date">{{ cell.day }}<span class="booking-form__monday-badge" v-if="isMonday(cell.date.date)" aria-hidden="true">!</span></span>
+                                    <span class="booking-form__available" v-if="hasStock(cell.date)"><span class="booking-form__available-label">Осталось карт: </span>{{ cell.date.available }}</span>
+                                    <span class="booking-form__note" v-else>{{ shortNote(cell.date) }}</span>
+                                </button>
+                            </template>
+                        </div>
+                        <p class="booking-form__warning enplus-state--warning" v-if="closedDatesInRange().length" data-booking-v04 role="alert">
+                            Внимание: в выбранном диапазоне есть закрытые даты. Это не блокирует продолжение.
+                        </p>
+                    </section>
+                    <div class="booking-form__side">
+                        <div class="booking-form__fields">
+                            <div class="a-control a-control--default booking-form__control" :class="{'a-control--error': validationError}">
+                                <span class="a-control__label">Количество карт</span>
+                                <label class="a-control__inner-wrapper">
+                                    <input
+                                        class="a-input a-input__target booking-form__quantity"
+                                        type="number"
+                                        inputmode="numeric"
+                                        name="card_qty"
+                                        min="1"
+                                        :max="maxQuantity"
+                                        :value="draftQty"
+                                        :aria-invalid="validationError ? 'true' : 'false'"
+                                        data-booking-qty
+                                        @input="onQtyInput"
+                                    >
+                                </label>
+                                <span class="a-control__error" v-if="validationError">{{ validationError }}</span>
+                            </div>
+                            <div class="a-control a-control--default booking-form__control" :class="{'a-control--error': dateInputError}">
+                                <span class="a-control__label">Дата начала</span>
+                                <label class="a-control__inner-wrapper">
+                                    <input class="a-input a-input__target booking-form__date-field" type="text" name="date_from" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" autocomplete="off" :value="fromText" data-booking-date-from @input="onDateText('from', $event)" @change="applyDateTexts">
+                                </label>
+                            </div>
+                            <div class="a-control a-control--default booking-form__control" :class="{'a-control--error': dateInputError}">
+                                <span class="a-control__label">Дата окончания</span>
+                                <label class="a-control__inner-wrapper">
+                                    <input class="a-input a-input__target booking-form__date-field" type="text" name="date_to" inputmode="numeric" placeholder="ДД.ММ.ГГГГ" autocomplete="off" :value="toText" data-booking-date-to @input="onDateText('to', $event)" @change="applyDateTexts">
+                                </label>
+                            </div>
+                        </div>
+                        <section class="a-card a-card--main-page booking-form__comparison" v-if="editBooking" data-booking-old-new aria-label="Подтверждение изменений">
+                            <h3 class="h5">Проверьте изменения</h3>
+                            <table>
+                                <thead><tr><th scope="col">Параметр</th><th scope="col">Было</th><th scope="col">Станет</th></tr></thead>
+                                <tbody>
+                                    <tr><th scope="row">Начало</th><td data-old-from>{{ formatDate(editBooking.dateFrom) }}</td><td data-new-from>{{ formatDate(dateFrom) }}</td></tr>
+                                    <tr><th scope="row">Окончание</th><td data-old-to>{{ formatDate(editBooking.dateTo) }}</td><td data-new-to>{{ formatDate(dateTo) }}</td></tr>
+                                    <tr><th scope="row">Количество</th><td data-old-qty>{{ editBooking.cardQty }}</td><td data-new-qty>{{ qty }}</td></tr>
+                                    <tr><th scope="row">Возврат</th><td>{{ formatDate(editBooking.returnDate) }}</td><td>{{ formatDate(returnDatePreview) }}</td></tr>
+                                </tbody>
+                            </table>
+                        </section>
+                        <p class="booking-form__return enplus-state--muted" v-if="returnDatePreview" data-booking-return>Срок возврата: <strong>{{ formatDateLong(returnDatePreview) }}</strong></p>
+                        <p class="booking-form__warning booking-form__monday enplus-state--warning" data-booking-monday-notice>{{ mondayNotice }}</p>
+                        <p class="booking-form__status enplus-state--muted" role="status" aria-live="polite" data-booking-status>{{ statusText() }}</p>
+                        <button class="a-button a-button--accent a-button--big booking-form__save" v-if="editBooking" type="button" :disabled="saving" @click="saveUpdate" data-booking-save>
+                            <span class="a-button__label">{{ saving ? 'Сохранение…' : 'Сохранить изменения' }}</span>
+                        </button>
+                        <p class="enplus-state--success" v-if="editBooking" role="status" data-booking-update-success>{{ updateSuccess }}</p>
+                        <button class="a-button a-button--accent a-button--big booking-form__save" v-if="!editBooking" type="button" :disabled="submitDisabled()" @click="submitBooking" data-booking-create>
+                            <span class="a-button__label">{{ saving ? 'Создание…' : 'Забронировать' }}</span>
+                        </button>
+                        <p class="booking-form__warning booking-form__active-booking enplus-state--warning" v-if="!editBooking && hasActiveBooking" data-booking-active><strong>Создание брони недоступно</strong>У вас уже есть активная бронь.</p>
+                        <p class="enplus-state--success" role="status" data-booking-create-success>{{ createSuccess }}</p>
                     </div>
                 </div>
-                <section class="a-card a-card--main-page booking-form__comparison" v-if="editBooking" data-booking-old-new aria-label="Подтверждение изменений">
-                    <h3 class="h5">Проверьте изменения</h3>
-                    <table>
-                        <thead><tr><th scope="col">Параметр</th><th scope="col">Было</th><th scope="col">Станет</th></tr></thead>
-                        <tbody>
-                            <tr><th scope="row">Начало</th><td data-old-from>{{ editBooking.dateFrom }}</td><td data-new-from>{{ dateFrom }}</td></tr>
-                            <tr><th scope="row">Окончание</th><td data-old-to>{{ editBooking.dateTo }}</td><td data-new-to>{{ dateTo }}</td></tr>
-                            <tr><th scope="row">Количество</th><td data-old-qty>{{ editBooking.cardQty }}</td><td data-new-qty>{{ qty }}</td></tr>
-                            <tr><th scope="row">Возврат</th><td>{{ editBooking.returnDate }}</td><td>{{ returnDatePreview }}</td></tr>
-                        </tbody>
-                    </table>
-                    <button class="a-button a-button--accent a-button--big booking-form__save" type="button" :disabled="saving" @click="saveUpdate" data-booking-save>
-                        <span class="a-button__label">{{ saving ? 'Сохранение…' : 'Сохранить изменения' }}</span>
-                    </button>
-                    <p class="enplus-state--success" role="status" data-booking-update-success>{{ updateSuccess }}</p>
-                </section>
-                <p class="booking-form__hint enplus-state--muted">Выберите начало и конец двумя кликами или тапами. На компьютере можно протянуть указатель по датам.</p>
-                <div class="booking-form__legend" aria-label="Легенда">
-                    <span class="a-tag a-tag--mini enplus-status--success"><i class="available"></i><span class="a-tag__label">Доступно</span></span>
-                    <span class="a-tag a-tag--mini enplus-status--warning"><i class="insufficient"></i><span class="a-tag__label">Недостаточно карт</span></span>
-                    <span class="a-tag a-tag--mini enplus-status--muted"><i class="closed"></i><span class="a-tag__label">Закрыто</span></span>
-                    <span class="a-tag a-tag--mini enplus-status--selected"><i class="selected"></i><span class="a-tag__label">Выбрано</span></span>
-                </div>
-                <div class="booking-form__matrix" role="group" aria-label="Доступность карт по датам">
-                    <button
-                        v-for="date in dates"
-                        :key="date.date"
-                        type="button"
-                        :class="cellClass(date)"
-                        :data-date="date.date"
-                        :disabled="!isSelectable(date)"
-                        :aria-pressed="isSelected(date) ? 'true' : 'false'"
-                        :aria-label="date.displayDate + ', ' + availabilityText(date)"
-                        @click="onCellClick(date)"
-                        @mousedown="startDrag(date, $event)"
-                        @mouseover="enterDrag(date)"
-                        @mouseup="finishDrag(date)"
-                        @touchstart="startTouch(date, $event)"
-                        @touchmove="moveTouch"
-                        @touchend="finishTouch(date, $event)"
-                        @touchcancel="cancelTouch"
-                    >
-                        <span class="booking-form__date">{{ date.displayDate }}</span>
-                        <span class="booking-form__weekday">{{ date.weekday }}</span>
-                        <span class="booking-form__available">{{ availabilityText(date) }}</span>
-                    </button>
-                </div>
-                <p class="booking-form__warning enplus-state--warning" v-if="closedDatesInRange().length" data-booking-v04 role="alert">
-                    Внимание: в выбранном диапазоне есть закрытые даты. Это не блокирует продолжение.
-                </p>
-                <p class="booking-form__status enplus-state--muted" role="status" aria-live="polite" data-booking-status>{{ statusText() }}</p>
-                <button class="a-button a-button--accent a-button--big booking-form__save" v-if="!editBooking" type="button" :disabled="submitDisabled()" @click="submitBooking" data-booking-create>
-                    <span class="a-button__label">{{ saving ? 'Создание…' : 'Забронировать' }}</span>
-                </button>
-                <p class="booking-form__warning booking-form__active-booking enplus-state--warning" v-if="!editBooking && hasActiveBooking" data-booking-active><strong>Создание брони недоступно</strong>У вас уже есть активная бронь.</p>
-                <p class="enplus-state--success" role="status" data-booking-create-success>{{ createSuccess }}</p>
-                <p class="booking-form__return enplus-state--muted" v-if="returnDatePreview">Предварительная дата возврата: {{ returnDatePreview }}</p>
             </form>
         `
     };
