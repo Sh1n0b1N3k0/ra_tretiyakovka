@@ -67,6 +67,42 @@ make migrate
 docker pull $BITRIX_IMAGE
 ```
 
+## Закрытый контур: дистрибутив ядра из artifacts/
+
+Папка `artifacts/` (в `.gitignore`, в VCS не коммитится) содержит лицензионный
+дистрибутив «1С-Битрикс: Управление сайтом» (редакция Бизнес, ядро 26.150.0):
+
+| Файл | Назначение |
+|------|-----------|
+| `artifacts/business_encode.tar` | Дистрибутив ядра (~787 МБ): `bitrix/`, `index.php`, `.htaccess`, `.access.php`, `upload/` |
+| `artifacts/business_encode.tar.sha256` | Контрольная сумма архива |
+| `artifacts/site/` | Распакованное ядро (получается таргетом ниже) |
+
+Перенос в закрытый контур — два способа:
+
+1. **Через git (рекомендуется):** дистрибутив разбит на части по 90 МБ в
+   `dist/bitrix/` и хранится в репозитории. В контуре:
+   ```bash
+   make bitrix-assemble   # собирает artifacts/business_encode.tar + проверка sha256
+   ```
+2. **Носитель:** скопировать `artifacts/business_encode.tar` +
+   `business_encode.tar.sha256` напрямую.
+
+Дальше всё воспроизводится из репозитория:
+
+```bash
+# Распаковать (make bitrix-extract делает то же самое, включая проверку checksum)
+make bitrix-extract
+
+# Поднять контейнеры с подменой ядра файлами из artifacts/site
+docker compose -f docker-compose.yml -f docker-compose.bitrix.yml up -d
+```
+
+Override `docker-compose.bitrix.yml` монтирует ядро поверх docroot контейнера —
+пригоден с любым базовым образом `BITRIX_IMAGE`. Установку БД выполнить через
+веб-инсталлятор (`http://localhost`, файл `install.config` дистрибутива),
+либо восстановить backup демостенда.
+
 **MySQL не готов** — контейнер `app` ждёт healthcheck MySQL, подождите 30–60 сек после `make up`.
 
 **Порт 80 занят** — измените маппинг в `docker-compose.yml`: `"8080:80"` и откройте http://localhost:8080.

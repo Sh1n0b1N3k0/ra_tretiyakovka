@@ -1,0 +1,10 @@
+# Override: подменяет ядро Битрикс в контейнере файлами из распакованного
+# дистрибутива (artifacts/site, см. `make bitrix-extract`).
+# Использование: docker compose -f docker-compose.yml -f docker-compose.bitrix.yml up -d
+services:
+  app:
+    volumes:
+      - ./artifacts/site/bitrix:/var/www/html/bitrix
+      - ./artifacts/site/index.php:/var/www/html/index.php
+      - ./artifacts/site/.htaccess:/var/www/html/.htaccess
+      - ./artifacts/site/.access.php:/var/www/html/.access.php
