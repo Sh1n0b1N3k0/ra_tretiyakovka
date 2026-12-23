@@ -155,8 +155,8 @@ $tests['Template renders initial cells, zero closed stock, safe JSON and Vue int
     assertBookingFormContains('data-booking-qty', $output);
     assertBookingFormContains('booking-form__cell available', $output);
     assertBookingFormContains('booking-form__cell closed', $output);
-    assertBookingFormContains('Доступно: 7', $output);
-    assertBookingFormContains('Доступно: 0', $output);
+    assertBookingFormContains('Осталось карт: 7', $output);
+    assertBookingFormContains('Осталось карт: 0', $output);
     assertBookingFormContains('disabled', $output);
     assertBookingFormContains('\u003Cscript\u003E', $output);
     assertBookingFormContains('&lt;script&gt;', $output);

@@ -20,7 +20,7 @@ $items = $arResult['ITEMS'] ?? $arResult['items'];
         <?php if ($items === []): ?>
             <div class="a-card a-card--main-page booking-my__empty" role="status">
                 <strong>Нет активных броней</strong>
-                <span>Выберите даты и количество карт в форме ниже, чтобы создать бронь.</span>
+                <span>Выберите даты и количество карт в форме выше, чтобы создать бронь.</span>
             </div>
         <?php endif; ?>
         <?php foreach ($items as $item): ?>

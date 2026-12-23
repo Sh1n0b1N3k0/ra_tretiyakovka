@@ -293,11 +293,11 @@ test('selection is cleared when a quantity update makes any selected date unavai
 });
 
 test('template exposes mouse, click, disabled and accessible status bindings', () => {
-    assert.match(component.template, /@click="onCellClick\(date\)"/);
-    assert.match(component.template, /@mousedown="startDrag\(date, \$event\)"/);
-    assert.match(component.template, /@mouseover="enterDrag\(date\)"/);
-    assert.match(component.template, /@mouseup="finishDrag\(date\)"/);
-    assert.match(component.template, /:disabled="!isSelectable\(date\)"/);
+    assert.match(component.template, /@click="onCellClick\(cell\.date\)"/);
+    assert.match(component.template, /@mousedown="startDrag\(cell\.date, \$event\)"/);
+    assert.match(component.template, /@mouseover="enterDrag\(cell\.date\)"/);
+    assert.match(component.template, /@mouseup="finishDrag\(cell\.date\)"/);
+    assert.match(component.template, /:disabled="!isSelectable\(cell\.date\)"/);
     assert.match(component.template, /aria-live="polite"/);
 });
 
@@ -388,9 +388,9 @@ test('mount and destroy remove every document mouse and touch listener and clear
 });
 
 test('template binds touch tap, cancel, numeric input and accessible native buttons', () => {
-    assert.match(component.template, /@touchstart="startTouch\(date, \$event\)"/);
+    assert.match(component.template, /@touchstart="startTouch\(cell\.date, \$event\)"/);
     assert.match(component.template, /@touchmove="moveTouch"/);
-    assert.match(component.template, /@touchend="finishTouch\(date, \$event\)"/);
+    assert.match(component.template, /@touchend="finishTouch\(cell\.date, \$event\)"/);
     assert.match(component.template, /@touchcancel="cancelTouch"/);
     assert.match(component.template, /inputmode="numeric"/);
     assert.match(component.template, /type="button"/);
@@ -609,4 +609,141 @@ test('create action is sent only for a valid form and active limit disables subs
     assert.equal(context.hasActiveBooking, true);
     assert.match(context.createSuccess, /900/);
     assert.equal(context.submitDisabled(), true);
+});
+
+function monthContext(overrides = {}) {
+    return createContext({
+        initialConfig: config({today: '2026-12-21', maxDate: '2026-12-28'}),
+        today: '2026-12-21',
+        maxDate: '2026-12-28',
+        ...overrides
+    });
+}
+
+test('month grid starts on Monday, pads to full weeks and marks past and horizon days (US-01 AC-1, AC-4)', () => {
+    const context = monthContext();
+    const cells = context.calendarCells();
+    const days = cells.filter((cell) => !cell.blank);
+
+    assert.equal(context.monthTitle(), 'Декабрь 2026');
+    assert.deepEqual(Array.from(context.weekdayHeaders()), ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']);
+    assert.equal(cells.length % 7, 0);
+    assert.equal(cells.findIndex((cell) => !cell.blank), 1, '1 декабря 2026 — вторник');
+    assert.equal(days.length, 31);
+    assert.equal(days[19].date.status, 'past');
+    assert.equal(days[20].date, context.dates[0], 'даты горизонта берутся из матрицы остатков');
+    assert.equal(days[27].date, context.dates[7]);
+    assert.equal(days[28].date.status, 'horizon');
+    assert.equal(context.isSelectable(days[28].date), false);
+    assert.equal(context.isSelectable(days[19].date), false);
+    assert.match(context.cellTitle(days[28].date), /не далее 7 календарных дней от сегодня \(до 28\.12\.2026\)/);
+});
+
+test('month navigation is limited to months that contain today and the horizon end', () => {
+    const context = monthContext({
+        today: '2026-12-28',
+        maxDate: '2027-01-04',
+        initialConfig: config({today: '2026-12-28', maxDate: '2027-01-04'})
+    });
+
+    assert.equal(context.canShiftMonth(-1), false);
+    assert.equal(context.canShiftMonth(1), true);
+    context.shiftMonth(1);
+    assert.equal(context.monthTitle(), 'Январь 2027');
+    assert.equal(context.canShiftMonth(1), false);
+    context.shiftMonth(1);
+    assert.equal(context.monthTitle(), 'Январь 2027');
+    context.shiftMonth(-1);
+    assert.equal(context.monthTitle(), 'Декабрь 2026');
+});
+
+test('cells say «Осталось карт» and Mondays carry the gallery notice (US-02 AC-1, ответ заказчика №2)', () => {
+    const context = monthContext();
+
+    assert.equal(context.availabilityText(context.dates[0]), 'Осталось карт: 6');
+    assert.equal(context.availabilityText(context.dates[3]), 'Осталось карт: 2');
+    assert.equal(context.availabilityText(context.dates[2]), 'Закрыто');
+    assert.equal(context.isMonday('2026-12-21'), true);
+    assert.equal(context.isMonday('2026-12-22'), false);
+    assert.equal(context.cellClass(context.dates[0])['booking-form__cell--monday'], true);
+    assert.equal(context.cellClass(context.dates[0])['booking-form__cell--today'], true);
+    assert.match(context.cellTitle(context.dates[7]), /не работает по понедельникам/);
+    assert.match(component.template, /Осталось карт: /);
+    assert.doesNotMatch(component.template, /Доступно: /);
+    assert.match(component.template, /data-booking-monday-notice[^>]*>\{\{ mondayNotice \}\}/);
+    assert.ok(
+        component.template.indexOf('data-booking-monday-notice') < component.template.indexOf('data-booking-create'),
+        'надпись про понедельники стоит перед кнопкой «Забронировать»'
+    );
+    assert.equal(context.mondayNotice, 'Обратите внимание! Третьяковская галерея не работает по понедельникам.');
+});
+
+test('date fields sit beside the calendar and accept typed dates (US-01 AC-2)', async () => {
+    const calls = [];
+    global.BX = {ajax: {runAction: (action, request) => {
+        calls.push([action, request]);
+        return Promise.resolve({data: {return_date: '2026-12-28'}});
+    }}};
+    const context = monthContext();
+    const calendar = component.template.indexOf('booking-form__calendar"');
+    const side = component.template.indexOf('booking-form__side"');
+
+    assert.ok(calendar > 0 && side > calendar, 'поля дат — во второй колонке справа от календаря');
+    assert.match(component.template, /data-booking-date-from[^>]*@change="applyDateTexts"/);
+    assert.doesNotMatch(component.template, /name="date_from"[^>]*readonly/);
+
+    context.fromText = '21.12.2026';
+    context.toText = '2026-12-22';
+    assert.equal(context.applyDateTexts(), true);
+    assert.equal(context.dateFrom, '2026-12-21');
+    assert.equal(context.dateTo, '2026-12-22');
+    assert.equal(context.toText, '22.12.2026');
+    assert.equal(context.visibleMonth, '2026-12');
+    await wait(0);
+    assert.equal(calls.length, 1);
+    delete global.BX;
+});
+
+test('typed dates outside the horizon, in the past or malformed are rejected with a message (US-01 AC-4)', () => {
+    const context = monthContext();
+
+    context.fromText = '22.12.2026';
+    context.toText = '29.12.2026';
+    assert.equal(context.applyDateTexts(), false);
+    assert.match(context.dateInputError, /^Дата окончания превышает горизонт\. Бронирование не далее 7 календарных дней от сегодня \(до 28\.12\.2026\)$/);
+    assert.equal(context.dateFrom, '');
+    assert.equal(context.submitDisabled(), true);
+    assert.equal(context.statusText(), context.dateInputError);
+
+    context.fromText = '20.12.2026';
+    context.toText = '';
+    assert.equal(context.applyDateTexts(), false);
+    assert.match(context.dateInputError, /дата уже прошла/);
+
+    context.fromText = '31.02.2026';
+    assert.equal(context.applyDateTexts(), false);
+    assert.match(context.dateInputError, /ДД\.ММ\.ГГГГ/);
+
+    context.fromText = '26.12.2026';
+    context.toText = '27.12.2026';
+    assert.equal(context.applyDateTexts(), false, 'граница диапазона на закрытой дате');
+    assert.equal(context.dateFrom, '');
+
+    context.fromText = '25.12.2026';
+    context.toText = '22.12.2026';
+    assert.equal(context.applyDateTexts(), false);
+    assert.match(context.dateInputError, /раньше даты начала/);
+});
+
+test('clicking cells keeps the typed fields in sync', () => {
+    global.BX = {ajax: {runAction: () => Promise.resolve({data: {return_date: '2026-12-26'}})}};
+    const context = monthContext();
+
+    context.onCellClick(context.dates[0]);
+    assert.equal(context.fromText, '21.12.2026');
+    assert.equal(context.toText, '');
+    context.onCellClick(context.dates[1]);
+    assert.equal(context.toText, '22.12.2026');
+    assert.equal(context.formatDateLong('2026-12-28'), '28.12.2026 (понедельник)');
+    delete global.BX;
 });

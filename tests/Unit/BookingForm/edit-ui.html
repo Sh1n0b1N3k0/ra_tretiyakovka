@@ -40,9 +40,9 @@
         (async function () {
             ready();
             await Vue.nextTick();
-            assert(document.querySelector('[name="date_from"]').value === '2026-12-21', 'Current start not prepopulated');
+            assert(document.querySelector('[name="date_from"]').value === '21.12.2026', 'Current start not prepopulated');
             assert(document.querySelector('[data-booking-qty]').value === '2', 'Current qty not prepopulated');
-            assert(document.querySelector('[data-old-from]').textContent === '2026-12-21', 'Old start missing');
+            assert(document.querySelector('[data-old-from]').textContent === '21.12.2026', 'Old start missing');
 
             const qty = document.querySelector('[data-booking-qty]');
             qty.value = '4';
@@ -50,8 +50,8 @@
             await Vue.nextTick();
             await click('2026-12-22');
             await click('2026-12-22');
-            assert(document.querySelector('[data-old-from]').textContent === '2026-12-21', 'Old value changed before save');
-            assert(document.querySelector('[data-new-from]').textContent === '2026-12-22', 'New start missing');
+            assert(document.querySelector('[data-old-from]').textContent === '21.12.2026', 'Old value changed before save');
+            assert(document.querySelector('[data-new-from]').textContent === '22.12.2026', 'New start missing');
             assert(document.querySelector('[data-new-qty]').textContent.trim() === '4', 'New qty missing');
 
             document.querySelector('[data-booking-save]').click();
@@ -64,7 +64,7 @@
             await new Promise(function (resolve) { setTimeout(resolve, 0); });
             await Vue.nextTick();
             assert(document.querySelector('[data-booking-update-success]').textContent.includes('Изменения сохранены'), 'Success not shown');
-            assert(document.querySelector('[data-old-from]').textContent === '2026-12-22', 'Saved values not applied');
+            assert(document.querySelector('[data-old-from]').textContent === '22.12.2026', 'Saved values not applied');
 
             const result = document.getElementById('result');
             result.dataset.status = 'passed';

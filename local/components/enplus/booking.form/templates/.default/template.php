@@ -30,6 +30,7 @@ $configJson = Json::encode([
     'hasActiveBooking' => $arResult['HAS_ACTIVE_BOOKING'] ?? false,
     'today' => $arResult['TODAY'] ?? '',
     'maxDate' => $arResult['MAX_DATE'] ?? '',
+    'deadlineHour' => $arResult['DEADLINE_HOUR'] ?? 16,
     'uiAccess' => $uiAccess,
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 ?>
@@ -74,7 +75,7 @@ $configJson = Json::encode([
                 >
                     <span class="booking-form__date"><?= htmlspecialcharsbx($date['display_date']) ?></span>
                     <span class="booking-form__weekday"><?= htmlspecialcharsbx($date['weekday']) ?></span>
-                    <span class="booking-form__available">Доступно: <?= (int)$date['available'] ?></span>
+                    <span class="booking-form__available">Осталось карт: <?= (int)$date['available'] ?></span>
                 </button>
             <?php endforeach; ?>
         </div>

@@ -12,11 +12,57 @@
     overflow-wrap: anywhere;
 }
 
+.booking-form__layout {
+    align-items: start;
+    display: grid;
+    gap: 24px;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+}
+
+.booking-form__calendar,
+.booking-form__side {
+    min-width: 0;
+}
+
 .booking-form__fields {
-    align-items: end;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.booking-form__month-nav {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    margin: 8px 0;
+}
+
+.booking-form__month-title {
+    margin: 0;
+    text-align: center;
+}
+
+.booking-form__month-button {
+    min-height: 44px;
+    min-width: 44px;
+}
+
+.booking-form__weekdays {
+    display: grid;
+    gap: 4px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    margin-bottom: 4px;
+}
+
+.booking-form__weekday-head {
+    color: var(--enplus-text-60);
+    font-size: 12px;
+    text-align: center;
+}
+
+.booking-form__weekday-head:nth-child(n+6) {
+    color: var(--enplus-error-text);
 }
 
 .booking-form__quantity {
@@ -45,7 +91,11 @@
 .booking-form__matrix {
     display: grid;
     gap: 4px;
-    grid-template-columns: repeat(8, minmax(88px, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.booking-form__blank {
+    min-height: 64px;
 }
 
 .booking-form__cell {
@@ -55,11 +105,51 @@
     display: grid;
     gap: 4px;
     max-width: 100%;
-    min-height: 52px;
+    min-height: 64px;
     min-width: 44px;
     padding: 4px 5px;
     text-align: left;
     touch-action: manipulation;
+}
+
+.booking-form__cell--today {
+    box-shadow: inset 0 0 0 2px var(--enplus-accent-20);
+}
+
+.booking-form__cell.past,
+.booking-form__cell.horizon {
+    background: var(--enplus-disabled-bg);
+    border-style: dashed;
+    color: var(--enplus-disabled-text);
+}
+
+.booking-form__legend i.horizon {
+    background: var(--enplus-disabled-bg);
+    border-color: var(--enplus-line);
+    border-style: dashed;
+}
+
+.booking-form__note {
+    font-size: 11px;
+}
+
+.booking-form__available-label {
+    font-weight: 400;
+}
+
+.booking-form__monday-badge {
+    background: var(--enplus-warn-border);
+    border-radius: 50%;
+    color: var(--enplus-white);
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    height: 14px;
+    line-height: 14px;
+    margin-left: 4px;
+    text-align: center;
+    vertical-align: top;
+    width: 14px;
 }
 
 .booking-form__date,
@@ -113,11 +203,13 @@
 .booking-form__cell.insufficient,
 .booking-form__cell.closed,
 .booking-form__cell.blocked_v01,
+.booking-form__cell.past,
+.booking-form__cell.horizon,
 .booking-form__cell:disabled {
     cursor: not-allowed;
 }
 
-.booking-form__cell:disabled:not(.closed):not(.blocked_v01):not(.insufficient):not(.selected):not(.selecting) {
+.booking-form__cell:disabled:not(.closed):not(.blocked_v01):not(.insufficient):not(.past):not(.horizon):not(.selected):not(.selecting) {
     background: var(--enplus-disabled-bg);
     color: var(--enplus-disabled-text);
     opacity: 0.55;
@@ -241,9 +333,16 @@
     margin: 0 0 8px;
 }
 
+@media (max-width: 1100px) {
+    .booking-form__available-label {
+        display: block;
+        font-size: 11px;
+    }
+}
+
 @media (max-width: 900px) {
-    .booking-form__matrix {
-        grid-template-columns: repeat(4, minmax(88px, 1fr));
+    .booking-form__layout {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -275,24 +374,35 @@
         gap: 8px;
     }
 
-    .booking-form__matrix {
-        gap: 8px;
-        grid-template-columns: minmax(0, 1fr);
+    .booking-form__matrix,
+    .booking-form__weekdays {
+        gap: 3px;
         min-width: 0;
         width: 100%;
     }
 
     .booking-form__cell {
-        align-items: center;
+        align-content: start;
         cursor: default;
-        grid-template-columns: minmax(0, 1fr) auto;
-        min-height: 64px;
-        min-width: 44px;
+        min-height: 56px;
+        min-width: 0;
+        padding: 3px;
+        text-align: center;
         width: 100%;
     }
 
-    .booking-form__available {
-        grid-column: 1 / -1;
+    .booking-form__blank {
+        min-height: 56px;
+    }
+
+    /* На телефоне в ячейке только число карт; полная подпись — в aria-label и title. */
+    .booking-form__available-label,
+    .booking-form__note {
+        display: none;
+    }
+
+    .booking-form__monday-badge {
+        margin-left: 2px;
     }
 }
 

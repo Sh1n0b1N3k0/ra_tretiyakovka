@@ -64,7 +64,7 @@
                 <h2 class="h3">Мои активные брони</h2>
                 <div class="a-card a-card--main-page booking-my__empty" v-if="items.length === 0" data-booking-my-empty role="status">
                     <strong>Нет активных броней</strong>
-                    <span>Выберите даты и количество карт в форме ниже, чтобы создать бронь.</span>
+                    <span>Выберите даты и количество карт в форме выше, чтобы создать бронь.</span>
                 </div>
                 <article v-for="item in items" :key="item.id" class="a-card a-card--main-page booking-my__card" :data-booking-id="item.id">
                     <div class="booking-my__head">
