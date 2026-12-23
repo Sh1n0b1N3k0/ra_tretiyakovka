@@ -267,7 +267,13 @@ $tests['Closed-date add and delete are immediately visible to AvailabilityServic
         ],
     ]);
     $controller = controllerFor(100);
-    $availability = new AvailabilityService();
+    // Часы зафиксированы: иначе 23.12 после 16:00 МСК становится blocked_v01, а позже — прошедшей датой.
+    $availability = new class extends AvailabilityService {
+        protected function now(): \DateTimeImmutable
+        {
+            return new \DateTimeImmutable('2026-12-22 10:00:00', new \DateTimeZone('Europe/Moscow'));
+        }
+    };
 
     $controller->closeddateAddAction('2026-12-23');
     $closed = $availability->getMatrix(1, '2026-12-23')[0];
