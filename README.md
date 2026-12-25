@@ -37,7 +37,7 @@ ra_tretiyakovka/
 │   ├── specs/              ← архитектура, схема БД, API, бизнес-логика, уведомления
 │   ├── requirements/       ← BP-101..BP-119, US-0101..US-0122
 │   ├── test-cases/         ← 49 тест-кейсов (tc-XXYY.md)
-│   ├── agents/             ← протоколы для агентов (review-protocol.md)
+│   ├── agents/             ← протоколы для агентов (review-protocol.md, QA_ADO_test-case_SKILL.md)
 │   └── user-guides/        ← создаётся инкрементально после QA
 │
 └── local/

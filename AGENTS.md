@@ -120,6 +120,7 @@ ra_tretiyakovka/
 │   ├── test-cases/                 ← tc-XXYY.md
 │   ├── user-guides/                ← guide-employee.md, guide-admin.md (после QA)
 │   ├── agents/                     ← протоколы и задачи для агентов и людей
+│   │   └── QA_ADO_test-case_SKILL.md ← Excel-экспорт тест-кейсов для Azure Test Plans
 │   ├── research/                   ← исследования окружения En+
 │   ├── enplus-deployment.md        ← инструкция установки на En+
 │   ├── access-roles.md             ← настройка ролей R1/R2
